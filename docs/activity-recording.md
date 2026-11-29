@@ -33,7 +33,7 @@ that behavior.
 ## Undoing an activity action
 
 After a Start or Stop row tap, a **Time / Switch** action, ending a timer in
-Activity Review, or a Split, the bottom toolbar offers **Undo** for the latest
+Activity Review, a Split, or a Merge, the bottom toolbar offers **Undo** for the latest
 successful action. The toolbar is available in Activities and Activity Review;
 after Split it is also available immediately in Results or Timeline. Start and
 Stop still take a single tap.
@@ -74,6 +74,29 @@ previous Undo action and returns to the record list. Tap **Undo** to restore the
 original exact timestamps, metadata, notes and tags and remove the second part.
 Results reruns the current query after splitting or undoing; its filters remain
 in effect. A failed split or Undo keeps the previous successful action available.
+
+## Merging adjacent activity records
+
+In Activity Review, swipe left on a recorded or running entry and tap **Merge…**.
+Records can merge when they share the same activity and recording source and
+the earlier end is exactly the later start. Gaps and overlaps remain separate.
+If several neighbors qualify, choose the previous or next record you intended.
+
+The preview shows both original intervals, the combined interval, and the notes
+and tags to keep. Tap **Merge** to save, or go back to leave the records separate.
+The combined record keeps the exact first start and last end, including their
+original recording metadata. Different notes are kept verbatim in chronological
+order, separated by a blank line; exactly identical notes appear once. Tags from
+both records are kept. Other overlapping records keep their own times.
+
+If the second record is still running, the combined record continues from the
+first start. Short explicit records are retained and Auto-Note is not opened.
+A successful merge replaces the previous Undo action. **Undo** restores both
+original intervals, notes and tag sets together, provided the merged record and
+its references have not changed. A stale Stop for the removed running record
+cannot stop the merged or restored timer. Changed or deleted records and pending
+edits prevent saving over newer work. Merge uses existing timestamps, so it does
+not round boundaries or alter backdating precision.
 
 ## Home and Lock Screen widgets
 
@@ -185,6 +208,10 @@ choosing the second activity and canceling.
 unrelated pending edits, one-time receipts and failed-save rollback. Its UI cases
 cover completed and running Undo and preservation of a later note edit.
 Native and UI tests require macOS/iOS.
+`ActivityMergeServiceTests` covers exact adjacency, raw metadata, verbatim notes,
+tag unions, fresh and pending changes, atomic saves, Undo and stale actions.
+`ActivityMergeUITests` covers preview/cancel, explicit neighbor choice, completed
+and running merges, concurrent timers and Undo.
 Physical widget,
 Lock Screen, cold-launch and notification checks remain **not executed** in the
 Linux workspace; use the [device smoke procedure](activity-widget-device-check.md)

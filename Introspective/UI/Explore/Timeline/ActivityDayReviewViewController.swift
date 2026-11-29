@@ -186,7 +186,8 @@ final class ActivityDayReviewViewController: UITableViewController {
 		}
 	}
 	override func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
-		if section == 0, !currentRunning.isEmpty { return "Running timers include activities started on earlier days. Ending one leaves the others running." }
+		if section == 0, !currentRunning.isEmpty { return "Running timers include activities started on earlier days. Ending one leaves the others running. Swipe an entry to merge adjacent records of the same activity." }
+		if section == 1, !completed.isEmpty { return "Swipe an entry to merge adjacent records of the same activity." }
 		if section == 2 { return "Unrecorded time is unknown. Fill only the intervals you remember; a complete day is not required." }
 		return nil
 	}
@@ -219,6 +220,48 @@ final class ActivityDayReviewViewController: UITableViewController {
 		injected(CalendarUtil.self).string(for: date,
 			dateStyle: calendar.isDate(date, inSameDayAs: selectedDay) ? .none : .short, timeStyle: .medium)
 	}
+	override func tableView(_ tableView: UITableView,
+		trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath) -> UISwipeActionsConfiguration? {
+		let id: String
+		if indexPath.section == 0, currentRunning.indices.contains(indexPath.row) {
+			id = currentRunning[indexPath.row].id
+		} else if indexPath.section == 1, completed.indices.contains(indexPath.row) {
+			id = completed[indexPath.row].id
+		} else { return nil }
+		let action = UIContextualAction(style: .normal, title: "Merge…") { [weak self] _, _, completion in
+			completion(true)
+			DispatchQueue.main.async { self?.openMerge(activityID: id) }
+		}
+		action.accessibilityLabel = "Merge activity records"
+		action.backgroundColor = .systemBlue
+		let configuration = UISwipeActionsConfiguration(actions: [action])
+		configuration.performsFirstActionWithFullSwipe = false
+		return configuration
+	}
+
+	private func openMerge(activityID: String) {
+		do {
+			let choices = try ActivityMergeService.choices(activityID: activityID)
+			guard !choices.isEmpty else {
+				showError(title: "No adjacent record to merge", message: "Choose two records of the same activity and source that meet at exactly the same time. Gaps and overlaps are kept.")
+				return
+			}
+			if choices.count == 1 { showMerge(choices[0]) }
+			else {
+				let chooser = ActivityMergeChoicesViewController(activityID: activityID, choices: choices) { [weak self] in self?.showMerge($0) }
+				navigationController?.pushViewController(chooser, animated: true)
+			}
+		} catch { showError(title: "Could not load merge choices", error: error) }
+	}
+
+	private func showMerge(_ snapshot: ActivityMergeSnapshot) {
+		let editor = ActivityMergeViewController(snapshot: snapshot) { [weak self] in
+			guard let self = self else { return }
+			self.navigationController?.popToViewController(self, animated: false)
+		}
+		navigationController?.pushViewController(editor, animated: true)
+	}
+
 	override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
 		tableView.deselectRow(at: indexPath, animated: false)
 		switch indexPath.section {
