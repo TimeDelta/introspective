@@ -60,42 +60,68 @@ public enum ActivitySplitService {
 		contextFactory: () -> NSManagedObjectContext) throws -> ActivityRecordingResult {
 		try ActivityQuickRecorder.change(at: at, recordedAt: recordedAt,
 			contextFactory: contextFactory) { context, coordinator in
-			let source = try requiredActivity(snapshot.activityID, in: context, coordinator: coordinator)
-			let current = try savedState(source)
-			guard current == snapshot.state else { throw conflict() }
-			try rejectPendingChanges(activityID: snapshot.activityID,
-				definitionIDs: [current.definitionID, secondDefinitionID], tagIDs: current.tagIDs)
-			let definition = try requiredDefinition(secondDefinitionID, in: context, coordinator: coordinator)
-			guard current.start.timeIntervalSinceReferenceDate.isFinite,
-				current.end?.timeIntervalSinceReferenceDate.isFinite != false,
-				at > current.start, at < (current.end ?? recordedAt),
-				current.end.map({ $0 <= recordedAt }) ?? true else {
-				throw ActivityRecordingError("Choose a split time after this activity's start and before its end or now.")
-			}
-			guard let entity = NSEntityDescription.entity(forEntityName: Activity.entityName, in: context) else {
-				throw ActivityRecordingError("Open Introspective to set up activity recording.")
-			}
-			let second = Activity(entity: entity, insertInto: context)
-			let zone = injected(CalendarUtil.self).currentTimeZone().identifier
-			// Copy raw values rather than using display-converting getters or
-			// setters that invent missing legacy provenance/time-zone values.
-			second.setValue(at, forKey: "startDate")
-			second.setValue(recordedAt, forKey: "startDateSetAt")
-			second.setValue(zone, forKey: "startDateTimeZoneId")
-			second.setValue(current.end, forKey: "endDate")
-			second.setValue(current.endSetAt, forKey: "endDateSetAt")
-			second.setValue(current.endZone, forKey: "endDateTimeZoneId")
-			second.setValue(current.note, forKey: "note")
-			second.setValue(NSNumber(value: current.source), forKey: "source")
-			second.definition = definition
-			second.setValue(source.tags, forKey: "tags")
-			source.setValue(at, forKey: "endDate")
-			source.setValue(recordedAt, forKey: "endDateSetAt")
-			source.setValue(zone, forKey: "endDateTimeZoneId")
-			try context.obtainPermanentIDs(for: [second])
-			return ActivityRecordingResult(startedActivityID: identifier(second),
-				stoppedActivityIDs: current.end == nil ? [snapshot.activityID] : [], didChange: true)
+			try apply(snapshot, at: at, secondDefinitionID: secondDefinitionID, recordedAt: recordedAt,
+				in: context, coordinator: coordinator)
 		}
+	}
+
+	@discardableResult public static func splitWithUndo(_ snapshot: ActivitySplitSnapshot, at: Date,
+		secondDefinitionID: String, recordedAt: Date = Date()) throws -> ActivityUndoableRecordingResult {
+		try splitWithUndo(snapshot, at: at, secondDefinitionID: secondDefinitionID, recordedAt: recordedAt,
+			contextFactory: { NSManagedObjectContext(concurrencyType: .mainQueueConcurrencyType) })
+	}
+
+	@discardableResult internal static func splitWithUndo(_ snapshot: ActivitySplitSnapshot, at: Date,
+		secondDefinitionID: String, recordedAt: Date,
+		contextFactory: () -> NSManagedObjectContext) throws -> ActivityUndoableRecordingResult {
+		try ActivityQuickRecorder.changeWithUndo(at: at, recordedAt: recordedAt, contextFactory: contextFactory,
+			prepare: { context, coordinator in
+				let source = try requiredActivity(snapshot.activityID, in: context, coordinator: coordinator)
+				return (activities: [source], definitionIDs: [snapshot.definitionID, secondDefinitionID])
+			}) { context, coordinator in
+			try apply(snapshot, at: at, secondDefinitionID: secondDefinitionID, recordedAt: recordedAt,
+				in: context, coordinator: coordinator)
+		}
+	}
+
+	private static func apply(_ snapshot: ActivitySplitSnapshot, at: Date, secondDefinitionID: String,
+		recordedAt: Date, in context: NSManagedObjectContext,
+		coordinator: NSPersistentStoreCoordinator) throws -> ActivityRecordingResult {
+		let source = try requiredActivity(snapshot.activityID, in: context, coordinator: coordinator)
+		let current = try savedState(source)
+		guard current == snapshot.state else { throw conflict() }
+		try rejectPendingChanges(activityID: snapshot.activityID,
+			definitionIDs: [current.definitionID, secondDefinitionID], tagIDs: current.tagIDs)
+		let definition = try requiredDefinition(secondDefinitionID, in: context, coordinator: coordinator)
+		guard current.start.timeIntervalSinceReferenceDate.isFinite,
+			current.end?.timeIntervalSinceReferenceDate.isFinite != false,
+			at > current.start, at < (current.end ?? recordedAt),
+			current.end.map({ $0 <= recordedAt }) ?? true else {
+			throw ActivityRecordingError("Choose a split time after this activity's start and before its end or now.")
+		}
+		guard let entity = NSEntityDescription.entity(forEntityName: Activity.entityName, in: context) else {
+			throw ActivityRecordingError("Open Introspective to set up activity recording.")
+		}
+		let second = Activity(entity: entity, insertInto: context)
+		let zone = injected(CalendarUtil.self).currentTimeZone().identifier
+		// Copy raw values rather than using display-converting getters or
+		// setters that invent missing legacy provenance/time-zone values.
+		second.setValue(at, forKey: "startDate")
+		second.setValue(recordedAt, forKey: "startDateSetAt")
+		second.setValue(zone, forKey: "startDateTimeZoneId")
+		second.setValue(current.end, forKey: "endDate")
+		second.setValue(current.endSetAt, forKey: "endDateSetAt")
+		second.setValue(current.endZone, forKey: "endDateTimeZoneId")
+		second.setValue(current.note, forKey: "note")
+		second.setValue(NSNumber(value: current.source), forKey: "source")
+		second.definition = definition
+		second.setValue(source.tags, forKey: "tags")
+		source.setValue(at, forKey: "endDate")
+		source.setValue(recordedAt, forKey: "endDateSetAt")
+		source.setValue(zone, forKey: "endDateTimeZoneId")
+		try context.obtainPermanentIDs(for: [second])
+		return ActivityRecordingResult(startedActivityID: identifier(second),
+			stoppedActivityIDs: current.end == nil ? [snapshot.activityID] : [], didChange: true)
 	}
 
 	private static func savedState(_ value: Activity) throws -> ActivitySplitState {

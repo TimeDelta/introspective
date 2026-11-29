@@ -7,22 +7,25 @@ import UIExtensions
 /// One successful in-app recording can be undone during this app session.
 /// The recorder validates the token against current saved and pending data.
 final class ActivityRecordingUndoSession {
+	enum Action { case recording, split }
 	static let shared = ActivityRecordingUndoSession()
 	static let changed = Notification.Name("activityRecordingUndoSessionChanged")
 	private var token: ActivityRecordingUndoToken?
 	private(set) var title = ""
+	private(set) var action = Action.recording
 	var canUndo: Bool { token != nil }
 
-	func record(_ result: ActivityUndoableRecordingResult, title: String) {
+	func record(_ result: ActivityUndoableRecordingResult, title: String, action: Action = .recording) {
 		guard result.recording.didChange else { return }
 		self.token = result.undoToken
 		self.title = result.undoToken == nil ? "" : title
+		self.action = action
 		NotificationCenter.default.post(name: Self.changed, object: self)
 	}
 
 	func clear() {
 		guard token != nil else { return }
-		token = nil; title = ""
+		token = nil; title = ""; action = .recording
 		NotificationCenter.default.post(name: Self.changed, object: self)
 	}
 
@@ -42,9 +45,14 @@ final class ActivityRecordingUndoToolbar: NSObject {
 	private var observer: NSObjectProtocol?
 	private var active = false
 	private var undoing = false
+	private let action: ActivityRecordingUndoSession.Action?
+	private let didUndo: ((ActivityRecordingResult) -> Void)?
 
-	init(owner: UIViewController) {
+	init(owner: UIViewController, action: ActivityRecordingUndoSession.Action? = nil,
+		didUndo: ((ActivityRecordingResult) -> Void)? = nil) {
 		self.owner = owner
+		self.action = action
+		self.didUndo = didUndo
 		super.init()
 		observer = NotificationCenter.default.addObserver(forName: ActivityRecordingUndoSession.changed,
 			object: nil, queue: .main) { [weak self] _ in self?.update() }
@@ -61,7 +69,7 @@ final class ActivityRecordingUndoToolbar: NSObject {
 		guard active, let owner = owner, let navigation = owner.navigationController,
 			navigation.topViewController === owner else { return }
 		let session = ActivityRecordingUndoSession.shared
-		guard session.canUndo else {
+		guard session.canUndo, action == nil || action == session.action else {
 			owner.setToolbarItems(nil, animated: false)
 			navigation.setToolbarHidden(true, animated: false)
 			return
@@ -77,11 +85,13 @@ final class ActivityRecordingUndoToolbar: NSObject {
 	}
 
 	@objc private func undoRecording() {
-		guard !undoing, ActivityRecordingUndoSession.shared.canUndo else { return }
+		let session = ActivityRecordingUndoSession.shared
+		guard !undoing, session.canUndo, action == nil || action == session.action else { return }
 		undoing = true
 		defer { undoing = false }
 		do {
-			try ActivityRecordingUndoSession.shared.undo()
+			let result = try ActivityRecordingUndoSession.shared.undo()
+			didUndo?(result)
 			UINotificationFeedbackGenerator().notificationOccurred(.success)
 		} catch {
 			owner?.showError(title: "Could not undo activity", message: error.localizedDescription)

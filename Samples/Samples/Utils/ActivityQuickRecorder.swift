@@ -239,17 +239,34 @@ public enum ActivityQuickRecorder {
 
 	private static func perform(_ operation: Operation, at: Date, recordedAt: Date, captureUndo: Bool,
 		contextFactory: () -> NSManagedObjectContext) throws -> ActivityUndoableRecordingResult {
+		if captureUndo {
+			return try changeWithUndo(at: at, recordedAt: recordedAt, contextFactory: contextFactory,
+				prepare: { context, coordinator in
+					try undoObjects(for: operation, in: context, coordinator: coordinator)
+				}) { context, coordinator in
+				try apply(operation, at: at, recordedAt: recordedAt, in: context, coordinator: coordinator)
+			}
+		}
+		let recording = try change(at: at, recordedAt: recordedAt, contextFactory: contextFactory) { context, coordinator in
+			try apply(operation, at: at, recordedAt: recordedAt, in: context, coordinator: coordinator)
+		}
+		return ActivityUndoableRecordingResult(recording: recording, undoToken: nil)
+	}
+
+	/// Capture both sides of an explicit edit under the same writer lock and save.
+	/// The operation supplies its original records and all affected definitions.
+	internal static func changeWithUndo(at: Date, recordedAt: Date,
+		contextFactory: () -> NSManagedObjectContext,
+		prepare: (NSManagedObjectContext, NSPersistentStoreCoordinator) throws -> (activities: [Activity], definitionIDs: Set<String>),
+		_ body: (NSManagedObjectContext, NSPersistentStoreCoordinator) throws -> ActivityRecordingResult) throws -> ActivityUndoableRecordingResult {
 		var token: ActivityRecordingUndoToken?
 		let recording = try change(at: at, recordedAt: recordedAt, contextFactory: contextFactory) { context, coordinator in
 			var before: [String: ActivityRecordingUndoState] = [:]
-			var definitionIDs = Set<String>()
-			if captureUndo {
-				let objects = try undoObjects(for: operation, in: context, coordinator: coordinator)
-				definitionIDs = objects.definitionIDs
-				for value in objects.activities { before[identifier(value)] = try undoState(value) }
-			}
-			let result = try apply(operation, at: at, recordedAt: recordedAt, in: context, coordinator: coordinator)
-			if captureUndo, result.didChange {
+			let objects = try prepare(context, coordinator)
+			let definitionIDs = objects.definitionIDs
+			for value in objects.activities { before[identifier(value)] = try undoState(value) }
+			let result = try body(context, coordinator)
+			if result.didChange {
 				var activityIDs = Set(before.keys)
 				if let id = result.startedActivityID { activityIDs.insert(id) }
 				var after: [String: ActivityRecordingUndoState] = [:]

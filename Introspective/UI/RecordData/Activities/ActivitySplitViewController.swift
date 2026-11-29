@@ -122,9 +122,9 @@ final class ActivitySplitViewController: UITableViewController {
 		guard !saving, isInterior(splitTime) else { return }
 		saving = true; updateSave()
 		do {
-			let result = try ActivitySplitService.split(snapshot, at: splitTime, secondDefinitionID: secondDefinition.id, recordedAt: Date())
-			ActivityRecordingUndoSession.shared.clear()
-			saved(result)
+			let result = try ActivitySplitService.splitWithUndo(snapshot, at: splitTime, secondDefinitionID: secondDefinition.id, recordedAt: Date())
+			ActivityRecordingUndoSession.shared.record(result, title: "Split activity", action: .split)
+			saved(result.recording)
 		} catch {
 			saving = false; updateSave()
 			showError(title: "Could not split activity", error: error)

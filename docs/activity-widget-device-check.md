@@ -98,7 +98,16 @@ navigation, widget refresh or Lock Screen behavior.
    test. Start and quickly stop A, then Undo. Confirm exactly one restored
    running record with its original start. A stale widget Stop for the deleted
    instance must not stop the restored record before the widget refreshes.
-6. After each Undo, verify the app, Home Screen widget, Lock Screen widget and
+6. Split a completed A record into A then B from Results, then tap **Undo** in
+   the returned Results screen. Confirm the second result disappears and the
+   original keeps its full start/end, notes and tags. Repeat from Timeline.
+7. Split a running A record with **5 minutes ago** while another timer runs.
+   Confirm the split boundary has zero seconds. Undo should restore A's original
+   running instance and leave the other timer alone. A stale widget Stop for the
+   removed second part must not stop A. Repeat after editing and saving the
+   second part's note: Undo should report a conflict and keep both parts and
+   the new note.
+8. After each Undo, verify the app, Home Screen widget, Lock Screen widget and
    control update to the saved state. With reminders enabled, verify reminders
    follow the restored running instance. Restore the original settings.
 
