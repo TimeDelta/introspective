@@ -83,6 +83,9 @@ final class ResultsViewControllerImpl: UITableViewController, ResultsViewControl
 	private var queryWork: ResultsWork?
 	private var activeRefreshQuery: Query?
 	private var isClosed = false
+	private lazy var recordingUndoToolbar = ActivityRecordingUndoToolbar(owner: self, action: .split) { [weak self] result in
+		self?.refreshAfterActivityUndo(result)
+	}
 	private var publishedSort: (Attribute?, ComparisonResult?) = (nil, nil)
 	private final var sortActionSheet: UIAlertController?
 	private final var sortController: SortResultsViewController?
@@ -154,7 +157,13 @@ final class ResultsViewControllerImpl: UITableViewController, ResultsViewControl
 
 	public override func viewWillDisappear(_ animated: Bool) {
 		super.viewWillDisappear(animated)
+		recordingUndoToolbar.hide()
 		if isMovingFromParent || isBeingDismissed { closeResults() }
+	}
+
+	public override func viewDidAppear(_ animated: Bool) {
+		super.viewDidAppear(animated)
+		recordingUndoToolbar.show()
 	}
 
 	public final override func showError(
@@ -848,6 +857,21 @@ final class ResultsViewControllerImpl: UITableViewController, ResultsViewControl
 			}
 			acceptSamples(remaining + [first, second])
 		} catch { showError(title: "Could not refresh split activities", error: error) }
+	}
+
+	private func refreshAfterActivityUndo(_ result: ActivityRecordingResult) {
+		guard !isClosed else { return }
+		selectedEditingSample = nil
+		if query != nil { refreshQuery(); return }
+		do {
+			let removedIDs = Set(result.stoppedActivityIDs)
+			let refreshed: [Sample] = try (storedSamples ?? []).compactMap { sample in
+				guard let activity = sample as? Activity else { return sample }
+				let id = activity.objectID.uriRepresentation().absoluteString
+				return removedIDs.contains(id) ? nil : try ActivityCatchUpService.activity(id: id)
+			}
+			acceptSamples(refreshed)
+		} catch { showError(title: "Could not refresh activities after Undo", error: error) }
 	}
 
 	// MARK: - Display Edit Screen Functions

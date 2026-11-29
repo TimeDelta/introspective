@@ -32,9 +32,11 @@ that behavior.
 
 ## Undoing an activity action
 
-After a Start or Stop row tap, a **Time / Switch** action, or ending a timer in
-Activity Review, the bottom toolbar offers **Undo** for the latest successful
-action. Start and Stop still take a single tap.
+After a Start or Stop row tap, a **Time / Switch** action, ending a timer in
+Activity Review, or a Split, the bottom toolbar offers **Undo** for the latest
+successful action. The toolbar is available in Activities and Activity Review;
+after Split it is also available immediately in Results or Timeline. Start and
+Stop still take a single tap.
 Undo restores the original stored timestamps, recording metadata, notes and tag
 links, and leaves other running activities alone. It also restores a short
 activity removed by auto-ignore. Undo does not open another Auto-Note editor.
@@ -44,7 +46,9 @@ replaces it; Undo can be used once. Bulk stops, quick creation and gap saves
 clear the prior action. If an affected record now has saved or pending edits,
 has been deleted, or its activity has restarted elsewhere, Undo reports the
 conflict and preserves the newer data. Undo keeps the lower-unit zeroing rules
-for explicitly backdated times.
+for explicitly backdated times. Undoing Split restores the original saved record
+and removes the second part together. Edits or deletion of either part prevent
+Undo from overwriting the newer history. It does not open another note editor.
 
 ## Splitting a recorded activity
 
@@ -65,8 +69,11 @@ including their exact stored precision and recording metadata. Both keep the
 original notes and tags. Explicit short parts are retained even when automatic
 short-activity ignoring is enabled. Canceling leaves the saved record unchanged.
 If the original record changes or is deleted while the form is open, saving is
-refused so it cannot overwrite the newer record. A successful split clears the
-previous recording Undo action and returns to the record list.
+refused so it cannot overwrite the newer record. A successful split replaces the
+previous Undo action and returns to the record list. Tap **Undo** to restore the
+original exact timestamps, metadata, notes and tags and remove the second part.
+Results reruns the current query after splitting or undoing; its filters remain
+in effect. A failed split or Undo keeps the previous successful action available.
 
 ## Home and Lock Screen widgets
 
@@ -173,7 +180,11 @@ explicit contextual selection, searching all activities, ending one of several
 running timers, and reviewing overlaps. `ActivitySplitServiceTests` exercises
 atomic splitting, original metadata, short parts, stale or pending changes and
 save-failure rollback. `ActivitySplitUITests` covers completed and running splits,
-choosing the second activity and canceling. Native and UI tests require macOS/iOS.
+choosing the second activity and canceling.
+`ActivitySplitUndoTests` checks exact original restoration, both-part conflicts,
+unrelated pending edits, one-time receipts and failed-save rollback. Its UI cases
+cover completed and running Undo and preservation of a later note edit.
+Native and UI tests require macOS/iOS.
 Physical widget,
 Lock Screen, cold-launch and notification checks remain **not executed** in the
 Linux workspace; use the [device smoke procedure](activity-widget-device-check.md)

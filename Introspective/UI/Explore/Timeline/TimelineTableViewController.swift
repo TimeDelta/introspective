@@ -115,11 +115,15 @@ public final class TimelineTableViewControllerImpl: UITableViewController, Timel
 
 	private var isClosed = false
 	private var activeFetch: TimelineFetchRequest?
+	private lazy var recordingUndoToolbar = ActivityRecordingUndoToolbar(owner: self) { [weak self] _ in
+		self?.fetchSamples()
+	}
 
 	deinit { activeFetch?.cancel() }
 
 	public override func viewWillDisappear(_ animated: Bool) {
 		super.viewWillDisappear(animated)
+		recordingUndoToolbar.hide()
 		if isMovingFromParent || isBeingDismissed || navigationController?.isBeingDismissed == true {
 			isClosed = true
 			cancelFetch()
@@ -132,6 +136,11 @@ public final class TimelineTableViewControllerImpl: UITableViewController, Timel
 			isClosed = false
 			fetchSamples()
 		}
+	}
+
+	public override func viewDidAppear(_ animated: Bool) {
+		super.viewDidAppear(animated)
+		recordingUndoToolbar.show()
 	}
 
 	private var eventBuckets: [(day: Date, events: [Event])]? {
