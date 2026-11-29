@@ -240,6 +240,7 @@
 		601C295100BA7BD1EE74DC0C72CD4E90 /* Common.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = BCD120AFB3D2858AE4607749992A55B2 /* Common.framework */; };
 		605733EA914C4E261484FF15BB7C795A /* RecordContinuousMoodTableViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BB46707EB505ABD7AE363F6274756B3 /* RecordContinuousMoodTableViewCell.swift */; };
 		60BB883A4C32A7725DD72D3927634621 /* ChooseSampleGrouperTypeViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A64E0788E27B3B4FE185D06F3F454E46 /* ChooseSampleGrouperTypeViewController.swift */; };
+		60E0DDA4B7C2442ABB6B73A1 /* ActivityMergeViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F018C21407B26469FC84AA78 /* ActivityMergeViewController.swift */; };
 		6175E22C40F537C911409371F0984D9F /* FrequencyAttributeUnitTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAC2CA192FCDA203493CCBCF0A55FF03 /* FrequencyAttributeUnitTests.swift */; };
 		6252987BFD2903A0C16B242FB9CA5871 /* GreaterThanOrEqualToDoubleAttributeRestrictionUnitTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0A600C5CDB5FA3E1AE7BD2677FD9502 /* GreaterThanOrEqualToDoubleAttributeRestrictionUnitTests.swift */; };
 		629CC4910A4A18DB555E4E5790B1E61A /* Timeline.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 0AAD56391471550C6C849AD65AC6DADA /* Timeline.storyboard */; };
@@ -423,6 +424,7 @@
 		A2DF8D22C94D6F91A865D337C0730F03 /* DurationUnitTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA96F5DDD263FD0D99095EBADBA4AACC /* DurationUnitTests.swift */; };
 		A307D44D6721A760E637CEAE90AFED42 /* BloodPressureTableViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = F312D49748BD5F763B6D8463E6112C45 /* BloodPressureTableViewCell.swift */; };
 		A34600A18766AE66F0324FF5AB10E114 /* GraphType.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1E6D399D9DE3ECA553CD2FAACB774FF /* GraphType.swift */; };
+		A374E540EBEB66216C053B50 /* ActivityMergeUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01F387A02BBFF57EAF8FAFB4 /* ActivityMergeUITests.swift */; };
 		A4A395E93AC44AFF729CED50 /* DependencyInjection.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 62C6FB5762C7C9E6ABE9DCCC99A61F89 /* DependencyInjection.framework */; };
 		A4A958FBC360353B84DBFD1E49D8602C /* MiscMatchers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99DEF55FA04C46F3921A7305BB937620 /* MiscMatchers.swift */; };
 		A4DB11637F7D4C8EFE5993031C8D4308 /* MoodDataTestUtil.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29C71FDB2A0716C179F5C6A253A2B39B /* MoodDataTestUtil.swift */; };
@@ -728,6 +730,7 @@
 		00608A534BB89482446BED92AB511B74 /* BodyMassIndexUnitTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BodyMassIndexUnitTests.swift; sourceTree = "<group>"; };
 		00BD5E3ED4A28E33F704B8FC /* MoodCheckInWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MoodCheckInWidget.swift; sourceTree = "<group>"; };
 		00D5779221DC3FB1B8D1D8452AE49B43 /* AutoCases.stencil */ = {isa = PBXFileReference; lastKnownFileType = text; path = AutoCases.stencil; sourceTree = "<group>"; };
+		01F387A02BBFF57EAF8FAFB4 /* ActivityMergeUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ActivityMergeUITests.swift; sourceTree = "<group>"; };
 		02B7F6C91CD78EDFFC3613DB8D78F679 /* LessThanOrEqualToIntegerAttributeRestrictionUnitTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LessThanOrEqualToIntegerAttributeRestrictionUnitTests.swift; sourceTree = "<group>"; };
 		032BE8D8EFE6AB126DD3B9D733FD52E1 /* MoodDAOFunctionalTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoodDAOFunctionalTests.swift; sourceTree = "<group>"; };
 		0340C83A3B74A76EBC1250E07FCA7EB2 /* ActivityEndDateTableViewCellMock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityEndDateTableViewCellMock.swift; sourceTree = "<group>"; };
@@ -1331,6 +1334,7 @@
 		EF27D6C1A5802F20C4A18B2E8E74930D /* XCUIElementExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = XCUIElementExtensions.swift; sourceTree = "<group>"; };
 		EF57616F98A85DBDC46BEF8B014A0AE0 /* Notifications.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = Notifications.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		F00DE3A8CC4C204EC257C34A20769422 /* EditSubDataTypeViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditSubDataTypeViewController.swift; sourceTree = "<group>"; };
+		F018C21407B26469FC84AA78 /* ActivityMergeViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ActivityMergeViewController.swift; sourceTree = "<group>"; };
 		F05CBCFDEE7DE4256945244FB471CC50 /* Settings.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; path = Settings.storyboard; sourceTree = "<group>"; };
 		F0B381A7908DEA4F6CDE227CBC385B49 /* MedicationDosesTableViewControllerFunctionalTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MedicationDosesTableViewControllerFunctionalTests.swift; sourceTree = "<group>"; };
 		F1E7476D1B4E59505820313A4BE8FFEE /* StopActivitiesIntentHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StopActivitiesIntentHandler.swift; sourceTree = "<group>"; };
@@ -2770,6 +2774,7 @@
 				A8975B4C071CF48F4AC46798 /* ActivityRemindersViewController.swift */,
 				ACE1F91856E1F3AB7AF50EDD /* ActivityRecordingUndoSession.swift */,
 				C812488D9B30AD5F742576BE /* ActivitySplitViewController.swift */,
+				F018C21407B26469FC84AA78 /* ActivityMergeViewController.swift */,
 			);
 			path = Activities;
 			sourceTree = "<group>";
@@ -2863,6 +2868,7 @@
 				D7A9CAACAFF26E72578DDDF5 /* ActivityRecordingUndoUITests.swift */,
 				A7E263B7E0E6AD2FE2A48D3B /* ActivitySplitUITests.swift */,
 				FA6B045AD855A367E407B02B /* ActivitySplitUndoUITests.swift */,
+				01F387A02BBFF57EAF8FAFB4 /* ActivityMergeUITests.swift */,
 			);
 			path = RecordData;
 			sourceTree = "<group>";
@@ -4325,6 +4331,7 @@
 				4C064E2E2725F34ED7B96713 /* ActivityRecordingUndoUITests.swift in Sources */,
 				B09B8B4A1DBC4EE9A0DE48CF /* ActivitySplitUITests.swift in Sources */,
 				466C08C3FC9096E301F4683F /* ActivitySplitUndoUITests.swift in Sources */,
+				A374E540EBEB66216C053B50 /* ActivityMergeUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -4545,6 +4552,7 @@
 				2D19D96A0BF81CFC394297E7 /* ActivityRemindersViewController.swift in Sources */,
 				71691262EB4E454E3864A154 /* ActivityRecordingUndoSession.swift in Sources */,
 				34E03297EA0669003A8397E7 /* ActivitySplitViewController.swift in Sources */,
+				60E0DDA4B7C2442ABB6B73A1 /* ActivityMergeViewController.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

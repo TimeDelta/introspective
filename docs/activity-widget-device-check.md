@@ -107,7 +107,14 @@ navigation, widget refresh or Lock Screen behavior.
    removed second part must not stop A. Repeat after editing and saving the
    second part's note: Undo should report a conflict and keep both parts and
    the new note.
-8. After each Undo, verify the app, Home Screen widget, Lock Screen widget and
+8. Create two adjacent A records with different notes and tags. Swipe one in
+   Activity Review and choose **Merge…**. Check the preview, cancel it, then
+   reopen and save. Confirm exact outer times and combined notes/tags, and Undo
+   to restore both original records. Repeat with the second record still running
+   while B runs. The merged A should keep the first start, B should stay unchanged,
+   and stale widget or reminder actions for the removed second A must not end
+   the merged timer or the timer restored by Undo.
+9. After each Undo, verify the app, Home Screen widget, Lock Screen widget and
    control update to the saved state. With reminders enabled, verify reminders
    follow the restored running instance. Restore the original settings.
 
