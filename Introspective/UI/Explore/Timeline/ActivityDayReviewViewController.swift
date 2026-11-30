@@ -186,8 +186,8 @@ final class ActivityDayReviewViewController: UITableViewController {
 		}
 	}
 	override func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
-		if section == 0, !currentRunning.isEmpty { return "Running timers include activities started on earlier days. Ending one leaves the others running. Swipe an entry to merge adjacent records of the same activity." }
-		if section == 1, !completed.isEmpty { return "Swipe an entry to merge adjacent records of the same activity." }
+		if section == 0, !currentRunning.isEmpty { return "Running timers include activities started on earlier days. Ending one leaves the others running. Swipe an entry to adjust a shared time or merge adjacent records." }
+		if section == 1, !completed.isEmpty { return "Swipe an entry to adjust a shared time or merge adjacent records." }
 		if section == 2 { return "Unrecorded time is unknown. Fill only the intervals you remember; a complete day is not required." }
 		return nil
 	}
@@ -234,9 +234,38 @@ final class ActivityDayReviewViewController: UITableViewController {
 		}
 		action.accessibilityLabel = "Merge activity records"
 		action.backgroundColor = .systemBlue
-		let configuration = UISwipeActionsConfiguration(actions: [action])
+		let adjust = UIContextualAction(style: .normal, title: "Adjust time…") { [weak self] _, _, completion in
+			completion(true)
+			DispatchQueue.main.async { self?.openBoundary(activityID: id) }
+		}
+		adjust.accessibilityLabel = "Adjust shared activity time"
+		adjust.backgroundColor = .systemIndigo
+		let configuration = UISwipeActionsConfiguration(actions: [adjust, action])
 		configuration.performsFirstActionWithFullSwipe = false
 		return configuration
+	}
+
+	private func openBoundary(activityID: String) {
+		do {
+			let choices = try ActivityBoundaryService.choices(activityID: activityID)
+			guard !choices.isEmpty else {
+				showError(title: "No shared time to adjust", message: "Choose neighboring records with a shared end and start. Gaps and overlaps can be edited in their individual records.")
+				return
+			}
+			if choices.count == 1 { showBoundary(choices[0]) }
+			else {
+				let chooser = ActivityBoundaryChoicesViewController(activityID: activityID, choices: choices) { [weak self] in self?.showBoundary($0) }
+				navigationController?.pushViewController(chooser, animated: true)
+			}
+		} catch { showError(title: "Could not load shared times", error: error) }
+	}
+
+	private func showBoundary(_ snapshot: ActivityBoundarySnapshot) {
+		let editor = ActivityBoundaryViewController(snapshot: snapshot) { [weak self] in
+			guard let self = self else { return }
+			self.navigationController?.popToViewController(self, animated: false)
+		}
+		navigationController?.pushViewController(editor, animated: true)
 	}
 
 	private func openMerge(activityID: String) {
