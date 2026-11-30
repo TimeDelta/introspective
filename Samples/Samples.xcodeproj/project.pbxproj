@@ -88,6 +88,7 @@
 		B2E4B39E5FD75B575B22E284 /* HealthCatalogSamples.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF14BF19D8E822C9D467B511 /* HealthCatalogSamples.swift */; };
 		BC5AD1238A3080EAD8E802FF /* ActivityWidgetRefresh.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99C812D7A90F94E939ACC19E /* ActivityWidgetRefresh.swift */; };
 		D965E6C4E68635A121CEC18D /* Pods_Samples.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0FD9205055C3D47CACA310F2 /* Pods_Samples.framework */; };
+		DA9537C37875DF68EC5EEF8E /* ActivityBoundaryService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89D39D74E7CBBBF982200585 /* ActivityBoundaryService.swift */; };
 		DCAFB226A05B2931E06EBB14 /* HealthCatalog.generated.swift in Sources */ = {isa = PBXBuildFile; fileRef = A35A33A3C3C6F99E625549C3 /* HealthCatalog.generated.swift */; };
 		E748299A3C0D1EA94FEECCB0 /* LostItemEvent.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAAC731F89AB66BE8320CF9C /* LostItemEvent.swift */; };
 		EE5FB29047A7A83B2EE0F5DD /* Workout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86C9F901387A002E28284DF2 /* Workout.swift */; };
@@ -110,6 +111,7 @@
 		7DA7506DC522BFD936DE4CAC /* StressTrackingStore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StressTrackingStore.swift; sourceTree = "<group>"; };
 		7F832C201E0EAEA7509F7D2D /* HealthCatalog.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HealthCatalog.swift; sourceTree = "<group>"; };
 		86C9F901387A002E28284DF2 /* Workout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Workout.swift; sourceTree = "<group>"; };
+		89D39D74E7CBBBF982200585 /* ActivityBoundaryService.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ActivityBoundaryService.swift; sourceTree = "<group>"; };
 		908988DE7D50D931BD9B71D0 /* MoodTracking.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MoodTracking.swift; sourceTree = "<group>"; };
 		946D957102A3495392CE3137 /* RecordCSVExporter.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RecordCSVExporter.swift; sourceTree = "<group>"; };
 		99C812D7A90F94E939ACC19E /* ActivityWidgetRefresh.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ActivityWidgetRefresh.swift; sourceTree = "<group>"; };
@@ -371,6 +373,7 @@
 				4B74A3EFFBD7312FE2FCFDE9 /* ActivityReminderService.swift */,
 				3DF31687F2AE02A03A17F829 /* ActivitySplitService.swift */,
 				4E2F9B1E11FAAEE147B1B1DD /* ActivityMergeService.swift */,
+				89D39D74E7CBBBF982200585 /* ActivityBoundaryService.swift */,
 			);
 			path = Utils;
 			sourceTree = "<group>";
@@ -572,6 +575,7 @@
 				0BD796B66E4167CC72726F67 /* ActivityReminderService.swift in Sources */,
 				4F500C70528F125C981E02C8 /* ActivitySplitService.swift in Sources */,
 				11F432B6417CCC37E9A2FEBC /* ActivityMergeService.swift in Sources */,
+				DA9537C37875DF68EC5EEF8E /* ActivityBoundaryService.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

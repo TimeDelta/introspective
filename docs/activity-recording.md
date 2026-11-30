@@ -33,7 +33,7 @@ that behavior.
 ## Undoing an activity action
 
 After a Start or Stop row tap, a **Time / Switch** action, ending a timer in
-Activity Review, a Split, or a Merge, the bottom toolbar offers **Undo** for the latest
+Activity Review, a Split, a Merge, or a shared-time adjustment, the bottom toolbar offers **Undo** for the latest
 successful action. The toolbar is available in Activities and Activity Review;
 after Split it is also available immediately in Results or Timeline. Start and
 Stop still take a single tap.
@@ -74,6 +74,30 @@ previous Undo action and returns to the record list. Tap **Undo** to restore the
 original exact timestamps, metadata, notes and tags and remove the second part.
 Results reruns the current query after splitting or undoing; its filters remain
 in effect. A failed split or Undo keeps the previous successful action available.
+
+## Adjusting a shared activity time
+
+If you remember a switch happened earlier or later, open Activity Review, swipe
+left on either record and choose **Adjust time…**. The first record's end must
+already equal the next record's start exactly. If several records meet there,
+choose the previous or next boundary using the activity names, times and notes.
+
+The form previews both records around their shared time. Choose 5, 15 or 30
+minutes ago, or **Choose time…**, then tap **Save**. Minute estimates clear seconds
+and fractions using the existing backdating rules. The shared time must leave
+both records with positive durations; a running second record must still begin
+before now. Save stays disabled for an unchanged time or an interval endpoint.
+
+Both sides change together. Each record keeps its own activity, source, notes
+and tags, and the original outer timestamps and recording metadata stay exact.
+Different activities or recording sources are allowed. A running second record
+keeps running, and other overlapping records are unchanged. Explicit short parts
+are retained and Auto-Note is not opened. Going back leaves both records alone.
+
+**Undo** restores both original shared times and metadata without replacing
+either record. Changed, deleted or pending edits to either record prevent
+overwriting newer history. Records with a gap or overlap can still be corrected
+in their individual editors; this action adjusts an existing shared time.
 
 ## Merging adjacent activity records
 
@@ -212,6 +236,10 @@ Native and UI tests require macOS/iOS.
 tag unions, fresh and pending changes, atomic saves, Undo and stale actions.
 `ActivityMergeUITests` covers preview/cancel, explicit neighbor choice, completed
 and running merges, concurrent timers and Undo.
+`ActivityBoundaryServiceTests` checks exact shared times, both-side metadata,
+no-op and invalid requests, conflicts, atomic saves and Undo.
+`ActivityBoundaryUITests` covers completed and running adjustments, lower-unit
+zeroing, cancellation, explicit neighbor selection and Undo.
 Physical widget,
 Lock Screen, cold-launch and notification checks remain **not executed** in the
 Linux workspace; use the [device smoke procedure](activity-widget-device-check.md)

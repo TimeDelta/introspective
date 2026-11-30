@@ -15,6 +15,7 @@
 		00FA7524428B26FA545D01046BE9E904 /* ActivityAutoIgnoreTableViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BBD04483430BFC6D7F467D48F8C4749 /* ActivityAutoIgnoreTableViewCell.swift */; };
 		017C160D5E07C14874C35851277B56BA /* AttributeRestrictionMatchers.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3ECEEB16A462CE1D8A8DD7A409B2D58 /* AttributeRestrictionMatchers.swift */; };
 		019E2BF79E955C7193F06804DB36B325 /* ContinuousFatigueRatingTableViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB4F9A2E498334F75BACE409B31C6C2D /* ContinuousFatigueRatingTableViewCell.swift */; };
+		01EAF9DABAD0192BB5BCDEA5 /* ActivityBoundaryViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F50CAD591D3DBAAA87517FB9 /* ActivityBoundaryViewController.swift */; };
 		01EDFBE7319BFF4A71D368F547002D50 /* CSVMatchers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40F6731BA02A97DE282E2ED5462A653D /* CSVMatchers.swift */; };
 		02AFC64FC60CF2F1CED5023977E6A03A /* SexualActivityTableViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = D07820F7358F9A94A4D72E979E0432C8 /* SexualActivityTableViewCell.swift */; };
 		02CAF86E45A0CAB5A554941E /* Persistence.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = BA0DE771DB3EBFA53437856B04F70772 /* Persistence.framework */; };
@@ -425,6 +426,7 @@
 		A307D44D6721A760E637CEAE90AFED42 /* BloodPressureTableViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = F312D49748BD5F763B6D8463E6112C45 /* BloodPressureTableViewCell.swift */; };
 		A34600A18766AE66F0324FF5AB10E114 /* GraphType.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1E6D399D9DE3ECA553CD2FAACB774FF /* GraphType.swift */; };
 		A374E540EBEB66216C053B50 /* ActivityMergeUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01F387A02BBFF57EAF8FAFB4 /* ActivityMergeUITests.swift */; };
+		A3EE0AB9E54A54AC5979479A /* ActivityBoundaryUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0915AB004BFC875FC9EF384D /* ActivityBoundaryUITests.swift */; };
 		A4A395E93AC44AFF729CED50 /* DependencyInjection.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 62C6FB5762C7C9E6ABE9DCCC99A61F89 /* DependencyInjection.framework */; };
 		A4A958FBC360353B84DBFD1E49D8602C /* MiscMatchers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99DEF55FA04C46F3921A7305BB937620 /* MiscMatchers.swift */; };
 		A4DB11637F7D4C8EFE5993031C8D4308 /* MoodDataTestUtil.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29C71FDB2A0716C179F5C6A253A2B39B /* MoodDataTestUtil.swift */; };
@@ -745,6 +747,7 @@
 		07DBCF028AB728CB91602F18C812CB2A /* ActivityIntentHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityIntentHandler.swift; sourceTree = "<group>"; };
 		07EC1D488D28B929CF2C0CDC15D8ED2D /* AfterDateAttributeRestrictionUnitTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AfterDateAttributeRestrictionUnitTests.swift; sourceTree = "<group>"; };
 		0806EEE35269A4AE17A10817883DDADB /* FatigueTimelineTableViewCellDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FatigueTimelineTableViewCellDelegate.swift; sourceTree = "<group>"; };
+		0915AB004BFC875FC9EF384D /* ActivityBoundaryUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ActivityBoundaryUITests.swift; sourceTree = "<group>"; };
 		09891C9CC2849CFB15995EBA47FB169B /* GlobalsMocks.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = GlobalsMocks.swift; sourceTree = "<group>"; };
 		09985697AD3B46D88DEA8E04B0AF3384 /* PersistenceMocks.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PersistenceMocks.swift; sourceTree = "<group>"; };
 		0AAD56391471550C6C849AD65AC6DADA /* Timeline.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = Timeline.storyboard; sourceTree = "<group>"; };
@@ -1347,6 +1350,7 @@
 		F49FDC841BC67626719128AB437E57F9 /* Util.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = Util.storyboard; sourceTree = "<group>"; };
 		F4B28EA7A6CD2B887509DDA60E480C76 /* BooleanAlgebraMocks.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = BooleanAlgebraMocks.swift; sourceTree = "<group>"; };
 		F504122EE025BF91D3336EDEA599435E /* ChooseGroupersForXYGraphViewControllerUnitTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChooseGroupersForXYGraphViewControllerUnitTests.swift; sourceTree = "<group>"; };
+		F50CAD591D3DBAAA87517FB9 /* ActivityBoundaryViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ActivityBoundaryViewController.swift; sourceTree = "<group>"; };
 		F533DAA0DD0E635225923F9BDE06D39D /* DietarySugarTimelineTableViewCellDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DietarySugarTimelineTableViewCellDelegate.swift; sourceTree = "<group>"; };
 		F5AC50A6EF0C19FCD8A7BB4801D797D0 /* SleepUnitTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SleepUnitTests.swift; sourceTree = "<group>"; };
 		F6D0B5AB2129DDCE6358E73A27585369 /* DataExportMocks.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DataExportMocks.swift; sourceTree = "<group>"; };
@@ -2775,6 +2779,7 @@
 				ACE1F91856E1F3AB7AF50EDD /* ActivityRecordingUndoSession.swift */,
 				C812488D9B30AD5F742576BE /* ActivitySplitViewController.swift */,
 				F018C21407B26469FC84AA78 /* ActivityMergeViewController.swift */,
+				F50CAD591D3DBAAA87517FB9 /* ActivityBoundaryViewController.swift */,
 			);
 			path = Activities;
 			sourceTree = "<group>";
@@ -2869,6 +2874,7 @@
 				A7E263B7E0E6AD2FE2A48D3B /* ActivitySplitUITests.swift */,
 				FA6B045AD855A367E407B02B /* ActivitySplitUndoUITests.swift */,
 				01F387A02BBFF57EAF8FAFB4 /* ActivityMergeUITests.swift */,
+				0915AB004BFC875FC9EF384D /* ActivityBoundaryUITests.swift */,
 			);
 			path = RecordData;
 			sourceTree = "<group>";
@@ -4332,6 +4338,7 @@
 				B09B8B4A1DBC4EE9A0DE48CF /* ActivitySplitUITests.swift in Sources */,
 				466C08C3FC9096E301F4683F /* ActivitySplitUndoUITests.swift in Sources */,
 				A374E540EBEB66216C053B50 /* ActivityMergeUITests.swift in Sources */,
+				A3EE0AB9E54A54AC5979479A /* ActivityBoundaryUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -4553,6 +4560,7 @@
 				71691262EB4E454E3864A154 /* ActivityRecordingUndoSession.swift in Sources */,
 				34E03297EA0669003A8397E7 /* ActivitySplitViewController.swift in Sources */,
 				60E0DDA4B7C2442ABB6B73A1 /* ActivityMergeViewController.swift in Sources */,
+				01EAF9DABAD0192BB5BCDEA5 /* ActivityBoundaryViewController.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

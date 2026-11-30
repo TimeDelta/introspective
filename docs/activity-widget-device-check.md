@@ -114,7 +114,14 @@ navigation, widget refresh or Lock Screen behavior.
    while B runs. The merged A should keep the first start, B should stay unchanged,
    and stale widget or reminder actions for the removed second A must not end
    the merged timer or the timer restored by Undo.
-9. After each Undo, verify the app, Home Screen widget, Lock Screen widget and
+9. Create adjacent A then B records. Swipe one in Activity Review and choose
+   **Adjust time…**. Move their shared time and save: A must end exactly when B
+   starts, both notes/tag sets must remain separate, and the outer start/end
+   must stay unchanged. Repeat with B still running and another timer active;
+   **5 minutes ago** must clear seconds and fractions. Check B's displayed elapsed
+   time and reminder schedule, then Undo and confirm the original shared time
+   and metadata return without replacing either record.
+10. After each Undo, verify the app, Home Screen widget, Lock Screen widget and
    control update to the saved state. With reminders enabled, verify reminders
    follow the restored running instance. Restore the original settings.
 
