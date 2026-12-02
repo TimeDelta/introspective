@@ -25,6 +25,22 @@ public struct ActivityGapChoiceSnapshot: Equatable {
 
 /// Call on the main queue. Snapshots contain values, while editors receive root-context objects.
 public enum ActivityCatchUpService {
+	public static func compareWeeks(endingOn day: Date, asOf: Date = Date(),
+		calendar: Calendar = .autoupdatingCurrent) throws -> ActivityWeekComparison {
+		let weeks = try ActivityComparisonWeeks(endingOn: day, asOf: asOf, calendar: calendar)
+		let records = try ActivityQuickRecorder.read { context, _ in
+			let request = Activity.fetchRequest()
+			request.predicate = NSPredicate(format: "definition != nil AND startDate < %@ AND (endDate == nil OR endDate > %@)",
+				weeks.recent.end as NSDate, weeks.prior.start as NSDate)
+			request.relationshipKeyPathsForPrefetching = ["definition"]
+			return try context.fetch(request).map { activity in
+				ActivityReviewRecord(id: identifier(activity), definitionID: identifier(activity.definition),
+					name: activity.definition.name, start: activity.storedStartDate, end: activity.storedEndDate)
+			}
+		}
+		return ActivityWeekComparison(weeks: weeks, records: records)
+	}
+
 	public static func loadDay(_ day: Date, asOf: Date = Date(),
 		calendar: Calendar = .autoupdatingCurrent) throws -> ActivityCatchUpSnapshot {
 		let window = try ActivityDayReview(records: [], day: day, asOf: asOf, calendar: calendar)

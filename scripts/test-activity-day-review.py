@@ -20,7 +20,7 @@ def main():
         build = Path(directory)
         (build / "Common").mkdir()
         (build / "Tests").mkdir()
-        for name in ("ActivityDayReview", "ActivityCatchUpRouting"):
+        for name in ("ActivityDayReview", "ActivityCatchUpRouting", "ActivityWeekComparison"):
             shutil.copy2(ROOT / f"Common/Common/Utils/{name}.swift", build / f"Common/{name}.swift")
             shutil.copy2(ROOT / f"MoodHealthTests/{name}Tests.swift", build / f"Tests/{name}Tests.swift")
         shutil.copy2(ROOT / "MoodHealthTests/ActivityGapChoicesTests.swift", build / "Tests/ActivityGapChoicesTests.swift")
