@@ -121,7 +121,14 @@ navigation, widget refresh or Lock Screen behavior.
    **5 minutes ago** must clear seconds and fractions. Check B's displayed elapsed
    time and reminder schedule, then Undo and confirm the original shared time
    and metadata return without replacing either record.
-10. After each Undo, verify the app, Home Screen widget, Lock Screen widget and
+10. Copy a completed A record to a different past interval in Activity Review.
+   Confirm the source is untouched, notes and additional tags are copied, and
+   End initially uses its elapsed duration. Override End and verify the chosen
+   interval saves. Undo must remove only the copy. Repeat with Auto-Note enabled:
+   the editor must open the new record with its copied note, and saving a changed
+   note must preserve that edit if Undo is attempted. Copying into an existing A
+   interval must fail without adding a record; overlapping B is allowed.
+11. After each Undo, verify the app, Home Screen widget, Lock Screen widget and
    control update to the saved state. With reminders enabled, verify reminders
    follow the restored running instance. Restore the original settings.
 

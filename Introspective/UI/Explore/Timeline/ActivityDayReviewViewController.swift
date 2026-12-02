@@ -187,7 +187,7 @@ final class ActivityDayReviewViewController: UITableViewController {
 	}
 	override func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
 		if section == 0, !currentRunning.isEmpty { return "Running timers include activities started on earlier days. Ending one leaves the others running. Swipe an entry to adjust a shared time or merge adjacent records." }
-		if section == 1, !completed.isEmpty { return "Swipe an entry to adjust a shared time or merge adjacent records." }
+		if section == 1, !completed.isEmpty { return "Swipe an entry to copy it to another time, adjust a shared time or merge adjacent records." }
 		if section == 2 { return "Unrecorded time is unknown. Fill only the intervals you remember; a complete day is not required." }
 		return nil
 	}
@@ -240,9 +240,31 @@ final class ActivityDayReviewViewController: UITableViewController {
 		}
 		adjust.accessibilityLabel = "Adjust shared activity time"
 		adjust.backgroundColor = .systemIndigo
-		let configuration = UISwipeActionsConfiguration(actions: [adjust, action])
+		var actions = [adjust, action]
+		if indexPath.section == 1 {
+			let copy = UIContextualAction(style: .normal, title: "Copy…") { [weak self] _, _, completion in
+				completion(true)
+				DispatchQueue.main.async { self?.openCopy(activityID: id) }
+			}
+			copy.accessibilityLabel = "Copy activity record"; copy.backgroundColor = .systemTeal
+			actions.append(copy)
+		}
+		let configuration = UISwipeActionsConfiguration(actions: actions)
 		configuration.performsFirstActionWithFullSwipe = false
 		return configuration
+	}
+
+	private func openCopy(activityID: String) {
+		do {
+			let snapshot = try ActivityCopyService.snapshot(activityID: activityID)
+			let editor = ActivityCopyViewController(snapshot: snapshot) { [weak self] result, start in
+				guard let self = self else { return }
+				self.selectedDay = self.calendar.startOfDay(for: start)
+				self.navigationController?.popToViewController(self, animated: false)
+				if let id = result.autoNoteActivityIDs.first { self.openEditor(activityID: id, focusNote: true) }
+			}
+			navigationController?.pushViewController(editor, animated: true)
+		} catch { showError(title: "Could not load activity copy", error: error) }
 	}
 
 	private func openBoundary(activityID: String) {

@@ -33,7 +33,7 @@ that behavior.
 ## Undoing an activity action
 
 After a Start or Stop row tap, a **Time / Switch** action, ending a timer in
-Activity Review, a Split, a Merge, or a shared-time adjustment, the bottom toolbar offers **Undo** for the latest
+Activity Review, a Split, a Merge, a Copy, or a shared-time adjustment, the bottom toolbar offers **Undo** for the latest
 successful action. The toolbar is available in Activities and Activity Review;
 after Split it is also available immediately in Results or Timeline. Start and
 Stop still take a single tap.
@@ -74,6 +74,38 @@ previous Undo action and returns to the record list. Tap **Undo** to restore the
 original exact timestamps, metadata, notes and tags and remove the second part.
 Results reruns the current query after splitting or undoing; its filters remain
 in effect. A failed split or Undo keeps the previous successful action available.
+
+## Copying a completed activity
+
+In Activity Review, swipe left on a completed record and choose **Copy…** to
+reuse its activity, note and additional tags. The original stays unchanged.
+Choose a new **Start**; **End** then suggests the original elapsed duration when
+that would end in the past. Adjust End if needed, or choose it first. Save stays
+disabled until both times form a positive interval ending at or before now.
+
+The form previews the original details and new interval before **Save**. The new
+record gets its own identity and is recorded as an Introspective entry with
+fresh recording metadata. It keeps the original note verbatim and its additional
+tag links, including when the original was imported. Review opens the new start
+day after saving so the copy is immediately visible. Short explicit copies are
+retained, and the activity's Auto-Note setting still opens the new note editor.
+Going back leaves the history unchanged.
+
+A copy cannot overlap another saved record of the same activity, including its
+original. Exact touching is allowed, and other activities may overlap. Saving
+rechecks current records and refuses stale source details or affected pending
+edits; it does not save or discard unrelated work. A repeated Save cannot create
+another copy at the same time.
+
+Start and End offer the existing minute estimates and date picker; End also
+offers **Now**. Explicit estimates keep lower units zeroed. An automatically
+suggested End preserves the original elapsed duration, including its seconds and
+fractions; explicitly editing End uses the shared picker rules. This copies an
+elapsed duration, not a guessed local clock-time range on another calendar day.
+
+**Undo** removes only the new copy. Later saved edits to the completed original
+remain independent. Editing the copy, changing required references or starting
+an affected activity elsewhere can prevent Undo from overwriting newer history.
 
 ## Adjusting a shared activity time
 
@@ -240,6 +272,10 @@ and running merges, concurrent timers and Undo.
 no-op and invalid requests, conflicts, atomic saves and Undo.
 `ActivityBoundaryUITests` covers completed and running adjustments, lower-unit
 zeroing, cancellation, explicit neighbor selection and Undo.
+`ActivityCopyServiceTests` checks fresh copies, exact content/provenance,
+same-activity overlaps, pending and stale data, atomic saves and independent Undo.
+`ActivityCopyUITests` covers copying details with suggested End, manual overrides,
+duplicate refusal, cancellation, allowed overlaps and Undo.
 Physical widget,
 Lock Screen, cold-launch and notification checks remain **not executed** in the
 Linux workspace; use the [device smoke procedure](activity-widget-device-check.md)
