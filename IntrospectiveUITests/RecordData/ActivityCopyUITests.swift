@@ -78,6 +78,7 @@ final class ActivityCopyUITests: UITest {
 
 		let alert = app.alerts["Could not copy activity"]
 		XCTAssertTrue(waitForElement(alert))
+		XCTAssertTrue(alert.staticTexts["This time overlaps another record of this activity. Choose a separate interval for the copy."].exists)
 		alert.buttons["OK"].tap()
 		XCTAssertTrue(copyEditor.exists)
 		app.navigationBars["Copy Activity"].buttons.element(boundBy: 0).tap()

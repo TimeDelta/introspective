@@ -130,8 +130,13 @@ final class ActivityCopyViewController: UITableViewController {
 			ActivityRecordingUndoSession.shared.record(result, title: "Copied activity")
 			saved(result.recording, start)
 		} catch {
-			saving = false; updateSave()
-			showError(title: "Could not copy activity", error: error)
+			saving = false
+			updateSave()
+			if let recordingError = error as? ActivityRecordingError {
+				showError(title: "Could not copy activity", message: recordingError.message)
+			} else {
+				showError(title: "Could not copy activity", error: error)
+			}
 		}
 	}
 }
