@@ -355,12 +355,14 @@ final class GraphSetupScreenUITests: UITest {
 
 	func testEditingAlreadyChosenXAxisQuery_correctlyPopulatesEditQueryScreen() {
 		// given
+		let nameFilter = "f"
 		goToMultipleDataTypesGraphSetupScreen()
 		setXAxisDataType()
 		app.buttons["choose x-axis query button"].tap()
 		skipInstructionsIfPresent(.query)
-		populateQueryScreen()
+		populateQueryScreen(nameFilter: nameFilter)
 		let parts = getStaticTextsFromQueryParts()
+		XCTAssertTrue(parts.contains("Name contains '\(nameFilter)'"), "The query must contain the saved Name restriction")
 		app.buttons["Use Query"].tap()
 
 		// when
@@ -586,14 +588,15 @@ final class GraphSetupScreenUITests: UITest {
 		return getCommaSeparatedList(axis.map{ $0.information + " " + $0.attribute })
 	}
 
-	private final func populateQueryScreen() {
+	private final func populateQueryScreen(nameFilter: String) {
 		addAttributeRestrictionToQuery()
 		addAndToQuery()
 		addAttributeRestrictionToQuery()
 		app.tables.cells.element(boundBy: 1).tap()
 		setPicker("restricted attribute", to: "Name")
 		app.buttons["set value button"].tap()
-		setTextFor(field: app.textViews["attribute value text"], to: "fhjewio", perCharacter: true)
+		// One character exercises a nonempty string restriction in the query round trip.
+		setTextFor(field: app.textViews["attribute value text"], to: nameFilter, perCharacter: true)
 		app.buttons["save button"].tap()
 		app.buttons["save attribute restriction button"].tap()
 		addDataTypeToQuery("Blood Pressure")
