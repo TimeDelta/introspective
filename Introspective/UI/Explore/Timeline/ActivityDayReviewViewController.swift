@@ -179,7 +179,12 @@ final class ActivityDayReviewViewController: UITableViewController {
 		navigationController?.pushViewController(ActivityRemindersViewController(style: .grouped), animated: true)
 	}
 	@objc private func openWeekComparison() {
-		navigationController?.pushViewController(ActivityWeekComparisonViewController(endingOn: selectedDay), animated: true)
+		let comparison = ActivityWeekComparisonViewController(endingOn: selectedDay) { [weak self] day in
+			guard let self = self else { return }
+			self.selectedDay = day
+			self.navigationController?.popToViewController(self, animated: true)
+		}
+		navigationController?.pushViewController(comparison, animated: true)
 	}
 
 	override func numberOfSections(in tableView: UITableView) -> Int { snapshot == nil ? 0 : 3 }
