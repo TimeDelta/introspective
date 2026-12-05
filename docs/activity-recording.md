@@ -196,6 +196,11 @@ to more than the recorded time. A running timer contributes only within the
 week being measured. **No entries** means there is no recorded time for that
 activity in the period.
 
+Tap an activity to see its recorded time on each day of both weeks. Tap any day
+to return to Activity Review for that date, where you can check the original
+records or fill an unrecorded interval. Each daily total uses the actual local
+day boundaries, including shorter or longer daylight-saving days.
+
 ## Optional activity reminders
 
 Open **Reminders** from Activity Review. Reminders start off; enabling them
