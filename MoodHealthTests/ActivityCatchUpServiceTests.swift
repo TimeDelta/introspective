@@ -141,6 +141,50 @@ final class ActivityCatchUpServiceTests: XCTestCase {
 		XCTAssertEqual(value.source, .introspective); XCTAssertNotNil(value.startZone); XCTAssertNotNil(value.endZone)
 	}
 
+	func testUndoGapFillRemovesItsExactRecordAndRestoresTheOriginalGapAndNeighborsAcrossSQLiteReopen() throws {
+		let work = try definition("Work"), walk = try definition("Walk", autoNote: true)
+		let start = at(9).addingTimeInterval(26.125), end = at(10).addingTimeInterval(18.875)
+		_ = try activity(work, from: day, to: start, source: .aTracker, note: "Before the gap")
+		_ = try activity(walk, from: end, to: at(24), note: "After the gap")
+		let original = try storedActivities().sorted { $0.id < $1.id }
+		let originalReview = try ActivityCatchUpService.loadDay(day, asOf: now, calendar: calendar).review
+		XCTAssertEqual(originalReview.gaps, [DateInterval(start: start, end: end)])
+
+		let result = try ActivityCatchUpService.recordGapWithUndo(definitionID: id(walk), from: start, to: end, recordedAt: now)
+		let createdID = try XCTUnwrap(result.recording.startedActivityID), token = try XCTUnwrap(result.undoToken)
+		XCTAssertTrue(result.recording.didChange); XCTAssertEqual(result.recording.autoNoteActivityIDs, [createdID])
+		let filled = try storedActivities()
+		XCTAssertEqual(filled.count, 3); XCTAssertFalse(original.contains { $0.id == createdID })
+		XCTAssertEqual(filled.first { $0.id == createdID }?.start, start)
+		XCTAssertEqual(filled.first { $0.id == createdID }?.end, end)
+		XCTAssertTrue(try ActivityCatchUpService.loadDay(day, asOf: now, calendar: calendar).review.gaps.isEmpty)
+
+		let undone = try ActivityQuickRecorder.undo(token)
+		XCTAssertTrue(undone.didChange); XCTAssertEqual(undone.stoppedActivityIDs, [createdID])
+		XCTAssertNil(undone.startedActivityID); XCTAssertTrue(undone.autoNoteActivityIDs.isEmpty)
+		XCTAssertFalse(try storedActivities().contains { $0.id == createdID })
+		XCTAssertEqual(try storedActivities().sorted { $0.id < $1.id }, original)
+		XCTAssertEqual(try ActivityCatchUpService.loadDay(day, asOf: now, calendar: calendar).review, originalReview)
+		try close(); try open()
+		XCTAssertEqual(try storedActivities().sorted { $0.id < $1.id }, original)
+		XCTAssertEqual(try ActivityCatchUpService.loadDay(day, asOf: now, calendar: calendar).review, originalReview)
+	}
+
+	func testUndoGapFillRejectsALaterNoteEditWithoutDeletingTheCreatedRecordOrChangingNeighbors() throws {
+		let work = try definition("Work"), walk = try definition("Walk", autoNote: true)
+		_ = try activity(work, from: at(8), to: at(9), note: "Keep this neighbor")
+		let result = try ActivityCatchUpService.recordGapWithUndo(definitionID: id(walk), from: at(9), to: at(10), recordedAt: now)
+		let createdID = try XCTUnwrap(result.recording.startedActivityID), token = try XCTUnwrap(result.undoToken)
+		let created = try ActivityCatchUpService.activity(id: createdID)
+		created.note = "Details saved after recording"
+		try container.viewContext.save()
+		let beforeUndo = try storedActivities().sorted { $0.id < $1.id }
+
+		XCTAssertThrowsError(try ActivityQuickRecorder.undo(token)) { error in XCTAssertTrue(error is ActivityRecordingError) }
+		XCTAssertEqual(try storedActivities().sorted { $0.id < $1.id }, beforeUndo)
+		XCTAssertEqual(try storedActivities().first { $0.id == createdID }?.note, "Details saved after recording")
+	}
+
 	func testGapFillAllowsAdjacentRecordsButPreservesExistingIntentionalOverlaps() throws {
 		let work = try definition("Work"), music = try definition("Music"), lunch = try definition("Lunch")
 		let first = try activity(work, from: at(9), to: at(12)), nested = try activity(music, from: at(10), to: at(11))

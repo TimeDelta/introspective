@@ -32,18 +32,18 @@ that behavior.
 
 ## Undoing an activity action
 
-After a Start or Stop row tap, a **Time / Switch** action, ending a timer in
-Activity Review, a Split, a Merge, or a shared-time adjustment, the bottom toolbar offers **Undo** for the latest
-successful action. The toolbar is available in Activities and Activity Review;
-after Split it is also available immediately in Results or Timeline. Start and
-Stop still take a single tap.
+The bottom toolbar offers **Undo** after a Start or Stop row tap, a **Time /
+Switch** action, ending a timer or recording a past activity in Activity Review,
+a Split, a Merge, or a shared-time adjustment. The toolbar is available in
+Activities and Activity Review. After Split it also appears in Results or
+Timeline. Start and Stop take a single tap.
 Undo restores the original stored timestamps, recording metadata, notes and tag
 links, and leaves other running activities alone. It also restores a short
 activity removed by auto-ignore. Undo does not open another Auto-Note editor.
 
-The action is available during the current app session. The next such recording
-replaces it; Undo can be used once. Bulk stops, quick creation and gap saves
-clear the prior action. If an affected record now has saved or pending edits,
+The action is available during the current app session and can be undone once.
+The next undoable action replaces it. Bulk stops and quick creation clear the
+prior action. If an affected record now has saved or pending edits,
 has been deleted, or its activity has restarted elsewhere, Undo reports the
 conflict and preserves the newer data. Undo keeps the lower-unit zeroing rules
 for explicitly backdated times. Undoing Split restores the original saved record
@@ -168,7 +168,8 @@ the local day's boundaries. Accepting those defaults preserves their precision;
 explicitly changing a picker value uses the existing lower-unit zeroing rules.
 The form checks for newly recorded overlaps before saving and leaves existing
 records unchanged. Short explicit catch-up records are retained even when
-automatic short-activity ignoring is enabled; Auto-Note still applies.
+automatic short-activity ignoring is enabled. Auto-Note still applies. Tap
+**Undo** after saving to remove the new entry and refresh the unrecorded time.
 
 The activity chooser puts **Around this gap** and **Recent** above **All activities**.
 Around this gap shows activities ending exactly at the gap's start or beginning
