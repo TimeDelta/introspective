@@ -14,9 +14,12 @@ final class ActivityWeekComparisonUITests: UITest {
 
 		let work = ActivityDefinition(name: "Writing", autoNote: false)
 		let music = ActivityDefinition(name: "Music", autoNote: false)
-		seed(activityDefinitions: [work, music], activities: [
+		let reading = ActivityDefinition(name: "Reading", autoNote: false)
+		seed(activityDefinitions: [work, music, reading], activities: [
 			.init(work, start: try time(9, on: recentDay), end: try time(11, on: recentDay)),
 			.init(work, start: try time(10, on: recentDay), end: try time(12, on: recentDay)),
+			// This other definition stays inside Writing's union, preserving the weekly totals.
+			.init(reading, start: try time(10, on: recentDay), end: try time(11, on: recentDay)),
 			.init(music, start: try time(13, on: priorDay), end: try time(14, on: priorDay)),
 		])
 
@@ -32,7 +35,6 @@ final class ActivityWeekComparisonUITests: UITest {
 		XCTAssertTrue(waitForElement(comparison))
 		let writing = comparison.cells.containing(.staticText, identifier: work.name).firstMatch
 		let previousMusic = comparison.cells.containing(.staticText, identifier: music.name).firstMatch
-		XCTAssertTrue(waitForElement(writing))
 		XCTAssertTrue(waitForElement(previousMusic))
 
 		let formatter = DateComponentsFormatter()
@@ -44,11 +46,13 @@ final class ActivityWeekComparisonUITests: UITest {
 
 		XCTAssertTrue(containsText("\(threeHours) recorded", in: comparison.cells["activityWeekComparisonRecent"]))
 		XCTAssertTrue(containsText("\(oneHour) recorded", in: comparison.cells["activityWeekComparisonPrior"]))
-		XCTAssertTrue(containsText("Recent week · \(threeHours)", in: writing))
-		XCTAssertTrue(containsText("Previous week · No entries", in: writing))
 		XCTAssertTrue(containsText("Recent week · No entries", in: previousMusic))
 		XCTAssertTrue(containsText("Previous week · \(oneHour)", in: previousMusic))
 
+		if !writing.isHittable { comparison.swipeUp() }
+		XCTAssertTrue(waitForElement(writing))
+		XCTAssertTrue(containsText("Recent week · \(threeHours)", in: writing))
+		XCTAssertTrue(containsText("Previous week · No entries", in: writing))
 		XCTAssertTrue(waitForHittableElement(writing))
 		writing.tap()
 		let details = app.tables["activityWeekDetails"]
@@ -61,9 +65,41 @@ final class ActivityWeekComparisonUITests: UITest {
 		XCTAssertTrue(waitForHittableElement(recordedDay))
 		recordedDay.tap()
 		XCTAssertTrue(waitForElement(review))
-		let writingRecords = review.cells.matching(NSPredicate(format: "identifier BEGINSWITH %@", "activityReviewRecord."))
-			.containing(.staticText, identifier: work.name)
+		let records = review.cells.matching(NSPredicate(format: "identifier BEGINSWITH %@", "activityReviewRecord."))
+		let writingRecords = records.containing(.staticText, identifier: work.name)
+		let readingRecords = records.containing(.staticText, identifier: reading.name)
+		let gaps = review.cells.matching(NSPredicate(format: "identifier BEGINSWITH %@", "activityReviewGap."))
+		let summary = app.staticTexts["activityReviewSummary"]
+		let showAll = app.buttons["showAllActivityReviewActivities"]
 		waitForCount(2, in: writingRecords)
+		waitForCount(0, in: readingRecords)
+		waitForCount(0, in: gaps)
+		XCTAssertTrue(waitForElement(summary))
+		XCTAssertTrue(summary.label.contains("Showing Writing"))
+		XCTAssertTrue(waitForHittableElement(showAll))
+
+		let writingRecordIDs = Set(writingRecords.allElementsBoundByIndex.map { $0.identifier })
+		XCTAssertEqual(writingRecordIDs.count, 2)
+
+		// Focus remains explicit on an empty date; gaps for all activities would be misleading here.
+		app.segmentedControls["activityReviewDay"].buttons["Yesterday"].tap()
+		waitForCount(0, in: records)
+		waitForCount(0, in: gaps)
+		XCTAssertTrue(summary.label.contains("Showing Writing"))
+		XCTAssertTrue(summary.label.contains("No entries on this date"))
+		XCTAssertTrue(waitForHittableElement(showAll))
+		app.buttons["Previous day"].tap()
+		waitForCount(2, in: writingRecords)
+		waitForCount(0, in: readingRecords)
+		XCTAssertTrue(summary.label.contains("Showing Writing"))
+
+		showAll.tap()
+		waitForCount(1, in: readingRecords)
+		waitForCount(2, in: writingRecords)
+		waitForCount(2, in: gaps)
+		XCTAssertEqual(Set(writingRecords.allElementsBoundByIndex.map { $0.identifier }), writingRecordIDs)
+		XCTAssertFalse(summary.label.contains("Showing Writing"))
+		XCTAssertTrue(waitForDisappearance(showAll))
 	}
 
 	private func containsText(_ text: String, in cell: XCUIElement) -> Bool {
