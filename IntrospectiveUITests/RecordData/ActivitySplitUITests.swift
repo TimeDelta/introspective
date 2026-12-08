@@ -58,7 +58,7 @@ final class ActivitySplitUITests: UITest {
 		])
 		// Yesterday always contains the original first portion, including when
 		// the five-minute estimate falls on yesterday just after midnight.
-		openReview()
+		openReview(on: day)
 		tapReviewRow(running(named: work.name))
 		app.buttons["Edit record"].tap()
 		openSplit()
@@ -98,7 +98,7 @@ final class ActivitySplitUITests: UITest {
 		let work = ActivityDefinition(name: "Work", autoNote: false)
 		let walk = ActivityDefinition(name: "Walk", autoNote: false)
 		seed(activityDefinitions: [work, walk], activities: [.init(work, start: start, end: end, note: "Original")])
-		openReview()
+		openReview(on: day)
 		tapReviewRow(record(named: work.name))
 		openSplit()
 		chooseSecondActivity(walk)
@@ -120,7 +120,7 @@ final class ActivitySplitUITests: UITest {
 		seed(activityDefinitions: [work], activities: [
 			.init(work, start: time(9, 0, 17, on: day), end: time(11, 0, 27, on: day), note: "Original"),
 		])
-		openReview()
+		openReview(on: day)
 		tapReviewRow(record(named: work.name))
 		let note = app.textViews["activity note"]
 		XCTAssertTrue(waitForHittableElement(note))
@@ -139,9 +139,21 @@ final class ActivitySplitUITests: UITest {
 		waitForValue("Original", of: app.textViews["activity note"])
 	}
 
-	private func openReview() {
+	private func openReview(on day: Date) {
 		app.navigationBars.buttons["Review activities"].tap()
 		XCTAssertTrue(waitForElement(review))
+		let dateButton = app.buttons["chooseActivityReviewDate"]
+		XCTAssertTrue(waitForElement(dateButton))
+		let expectedDate = dateString(day, dateStyle: .long, timeStyle: .none)
+		if dateButton.value as? String != expectedDate {
+			// A launch across midnight advances Review's default yesterday by one day.
+			let nextDay = calendar.date(byAdding: .day, value: 1, to: day)!
+			XCTAssertEqual(dateButton.value as? String, dateString(nextDay, dateStyle: .long, timeStyle: .none))
+			let previousDay = app.buttons["Previous day"]
+			XCTAssertTrue(waitForHittableElement(previousDay))
+			previousDay.tap()
+		}
+		waitForValue(expectedDate, of: dateButton)
 	}
 	private func runAllActivitiesQuery() {
 		app.tabBars.buttons["Explore"].tap()
@@ -199,9 +211,11 @@ final class ActivitySplitUITests: UITest {
 	private func time(_ hour: Int, _ minute: Int, _ second: Int, on day: Date) -> Date {
 		calendar.date(bySettingHour: hour, minute: minute, second: second, of: day)!
 	}
-	private func dateString(_ date: Date) -> String {
+	private func dateString(_ date: Date, dateStyle: DateFormatter.Style = .medium,
+		timeStyle: DateFormatter.Style = .medium) -> String {
 		let formatter = DateFormatter()
-		formatter.dateStyle = .medium; formatter.timeStyle = .medium
+		formatter.dateStyle = dateStyle
+		formatter.timeStyle = timeStyle
 		return formatter.string(from: date)
 	}
 	private func fiveMinutesAgo(_ date: Date) -> String {
