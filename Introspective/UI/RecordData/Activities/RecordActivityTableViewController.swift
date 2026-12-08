@@ -311,16 +311,20 @@ public final class RecordActivityTableViewController: UITableViewController {
 	}
 
 	private func chooseSwitchTarget(_ definitions: [ActivityRecordingDefinition], from source: ActivityRecordingItem, sourceRect: CGRect) {
-		let sheet = UIAlertController(title: "Switch from \(source.name)", message: "Choose the activity to start.", preferredStyle: .actionSheet)
-		for target in definitions {
-			sheet.addAction(UIAlertAction(title: target.name, style: .default) { [weak self] _ in
-				self?.showQuickRecordingTimes(
+		let chooser = ActivityDefinitionChooserViewController(definitions: definitions, title: "Switch from \(source.name)",
+			tableIdentifier: "activitySwitchTargets", rowIdentifierPrefix: "activitySwitchTarget.") { [weak self] target in
+			DispatchQueue.main.async {
+				guard let self = self, self.navigationController?.topViewController === self else { return }
+				self.showQuickRecordingTimes(
 					.switchActivity(from: source.id, to: target.id), title: "\(source.name) → \(target.name)",
 					sourceRect: sourceRect, earliestDate: source.start, includeNow: true
 				)
-			})
+			}
 		}
-		presentRecordingSheet(sheet, sourceRect: sourceRect)
+		chooser.navigationItem.hidesSearchBarWhenScrolling = false
+		dismissRecordingSheet { [weak self] in
+			self?.navigationController?.pushViewController(chooser, animated: true)
+		}
 	}
 
 	private func showQuickRecordingTimes(

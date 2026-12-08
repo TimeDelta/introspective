@@ -78,7 +78,9 @@ final class ActivitySplitViewController: UITableViewController {
 		} else if indexPath.section == 1, indexPath.row == 0 {
 			do {
 				let definitions = try ActivityQuickRecorder.snapshot().definitions
-				let chooser = ActivitySplitDefinitionChooser(definitions: definitions, selectedID: secondDefinition.id) { [weak self] definition in
+				let chooser = ActivityDefinitionChooserViewController(definitions: definitions, selectedID: secondDefinition.id,
+					title: "Choose Activity", tableIdentifier: "activitySplitDefinitions",
+					rowIdentifierPrefix: "activitySplitChoice.") { [weak self] definition in
 					self?.secondDefinition = definition; self?.tableView.reloadData(); self?.updateSave()
 				}
 				navigationController?.pushViewController(chooser, animated: true)
@@ -129,56 +131,5 @@ final class ActivitySplitViewController: UITableViewController {
 			saving = false; updateSave()
 			showError(title: "Could not split activity", error: error)
 		}
-	}
-}
-
-private final class ActivitySplitDefinitionChooser: UITableViewController, UISearchResultsUpdating, UISearchControllerDelegate {
-	private let definitions: [ActivityRecordingDefinition]
-	private var shown: [ActivityRecordingDefinition]
-	private let selectedID: String
-	private let choose: (ActivityRecordingDefinition) -> Void
-	private let search = UISearchController(searchResultsController: nil)
-	private var pendingSelection: ActivityRecordingDefinition?
-	private var selecting = false
-	init(definitions: [ActivityRecordingDefinition], selectedID: String, choose: @escaping (ActivityRecordingDefinition) -> Void) {
-		self.definitions = definitions; shown = definitions; self.selectedID = selectedID; self.choose = choose
-		super.init(style: .insetGrouped)
-	}
-	required init?(coder: NSCoder) { fatalError("Use init(definitions:selectedID:choose:)") }
-	override func viewDidLoad() {
-		super.viewDidLoad(); title = "Choose Activity"; tableView.accessibilityIdentifier = "activitySplitDefinitions"
-		tableView.rowHeight = UITableView.automaticDimension; tableView.estimatedRowHeight = 44
-		search.searchResultsUpdater = self; search.delegate = self; search.obscuresBackgroundDuringPresentation = false
-		navigationItem.searchController = search; definesPresentationContext = true
-	}
-	func updateSearchResults(for searchController: UISearchController) {
-		let query = (searchController.searchBar.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-		shown = query.isEmpty ? definitions : definitions.filter { $0.name.localizedCaseInsensitiveContains(query) }
-		tableView.reloadData()
-	}
-	override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int { shown.count }
-	override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-		let definition = shown[indexPath.row]
-		let cell = UITableViewCell(style: .default, reuseIdentifier: nil)
-		cell.textLabel?.text = definition.name; cell.textLabel?.font = .preferredFont(forTextStyle: .body)
-		cell.textLabel?.numberOfLines = 0; cell.textLabel?.adjustsFontForContentSizeCategory = true
-		cell.accessoryType = definition.id == selectedID ? .checkmark : .none
-		cell.accessibilityIdentifier = "activitySplitChoice.\(definition.id)"
-		return cell
-	}
-	override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-		guard !selecting else { return }
-		selecting = true
-		let selected = shown[indexPath.row]
-		if search.isActive { pendingSelection = selected; search.isActive = false }
-		else { finish(selected) }
-	}
-	func didDismissSearchController(_ searchController: UISearchController) {
-		guard searchController === search, let selected = pendingSelection else { return }
-		pendingSelection = nil; finish(selected)
-	}
-	private func finish(_ selected: ActivityRecordingDefinition) {
-		guard let navigation = navigationController, navigation.topViewController === self else { return }
-		navigation.popViewController(animated: false); choose(selected)
 	}
 }
