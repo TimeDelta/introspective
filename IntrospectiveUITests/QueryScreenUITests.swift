@@ -153,17 +153,11 @@ final class QueryScreenUITests: UITest {
 
 	func testMovingSampleTypeAboveAttributeRestriction_correctlyChangesAttributeRestriction() {
 		// given
-		addAttributeRestrictionToQuery()
+		let attributeRestriction = addAttributeRestrictionToQuery()
 		addDataTypeToQuery("Body Mass Index")
 
 		// when
-		app.tables.buttons["Edit"].tap()
-		let attributeRestrictionReorderButton = app.buttons.matching(
-			NSPredicate(format: "%K BEGINSWITH[cd] %@", "label", "reorder in current")
-		).firstMatch
-		XCTAssertTrue(attributeRestrictionReorderButton.waitForExistence(timeout: 3))
-		app.tables.buttons["Reorder Data Type"].press(forDuration: 0.5, thenDragTo: attributeRestrictionReorderButton)
-		app.tables.buttons["Done"].tap()
+		moveDataType(to: attributeRestriction)
 
 		// then
 		XCTAssert(app.tables.staticTexts["Timestamp is in the current Day"].exists)
@@ -172,19 +166,29 @@ final class QueryScreenUITests: UITest {
 	func testMovingSubSampleTypeBelowChildAttributeRestriction_correctlyChangesAttributeRestriction() {
 		// given
 		addDataTypeToQuery("Body Mass Index")
-		addAttributeRestrictionToQuery()
+		let attributeRestriction = addAttributeRestrictionToQuery()
 
 		// when
-		app.tables.buttons["Edit"].tap()
-		let attributeRestrictionReorderButton = app.buttons.matching(
-			NSPredicate(format: "%K BEGINSWITH[cd] %@", "label", "reorder in current")
-		).firstMatch
-		XCTAssertTrue(attributeRestrictionReorderButton.waitForExistence(timeout: 3))
-		app.tables.buttons["Reorder Data Type"].press(forDuration: 0.5, thenDragTo: attributeRestrictionReorderButton)
-		app.tables.buttons["Done"].tap()
+		moveDataType(to: attributeRestriction)
 
 		// then
 		XCTAssert(app.tables.staticTexts["Start Date is in the current Day"].exists)
+	}
+
+	private func moveDataType(to destination: XCUIElement) {
+		let table = app.tables["queryBuilder"]
+		table.buttons["Edit"].tap()
+		let reorderHandle = table.buttons["Reorder Data Type"]
+		guard waitForHittableElement(reorderHandle, timeout: 3) else {
+			XCTFail("The data type reorder handle is not hittable")
+			return
+		}
+		guard waitForHittableElement(destination, timeout: 3) else {
+			XCTFail("The attribute restriction row is not hittable")
+			return
+		}
+		reorderHandle.press(forDuration: 0.5, thenDragTo: destination)
+		table.buttons["Done"].tap()
 	}
 
 	// MARK: - Deleting Parts

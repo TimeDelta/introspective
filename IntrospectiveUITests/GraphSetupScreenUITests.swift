@@ -355,12 +355,14 @@ final class GraphSetupScreenUITests: UITest {
 
 	func testEditingAlreadyChosenXAxisQuery_correctlyPopulatesEditQueryScreen() {
 		// given
+		let nameFilter = "f"
 		goToMultipleDataTypesGraphSetupScreen()
 		setXAxisDataType()
 		app.buttons["choose x-axis query button"].tap()
 		skipInstructionsIfPresent(.query)
-		populateQueryScreen()
+		populateQueryScreen(nameFilter: nameFilter)
 		let parts = getStaticTextsFromQueryParts()
+		XCTAssertTrue(parts.contains("Name contains '\(nameFilter)'"), "The query must contain the saved Name restriction")
 		app.buttons["Use Query"].tap()
 
 		// when
@@ -503,12 +505,22 @@ final class GraphSetupScreenUITests: UITest {
 				chooser.exists && chooser.cells.count == rowIndex + 1
 			}) else { return false }
 			let row = chooser.cells.element(boundBy: rowIndex)
+			let rowLabel = row.staticTexts.firstMatch
 			guard waitForYAxisState("New Y-axis row did not become reachable", condition: {
-				row.exists && row.isHittable
+					row.exists && row.isHittable && rowLabel.exists
 			}) else { return false }
+			let initialLabel = rowLabel.label
 			row.tap()
 			let attributeWheel = app.pickers["attribute picker"].pickerWheels.firstMatch
-			guard waitForYAxisState("Y-axis attribute editor did not appear", condition: {
+			guard waitForYAxisState("Y-axis attribute editor did not appear", retry: {
+					// A simulator can miss the navigation tap. Repeat it only if the
+					// same row and chooser are still visible and the editor is absent.
+					guard !attributeWheel.exists, chooser.buttons["Done"].isHittable,
+						chooser.cells.count == rowIndex + 1, row.isHittable,
+						rowLabel.exists, rowLabel.label == initialLabel else { return false }
+					XCTContext.runActivity(named: "Tap the same Y-axis row again") { _ in row.tap() }
+					return true
+				}, condition: {
 				attributeWheel.exists && attributeWheel.isHittable
 			}) else { return false }
 			let attributeTitle = entry.attribute.localizedCapitalized
@@ -569,11 +581,15 @@ final class GraphSetupScreenUITests: UITest {
 	}
 
 	private final func waitForYAxisState(_ message: String, file: StaticString = #file, line: UInt = #line,
-		condition: @escaping () -> Bool) -> Bool {
-		if condition() { return true }
-		let expectation = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in condition() }, object: nil)
-		_ = XCTWaiter.wait(for: [expectation], timeout: 5)
-		if condition() { return true }
+		retry: (() -> Bool)? = nil, condition: @escaping () -> Bool) -> Bool {
+		func waitForState() -> Bool {
+			if condition() { return true }
+			let expectation = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in condition() }, object: nil)
+			_ = XCTWaiter.wait(for: [expectation], timeout: 5)
+			return condition()
+		}
+		if waitForState() { return true }
+		if retry?() == true, waitForState() { return true }
 		let hierarchy = XCTAttachment(string: app.debugDescription)
 		hierarchy.name = "Y-axis setup failure UI hierarchy"
 		hierarchy.lifetime = .keepAlways
@@ -586,14 +602,15 @@ final class GraphSetupScreenUITests: UITest {
 		return getCommaSeparatedList(axis.map{ $0.information + " " + $0.attribute })
 	}
 
-	private final func populateQueryScreen() {
+	private final func populateQueryScreen(nameFilter: String) {
 		addAttributeRestrictionToQuery()
 		addAndToQuery()
 		addAttributeRestrictionToQuery()
 		app.tables.cells.element(boundBy: 1).tap()
 		setPicker("restricted attribute", to: "Name")
 		app.buttons["set value button"].tap()
-		setTextFor(field: app.textViews["attribute value text"], to: "fhjewio", perCharacter: true)
+		// One character exercises a nonempty string restriction in the query round trip.
+		setTextFor(field: app.textViews["attribute value text"], to: nameFilter, perCharacter: true)
 		app.buttons["save button"].tap()
 		app.buttons["save attribute restriction button"].tap()
 		addDataTypeToQuery("Blood Pressure")

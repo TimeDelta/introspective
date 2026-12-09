@@ -15,6 +15,7 @@
 		3983C8BA7A75603C642372C2 /* MoodTracking.swift in Sources */ = {isa = PBXBuildFile; fileRef = 908988DE7D50D931BD9B71D0 /* MoodTracking.swift */; };
 		3F51413D379EF671A459ACE6 /* MoodReminderService.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAC2FA5E5B39E34A0D507A3B /* MoodReminderService.swift */; };
 		415ABAAC3EC9B23B14B8CA72 /* StressTrackingStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DA7506DC522BFD936DE4CAC /* StressTrackingStore.swift */; };
+		45D564847940750B7F61570E /* ActivityCopyService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F588CECA304713395AE9F5E /* ActivityCopyService.swift */; };
 		49D358546FF34AB227CAB947 /* StressReminderService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D42FC46BBF09CE5D35B40796 /* StressReminderService.swift */; };
 		4F500C70528F125C981E02C8 /* ActivitySplitService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DF31687F2AE02A03A17F829 /* ActivitySplitService.swift */; };
 		5C446A57A18AD20881AE82FF /* TimeCoverageSummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25137F308E23E99D8421A4EE /* TimeCoverageSummary.swift */; };
@@ -97,6 +98,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		0F588CECA304713395AE9F5E /* ActivityCopyService.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ActivityCopyService.swift; sourceTree = "<group>"; };
 		0FD9205055C3D47CACA310F2 /* Pods_Samples.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Samples.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		1631A36D270B5450240BAD5F /* ActivityBackdate.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ActivityBackdate.swift; sourceTree = "<group>"; };
 		25137F308E23E99D8421A4EE /* TimeCoverageSummary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeCoverageSummary.swift; sourceTree = "<group>"; };
@@ -374,6 +376,7 @@
 				3DF31687F2AE02A03A17F829 /* ActivitySplitService.swift */,
 				4E2F9B1E11FAAEE147B1B1DD /* ActivityMergeService.swift */,
 				89D39D74E7CBBBF982200585 /* ActivityBoundaryService.swift */,
+				0F588CECA304713395AE9F5E /* ActivityCopyService.swift */,
 			);
 			path = Utils;
 			sourceTree = "<group>";
@@ -576,6 +579,7 @@
 				4F500C70528F125C981E02C8 /* ActivitySplitService.swift in Sources */,
 				11F432B6417CCC37E9A2FEBC /* ActivityMergeService.swift in Sources */,
 				DA9537C37875DF68EC5EEF8E /* ActivityBoundaryService.swift in Sources */,
+				45D564847940750B7F61570E /* ActivityCopyService.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

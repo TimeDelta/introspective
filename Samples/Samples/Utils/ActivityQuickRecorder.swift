@@ -152,24 +152,30 @@ public enum ActivityQuickRecorder {
 
 	@discardableResult internal static func recordGap(definitionID: String, from start: Date, to end: Date,
 		recordedAt: Date, contextFactory: () -> NSManagedObjectContext) throws -> ActivityRecordingResult {
+		try recordGap(definitionID: definitionID, from: start, to: end, recordedAt: recordedAt,
+			captureUndo: false, contextFactory: contextFactory).recording
+	}
+
+	/// Record a missed completed activity and capture an Undo receipt for that record.
+	@discardableResult public static func recordGapWithUndo(definitionID: String, from start: Date, to end: Date,
+		recordedAt: Date = Date()) throws -> ActivityUndoableRecordingResult {
+		try recordGapWithUndo(definitionID: definitionID, from: start, to: end, recordedAt: recordedAt,
+			contextFactory: newContext)
+	}
+
+	@discardableResult internal static func recordGapWithUndo(definitionID: String, from start: Date, to end: Date,
+		recordedAt: Date, contextFactory: () -> NSManagedObjectContext) throws -> ActivityUndoableRecordingResult {
+		try recordGap(definitionID: definitionID, from: start, to: end, recordedAt: recordedAt,
+			captureUndo: true, contextFactory: contextFactory)
+	}
+
+	private static func recordGap(definitionID: String, from start: Date, to end: Date, recordedAt: Date,
+		captureUndo: Bool, contextFactory: () -> NSManagedObjectContext) throws -> ActivityUndoableRecordingResult {
 		guard end.timeIntervalSinceReferenceDate.isFinite, end > start, end <= recordedAt else {
 			throw ActivityRecordingError("Choose a positive activity interval ending at or before now.")
 		}
-		return try change(at: start, recordedAt: recordedAt, contextFactory: contextFactory) { context, coordinator in
-			let definition = try requiredDefinition(definitionID, in: context, coordinator: coordinator)
-			let occupied = Activity.fetchRequest()
-			occupied.predicate = NSPredicate(format: "startDate < %@ AND (endDate == nil OR (endDate > startDate AND endDate > %@))",
-				end as NSDate, start as NSDate)
-			occupied.fetchLimit = 1
-			guard try context.fetch(occupied).isEmpty else {
-				throw ActivityRecordingError("This interval now contains an activity. Refresh the review before recording it.")
-			}
-			let recorded = try create(definition, at: start, recordedAt: recordedAt, in: context)
-			recorded.end = end; recorded.endSetAt = recordedAt
-			let id = identifier(recorded)
-			return ActivityRecordingResult(startedActivityID: id,
-				autoNoteActivityIDs: definition.autoNote ? [id] : [], didChange: true)
-		}
+		return try perform(.recordGap(definitionID, end), at: start, recordedAt: recordedAt,
+			captureUndo: captureUndo, contextFactory: contextFactory)
 	}
 
 	/// Share the existing queue and fresh-context rules with catch-up snapshots.
@@ -235,6 +241,7 @@ public enum ActivityQuickRecorder {
 		case start(String)
 		case stop(String)
 		case switchActivity(String, String)
+		case recordGap(String, Date)
 	}
 
 	private static func perform(_ operation: Operation, at: Date, recordedAt: Date, captureUndo: Bool,
@@ -321,6 +328,20 @@ public enum ActivityQuickRecorder {
 			let started = try existingTarget ?? create(target, at: at, recordedAt: recordedAt, in: context)
 			return ActivityRecordingResult(startedActivityID: identifier(started), stoppedActivityIDs: [activityID],
 				autoNoteActivityIDs: autoNote ? [activityID] : [], didChange: true)
+		case let .recordGap(definitionID, end):
+			let definition = try requiredDefinition(definitionID, in: context, coordinator: coordinator)
+			let occupied = Activity.fetchRequest()
+			occupied.predicate = NSPredicate(format: "startDate < %@ AND (endDate == nil OR (endDate > startDate AND endDate > %@))",
+				end as NSDate, at as NSDate)
+			occupied.fetchLimit = 1
+			guard try context.fetch(occupied).isEmpty else {
+				throw ActivityRecordingError("This interval now contains an activity. Refresh the review before recording it.")
+			}
+			let recorded = try create(definition, at: at, recordedAt: recordedAt, in: context)
+			recorded.end = end; recorded.endSetAt = recordedAt
+			let id = identifier(recorded)
+			return ActivityRecordingResult(startedActivityID: id,
+				autoNoteActivityIDs: definition.autoNote ? [id] : [], didChange: true)
 		}
 	}
 
@@ -343,6 +364,9 @@ public enum ActivityQuickRecorder {
 			if let source = try activity(activityID, in: context, coordinator: coordinator) {
 				objects.append(source); definitions.insert(identifier(source.definition))
 			}
+		case let .recordGap(definitionID, _):
+			let definition = try requiredDefinition(definitionID, in: context, coordinator: coordinator)
+			definitions.insert(identifier(definition))
 		}
 		return (objects, definitions)
 	}

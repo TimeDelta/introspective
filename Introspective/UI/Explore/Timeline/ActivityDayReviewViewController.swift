@@ -13,6 +13,7 @@ final class ActivityDayReviewViewController: UITableViewController {
 	private static let recordChanged = Notification.Name("activityDayReviewRecordChanged")
 	private var selectedDay: Date
 	private var snapshot: ActivityCatchUpSnapshot?
+	private var focusedActivity: ActivityRecordingDefinition?
 	private var observers: [NSObjectProtocol] = []
 	private var pendingActivityID: String?
 	private let dayControl = UISegmentedControl(items: ["Today", "Yesterday"])
@@ -20,6 +21,7 @@ final class ActivityDayReviewViewController: UITableViewController {
 	private let previousButton = UIButton(type: .system)
 	private let nextButton = UIButton(type: .system)
 	private let summaryLabel = UILabel()
+	private let showAllActivitiesButton = UIButton(type: .system)
 	private lazy var dateSelection = ActivityReviewDateSelection(owner: self)
 	private lazy var recordingUndoToolbar = ActivityRecordingUndoToolbar(owner: self)
 	private let calendar = Calendar.autoupdatingCurrent
@@ -41,8 +43,13 @@ final class ActivityDayReviewViewController: UITableViewController {
 		tableView.accessibilityIdentifier = "activityDayReview"
 		tableView.rowHeight = UITableView.automaticDimension
 		tableView.estimatedRowHeight = 72
-		navigationItem.rightBarButtonItem = UIBarButtonItem(title: "Reminders", style: .plain,
+		let reminders = UIBarButtonItem(title: "Reminders", style: .plain,
 			target: self, action: #selector(openReminders))
+		let compare = UIBarButtonItem(image: UIImage(systemName: "chart.bar.xaxis"), style: .plain,
+			target: self, action: #selector(openWeekComparison))
+		compare.accessibilityLabel = "Compare weeks"
+		compare.accessibilityIdentifier = "compareActivityWeeks"
+		navigationItem.rightBarButtonItems = [reminders, compare]
 		configureHeader()
 		for name in [Notification.Name.activityRecordingChanged, NotificationName.persistenceLayerDidRefresh.toName(), Self.recordChanged] {
 			observers.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
@@ -88,8 +95,17 @@ final class ActivityDayReviewViewController: UITableViewController {
 		}
 	}
 
-	private var currentRunning: [ActivityRecordingItem] { snapshot?.running ?? [] }
-	private var completed: [ActivityReviewRecord] { snapshot?.review.records.filter { $0.end != nil } ?? [] }
+	private var currentRunning: [ActivityRecordingItem] {
+		guard let snapshot = snapshot else { return [] }
+		guard let focusedActivity = focusedActivity else { return snapshot.running }
+		return snapshot.review.runningRecords.filter { $0.definitionID == focusedActivity.id }.map {
+			ActivityRecordingItem(id: $0.id, definitionID: $0.definitionID, name: $0.name, start: $0.start)
+		}
+	}
+	private var completed: [ActivityReviewRecord] {
+		let definitionID = focusedActivity?.id
+		return snapshot?.review.records.filter { $0.end != nil && (definitionID == nil || $0.definitionID == definitionID) } ?? []
+	}
 
 	private func configureHeader() {
 		let header = UIView()
@@ -112,7 +128,15 @@ final class ActivityDayReviewViewController: UITableViewController {
 		summaryLabel.font = .preferredFont(forTextStyle: .footnote)
 		summaryLabel.adjustsFontForContentSizeCategory = true
 		summaryLabel.textColor = .secondaryLabel; summaryLabel.numberOfLines = 0
-		let stack = UIStackView(arrangedSubviews: [dayControl, buttons, summaryLabel])
+		summaryLabel.accessibilityIdentifier = "activityReviewSummary"
+		var showAllConfiguration = UIButton.Configuration.plain()
+		showAllConfiguration.title = "Show All Activities"
+		showAllConfiguration.buttonSize = .large
+		showAllActivitiesButton.configuration = showAllConfiguration
+		showAllActivitiesButton.accessibilityIdentifier = "showAllActivityReviewActivities"
+		showAllActivitiesButton.addTarget(self, action: #selector(showAllActivities), for: .touchUpInside)
+		showAllActivitiesButton.isHidden = true
+		let stack = UIStackView(arrangedSubviews: [dayControl, buttons, summaryLabel, showAllActivitiesButton])
 		stack.axis = .vertical; stack.spacing = 12; stack.translatesAutoresizingMaskIntoConstraints = false
 		header.addSubview(stack)
 		NSLayoutConstraint.activate([stack.leadingAnchor.constraint(equalTo: header.leadingAnchor, constant: 16),
@@ -147,10 +171,20 @@ final class ActivityDayReviewViewController: UITableViewController {
 		dateButton.accessibilityLabel = "Choose review date"
 		dateButton.accessibilityValue = dateButton.title(for: .normal)
 		nextButton.isEnabled = selectedDay < today
-		if let review = snapshot?.review {
+		showAllActivitiesButton.isHidden = focusedActivity == nil
+		if let focus = focusedActivity {
+			let name = snapshot?.definitions.first { $0.id == focus.id }?.name ?? focus.name
+			let empty = snapshot != nil && currentRunning.isEmpty && completed.isEmpty
+			summaryLabel.text = empty ? "Showing \(name) · No entries on this date" : "Showing \(name)"
+		} else if let review = snapshot?.review {
 			summaryLabel.text = "\(review.records.count) recorded entries · \(review.gaps.count) unrecorded intervals. Overlapping activities are kept."
 		} else { summaryLabel.text = nil }
 		tableView.reloadData(); view.setNeedsLayout()
+	}
+
+	@objc private func showAllActivities() {
+		focusedActivity = nil
+		reloadReview()
 	}
 
 	@objc private func dayChosen() {
@@ -173,21 +207,37 @@ final class ActivityDayReviewViewController: UITableViewController {
 	@objc private func openReminders() {
 		navigationController?.pushViewController(ActivityRemindersViewController(style: .grouped), animated: true)
 	}
+	@objc private func openWeekComparison() {
+		let comparison = ActivityWeekComparisonViewController(endingOn: selectedDay) { [weak self] day, activity in
+			guard let self = self else { return }
+			self.selectedDay = day
+			self.focusedActivity = activity
+			self.tableView.setContentOffset(CGPoint(x: 0, y: -self.tableView.adjustedContentInset.top), animated: false)
+			self.navigationController?.popToViewController(self, animated: true)
+		}
+		navigationController?.pushViewController(comparison, animated: true)
+	}
 
-	override func numberOfSections(in tableView: UITableView) -> Int { snapshot == nil ? 0 : 3 }
+	override func numberOfSections(in tableView: UITableView) -> Int {
+		guard snapshot != nil else { return 0 }
+		// Gaps describe the whole day, so they are only shown in the full review.
+		return focusedActivity == nil ? 3 : 2
+	}
 	override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
 		switch section { case 0: return currentRunning.count; case 1: return completed.count; default: return snapshot?.review.gaps.count ?? 0 }
 	}
 	override func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
 		switch section {
 		case 0: return currentRunning.isEmpty ? nil : "Still running now"
-		case 1: return completed.isEmpty ? "No completed activities" : "Recorded activities"
+		case 1:
+			if !completed.isEmpty { return "Recorded activities" }
+			return focusedActivity == nil ? "No completed activities" : nil
 		default: return snapshot?.review.gaps.isEmpty == true ? "No unrecorded intervals" : "No activity recorded"
 		}
 	}
 	override func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
 		if section == 0, !currentRunning.isEmpty { return "Running timers include activities started on earlier days. Ending one leaves the others running. Swipe an entry to adjust a shared time or merge adjacent records." }
-		if section == 1, !completed.isEmpty { return "Swipe an entry to adjust a shared time or merge adjacent records." }
+		if section == 1, !completed.isEmpty { return "Swipe an entry to copy it to another time, adjust a shared time or merge adjacent records." }
 		if section == 2 { return "Unrecorded time is unknown. Fill only the intervals you remember; a complete day is not required." }
 		return nil
 	}
@@ -201,12 +251,12 @@ final class ActivityDayReviewViewController: UITableViewController {
 		case 0:
 			let item = currentRunning[indexPath.row]
 			cell.textLabel?.text = item.name
-			cell.detailTextLabel?.text = "Started \(display(item.start)) · Still running"
+			cell.detailTextLabel?.text = subtitle("Started \(display(item.start)) · Still running", activityID: item.id)
 			cell.accessibilityIdentifier = "activityReviewRunning.\(item.id)"
 		case 1:
 			let item = completed[indexPath.row]
 			cell.textLabel?.text = item.name
-			cell.detailTextLabel?.text = "\(display(item.start)) – \(display(item.end!))"
+			cell.detailTextLabel?.text = subtitle("\(display(item.start)) – \(display(item.end!))", activityID: item.id)
 			cell.accessibilityIdentifier = "activityReviewRecord.\(item.id)"
 		default:
 			let gap = snapshot!.review.gaps[indexPath.row]
@@ -215,6 +265,10 @@ final class ActivityDayReviewViewController: UITableViewController {
 			cell.accessibilityIdentifier = "activityReviewGap.\(indexPath.row)"
 		}
 		return cell
+	}
+	private func subtitle(_ timing: String, activityID: String) -> String {
+		guard let note = snapshot?.notePreviewsByActivityID[activityID] else { return timing }
+		return "\(timing)\n\(note)"
 	}
 	private func display(_ date: Date) -> String {
 		injected(CalendarUtil.self).string(for: date,
@@ -240,9 +294,31 @@ final class ActivityDayReviewViewController: UITableViewController {
 		}
 		adjust.accessibilityLabel = "Adjust shared activity time"
 		adjust.backgroundColor = .systemIndigo
-		let configuration = UISwipeActionsConfiguration(actions: [adjust, action])
+		var actions = [adjust, action]
+		if indexPath.section == 1 {
+			let copy = UIContextualAction(style: .normal, title: "Copy…") { [weak self] _, _, completion in
+				completion(true)
+				DispatchQueue.main.async { self?.openCopy(activityID: id) }
+			}
+			copy.accessibilityLabel = "Copy activity record"; copy.backgroundColor = .systemTeal
+			actions.append(copy)
+		}
+		let configuration = UISwipeActionsConfiguration(actions: actions)
 		configuration.performsFirstActionWithFullSwipe = false
 		return configuration
+	}
+
+	private func openCopy(activityID: String) {
+		do {
+			let snapshot = try ActivityCopyService.snapshot(activityID: activityID)
+			let editor = ActivityCopyViewController(snapshot: snapshot) { [weak self] result, start in
+				guard let self = self else { return }
+				self.selectedDay = self.calendar.startOfDay(for: start)
+				self.navigationController?.popToViewController(self, animated: false)
+				if let id = result.autoNoteActivityIDs.first { self.openEditor(activityID: id, focusNote: true) }
+			}
+			navigationController?.pushViewController(editor, animated: true)
+		} catch { showError(title: "Could not load activity copy", error: error) }
 	}
 
 	private func openBoundary(activityID: String) {
@@ -481,11 +557,12 @@ private final class ActivityGapRecordViewController: UITableViewController {
 		saving = true
 		updateSave()
 		do {
-			let result = try ActivityCatchUpService.recordGap(definitionID: definition.id, from: start, to: end, recordedAt: Date())
-			ActivityRecordingUndoSession.shared.clear()
+			let undoable = try ActivityCatchUpService.recordGapWithUndo(definitionID: definition.id,
+				from: start, to: end, recordedAt: Date())
+			ActivityRecordingUndoSession.shared.record(undoable, title: "Recorded past activity")
 			guard let navigation = navigationController else { return }
 			navigation.popViewController(animated: false)
-			saved(result)
+			saved(undoable.recording)
 		} catch {
 			saving = false
 			if let refreshed = try? ActivityQuickRecorder.snapshot() {

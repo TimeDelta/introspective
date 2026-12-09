@@ -95,6 +95,9 @@ final class ActivityCatchUpUITests: UITest {
 		])
 		openReview()
 		waitForCount(1, in: rows("activityReviewGap."))
+		waitForCount(2, in: rows("activityReviewRecord."))
+		let beforeID = record(named: before.name).identifier
+		let afterID = record(named: after.name).identifier
 
 		tapReviewRow(rows("activityReviewGap.").firstMatch)
 		let editor = app.tables["activityGapEditor"]
@@ -111,6 +114,27 @@ final class ActivityCatchUpUITests: UITest {
 		tapReviewRow(record(named: walk.name))
 		waitForValue(dateString(gapStart), of: app.tables.cells.staticTexts["start date"])
 		waitForValue(dateString(gapEnd), of: app.tables.cells.staticTexts["end date"])
+
+		// Undo remains available after inspecting the saved record.
+		let back = app.navigationBars.buttons.element(boundBy: 0)
+		XCTAssertTrue(waitForHittableElement(back))
+		back.tap()
+		XCTAssertTrue(waitForElement(review))
+		let undo = app.buttons["undoActivityRecording"]
+		XCTAssertTrue(waitForHittableElement(undo))
+		undo.tap()
+
+		waitForCount(1, in: rows("activityReviewGap."))
+		waitForCount(2, in: rows("activityReviewRecord."))
+		XCTAssertTrue(waitForDisappearance(undo))
+		XCTAssertEqual(record(named: before.name).identifier, beforeID)
+		XCTAssertEqual(record(named: after.name).identifier, afterID)
+		XCTAssertFalse(record(named: walk.name).exists)
+		// The original fractional neighbors recreate the same complete gap.
+		tapReviewRow(rows("activityReviewGap.").firstMatch)
+		XCTAssertTrue(waitForElement(editor))
+		XCTAssertTrue(editor.cells["activityGapStart"].staticTexts[dateString(gapStart)].exists)
+		XCTAssertTrue(editor.cells["activityGapEnd"].staticTexts[dateString(gapEnd)].exists)
 	}
 
 	func testEndingForgottenTimerEarlier_preservesOtherRunningActivity() {
@@ -219,8 +243,11 @@ final class ActivityCatchUpUITests: UITest {
 		let work = ActivityDefinition(name: "Work", autoNote: false)
 		let music = ActivityDefinition(name: "Music", autoNote: false)
 		let walk = ActivityDefinition(name: "Walk", autoNote: false)
+		let firstWorkNote = "First session\n  Planning next week."
+		let secondWorkNote = "Second session\n  Drafting the report."
 		seed(activityDefinitions: [work, music, walk], activities: [
-			.init(work, start: time(9, 0, 13, on: day), end: time(12, 0, 23, on: day)),
+			.init(work, start: time(9, 0, 13, on: day), end: time(12, 0, 23, on: day), note: firstWorkNote),
+			.init(work, start: time(12, 30, 13, on: day), end: time(13, 0, 23, on: day), note: secondWorkNote),
 			.init(music, start: time(10, 0, 17, on: day), end: time(11, 0, 27, on: day)),
 			.init(walk, start: calendar.startOfDay(for: now), end: now),
 		])
@@ -236,6 +263,9 @@ final class ActivityCatchUpUITests: UITest {
 		XCTAssertTrue(days.buttons["Yesterday"].isSelected)
 		XCTAssertTrue(record(named: work.name).exists)
 		XCTAssertTrue(record(named: music.name).exists)
+		let workRows = rows("activityReviewRecord.").containing(.staticText, identifier: work.name)
+		waitForCount(2, in: workRows)
+		let originalWorkIDs = Set(workRows.allElementsBoundByIndex.map { $0.identifier })
 
 		days.buttons["Today"].tap()
 		XCTAssertTrue(waitForElement(record(named: walk.name)))
@@ -249,6 +279,24 @@ final class ActivityCatchUpUITests: UITest {
 		tapReviewRow(record(named: music.name))
 		waitForValue(dateString(time(10, 0, 17, on: day)), of: app.tables.cells.staticTexts["start date"])
 		waitForValue(dateString(time(11, 0, 27, on: day)), of: app.tables.cells.staticTexts["end date"])
+		let back = app.navigationBars.buttons.element(boundBy: 0)
+		XCTAssertTrue(waitForHittableElement(back))
+		back.tap()
+		XCTAssertTrue(waitForElement(review))
+
+		// Saved-note previews distinguish separate sessions of the same activity.
+		// Normalizing their display must leave the original note text untouched.
+		waitForCount(2, in: workRows)
+		XCTAssertEqual(Set(workRows.allElementsBoundByIndex.map { $0.identifier }), originalWorkIDs)
+		let firstWork = workRows.containing(NSPredicate(format: "label CONTAINS %@", "First session Planning next week.")).firstMatch
+		let secondWork = workRows.containing(NSPredicate(format: "label CONTAINS %@", "Second session Drafting the report.")).firstMatch
+		XCTAssertTrue(waitForElement(firstWork))
+		XCTAssertTrue(waitForElement(secondWork))
+		XCTAssertNotEqual(firstWork.identifier, secondWork.identifier)
+		tapReviewRow(secondWork)
+		waitForValue(dateString(time(12, 30, 13, on: day)), of: app.tables.cells.staticTexts["start date"])
+		waitForValue(dateString(time(13, 0, 23, on: day)), of: app.tables.cells.staticTexts["end date"])
+		waitForValue(secondWorkNote, of: app.textViews["activity note"])
 	}
 
 	private func openReview() {
