@@ -156,6 +156,9 @@ Open **Review Activities** from the Timeline to review its selected day, or
 **Review** from Record → Activities to start with yesterday. Use Today,
 Yesterday, the date chooser, or the day arrows to move between dates.
 
+Activity Review shows a short preview of each saved note under its activity's
+time. Open the record to read or edit the full note.
+
 **Still running now** includes timers that started on earlier days. Select one
 and choose **End earlier…** to finish it at the time it actually ended. Only that
 saved instance is stopped; other activities can keep running. **Stop now** and

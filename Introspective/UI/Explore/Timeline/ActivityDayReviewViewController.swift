@@ -251,12 +251,12 @@ final class ActivityDayReviewViewController: UITableViewController {
 		case 0:
 			let item = currentRunning[indexPath.row]
 			cell.textLabel?.text = item.name
-			cell.detailTextLabel?.text = "Started \(display(item.start)) · Still running"
+			cell.detailTextLabel?.text = subtitle("Started \(display(item.start)) · Still running", activityID: item.id)
 			cell.accessibilityIdentifier = "activityReviewRunning.\(item.id)"
 		case 1:
 			let item = completed[indexPath.row]
 			cell.textLabel?.text = item.name
-			cell.detailTextLabel?.text = "\(display(item.start)) – \(display(item.end!))"
+			cell.detailTextLabel?.text = subtitle("\(display(item.start)) – \(display(item.end!))", activityID: item.id)
 			cell.accessibilityIdentifier = "activityReviewRecord.\(item.id)"
 		default:
 			let gap = snapshot!.review.gaps[indexPath.row]
@@ -265,6 +265,10 @@ final class ActivityDayReviewViewController: UITableViewController {
 			cell.accessibilityIdentifier = "activityReviewGap.\(indexPath.row)"
 		}
 		return cell
+	}
+	private func subtitle(_ timing: String, activityID: String) -> String {
+		guard let note = snapshot?.notePreviewsByActivityID[activityID] else { return timing }
+		return "\(timing)\n\(note)"
 	}
 	private func display(_ date: Date) -> String {
 		injected(CalendarUtil.self).string(for: date,

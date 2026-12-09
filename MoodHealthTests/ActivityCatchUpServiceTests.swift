@@ -292,6 +292,37 @@ final class ActivityCatchUpServiceTests: XCTestCase {
 		XCTAssertEqual(snapshot.review.recordedDuration, at(11).timeIntervalSince(at(8).addingTimeInterval(0.125)))
 	}
 
+	func testLoadDayCopiesSavedNotePreviewsByRecordIdentityWithoutChangingTheOriginalNotes() throws {
+		let work = try definition("Work")
+		let first = try activity(work, from: at(8), to: at(9), note: "  Morning\n\t note  ")
+		let grapheme = "👨‍👩‍👧‍👦", longNote = String(repeating: grapheme, count: 100)
+		let second = try activity(work, from: at(10), to: at(11), note: longNote)
+		_ = try activity(work, from: at(12), to: at(13), note: " \t\n ")
+		_ = try activity(work, from: at(13), to: at(14))
+		let runningInside = try activity(work, from: at(15), note: "Running\n inside")
+		let runningOutside = try activity(work, from: at(25), note: "Running\t outside")
+		_ = try activity(work, from: at(-2), to: at(-1), note: "Earlier completed date")
+		_ = try activity(work, from: at(26), to: at(27), note: "Later completed date")
+		_ = try activity(work, from: now.addingTimeInterval(1), note: "Future running record")
+		let original = try storedActivities().sorted { $0.id < $1.id }
+		first.note = "Pending note must remain unsaved"
+
+		let snapshot = try ActivityCatchUpService.loadDay(day, asOf: now, calendar: calendar)
+		XCTAssertEqual(snapshot.notePreviewsByActivityID, [
+			id(first): "Morning note",
+			id(second): String(repeating: grapheme, count: 95) + "…",
+			id(runningInside): "Running inside",
+			id(runningOutside): "Running outside",
+		])
+		XCTAssertEqual(snapshot.notePreviewsByActivityID[id(second)]?.count, 96)
+		XCTAssertTrue(snapshot.review.records.contains { $0.id == id(runningInside) })
+		XCTAssertTrue(snapshot.running.contains { $0.id == id(runningInside) })
+		XCTAssertFalse(snapshot.review.records.contains { $0.id == id(runningOutside) })
+		XCTAssertTrue(snapshot.running.contains { $0.id == id(runningOutside) })
+		XCTAssertEqual(try storedActivities().sorted { $0.id < $1.id }, original)
+		XCTAssertEqual(first.note, "Pending note must remain unsaved")
+	}
+
 	func testDayReviewAndCurrentRunningListDoNotIncludeFutureRecords() throws {
 		let work = try definition("Work")
 		let before = try activity(work, from: at(-2), to: at(0))
