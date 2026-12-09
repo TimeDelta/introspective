@@ -198,6 +198,11 @@ and choose **End earlier…** to finish it at the time it actually ended. Only t
 saved instance is stopped; other activities can keep running. **Stop now** and
 the existing record editor are also available.
 
+Choose **Switch now…** from a running timer in Activity Review and select a
+stopped activity. Selecting the destination ends the chosen timer and starts
+the destination at the current time, even while reviewing an earlier date.
+Use **Undo** in Activity Review to reverse the switch.
+
 **No activity recorded** lists intervals with no saved coverage. These intervals
 are unknown time. Select one, choose a saved activity, and save the portion you
 remember. Start and end default to the exact neighboring record timestamps or
