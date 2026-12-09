@@ -223,6 +223,64 @@ final class RecordActivitiesUITests: UITest {
 			"The selected source ends exactly when the replacement starts")
 	}
 
+	func testSwitchToSearchFiltersInactiveTargetsAndPreservesTheSharedBackdatedBoundary() {
+		let work = ActivityDefinition(name: "Work", autoNote: false)
+		let music = ActivityDefinition(name: "Music", autoNote: false)
+		let lunch = ActivityDefinition(name: "Lunch Break", autoNote: false)
+		let reading = ActivityDefinition(name: "Reading", autoNote: false)
+		let began = Date().addingTimeInterval(-2 * 60 * 60)
+		seed(activityDefinitions: [work, music, lunch, reading], activities: [
+			.init(work, start: began), .init(music, start: began.addingTimeInterval(60))
+		])
+		tapActivityInstanceAction("backdate or switch \(work.name)", for: work)
+		let switchTo = app.buttons["Switch to…"]
+		XCTAssertTrue(waitForHittableElement(switchTo))
+		switchTo.tap()
+
+		let chooser = app.tables["activitySwitchTargets"]
+		XCTAssertTrue(waitForElement(chooser))
+		waitForCount(2, in: chooser.cells)
+		XCTAssertFalse(chooser.cells.staticTexts[work.name].exists)
+		XCTAssertFalse(chooser.cells.staticTexts[music.name].exists)
+		XCTAssertTrue(chooser.cells.staticTexts[reading.name].exists)
+		let search = app.searchFields["activityDefinitionSearch"]
+		XCTAssertTrue(waitForHittableElement(search))
+		XCTAssertEqual(search.placeholderValue, "Search Activities")
+		search.tap(); search.typeText("unch")
+		waitForCount(1, in: chooser.cells)
+		XCTAssertFalse(chooser.cells.staticTexts[reading.name].exists)
+		let lunchChoice = chooser.cells.containing(.staticText, identifier: lunch.name).firstMatch
+		XCTAssertTrue(waitForHittableElement(lunchChoice))
+		lunchChoice.tap()
+
+		let preset = app.buttons["15 minutes ago"]
+		XCTAssertTrue(waitForHittableElement(preset))
+		XCTAssertTrue(app.staticTexts["Work → Lunch Break"].exists)
+		XCTAssertTrue(app.buttons["Now"].exists)
+		let earliest = Date()
+		preset.tap()
+		let latest = Date()
+
+		let table = app.tables["recordActivities"]
+		XCTAssertTrue(waitForElement(table))
+		waitForCount(2, in: table.activityIndicators)
+		XCTAssertEqual(table.cells.containing(.staticText, identifier: music.name).element.activityIndicators.count, 1)
+		XCTAssertEqual(table.cells.containing(.staticText, identifier: lunch.name).element.activityIndicators.count, 1)
+		XCTAssertEqual(table.cells.containing(.staticText, identifier: work.name).element.activityIndicators.count, 0)
+		tapActivityInstanceAction("✎ Last", for: work)
+		let endDate = app.tables.cells.staticTexts["end date"]
+		XCTAssertTrue(waitForElement(endDate))
+		let stoppedAt = endDate.value as? String
+		XCTAssertTrue(backdatedMinuteStrings(minutes: 15, earliest: earliest, latest: latest).contains(stoppedAt ?? ""),
+			"The switch must use the selected offset with zero seconds")
+		app.navigationBars.buttons["Activities"].tap()
+		tapActivityInstanceAction("✎ Last", for: lunch)
+		let startDate = app.tables.cells.staticTexts["start date"]
+		XCTAssertTrue(waitForElement(startDate))
+		XCTAssertEqual(startDate.value as? String, stoppedAt,
+			"The searched target starts at the selected source's exact end")
+	}
+
 	func testChangingActivityDefinitionWhileEditingLastActivity_updatesUI() {
 		// given
 		let definition = ActivityDefinition(name: "fjhwi")

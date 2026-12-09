@@ -13,6 +13,8 @@ the existing date picker. A stop cannot precede that instance's start.
 **Switch from…** or **Switch to…** ends one selected running activity and starts
 the destination at the same instant, either now or at an earlier time. When
 several activities are running, choose which one to end; the others keep running.
+In **Switch to…**, use search to find a stopped activity by name, then choose the
+switch time.
 Both sides save together. Switching does not create another running instance
 when the destination is already active. Existing auto-ignore and auto-note
 settings still apply.
