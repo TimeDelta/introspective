@@ -183,6 +183,19 @@ Overlapping activities remain separate entries. Gap calculations use their
 combined coverage, respect local calendar days and daylight-saving changes,
 and stop at now when reviewing today. A complete day is optional.
 
+## Comparing activity weeks
+
+In Activity Review, tap the chart button labeled **Compare weeks**. It compares
+the seven complete calendar days through the selected day with the seven days
+before them. If Today is selected, the comparison ends yesterday.
+
+The summary shows how much time had any activity recorded in each week, followed
+by time for each custom activity. Overlapping records of the same activity count
+once. Different activities can overlap, so their individual totals can add up
+to more than the recorded time. A running timer contributes only within the
+week being measured. **No entries** means there is no recorded time for that
+activity in the period.
+
 ## Optional activity reminders
 
 Open **Reminders** from Activity Review. Reminders start off; enabling them

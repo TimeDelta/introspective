@@ -41,8 +41,13 @@ final class ActivityDayReviewViewController: UITableViewController {
 		tableView.accessibilityIdentifier = "activityDayReview"
 		tableView.rowHeight = UITableView.automaticDimension
 		tableView.estimatedRowHeight = 72
-		navigationItem.rightBarButtonItem = UIBarButtonItem(title: "Reminders", style: .plain,
+		let reminders = UIBarButtonItem(title: "Reminders", style: .plain,
 			target: self, action: #selector(openReminders))
+		let compare = UIBarButtonItem(image: UIImage(systemName: "chart.bar.xaxis"), style: .plain,
+			target: self, action: #selector(openWeekComparison))
+		compare.accessibilityLabel = "Compare weeks"
+		compare.accessibilityIdentifier = "compareActivityWeeks"
+		navigationItem.rightBarButtonItems = [reminders, compare]
 		configureHeader()
 		for name in [Notification.Name.activityRecordingChanged, NotificationName.persistenceLayerDidRefresh.toName(), Self.recordChanged] {
 			observers.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
@@ -172,6 +177,9 @@ final class ActivityDayReviewViewController: UITableViewController {
 	}
 	@objc private func openReminders() {
 		navigationController?.pushViewController(ActivityRemindersViewController(style: .grouped), animated: true)
+	}
+	@objc private func openWeekComparison() {
+		navigationController?.pushViewController(ActivityWeekComparisonViewController(endingOn: selectedDay), animated: true)
 	}
 
 	override func numberOfSections(in tableView: UITableView) -> Int { snapshot == nil ? 0 : 3 }
