@@ -48,6 +48,22 @@ final class ActivityWeekComparisonUITests: UITest {
 		XCTAssertTrue(containsText("Previous week · No entries", in: writing))
 		XCTAssertTrue(containsText("Recent week · No entries", in: previousMusic))
 		XCTAssertTrue(containsText("Previous week · \(oneHour)", in: previousMusic))
+
+		XCTAssertTrue(waitForHittableElement(writing))
+		writing.tap()
+		let details = app.tables["activityWeekDetails"]
+		XCTAssertTrue(waitForElement(details))
+		let yesterday = details.cells["activityWeekDetail.recent.0"]
+		let recordedDay = details.cells["activityWeekDetail.recent.1"]
+		XCTAssertTrue(containsText("No entries", in: yesterday))
+		XCTAssertTrue(containsText(threeHours, in: recordedDay))
+
+		XCTAssertTrue(waitForHittableElement(recordedDay))
+		recordedDay.tap()
+		XCTAssertTrue(waitForElement(review))
+		let writingRecords = review.cells.matching(NSPredicate(format: "identifier BEGINSWITH %@", "activityReviewRecord."))
+			.containing(.staticText, identifier: work.name)
+		waitForCount(2, in: writingRecords)
 	}
 
 	private func containsText(_ text: String, in cell: XCUIElement) -> Bool {

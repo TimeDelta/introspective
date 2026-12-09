@@ -87,6 +87,62 @@ final class ActivityWeekComparisonTests: XCTestCase {
 		XCTAssertEqual(result.priorRecorded, comparisonWeeks.prior.duration)
 	}
 
+	func testDayBreakdownUnionsOnlyTheSelectedActivityAcrossMidnightAndIncludesMissingDays() throws {
+		let comparisonWeeks = try weeks()
+		let midnight = comparisonWeeks.recent.start
+		let records = [
+			record("overlap", definition: "work", start: midnight.addingTimeInterval(-1800),
+				end: midnight.addingTimeInterval(3600.875)),
+			record("crosses midnight", definition: "work", start: midnight.addingTimeInterval(-3600.125),
+				end: midnight.addingTimeInterval(1800.125)),
+			record("another activity", definition: "other", start: midnight, end: midnight.addingTimeInterval(7200)),
+		]
+		let result = ActivityWeekComparison(weeks: comparisonWeeks, records: records)
+		let work = try XCTUnwrap(result.rows.first { $0.definitionID == "work" })
+		XCTAssertEqual(work.priorDays.map(\.recordedDuration), [0, 0, 0, 0, 0, 0, 3600.125])
+		XCTAssertEqual(work.recentDays.map(\.recordedDuration), [3600.875, 0, 0, 0, 0, 0, 0])
+		XCTAssertEqual(work.priorDays.last?.interval.end, midnight)
+		XCTAssertEqual(work.recentDays.first?.interval.start, midnight)
+		XCTAssertEqual(work.recentDuration, 3600.875)
+		XCTAssertEqual(work.priorDuration, 3600.125)
+		XCTAssertEqual(result.recentRecorded, 7200)
+	}
+
+	func testFullDaysUseActualDurationsAcrossDaylightSavingChanges() throws {
+		let cases: [(localDay: String, zone: String, hours: Double)] = [
+			("2024-03-10T16:00:00Z", "America/New_York", 23),
+			("2024-11-03T17:00:00Z", "America/New_York", 25),
+			("2018-11-04T16:00:00Z", "America/Sao_Paulo", 23),
+		]
+		for value in cases {
+			let day = try date(value.localDay)
+			let comparisonWeeks = try ActivityComparisonWeeks(endingOn: day,
+				asOf: day.addingTimeInterval(36 * 3600), calendar: calendar(value.zone))
+			let running = record("running", definition: "work", start: comparisonWeeks.prior.start)
+			let result = ActivityWeekComparison(weeks: comparisonWeeks, records: [running])
+			let row = try XCTUnwrap(result.rows.first)
+			XCTAssertEqual(row.recentDays.count, 7, value.zone)
+			XCTAssertEqual(row.priorDays.count, 7, value.zone)
+			XCTAssertEqual(row.recentDays.last?.recordedDuration, value.hours * 3600, value.zone)
+			XCTAssertEqual(row.recentDuration, comparisonWeeks.recent.duration, value.zone)
+			XCTAssertEqual(row.priorDuration, comparisonWeeks.prior.duration, value.zone)
+			XCTAssertEqual(row.recentDuration, result.recentRecorded, value.zone)
+			XCTAssertEqual(row.priorDuration, result.priorRecorded, value.zone)
+		}
+	}
+
+	func testDayBreakdownKeepsSevenRealDaysWhenTheCalendarSkipsADate() throws {
+		let calendar = try calendar("Pacific/Apia")
+		let comparisonWeeks = try ActivityComparisonWeeks(endingOn: date("2011-12-31T22:00:00Z"),
+			asOf: date("2012-01-02T02:00:00Z"), calendar: calendar)
+		let running = record("running", definition: "work", start: comparisonWeeks.prior.start)
+		let result = ActivityWeekComparison(weeks: comparisonWeeks, records: [running])
+		let row = try XCTUnwrap(result.rows.first)
+		XCTAssertEqual(row.recentDays.map { calendar.component(.day, from: $0.interval.start) }, [25, 26, 27, 28, 29, 31, 1])
+		XCTAssertEqual(row.recentDays.map(\.recordedDuration), Array(repeating: 24 * 3600, count: 7))
+		XCTAssertEqual(row.recentDuration, comparisonWeeks.recent.duration)
+	}
+
 	func testInvalidDatesAndRecordsOutsideBothWeeksAddNoRecordedTime() throws {
 		let comparisonWeeks = try weeks()
 		let start = comparisonWeeks.prior.start
