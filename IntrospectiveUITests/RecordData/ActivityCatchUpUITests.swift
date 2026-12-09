@@ -95,6 +95,9 @@ final class ActivityCatchUpUITests: UITest {
 		])
 		openReview()
 		waitForCount(1, in: rows("activityReviewGap."))
+		waitForCount(2, in: rows("activityReviewRecord."))
+		let beforeID = record(named: before.name).identifier
+		let afterID = record(named: after.name).identifier
 
 		tapReviewRow(rows("activityReviewGap.").firstMatch)
 		let editor = app.tables["activityGapEditor"]
@@ -111,6 +114,27 @@ final class ActivityCatchUpUITests: UITest {
 		tapReviewRow(record(named: walk.name))
 		waitForValue(dateString(gapStart), of: app.tables.cells.staticTexts["start date"])
 		waitForValue(dateString(gapEnd), of: app.tables.cells.staticTexts["end date"])
+
+		// Undo remains available after inspecting the saved record.
+		let back = app.navigationBars.buttons.element(boundBy: 0)
+		XCTAssertTrue(waitForHittableElement(back))
+		back.tap()
+		XCTAssertTrue(waitForElement(review))
+		let undo = app.buttons["undoActivityRecording"]
+		XCTAssertTrue(waitForHittableElement(undo))
+		undo.tap()
+
+		waitForCount(1, in: rows("activityReviewGap."))
+		waitForCount(2, in: rows("activityReviewRecord."))
+		XCTAssertTrue(waitForDisappearance(undo))
+		XCTAssertEqual(record(named: before.name).identifier, beforeID)
+		XCTAssertEqual(record(named: after.name).identifier, afterID)
+		XCTAssertFalse(record(named: walk.name).exists)
+		// The original fractional neighbors recreate the same complete gap.
+		tapReviewRow(rows("activityReviewGap.").firstMatch)
+		XCTAssertTrue(waitForElement(editor))
+		XCTAssertTrue(editor.cells["activityGapStart"].staticTexts[dateString(gapStart)].exists)
+		XCTAssertTrue(editor.cells["activityGapEnd"].staticTexts[dateString(gapEnd)].exists)
 	}
 
 	func testEndingForgottenTimerEarlier_preservesOtherRunningActivity() {

@@ -471,11 +471,12 @@ private final class ActivityGapRecordViewController: UITableViewController {
 		saving = true
 		updateSave()
 		do {
-			let result = try ActivityCatchUpService.recordGap(definitionID: definition.id, from: start, to: end, recordedAt: Date())
-			ActivityRecordingUndoSession.shared.clear()
+			let undoable = try ActivityCatchUpService.recordGapWithUndo(definitionID: definition.id,
+				from: start, to: end, recordedAt: Date())
+			ActivityRecordingUndoSession.shared.record(undoable, title: "Recorded past activity")
 			guard let navigation = navigationController else { return }
 			navigation.popViewController(animated: false)
-			saved(result)
+			saved(undoable.recording)
 		} catch {
 			saving = false
 			if let refreshed = try? ActivityQuickRecorder.snapshot() {

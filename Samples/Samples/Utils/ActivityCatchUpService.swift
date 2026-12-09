@@ -146,6 +146,11 @@ public enum ActivityCatchUpService {
 		try ActivityQuickRecorder.recordGap(definitionID: definitionID, from: start, to: end, recordedAt: recordedAt)
 	}
 
+	@discardableResult public static func recordGapWithUndo(definitionID: String, from start: Date, to end: Date,
+		recordedAt: Date = Date()) throws -> ActivityUndoableRecordingResult {
+		try ActivityQuickRecorder.recordGapWithUndo(definitionID: definitionID, from: start, to: end, recordedAt: recordedAt)
+	}
+
 	private static func identifier(_ object: NSManagedObject) -> String {
 		object.objectID.uriRepresentation().absoluteString
 	}
