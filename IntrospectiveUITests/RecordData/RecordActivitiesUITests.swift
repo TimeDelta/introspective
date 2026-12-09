@@ -304,15 +304,24 @@ final class RecordActivitiesUITests: UITest {
 		let definition = ActivityDefinition(name: "greq")
 		let endDate = Date()
 		seed(activityDefinitions: [definition], activities: [.init(definition, start: Date().addingTimeInterval(-60), end: endDate)])
-		app.tables.cells.staticTexts[definition.name].swipeLeft()
-		app.tables.buttons["✎ Last"].tap()
+		let endDateLabel = app.tables.cells.staticTexts["end date"]
+		let edit = app.tables["recordActivities"].buttons["✎ Last"]
+		tapActivityInstanceAction("✎ Last", for: definition)
+		// Repeat a missed navigation tap only while the same swipe action is reachable.
+		if !waitForElement(endDateLabel), edit.exists, edit.isHittable, !endDateLabel.exists {
+			edit.tap()
+		}
+		let originalEnd = editActivityDateString(for: endDate)
+		waitForValue(originalEnd, of: endDateLabel)
 
 		// when
-		app.tables.cells.buttons["clear end date button"].tap()
+		let clear = app.tables.cells.buttons["clear end date button"]
+		XCTAssertTrue(waitForHittableElement(clear))
+		clear.tap()
 
 		// then
-		waitForValue("", of: app.tables.cells.staticTexts["end date"])
-		XCTAssert(!app.tables.cells.staticTexts[editActivityDateString(for: endDate)].exists)
+		waitForValue("", of: endDateLabel)
+		XCTAssertFalse(app.tables.cells.staticTexts[originalEnd].exists)
 	}
 
 	func testChangingStartDateOnEditActivityScreen_updatesUI() {
