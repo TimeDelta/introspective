@@ -169,6 +169,74 @@ final class ActivityCatchUpUITests: UITest {
 		waitForValue(dateString(actualEnd), of: app.tables.cells.staticTexts["end date"])
 	}
 
+	func testSwitchingRunningTimerFromReviewNow_preservesConcurrentTimerAndCanUndo() {
+		let work = ActivityDefinition(name: "Work", autoNote: false)
+		let music = ActivityDefinition(name: "Music", autoNote: false)
+		let lunch = ActivityDefinition(name: "Lunch Break", autoNote: false)
+		let reading = ActivityDefinition(name: "Reading", autoNote: false)
+		let start = Date().addingTimeInterval(-28 * 3600)
+		seed(activityDefinitions: [work, music, lunch, reading], activities: [
+			.init(work, start: start), .init(music, start: start.addingTimeInterval(60)),
+		])
+		openReview()
+		XCTAssertTrue(app.segmentedControls["activityReviewDay"].buttons["Yesterday"].isSelected)
+		waitForCount(2, in: rows("activityReviewRunning."))
+		let workID = running(named: work.name).identifier
+		let musicID = running(named: music.name).identifier
+		let originalIDs = Set([workID, musicID])
+		tapReviewRow(running(named: work.name))
+		let switchNow = app.buttons["Switch now…"]
+		XCTAssertTrue(waitForHittableElement(switchNow))
+		switchNow.tap()
+
+		let chooser = app.tables["activityReviewSwitchTargets"]
+		XCTAssertTrue(waitForElement(chooser))
+		waitForCount(2, in: chooser.cells)
+		XCTAssertFalse(chooser.cells.staticTexts[work.name].exists)
+		XCTAssertFalse(chooser.cells.staticTexts[music.name].exists)
+		let search = app.searchFields["activityDefinitionSearch"]
+		XCTAssertTrue(waitForHittableElement(search))
+		search.tap()
+		search.typeText("unch")
+		waitForCount(1, in: chooser.cells)
+		let lunchChoice = chooser.cells.containing(.staticText, identifier: lunch.name).firstMatch
+		XCTAssertTrue(waitForHittableElement(lunchChoice))
+		let earliest = Date()
+		lunchChoice.tap()
+
+		XCTAssertTrue(waitForElement(review))
+		waitForCount(2, in: rows("activityReviewRunning."))
+		waitForCount(1, in: rows("activityReviewRecord."))
+		let latest = Date()
+		XCTAssertFalse(running(named: work.name).exists)
+		XCTAssertTrue(running(named: lunch.name).exists)
+		XCTAssertEqual(running(named: music.name).identifier, musicID)
+		XCTAssertEqual(record(named: work.name).identifier,
+			workID.replacingOccurrences(of: "activityReviewRunning.", with: "activityReviewRecord."))
+		tapReviewRow(record(named: work.name))
+		let endDate = app.tables.cells.staticTexts["end date"]
+		XCTAssertTrue(waitForElement(endDate))
+		let boundary = endDate.value as? String
+		let nowSeconds = Int(floor(earliest.timeIntervalSince1970))...Int(floor(latest.timeIntervalSince1970))
+		XCTAssertTrue(nowSeconds.map { dateString(Date(timeIntervalSince1970: TimeInterval($0))) }.contains(boundary ?? ""))
+		app.navigationBars.buttons.element(boundBy: 0).tap()
+		XCTAssertTrue(waitForElement(review))
+		tapReviewRow(running(named: lunch.name))
+		app.buttons["Edit record"].tap()
+		let startDate = app.tables.cells.staticTexts["start date"]
+		XCTAssertTrue(waitForElement(startDate))
+		XCTAssertEqual(startDate.value as? String, boundary, "The source ends exactly when the chosen destination starts")
+		app.navigationBars.buttons.element(boundBy: 0).tap()
+
+		let undo = app.buttons["undoActivityRecording"]
+		XCTAssertTrue(waitForHittableElement(undo))
+		undo.tap()
+		waitForCount(2, in: rows("activityReviewRunning."))
+		waitForCount(0, in: rows("activityReviewRecord."))
+		XCTAssertEqual(Set(rows("activityReviewRunning.").allElementsBoundByIndex.map { $0.identifier }), originalIDs)
+		XCTAssertFalse(running(named: lunch.name).exists)
+	}
+
 	func testTimelineReview_keepsYesterdayOverlapsWhenChangingDays() {
 		let day = yesterday
 		let now = Date()

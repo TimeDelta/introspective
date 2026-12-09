@@ -379,8 +379,7 @@ final class ActivityDayReviewViewController: UITableViewController {
 		default:
 			guard let snapshot = snapshot, snapshot.review.gaps.indices.contains(indexPath.row) else { return }
 			let editor = ActivityGapRecordViewController(interval: snapshot.review.gaps[indexPath.row], definitions: snapshot.definitions) { [weak self] result in
-				self?.reloadReview()
-				if let id = result.autoNoteActivityIDs.first { self?.openEditor(activityID: id, focusNote: true) }
+				self?.showRecordingResult(result)
 			}
 			navigationController?.pushViewController(editor, animated: true)
 		}
@@ -392,6 +391,16 @@ final class ActivityDayReviewViewController: UITableViewController {
 		sheet.addAction(UIAlertAction(title: "End earlier…", style: .default) { [weak self] _ in
 			DispatchQueue.main.async { self?.chooseEndTime(for: item) }
 		})
+		if let snapshot = snapshot, !stoppedDefinitions(snapshot.definitions, running: snapshot.running).isEmpty {
+			sheet.addAction(UIAlertAction(title: "Switch now…", style: .default) { [weak self, weak sheet] _ in
+				let choose: () -> Void = { [weak self] in self?.chooseSwitchTarget(for: item) }
+				if let sheet = sheet, sheet.presentingViewController != nil {
+					sheet.dismiss(animated: false, completion: choose)
+				} else {
+					choose()
+				}
+			})
+		}
 		sheet.addAction(UIAlertAction(title: "Edit record", style: .default) { [weak self] _ in self?.openEditor(activityID: item.id) })
 		sheet.addAction(UIAlertAction(title: "Cancel", style: .cancel))
 		if let popover = sheet.popoverPresentationController {
@@ -399,6 +408,53 @@ final class ActivityDayReviewViewController: UITableViewController {
 		}
 		present(sheet, animated: false)
 	}
+
+	private func stoppedDefinitions(_ definitions: [ActivityRecordingDefinition],
+		running: [ActivityRecordingItem]) -> [ActivityRecordingDefinition] {
+		let runningIDs = Set(running.map(\.definitionID))
+		return definitions.filter { !runningIDs.contains($0.id) }
+	}
+
+	private func chooseSwitchTarget(for item: ActivityRecordingItem) {
+		do {
+			let latest = try ActivityQuickRecorder.snapshot()
+			guard latest.running.contains(where: { $0.id == item.id }) else {
+				reloadReview()
+				showError(title: "Activity is no longer running", message: nil)
+				return
+			}
+			let targets = stoppedDefinitions(latest.definitions, running: latest.running)
+			guard !targets.isEmpty else {
+				reloadReview()
+				showError(title: "No stopped activities available", message: nil)
+				return
+			}
+			let chooser = ActivityDefinitionChooserViewController(definitions: targets, title: "Switch now from \(item.name)",
+				tableIdentifier: "activityReviewSwitchTargets", rowIdentifierPrefix: "activityReviewSwitchTarget.") { [weak self] target in
+				DispatchQueue.main.async {
+					guard let self = self, self.navigationController?.topViewController === self else { return }
+					self.switchNow(from: item, to: target)
+				}
+			}
+			chooser.navigationItem.hidesSearchBarWhenScrolling = false
+			navigationController?.pushViewController(chooser, animated: true)
+		} catch {
+			showError(title: "Could not load activities", error: error)
+		}
+	}
+
+	private func switchNow(from source: ActivityRecordingItem, to target: ActivityRecordingDefinition) {
+		let now = Date()
+		do {
+			let undoable = try ActivityQuickRecorder.switchActivityWithUndo(from: source.id, to: target.id, at: now, recordedAt: now)
+			ActivityRecordingUndoSession.shared.record(undoable, title: "Switched activities")
+			showRecordingResult(undoable.recording)
+		} catch {
+			reloadReview()
+			showError(title: "Could not switch activities", error: error)
+		}
+	}
+
 	private func chooseEndTime(for item: ActivityRecordingItem) {
 		let now = Date()
 		let reviewEnd = snapshot?.review.reviewInterval.end
@@ -411,11 +467,15 @@ final class ActivityDayReviewViewController: UITableViewController {
 		do {
 			let undoable = try ActivityQuickRecorder.stopWithUndo(activityID: item.id, at: date, recordedAt: Date())
 			ActivityRecordingUndoSession.shared.record(undoable, title: "Stopped activity")
-			let result = undoable.recording
-			reloadReview()
-			if let id = result.autoNoteActivityIDs.first { openEditor(activityID: id, focusNote: true) }
+			showRecordingResult(undoable.recording)
 		} catch { reloadReview(); showError(title: "Could not finish activity", error: error) }
 	}
+
+	private func showRecordingResult(_ result: ActivityRecordingResult) {
+		reloadReview()
+		if let id = result.autoNoteActivityIDs.first { openEditor(activityID: id, focusNote: true) }
+	}
+
 	private func openEditor(activityID: String, focusNote: Bool = false) {
 		do {
 			let activity = try ActivityCatchUpService.activity(id: activityID)
