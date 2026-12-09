@@ -6,7 +6,7 @@ import Samples
 /// A comparison of recorded time across two completed weeks of local calendar days.
 final class ActivityWeekComparisonViewController: UITableViewController {
 	private let day: Date
-	private let reviewDay: (Date) -> Void
+	private let reviewDay: (Date, ActivityRecordingDefinition) -> Void
 	private var comparison: ActivityWeekComparison?
 	private let durationFormatter = ActivityWeekDurationFormatter()
 	private let dateFormatter: DateIntervalFormatter = {
@@ -19,7 +19,7 @@ final class ActivityWeekComparisonViewController: UITableViewController {
 		return formatter
 	}()
 
-	init(endingOn day: Date, reviewDay: @escaping (Date) -> Void) {
+	init(endingOn day: Date, reviewDay: @escaping (Date, ActivityRecordingDefinition) -> Void) {
 		self.day = day
 		self.reviewDay = reviewDay
 		super.init(style: .insetGrouped)
@@ -117,7 +117,11 @@ final class ActivityWeekComparisonViewController: UITableViewController {
 	override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
 		tableView.deselectRow(at: indexPath, animated: true)
 		guard indexPath.section == 1, let rows = comparison?.rows, rows.indices.contains(indexPath.row) else { return }
-		let details = ActivityWeekDetailsViewController(activity: rows[indexPath.row], reviewDay: reviewDay)
+		let row = rows[indexPath.row]
+		let activity = ActivityRecordingDefinition(id: row.definitionID, name: row.name)
+		let details = ActivityWeekDetailsViewController(activity: row) { [reviewDay] day in
+			reviewDay(day, activity)
+		}
 		navigationController?.pushViewController(details, animated: true)
 	}
 }
@@ -180,7 +184,7 @@ private final class ActivityWeekDetailsViewController: UITableViewController {
 		cell.detailTextLabel?.text = durationFormatter.string(for: day.recordedDuration)
 		let period = indexPath.section == 0 ? "recent" : "prior"
 		cell.accessibilityIdentifier = "activityWeekDetail.\(period).\(indexPath.row)"
-		cell.accessibilityHint = "Opens Activity Review for this day"
+		cell.accessibilityHint = "Shows this activity’s records for this day"
 		return cell
 	}
 
