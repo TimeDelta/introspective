@@ -137,6 +137,88 @@ final class ActivityCatchUpUITests: UITest {
 		XCTAssertTrue(editor.cells["activityGapEnd"].staticTexts[dateString(gapEnd)].exists)
 	}
 
+	func testGapDurationPresetsUseOriginalBoundariesAndSaveOnlyTheChosenPart() {
+		let day = yesterday, nextDay = calendar.date(byAdding: .day, value: 1, to: day)!
+		let gapStart = time(9, 10, 17, on: day).addingTimeInterval(0.125)
+		let gapEnd = gapStart.addingTimeInterval(12 * 60 + 0.75)
+		let lastFiveStart = gapEnd.addingTimeInterval(-5 * 60)
+		let before = ActivityDefinition(name: "Before", autoNote: false)
+		let after = ActivityDefinition(name: "After", autoNote: false)
+		let walk = ActivityDefinition(name: "Walk", autoNote: false)
+		seed(activityDefinitions: [before, after, walk], activities: [
+			.init(before, start: day, end: gapStart), .init(after, start: gapEnd, end: nextDay),
+		])
+		openReview()
+		let dateButton = app.buttons["chooseActivityReviewDate"]
+		XCTAssertTrue(waitForElement(dateButton))
+		let dayFormatter = DateFormatter()
+		dayFormatter.dateStyle = .long; dayFormatter.timeStyle = .none
+		let expectedDate = dayFormatter.string(from: day)
+		if dateButton.value as? String != expectedDate {
+			// A launch across midnight advances the default yesterday by one day.
+			XCTAssertEqual(dateButton.value as? String, dayFormatter.string(from: nextDay))
+			let previous = app.buttons["Previous day"]
+			XCTAssertTrue(waitForHittableElement(previous))
+			previous.tap()
+		}
+		waitForValue(expectedDate, of: dateButton)
+		waitForCount(1, in: rows("activityReviewGap."))
+		waitForCount(2, in: rows("activityReviewRecord."))
+		let beforeID = record(named: before.name).identifier, afterID = record(named: after.name).identifier
+		tapReviewRow(rows("activityReviewGap.").firstMatch)
+		let editor = app.tables["activityGapEditor"]
+		XCTAssertTrue(waitForElement(editor))
+		XCTAssertTrue(editor.cells["activityGapPart"].staticTexts["Use part of this gap"].exists)
+		func assertEndpoints(_ start: Date, _ end: Date) {
+			XCTAssertTrue(waitForElement(editor.cells["activityGapStart"].staticTexts[dateString(start)]))
+			XCTAssertTrue(waitForElement(editor.cells["activityGapEnd"].staticTexts[dateString(end)]))
+		}
+		func usePart(_ title: String) {
+			let part = editor.cells["activityGapPart"]
+			XCTAssertTrue(waitForHittableElement(part))
+			part.tap()
+			let action = app.buttons[title]
+			XCTAssertTrue(waitForHittableElement(action))
+			XCTAssertFalse(app.buttons["First 15 minutes"].exists)
+			XCTAssertFalse(app.buttons["Last 15 minutes"].exists)
+			action.tap()
+		}
+		assertEndpoints(gapStart, gapEnd)
+		usePart("First 5 minutes")
+		assertEndpoints(gapStart, gapStart.addingTimeInterval(5 * 60))
+		usePart("Last 5 minutes")
+		assertEndpoints(lastFiveStart, gapEnd)
+		usePart("Whole gap")
+		assertEndpoints(gapStart, gapEnd)
+		usePart("Last 5 minutes")
+		assertEndpoints(lastFiveStart, gapEnd)
+		XCTAssertFalse(app.navigationBars["Record Past Activity"].buttons["Save"].isEnabled)
+
+		editor.cells["activityGapDefinition"].tap()
+		let walkChoice = app.tables["activityGapDefinitions"].cells.staticTexts[walk.name]
+		XCTAssertTrue(waitForHittableElement(walkChoice))
+		walkChoice.tap()
+		XCTAssertTrue(waitForElement(editor))
+		let save = app.navigationBars["Record Past Activity"].buttons["Save"]
+		XCTAssertTrue(waitForHittableElement(save))
+		save.tap()
+		XCTAssertTrue(waitForElement(review))
+		waitForCount(3, in: rows("activityReviewRecord."))
+		waitForCount(1, in: rows("activityReviewGap."))
+		XCTAssertEqual(record(named: before.name).identifier, beforeID)
+		XCTAssertEqual(record(named: after.name).identifier, afterID)
+		tapReviewRow(record(named: walk.name))
+		waitForValue(dateString(lastFiveStart), of: app.tables.cells.staticTexts["start date"])
+		waitForValue(dateString(gapEnd), of: app.tables.cells.staticTexts["end date"])
+		let back = app.navigationBars.buttons.element(boundBy: 0)
+		XCTAssertTrue(waitForHittableElement(back))
+		back.tap()
+		XCTAssertTrue(waitForElement(review))
+		tapReviewRow(rows("activityReviewGap.").firstMatch)
+		XCTAssertTrue(waitForElement(editor))
+		assertEndpoints(gapStart, lastFiveStart)
+	}
+
 	func testEndingForgottenTimerEarlier_preservesOtherRunningActivity() {
 		let day = yesterday
 		let workStart = time(9, 10, 17, on: day).addingTimeInterval(0.125)
