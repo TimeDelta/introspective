@@ -66,6 +66,48 @@ final class ActivityCatchUpUITests: UITest {
 		XCTAssertEqual(dateButton.value as? String, selectedDate)
 	}
 
+	func testJumpToUnrecordedIntervalsReachesAnOffscreenGap() {
+		let day = yesterday
+		let nextDay = calendar.date(byAdding: .day, value: 1, to: day)!
+		let work = ActivityDefinition(name: "Work", autoNote: false)
+		let halfHour: TimeInterval = 30 * 60
+		let activities = (0..<16).map { index in
+			UITestFixtures.Activity(work, start: day.addingTimeInterval(Double(index) * halfHour),
+				end: day.addingTimeInterval(Double(index + 1) * halfHour))
+		}
+		seed(activityDefinitions: [work], activities: activities)
+		openReview()
+
+		let reviewDate = app.buttons["chooseActivityReviewDate"]
+		XCTAssertTrue(waitForElement(reviewDate))
+		let dayFormatter = DateFormatter()
+		dayFormatter.dateStyle = .long
+		let expectedDay = dayFormatter.string(from: day)
+		if reviewDate.value as? String != expectedDay {
+			// A launch across midnight advances Review's default yesterday by one day.
+			XCTAssertEqual(reviewDate.value as? String, dayFormatter.string(from: nextDay))
+			let previousDay = app.buttons["Previous day"]
+			XCTAssertTrue(waitForHittableElement(previousDay))
+			previousDay.tap()
+		}
+		waitForValue(expectedDay, of: reviewDate)
+
+		let jump = app.buttons["jumpToActivityReviewGaps"]
+		XCTAssertTrue(waitForHittableElement(jump))
+		waitForValue("1 unrecorded interval", of: jump)
+		let gap = rows("activityReviewGap.").firstMatch
+		XCTAssertFalse(gap.exists && gap.isHittable)
+		jump.tap()
+		XCTAssertTrue(waitForHittableElement(gap))
+		gap.tap()
+
+		let editor = app.tables["activityGapEditor"]
+		XCTAssertTrue(waitForElement(editor))
+		let gapStart = day.addingTimeInterval(Double(activities.count) * halfHour)
+		XCTAssertTrue(waitForElement(editor.cells["activityGapStart"].staticTexts[dateString(gapStart)]))
+		XCTAssertTrue(waitForElement(editor.cells["activityGapEnd"].staticTexts[dateString(nextDay)]))
+	}
+
 	func testNeighborChoicesRequireSaveAndKeepTheGapBoundaries() {
 		let fixture = seedGapChoices()
 		openReview()
