@@ -11,6 +11,61 @@ final class ActivityCatchUpUITests: UITest {
 
 	override func openInitialScreen() { openActivitiesScreen() }
 
+	func testStartingActivitiesFromYesterdayReviewKeepsTheDateAndUndoRemovesOnlyTheLatestTimer() {
+		let work = ActivityDefinition(name: "Work", autoNote: false)
+		let music = ActivityDefinition(name: "Music", autoNote: false)
+		seed(activityDefinitions: [work, music])
+		openReview()
+		XCTAssertTrue(app.segmentedControls["activityReviewDay"].buttons["Yesterday"].isSelected)
+		let dateButton = app.buttons["chooseActivityReviewDate"]
+		XCTAssertTrue(waitForElement(dateButton))
+		let selectedDate = dateButton.value as? String
+		XCTAssertNotNil(selectedDate)
+		let start = app.buttons["startActivityFromReview"]
+		XCTAssertTrue(waitForHittableElement(start))
+		start.tap()
+
+		let chooser = app.tables["activityReviewStartTargets"]
+		XCTAssertTrue(waitForElement(chooser))
+		waitForCount(2, in: chooser.cells)
+		let search = app.searchFields["activityDefinitionSearch"]
+		XCTAssertTrue(waitForHittableElement(search))
+		search.tap()
+		search.typeText("wor")
+		waitForCount(1, in: chooser.cells)
+		let workChoice = chooser.cells.containing(.staticText, identifier: work.name).firstMatch
+		XCTAssertTrue(waitForHittableElement(workChoice))
+		workChoice.tap()
+		XCTAssertTrue(waitForElement(review))
+		waitForCount(1, in: rows("activityReviewRunning."))
+		waitForCount(0, in: rows("activityReviewRecord."))
+		let workID = running(named: work.name).identifier
+		XCTAssertEqual(dateButton.value as? String, selectedDate)
+
+		XCTAssertTrue(waitForHittableElement(start))
+		start.tap()
+		XCTAssertTrue(waitForElement(chooser))
+		waitForCount(1, in: chooser.cells)
+		XCTAssertFalse(chooser.cells.staticTexts[work.name].exists)
+		let musicChoice = chooser.cells.containing(.staticText, identifier: music.name).firstMatch
+		XCTAssertTrue(waitForHittableElement(musicChoice))
+		musicChoice.tap()
+		XCTAssertTrue(waitForElement(review))
+		waitForCount(2, in: rows("activityReviewRunning."))
+		XCTAssertTrue(running(named: music.name).exists)
+		XCTAssertEqual(running(named: work.name).identifier, workID)
+		XCTAssertEqual(dateButton.value as? String, selectedDate)
+
+		let undo = app.buttons["undoActivityRecording"]
+		XCTAssertTrue(waitForHittableElement(undo))
+		undo.tap()
+		waitForCount(1, in: rows("activityReviewRunning."))
+		waitForCount(0, in: rows("activityReviewRecord."))
+		XCTAssertEqual(running(named: work.name).identifier, workID)
+		XCTAssertFalse(running(named: music.name).exists)
+		XCTAssertEqual(dateButton.value as? String, selectedDate)
+	}
+
 	func testNeighborChoicesRequireSaveAndKeepTheGapBoundaries() {
 		let fixture = seedGapChoices()
 		openReview()

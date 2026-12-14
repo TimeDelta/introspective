@@ -190,6 +190,11 @@ Open **Review Activities** from the Timeline to review its selected day, or
 **Review** from Record → Activities to start with yesterday. Use Today,
 Yesterday, the date chooser, or the day arrows to move between dates.
 
+Choose **Start activity…** and select a stopped activity to start its timer at
+the current time. The review stays on the selected date, and other timers can
+keep running. **Undo** removes the new timer. In an activity-focused review,
+choose **Show All Activities** to see the start action.
+
 Activity Review shows a short preview of each saved note under its activity's
 time. Open the record to read or edit the full note.
 
