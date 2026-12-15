@@ -112,6 +112,12 @@ jobs:
             xcode-v3-${{ runner.os }}-${{ runner.arch }}-26.3-${{ matrix.kind }}-${{ steps.build-inputs.outputs.fingerprint }}-
             xcode-v2-${{ runner.os }}-${{ runner.arch }}-26.3-${{ matrix.kind }}-${{ steps.build-inputs.outputs.fingerprint }}-
 
+      - name: Clear restored Clang modules
+        if: steps.build-cache.outputs.cache-matched-key != ''
+        shell: bash
+        # Clang modules embed SDK header timestamps from the runner that built them.
+        run: rm -rf -- "${CI_DERIVED_DATA:?}/ModuleCache.noindex"
+
       - name: Generate build version
         shell: bash
         run: |
@@ -380,6 +386,12 @@ jobs:
           restore-keys: |
             xcode-v3-${{ runner.os }}-${{ runner.arch }}-26.3-ui-${{ steps.build-inputs.outputs.fingerprint }}-
             xcode-v2-${{ runner.os }}-${{ runner.arch }}-26.3-ui-${{ steps.build-inputs.outputs.fingerprint }}-
+
+      - name: Clear restored Clang modules
+        if: steps.build-cache.outputs.cache-matched-key != ''
+        shell: bash
+        # Clang modules embed SDK header timestamps from the runner that built them.
+        run: rm -rf -- "${CI_DERIVED_DATA:?}/ModuleCache.noindex"
 
       - name: Generate build version
         shell: bash
