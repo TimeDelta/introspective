@@ -213,6 +213,11 @@ records unchanged. Short explicit catch-up records are retained even when
 automatic short-activity ignoring is enabled. Auto-Note still applies. Tap
 **Undo** after saving to remove the new entry and refresh the unrecorded time.
 
+Choose **Use part of this gap** for the first or last 5, 15, or 30 minutes when
+that duration fits. Each choice measures the exact duration from the original
+gap boundary. Review the start and end before tapping **Save**, or choose
+**Whole gap** to restore the original bounds.
+
 The activity chooser puts **Around this gap** and **Recent** above **All activities**.
 Around this gap shows activities ending exactly at the gap's start or beginning
 exactly at its end. An activity on both sides appears once with both labels;

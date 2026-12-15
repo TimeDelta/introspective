@@ -496,6 +496,7 @@ private final class ActivityGapRecordViewController: UITableViewController {
 	private var saving = false
 	private let saved: (ActivityRecordingResult) -> Void
 	private lazy var dateSelection = ActivityReviewDateSelection(owner: self)
+	private var partialDurationMinutes: [Int] { [5, 15, 30].filter { TimeInterval($0 * 60) < interval.duration } }
 	init(interval: DateInterval, definitions: [ActivityRecordingDefinition], saved: @escaping (ActivityRecordingResult) -> Void) {
 		self.interval = interval; start = interval.start; end = interval.end; self.definitions = definitions; self.saved = saved
 		super.init(style: .insetGrouped)
@@ -507,23 +508,34 @@ private final class ActivityGapRecordViewController: UITableViewController {
 		navigationItem.rightBarButtonItem = UIBarButtonItem(title: "Save", style: .done, target: self, action: #selector(save))
 		updateSave()
 	}
-	override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int { 3 }
+	override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+		partialDurationMinutes.isEmpty ? 3 : 4
+	}
 	override func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
 		"The interval starts and ends at neighboring records or the day's boundary. Adjust it to the time you remember. Existing activities are not changed."
 	}
 	override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
 		let cell = UITableViewCell(style: .subtitle, reuseIdentifier: nil); cell.accessoryType = .disclosureIndicator
-		cell.textLabel?.text = ["Activity", "Start", "End"][indexPath.row]
-		cell.detailTextLabel?.text = indexPath.row == 0 ? (definition?.name ?? "Choose an activity") :
-			injected(CalendarUtil.self).string(for: indexPath.row == 1 ? start : end, dateStyle: .medium, timeStyle: .medium)
+		cell.textLabel?.text = ["Activity", "Start", "End", "Use part of this gap"][indexPath.row]
+		switch indexPath.row {
+		case 0: cell.detailTextLabel?.text = definition?.name ?? "Choose an activity"
+		case 1, 2:
+			cell.detailTextLabel?.text = injected(CalendarUtil.self).string(for: indexPath.row == 1 ? start : end,
+				dateStyle: .medium, timeStyle: .medium)
+		default: break
+		}
 		cell.textLabel?.font = .preferredFont(forTextStyle: .body)
 		cell.detailTextLabel?.font = .preferredFont(forTextStyle: .caption1)
 		for label in [cell.textLabel, cell.detailTextLabel] { label?.numberOfLines = 0; label?.adjustsFontForContentSizeCategory = true }
-		cell.accessibilityIdentifier = ["activityGapDefinition", "activityGapStart", "activityGapEnd"][indexPath.row]
+		cell.accessibilityIdentifier = ["activityGapDefinition", "activityGapStart", "activityGapEnd", "activityGapPart"][indexPath.row]
 		return cell
 	}
 	override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
 		tableView.deselectRow(at: indexPath, animated: false)
+		if indexPath.row == 3 {
+			chooseGapPart(source: tableView.cellForRow(at: indexPath))
+			return
+		}
 		if indexPath.row == 0 {
 			do {
 				let context = try ActivityCatchUpService.choices(for: interval)
@@ -549,6 +561,33 @@ private final class ActivityGapRecordViewController: UITableViewController {
 			}
 		}
 	}
+
+	private func chooseGapPart(source: UIView?) {
+		let sheet = UIAlertController(title: "Use part of this gap", message: nil, preferredStyle: .actionSheet)
+		let portions = partialDurationMinutes.flatMap { minutes -> [(title: String, start: Date, end: Date)] in
+			let duration = TimeInterval(minutes * 60)
+			return [
+				("First \(minutes) minutes", interval.start, interval.start.addingTimeInterval(duration)),
+				("Last \(minutes) minutes", interval.end.addingTimeInterval(-duration), interval.end),
+			]
+		}
+		for portion in portions + [("Whole gap", interval.start, interval.end)] {
+			sheet.addAction(UIAlertAction(title: portion.title, style: .default) { [weak self] _ in
+				guard let self = self else { return }
+				self.start = portion.start
+				self.end = portion.end
+				self.tableView.reloadData()
+				self.updateSave()
+			})
+		}
+		sheet.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+		if let popover = sheet.popoverPresentationController {
+			popover.sourceView = source ?? tableView
+			popover.sourceRect = source?.bounds ?? tableView.bounds
+		}
+		present(sheet, animated: false)
+	}
+
 	private func updateSave() {
 		navigationItem.rightBarButtonItem?.isEnabled = !saving && definition != nil && start < end && start >= interval.start && end <= interval.end && end <= Date()
 	}
