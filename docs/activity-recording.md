@@ -195,6 +195,13 @@ the current time. The review stays on the selected date, and other timers can
 keep running. **Undo** removes the new timer. In an activity-focused review,
 choose **Show All Activities** to see the start action.
 
+Choose **Record past activity…** to add a completed activity on the selected
+day. Pick a saved activity and set its start and end before tapping **Save**.
+The new entry can overlap other activities, including running timers. If the
+same activity already has a record covering any of that time, choose a separate
+interval. Short entries are kept, Auto-Note applies, and **Undo** removes the new
+entry.
+
 Activity Review shows a short preview of each saved note under its activity's
 time. Open the record to read or edit the full note.
 

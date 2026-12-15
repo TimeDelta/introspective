@@ -108,6 +108,98 @@ final class ActivityCatchUpUITests: UITest {
 		XCTAssertTrue(waitForElement(editor.cells["activityGapEnd"].staticTexts[dateString(nextDay)]))
 	}
 
+	func testRecordPastActivityOnAFullyCoveredDayKeepsTheOriginalAndRunningTimerAndCanUndo() {
+		let day = yesterday
+		let nextDay = calendar.date(byAdding: .day, value: 1, to: day)!
+		let rememberedStart = time(9, 0, 0, on: day)
+		let rememberedEnd = time(9, 30, 0, on: day)
+		let musicStart = time(8, 0, 17, on: day).addingTimeInterval(0.125)
+		let work = ActivityDefinition(name: "Work", autoNote: false)
+		let music = ActivityDefinition(name: "Music", autoNote: false)
+		let reading = ActivityDefinition(name: "Reading", autoNote: false)
+		seed(activityDefinitions: [work, music, reading], activities: [
+			.init(work, start: day, end: nextDay),
+			.init(music, start: musicStart),
+		])
+		openReview()
+		let reviewDate = app.buttons["chooseActivityReviewDate"]
+		XCTAssertTrue(waitForElement(reviewDate))
+		let dayFormatter = DateFormatter()
+		dayFormatter.dateStyle = .long; dayFormatter.timeStyle = .none
+		let expectedDay = dayFormatter.string(from: day)
+		if reviewDate.value as? String != expectedDay {
+			// A launch across midnight advances Review's default yesterday by one day.
+			XCTAssertEqual(reviewDate.value as? String, dayFormatter.string(from: nextDay))
+			let previous = app.buttons["Previous day"]
+			XCTAssertTrue(waitForHittableElement(previous))
+			previous.tap()
+		}
+		waitForValue(expectedDay, of: reviewDate)
+		waitForCount(0, in: rows("activityReviewGap."))
+		waitForCount(1, in: rows("activityReviewRecord."))
+		waitForCount(1, in: rows("activityReviewRunning."))
+		let originalID = record(named: work.name).identifier
+		let musicID = running(named: music.name).identifier
+
+		let recordPast = app.buttons["recordPastActivityFromReview"]
+		XCTAssertTrue(waitForHittableElement(recordPast), "A fully recorded day must still allow a past activity")
+		recordPast.tap()
+		let editor = app.tables["activityPastEditor"]
+		XCTAssertTrue(waitForElement(editor))
+		let save = app.navigationBars["Record Past Activity"].buttons["Save"]
+		XCTAssertFalse(save.isEnabled)
+		XCTAssertTrue(editor.cells["activityPastDefinition"].staticTexts["Choose an activity"].exists)
+		XCTAssertTrue(editor.cells["activityPastStart"].staticTexts["Choose a time"].exists)
+		XCTAssertTrue(editor.cells["activityPastEnd"].staticTexts["Choose a time"].exists)
+		editor.cells["activityPastDefinition"].tap()
+		let chooser = app.tables["activityPastDefinitions"]
+		XCTAssertTrue(waitForElement(chooser))
+		let readingChoice = chooser.cells.matching(NSPredicate(format: "identifier BEGINSWITH %@", "activityPastChoice."))
+			.containing(.staticText, identifier: reading.name).firstMatch
+		XCTAssertTrue(waitForHittableElement(readingChoice))
+		readingChoice.tap()
+		XCTAssertTrue(waitForElement(editor))
+		XCTAssertTrue(editor.cells["activityPastDefinition"].staticTexts[reading.name].exists)
+		XCTAssertFalse(save.isEnabled, "Choosing an activity must not invent its past interval")
+
+		editor.cells["activityPastStart"].tap()
+		setDatePicker(to: rememberedStart)
+		app.buttons["save button"].tap()
+		XCTAssertTrue(waitForElement(editor.cells["activityPastStart"].staticTexts[dateString(rememberedStart)]))
+		XCTAssertTrue(editor.cells["activityPastEnd"].staticTexts["Choose a time"].exists)
+		XCTAssertFalse(save.isEnabled, "Both past boundaries must be chosen before saving")
+		editor.cells["activityPastEnd"].tap()
+		setDatePicker(to: rememberedEnd)
+		app.buttons["save button"].tap()
+		XCTAssertTrue(waitForElement(editor.cells["activityPastEnd"].staticTexts[dateString(rememberedEnd)]))
+		XCTAssertTrue(waitForHittableElement(save))
+		save.tap()
+
+		XCTAssertTrue(waitForElement(review))
+		waitForValue(expectedDay, of: reviewDate)
+		waitForCount(2, in: rows("activityReviewRecord."))
+		waitForCount(1, in: rows("activityReviewRunning."))
+		XCTAssertEqual(record(named: work.name).identifier, originalID)
+		XCTAssertEqual(running(named: music.name).identifier, musicID)
+		let createdID = record(named: reading.name).identifier
+		XCTAssertNotEqual(createdID, originalID)
+		tapReviewRow(record(named: reading.name))
+		waitForValue(dateString(rememberedStart), of: app.tables.cells.staticTexts["start date"])
+		waitForValue(dateString(rememberedEnd), of: app.tables.cells.staticTexts["end date"])
+		app.navigationBars.buttons.element(boundBy: 0).tap()
+		XCTAssertTrue(waitForElement(review))
+		let undo = app.buttons["undoActivityRecording"]
+		XCTAssertTrue(waitForHittableElement(undo))
+		undo.tap()
+
+		waitForCount(1, in: rows("activityReviewRecord."))
+		waitForCount(1, in: rows("activityReviewRunning."))
+		XCTAssertFalse(review.cells[createdID].exists)
+		XCTAssertTrue(waitForDisappearance(undo))
+		XCTAssertEqual(record(named: work.name).identifier, originalID)
+		XCTAssertEqual(running(named: music.name).identifier, musicID)
+	}
+
 	func testNeighborChoicesRequireSaveAndKeepTheGapBoundaries() {
 		let fixture = seedGapChoices()
 		openReview()

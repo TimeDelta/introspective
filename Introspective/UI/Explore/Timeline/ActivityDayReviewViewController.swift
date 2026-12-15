@@ -24,6 +24,7 @@ final class ActivityDayReviewViewController: UITableViewController {
 	private let gapJumpButton = UIButton(type: .system)
 	private let showAllActivitiesButton = UIButton(type: .system)
 	private let startActivityButton = UIButton(type: .system)
+	private let recordPastActivityButton = UIButton(type: .system)
 	private lazy var dateSelection = ActivityReviewDateSelection(owner: self)
 	private lazy var recordingUndoToolbar = ActivityRecordingUndoToolbar(owner: self)
 	private let calendar = Calendar.autoupdatingCurrent
@@ -156,8 +157,15 @@ final class ActivityDayReviewViewController: UITableViewController {
 		startActivityButton.accessibilityIdentifier = "startActivityFromReview"
 		startActivityButton.addTarget(self, action: #selector(chooseActivityToStart), for: .touchUpInside)
 		startActivityButton.isHidden = true
+		var recordPastConfiguration = UIButton.Configuration.plain()
+		recordPastConfiguration.title = "Record past activity…"
+		recordPastConfiguration.buttonSize = .large
+		recordPastActivityButton.configuration = recordPastConfiguration
+		recordPastActivityButton.accessibilityIdentifier = "recordPastActivityFromReview"
+		recordPastActivityButton.addTarget(self, action: #selector(recordPastActivity), for: .touchUpInside)
+		recordPastActivityButton.isHidden = true
 		let stack = UIStackView(arrangedSubviews: [dayControl, buttons, summaryLabel, gapJumpButton,
-			showAllActivitiesButton, startActivityButton])
+			showAllActivitiesButton, startActivityButton, recordPastActivityButton])
 		stack.axis = .vertical; stack.spacing = 12; stack.translatesAutoresizingMaskIntoConstraints = false
 		header.addSubview(stack)
 		NSLayoutConstraint.activate([stack.leadingAnchor.constraint(equalTo: header.leadingAnchor, constant: 16),
@@ -196,6 +204,7 @@ final class ActivityDayReviewViewController: UITableViewController {
 		showAllActivitiesButton.isHidden = focusedActivity == nil
 		let hasStoppedActivity = snapshot.map { !stoppedDefinitions($0.definitions, running: $0.running).isEmpty } ?? false
 		startActivityButton.isHidden = focusedActivity != nil || !hasStoppedActivity
+		recordPastActivityButton.isHidden = focusedActivity != nil || (snapshot?.definitions.isEmpty ?? true)
 		if let focus = focusedActivity {
 			let name = snapshot?.definitions.first { $0.id == focus.id }?.name ?? focus.name
 			let empty = snapshot != nil && currentRunning.isEmpty && completed.isEmpty
@@ -423,11 +432,22 @@ final class ActivityDayReviewViewController: UITableViewController {
 			openEditor(activityID: completed[indexPath.row].id)
 		default:
 			guard let snapshot = snapshot, snapshot.review.gaps.indices.contains(indexPath.row) else { return }
-			let editor = ActivityGapRecordViewController(interval: snapshot.review.gaps[indexPath.row], definitions: snapshot.definitions) { [weak self] result in
-				self?.showRecordingResult(result)
-			}
-			navigationController?.pushViewController(editor, animated: true)
+			openPastActivityEditor(bounds: snapshot.review.gaps[indexPath.row], fillsGap: true)
 		}
+	}
+
+	@objc private func recordPastActivity() {
+		guard let day = calendar.dateInterval(of: .day, for: selectedDay) else { return }
+		let end = min(day.end, Date())
+		guard end > day.start else { return }
+		openPastActivityEditor(bounds: DateInterval(start: day.start, end: end), fillsGap: false)
+	}
+
+	private func openPastActivityEditor(bounds: DateInterval, fillsGap: Bool) {
+		let editor = ActivityPastRecordViewController(bounds: bounds, fillsGap: fillsGap) { [weak self] result in
+			self?.showRecordingResult(result)
+		}
+		navigationController?.pushViewController(editor, animated: true)
 	}
 
 	private func showRunningActions(_ item: ActivityRecordingItem, source: UIView?) {
@@ -564,23 +584,39 @@ final class ActivityDayReviewViewController: UITableViewController {
 	}
 }
 
-private final class ActivityGapRecordViewController: UITableViewController {
-	private let interval: DateInterval
-	private var start: Date
-	private var end: Date
-	private var definitions: [ActivityRecordingDefinition]
+private final class ActivityPastRecordViewController: UITableViewController {
+	private let bounds: DateInterval
+	private let fillsGap: Bool
+	private var start: Date?
+	private var end: Date?
 	private var definition: ActivityRecordingDefinition?
 	private var saving = false
 	private let saved: (ActivityRecordingResult) -> Void
 	private lazy var dateSelection = ActivityReviewDateSelection(owner: self)
-	private var partialDurationMinutes: [Int] { [5, 15, 30].filter { TimeInterval($0 * 60) < interval.duration } }
-	init(interval: DateInterval, definitions: [ActivityRecordingDefinition], saved: @escaping (ActivityRecordingResult) -> Void) {
-		self.interval = interval; start = interval.start; end = interval.end; self.definitions = definitions; self.saved = saved
+	private var partialDurationMinutes: [Int] {
+		fillsGap ? [5, 15, 30].filter { TimeInterval($0 * 60) < bounds.duration } : []
+	}
+	private var selectedInterval: DateInterval? {
+		guard let start = start, let end = end, start < end,
+			start >= bounds.start, end <= bounds.end, end <= Date() else { return nil }
+		return DateInterval(start: start, end: end)
+	}
+
+	init(bounds: DateInterval, fillsGap: Bool, saved: @escaping (ActivityRecordingResult) -> Void) {
+		self.bounds = bounds
+		self.fillsGap = fillsGap
+		self.saved = saved
+		if fillsGap {
+			start = bounds.start
+			end = bounds.end
+		}
 		super.init(style: .insetGrouped)
 	}
-	required init?(coder: NSCoder) { fatalError("Use init(interval:definitions:saved:)") }
+	required init?(coder: NSCoder) { fatalError("Use init(bounds:fillsGap:saved:)") }
 	override func viewDidLoad() {
-		super.viewDidLoad(); title = "Record Past Activity"; tableView.accessibilityIdentifier = "activityGapEditor"
+		super.viewDidLoad()
+		title = "Record Past Activity"
+		tableView.accessibilityIdentifier = fillsGap ? "activityGapEditor" : "activityPastEditor"
 		tableView.rowHeight = UITableView.automaticDimension; tableView.estimatedRowHeight = 72
 		navigationItem.rightBarButtonItem = UIBarButtonItem(title: "Save", style: .done, target: self, action: #selector(save))
 		updateSave()
@@ -589,7 +625,8 @@ private final class ActivityGapRecordViewController: UITableViewController {
 		partialDurationMinutes.isEmpty ? 3 : 4
 	}
 	override func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
-		"The interval starts and ends at neighboring records or the day's boundary. Adjust it to the time you remember. Existing activities are not changed."
+		fillsGap ? "The interval starts and ends at neighboring records or the day's boundary. Adjust it to the time you remember. Existing activities are not changed." :
+			"Choose the start and end on this day. Different activities can overlap."
 	}
 	override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
 		let cell = UITableViewCell(style: .subtitle, reuseIdentifier: nil); cell.accessoryType = .disclosureIndicator
@@ -597,45 +634,69 @@ private final class ActivityGapRecordViewController: UITableViewController {
 		switch indexPath.row {
 		case 0: cell.detailTextLabel?.text = definition?.name ?? "Choose an activity"
 		case 1, 2:
-			cell.detailTextLabel?.text = injected(CalendarUtil.self).string(for: indexPath.row == 1 ? start : end,
-				dateStyle: .medium, timeStyle: .medium)
+			let date = indexPath.row == 1 ? start : end
+			cell.detailTextLabel?.text = date.map {
+				injected(CalendarUtil.self).string(for: $0, dateStyle: .medium, timeStyle: .medium)
+			} ?? "Choose a time"
 		default: break
 		}
 		cell.textLabel?.font = .preferredFont(forTextStyle: .body)
 		cell.detailTextLabel?.font = .preferredFont(forTextStyle: .caption1)
 		for label in [cell.textLabel, cell.detailTextLabel] { label?.numberOfLines = 0; label?.adjustsFontForContentSizeCategory = true }
-		cell.accessibilityIdentifier = ["activityGapDefinition", "activityGapStart", "activityGapEnd", "activityGapPart"][indexPath.row]
+		let prefix = fillsGap ? "activityGap" : "activityPast"
+		cell.accessibilityIdentifier = prefix + ["Definition", "Start", "End", "Part"][indexPath.row]
 		return cell
 	}
 	override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
 		tableView.deselectRow(at: indexPath, animated: false)
-		if indexPath.row == 3 {
-			chooseGapPart(source: tableView.cellForRow(at: indexPath))
-			return
+		switch indexPath.row {
+		case 0: chooseDefinition()
+		case 3: chooseGapPart(source: tableView.cellForRow(at: indexPath))
+		default: chooseTime(changesStart: indexPath.row == 1)
 		}
-		if indexPath.row == 0 {
-			do {
-				let context = try ActivityCatchUpService.choices(for: interval)
-				let selectedID = definition?.id
-				definitions = context.definitions
-				definition = definitions.first { $0.id == selectedID }
-				tableView.reloadData(); updateSave()
-				guard !definitions.isEmpty else { showError(title: "No activities available", message: "Create an activity in Record → Activities first."); return }
-				let chooser = ActivityReviewDefinitionChooser(context: context, selectedID: definition?.id) { [weak self] selected in
-					self?.definition = selected; self?.tableView.reloadData(); self?.updateSave()
-				}
-				navigationController?.pushViewController(chooser, animated: true)
-			} catch {
-				showError(title: "Could not load activity choices", error: error)
+	}
+
+	private func chooseDefinition() {
+		let select: (ActivityRecordingDefinition) -> Void = { [weak self] selected in
+			self?.definition = selected
+			self?.tableView.reloadData()
+			self?.updateSave()
+		}
+		do {
+			let context = fillsGap ? try ActivityCatchUpService.choices(for: bounds) : nil
+			let definitions = try context?.definitions ?? ActivityQuickRecorder.snapshot().definitions
+			let selectedID = definition?.id
+			definition = definitions.first { $0.id == selectedID }
+			tableView.reloadData(); updateSave()
+			guard !definitions.isEmpty else {
+				showError(title: "No activities available", message: "Create an activity in Record → Activities first.")
+				return
 			}
-		} else {
-			let changesStart = indexPath.row == 1
-			dateSelection.present(initial: changesStart ? start : end, minimum: changesStart ? interval.start : start,
-				maximum: changesStart ? end : interval.end) { [weak self] date in
-				guard let self = self else { return }
-				if changesStart { self.start = date } else { self.end = date }
-				self.tableView.reloadData(); self.updateSave()
+			let chooser: UIViewController
+			if let context = context {
+				chooser = ActivityReviewDefinitionChooser(context: context, selectedID: definition?.id, choose: select)
+			} else {
+				let all = ActivityDefinitionChooserViewController(definitions: definitions, selectedID: definition?.id,
+					title: "Choose Activity", tableIdentifier: "activityPastDefinitions",
+					rowIdentifierPrefix: "activityPastChoice.", choose: select)
+				all.navigationItem.hidesSearchBarWhenScrolling = false
+				chooser = all
 			}
+			navigationController?.pushViewController(chooser, animated: true)
+		} catch {
+			showError(title: "Could not load activity choices", error: error)
+		}
+	}
+
+	private func chooseTime(changesStart: Bool) {
+		let minimum = changesStart ? bounds.start : (start ?? bounds.start)
+		let maximum = changesStart ? (end ?? bounds.end) : bounds.end
+		let suggested = changesStart ? (end?.addingTimeInterval(-30 * 60) ?? minimum) : minimum.addingTimeInterval(30 * 60)
+		let initial = (changesStart ? start : end) ?? min(maximum, max(minimum, suggested))
+		dateSelection.present(initial: initial, minimum: minimum, maximum: maximum) { [weak self] date in
+			guard let self = self else { return }
+			if changesStart { self.start = date } else { self.end = date }
+			self.tableView.reloadData(); self.updateSave()
 		}
 	}
 
@@ -644,11 +705,11 @@ private final class ActivityGapRecordViewController: UITableViewController {
 		let portions = partialDurationMinutes.flatMap { minutes -> [(title: String, start: Date, end: Date)] in
 			let duration = TimeInterval(minutes * 60)
 			return [
-				("First \(minutes) minutes", interval.start, interval.start.addingTimeInterval(duration)),
-				("Last \(minutes) minutes", interval.end.addingTimeInterval(-duration), interval.end),
+				("First \(minutes) minutes", bounds.start, bounds.start.addingTimeInterval(duration)),
+				("Last \(minutes) minutes", bounds.end.addingTimeInterval(-duration), bounds.end),
 			]
 		}
-		for portion in portions + [("Whole gap", interval.start, interval.end)] {
+		for portion in portions + [("Whole gap", bounds.start, bounds.end)] {
 			sheet.addAction(UIAlertAction(title: portion.title, style: .default) { [weak self] _ in
 				guard let self = self else { return }
 				self.start = portion.start
@@ -666,15 +727,16 @@ private final class ActivityGapRecordViewController: UITableViewController {
 	}
 
 	private func updateSave() {
-		navigationItem.rightBarButtonItem?.isEnabled = !saving && definition != nil && start < end && start >= interval.start && end <= interval.end && end <= Date()
+		navigationItem.rightBarButtonItem?.isEnabled = !saving && definition != nil && selectedInterval != nil
 	}
 	@objc private func save() {
-		guard !saving, let definition = definition, start < end, start >= interval.start, end <= interval.end else { return }
+		guard !saving, let definition = definition, let interval = selectedInterval else { return }
 		saving = true
 		updateSave()
 		do {
-			let undoable = try ActivityCatchUpService.recordGapWithUndo(definitionID: definition.id,
-				from: start, to: end, recordedAt: Date())
+			let undoable = fillsGap ? try ActivityCatchUpService.recordGapWithUndo(definitionID: definition.id,
+				from: interval.start, to: interval.end) : try ActivityQuickRecorder.recordPastWithUndo(definitionID: definition.id,
+				from: interval.start, to: interval.end)
 			ActivityRecordingUndoSession.shared.record(undoable, title: "Recorded past activity")
 			guard let navigation = navigationController else { return }
 			navigation.popViewController(animated: false)
@@ -682,8 +744,7 @@ private final class ActivityGapRecordViewController: UITableViewController {
 		} catch {
 			saving = false
 			if let refreshed = try? ActivityQuickRecorder.snapshot() {
-				definitions = refreshed.definitions
-				self.definition = definitions.first { $0.id == definition.id }
+				self.definition = refreshed.definitions.first { $0.id == definition.id }
 			}
 			tableView.reloadData(); updateSave()
 			showError(title: "Could not record interval", error: error)
