@@ -21,6 +21,7 @@ final class ActivityDayReviewViewController: UITableViewController {
 	private let previousButton = UIButton(type: .system)
 	private let nextButton = UIButton(type: .system)
 	private let summaryLabel = UILabel()
+	private let gapJumpButton = UIButton(type: .system)
 	private let showAllActivitiesButton = UIButton(type: .system)
 	private let startActivityButton = UIButton(type: .system)
 	private lazy var dateSelection = ActivityReviewDateSelection(owner: self)
@@ -130,6 +131,17 @@ final class ActivityDayReviewViewController: UITableViewController {
 		summaryLabel.adjustsFontForContentSizeCategory = true
 		summaryLabel.textColor = .secondaryLabel; summaryLabel.numberOfLines = 0
 		summaryLabel.accessibilityIdentifier = "activityReviewSummary"
+		var gapJumpConfiguration = UIButton.Configuration.plain()
+		gapJumpConfiguration.image = UIImage(systemName: "arrow.down")
+		gapJumpConfiguration.imagePlacement = .trailing
+		gapJumpConfiguration.imagePadding = 8
+		gapJumpConfiguration.buttonSize = .large
+		gapJumpButton.configuration = gapJumpConfiguration
+		gapJumpButton.contentHorizontalAlignment = .leading
+		gapJumpButton.accessibilityLabel = "Jump to unrecorded intervals"
+		gapJumpButton.accessibilityIdentifier = "jumpToActivityReviewGaps"
+		gapJumpButton.addTarget(self, action: #selector(jumpToGaps), for: .touchUpInside)
+		gapJumpButton.isHidden = true
 		var showAllConfiguration = UIButton.Configuration.plain()
 		showAllConfiguration.title = "Show All Activities"
 		showAllConfiguration.buttonSize = .large
@@ -144,7 +156,8 @@ final class ActivityDayReviewViewController: UITableViewController {
 		startActivityButton.accessibilityIdentifier = "startActivityFromReview"
 		startActivityButton.addTarget(self, action: #selector(chooseActivityToStart), for: .touchUpInside)
 		startActivityButton.isHidden = true
-		let stack = UIStackView(arrangedSubviews: [dayControl, buttons, summaryLabel, showAllActivitiesButton, startActivityButton])
+		let stack = UIStackView(arrangedSubviews: [dayControl, buttons, summaryLabel, gapJumpButton,
+			showAllActivitiesButton, startActivityButton])
 		stack.axis = .vertical; stack.spacing = 12; stack.translatesAutoresizingMaskIntoConstraints = false
 		header.addSubview(stack)
 		NSLayoutConstraint.activate([stack.leadingAnchor.constraint(equalTo: header.leadingAnchor, constant: 16),
@@ -179,6 +192,7 @@ final class ActivityDayReviewViewController: UITableViewController {
 		dateButton.accessibilityLabel = "Choose review date"
 		dateButton.accessibilityValue = dateButton.title(for: .normal)
 		nextButton.isEnabled = selectedDay < today
+		gapJumpButton.isHidden = focusedActivity != nil || (snapshot?.review.gaps.isEmpty ?? true)
 		showAllActivitiesButton.isHidden = focusedActivity == nil
 		let hasStoppedActivity = snapshot.map { !stoppedDefinitions($0.definitions, running: $0.running).isEmpty } ?? false
 		startActivityButton.isHidden = focusedActivity != nil || !hasStoppedActivity
@@ -187,9 +201,30 @@ final class ActivityDayReviewViewController: UITableViewController {
 			let empty = snapshot != nil && currentRunning.isEmpty && completed.isEmpty
 			summaryLabel.text = empty ? "Showing \(name) · No entries on this date" : "Showing \(name)"
 		} else if let review = snapshot?.review {
-			summaryLabel.text = "\(review.records.count) recorded entries · \(review.gaps.count) unrecorded intervals. Overlapping activities are kept."
+			let recorded = "\(review.records.count) recorded \(review.records.count == 1 ? "entry" : "entries")"
+			let gapCount = review.gaps.count
+			let summary = gapCount == 0 ? "\(recorded) · No unrecorded intervals" : recorded
+			summaryLabel.text = "\(summary). Overlapping activities are kept."
+			let intervals = "\(gapCount) unrecorded \(gapCount == 1 ? "interval" : "intervals")"
+			gapJumpButton.configuration?.title = intervals
+			gapJumpButton.accessibilityValue = intervals
 		} else { summaryLabel.text = nil }
 		tableView.reloadData(); view.setNeedsLayout()
+	}
+
+	@objc private func jumpToGaps() {
+		guard focusedActivity == nil, snapshot?.review.gaps.isEmpty == false else { return }
+		let firstGap = IndexPath(row: 0, section: 2)
+		tableView.layoutIfNeeded()
+		guard tableView.numberOfSections > firstGap.section, tableView.numberOfRows(inSection: firstGap.section) > 0 else { return }
+		let voiceOver = UIAccessibility.isVoiceOverRunning
+		tableView.scrollToRow(at: firstGap, at: .top, animated: !voiceOver && !UIAccessibility.isReduceMotionEnabled)
+		if voiceOver {
+			tableView.layoutIfNeeded()
+			if let cell = tableView.cellForRow(at: firstGap) {
+				UIAccessibility.post(notification: .layoutChanged, argument: cell)
+			}
+		}
 	}
 
 	@objc private func showAllActivities() {

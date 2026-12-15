@@ -209,7 +209,8 @@ the destination at the current time, even while reviewing an earlier date.
 Use **Undo** in Activity Review to reverse the switch.
 
 **No activity recorded** lists intervals with no saved coverage. These intervals
-are unknown time. Select one, choose a saved activity, and save the portion you
+are unknown time. Tap the number of unrecorded intervals to jump to the first gap.
+Select one, choose a saved activity, and save the portion you
 remember. Start and end default to the exact neighboring record timestamps or
 the local day's boundaries. Accepting those defaults preserves their precision;
 explicitly changing a picker value uses the existing lower-unit zeroing rules.
