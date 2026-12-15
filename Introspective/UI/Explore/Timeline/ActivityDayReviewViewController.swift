@@ -437,10 +437,8 @@ final class ActivityDayReviewViewController: UITableViewController {
 	}
 
 	@objc private func recordPastActivity() {
-		guard let day = calendar.dateInterval(of: .day, for: selectedDay) else { return }
-		let end = min(day.end, Date())
-		guard end > day.start else { return }
-		openPastActivityEditor(bounds: DateInterval(start: day.start, end: end), fillsGap: false)
+		guard let day = calendar.dateInterval(of: .day, for: selectedDay), day.start < Date() else { return }
+		openPastActivityEditor(bounds: day, fillsGap: false)
 	}
 
 	private func openPastActivityEditor(bounds: DateInterval, fillsGap: Bool) {
@@ -690,9 +688,10 @@ private final class ActivityPastRecordViewController: UITableViewController {
 
 	private func chooseTime(changesStart: Bool) {
 		let minimum = changesStart ? bounds.start : (start ?? bounds.start)
-		let maximum = changesStart ? (end ?? bounds.end) : bounds.end
+		let maximum = min(changesStart ? (end ?? bounds.end) : bounds.end, Date())
+		guard minimum <= maximum else { return }
 		let suggested = changesStart ? (end?.addingTimeInterval(-30 * 60) ?? minimum) : minimum.addingTimeInterval(30 * 60)
-		let initial = (changesStart ? start : end) ?? min(maximum, max(minimum, suggested))
+		let initial = min(maximum, max(minimum, (changesStart ? start : end) ?? suggested))
 		dateSelection.present(initial: initial, minimum: minimum, maximum: maximum) { [weak self] date in
 			guard let self = self else { return }
 			if changesStart { self.start = date } else { self.end = date }
