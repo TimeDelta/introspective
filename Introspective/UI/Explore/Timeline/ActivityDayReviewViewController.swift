@@ -22,6 +22,7 @@ final class ActivityDayReviewViewController: UITableViewController {
 	private let nextButton = UIButton(type: .system)
 	private let summaryLabel = UILabel()
 	private let showAllActivitiesButton = UIButton(type: .system)
+	private let startActivityButton = UIButton(type: .system)
 	private lazy var dateSelection = ActivityReviewDateSelection(owner: self)
 	private lazy var recordingUndoToolbar = ActivityRecordingUndoToolbar(owner: self)
 	private let calendar = Calendar.autoupdatingCurrent
@@ -136,7 +137,14 @@ final class ActivityDayReviewViewController: UITableViewController {
 		showAllActivitiesButton.accessibilityIdentifier = "showAllActivityReviewActivities"
 		showAllActivitiesButton.addTarget(self, action: #selector(showAllActivities), for: .touchUpInside)
 		showAllActivitiesButton.isHidden = true
-		let stack = UIStackView(arrangedSubviews: [dayControl, buttons, summaryLabel, showAllActivitiesButton])
+		var startConfiguration = UIButton.Configuration.plain()
+		startConfiguration.title = "Start activity…"
+		startConfiguration.buttonSize = .large
+		startActivityButton.configuration = startConfiguration
+		startActivityButton.accessibilityIdentifier = "startActivityFromReview"
+		startActivityButton.addTarget(self, action: #selector(chooseActivityToStart), for: .touchUpInside)
+		startActivityButton.isHidden = true
+		let stack = UIStackView(arrangedSubviews: [dayControl, buttons, summaryLabel, showAllActivitiesButton, startActivityButton])
 		stack.axis = .vertical; stack.spacing = 12; stack.translatesAutoresizingMaskIntoConstraints = false
 		header.addSubview(stack)
 		NSLayoutConstraint.activate([stack.leadingAnchor.constraint(equalTo: header.leadingAnchor, constant: 16),
@@ -172,6 +180,8 @@ final class ActivityDayReviewViewController: UITableViewController {
 		dateButton.accessibilityValue = dateButton.title(for: .normal)
 		nextButton.isEnabled = selectedDay < today
 		showAllActivitiesButton.isHidden = focusedActivity == nil
+		let hasStoppedActivity = snapshot.map { !stoppedDefinitions($0.definitions, running: $0.running).isEmpty } ?? false
+		startActivityButton.isHidden = focusedActivity != nil || !hasStoppedActivity
 		if let focus = focusedActivity {
 			let name = snapshot?.definitions.first { $0.id == focus.id }?.name ?? focus.name
 			let empty = snapshot != nil && currentRunning.isEmpty && completed.isEmpty
@@ -415,6 +425,18 @@ final class ActivityDayReviewViewController: UITableViewController {
 		return definitions.filter { !runningIDs.contains($0.id) }
 	}
 
+	@objc private func chooseActivityToStart() {
+		do {
+			let latest = try ActivityQuickRecorder.snapshot()
+			showStoppedActivityChooser(latest, title: "Start Activity Now", tableIdentifier: "activityReviewStartTargets",
+				rowIdentifierPrefix: "activityReviewStartTarget.") { [weak self] target in
+				self?.startNow(target)
+			}
+		} catch {
+			showError(title: "Could not load activities", error: error)
+		}
+	}
+
 	private func chooseSwitchTarget(for item: ActivityRecordingItem) {
 		do {
 			let latest = try ActivityQuickRecorder.snapshot()
@@ -423,23 +445,43 @@ final class ActivityDayReviewViewController: UITableViewController {
 				showError(title: "Activity is no longer running", message: nil)
 				return
 			}
-			let targets = stoppedDefinitions(latest.definitions, running: latest.running)
-			guard !targets.isEmpty else {
-				reloadReview()
-				showError(title: "No stopped activities available", message: nil)
-				return
-			}
-			let chooser = ActivityDefinitionChooserViewController(definitions: targets, title: "Switch now from \(item.name)",
+			showStoppedActivityChooser(latest, title: "Switch now from \(item.name)",
 				tableIdentifier: "activityReviewSwitchTargets", rowIdentifierPrefix: "activityReviewSwitchTarget.") { [weak self] target in
-				DispatchQueue.main.async {
-					guard let self = self, self.navigationController?.topViewController === self else { return }
-					self.switchNow(from: item, to: target)
-				}
+				self?.switchNow(from: item, to: target)
 			}
-			chooser.navigationItem.hidesSearchBarWhenScrolling = false
-			navigationController?.pushViewController(chooser, animated: true)
 		} catch {
 			showError(title: "Could not load activities", error: error)
+		}
+	}
+
+	private func showStoppedActivityChooser(_ latest: ActivityRecordingSnapshot, title: String,
+		tableIdentifier: String, rowIdentifierPrefix: String, choose: @escaping (ActivityRecordingDefinition) -> Void) {
+		let targets = stoppedDefinitions(latest.definitions, running: latest.running)
+		guard !targets.isEmpty else {
+			reloadReview()
+			showError(title: "No stopped activities available", message: nil)
+			return
+		}
+		let chooser = ActivityDefinitionChooserViewController(definitions: targets, title: title,
+			tableIdentifier: tableIdentifier, rowIdentifierPrefix: rowIdentifierPrefix) { [weak self] target in
+			DispatchQueue.main.async {
+				guard let self = self, self.navigationController?.topViewController === self else { return }
+				choose(target)
+			}
+		}
+		chooser.navigationItem.hidesSearchBarWhenScrolling = false
+		navigationController?.pushViewController(chooser, animated: true)
+	}
+
+	private func startNow(_ target: ActivityRecordingDefinition) {
+		let now = Date()
+		do {
+			let undoable = try ActivityQuickRecorder.startWithUndo(definitionID: target.id, at: now, recordedAt: now)
+			ActivityRecordingUndoSession.shared.record(undoable, title: "Started activity")
+			showRecordingResult(undoable.recording)
+		} catch {
+			reloadReview()
+			showError(title: "Could not start activity", error: error)
 		}
 	}
 
