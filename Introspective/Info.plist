@@ -35,10 +35,6 @@
 	<string>Read the health records you choose so you can review and explore them alongside your other Health data on this device.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>Export your mood ratings to State of Mind in Apple Health when you choose Export to Health.</string>
-	<key>NSMicrophoneUsageDescription</key>
-	<string>This is used to allow you to simply ask a question out loud.</string>
-	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>This is used to allow you to simply ask a question out loud.</string>
 	<key>NSUserActivityTypes</key>
 	<array>
 		<string>IsWeekdayIntent</string>
