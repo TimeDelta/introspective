@@ -7,6 +7,7 @@
 //
 //  Leave this file in the main module so that it can be used by the hidden "Generate Test Data" button in settings
 
+#if DEBUG
 import Foundation
 import HealthKit
 
@@ -119,3 +120,4 @@ public class HealthKitDataTestUtil {
 		}
 	}
 }
+#endif

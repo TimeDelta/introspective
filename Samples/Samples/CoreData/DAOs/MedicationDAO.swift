@@ -167,7 +167,7 @@ public final class MedicationDAOImpl: SingleDateSampleDAO<MedicationDose>, Medic
 		using transaction: Transaction?
 	) throws -> Medication {
 		let transaction = transaction ?? injected(Database.self).transaction()
-		let medication = try! transaction.new(Medication.self)
+		let medication = try transaction.new(Medication.self)
 
 		medication.name = name
 		medication.frequency = frequency
@@ -197,7 +197,7 @@ public final class MedicationDAOImpl: SingleDateSampleDAO<MedicationDose>, Medic
 	) throws -> MedicationDose {
 		let transaction = transaction ?? injected(Database.self).transaction()
 		let dose = try transaction.new(MedicationDose.self)
-		let sameContextMedication = try! transaction.pull(savedObject: medication)
+		let sameContextMedication = try transaction.pull(savedObject: medication)
 
 		dose.medication = sameContextMedication
 		dose.date = timestamp

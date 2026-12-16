@@ -140,7 +140,8 @@ public class XYGraphDataGenerator {
 		by valueResolver: (ValueType) -> String
 	) -> [ValueType] {
 		signpost?.begin(name: "Sort values as days of week", "Number of values: %d", values.count)
-		let sortedValues = sortByCachedKey(values) { try! DayOfWeek.fromString(valueResolver($0)) }
+		// Unrecognized day names sort last instead of crashing graph generation.
+		let sortedValues = sortByCachedKey(values) { (try? DayOfWeek.fromString(valueResolver($0)))?.intValue ?? Int.max }
 		signpost?.end(name: "Sort values as days of week")
 		return sortedValues
 	}
