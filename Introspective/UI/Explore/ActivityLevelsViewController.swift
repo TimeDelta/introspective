@@ -8,7 +8,7 @@ import Persistence
 /// Descriptive Health measurements, not an inferred attention or rest score.
 final class ActivityLevelsViewController: UITableViewController {
 	private let period = UISegmentedControl(items: ["Today", "7 Days", "30 Days"])
-	private let store = HKHealthStore()
+	private let store = SharedHealthStore.store
 	private var queries: [HKQuery] = []
 	private var generation = UUID()
 	private var values = ["—", "—", "—"]

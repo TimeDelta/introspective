@@ -79,7 +79,7 @@ final class TimeCoverageViewController: UITableViewController {
 			sleepStatus = "Showing activities only while sleep loads from Health."
 			show(window, intervals)
 			let type = HKObjectType.categoryType(forIdentifier: .sleepAnalysis)!
-			HKHealthStore().requestAuthorization(toShare: [], read: [type]) { [weak self] _, error in
+			SharedHealthStore.store.requestAuthorization(toShare: [], read: [type]) { [weak self] _, error in
 				DispatchQueue.main.async {
 					guard let self = self, self.generation == token else { return }
 					if let error = error {

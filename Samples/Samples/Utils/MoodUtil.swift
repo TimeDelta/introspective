@@ -72,7 +72,7 @@ public final class MoodHealthExchange {
 	}
 
 	internal static let exportMarker = "com.bnova.Introspective.moodExport"
-	private lazy var store = HKHealthStore()
+	private lazy var store = SharedHealthStore.store
 	private let type = HKObjectType.stateOfMindType()
 
 	public init() {}
