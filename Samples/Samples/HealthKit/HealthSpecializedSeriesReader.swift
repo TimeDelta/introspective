@@ -77,7 +77,7 @@ public final class HealthSpecializedSeriesReader {
 	private func healthStore() -> HKHealthStore {
 		storeLock.lock(); defer { storeLock.unlock() }
 		if let store = backingStore { return store }
-		let store = HKHealthStore(); backingStore = store; return store
+		let store = SharedHealthStore.store; backingStore = store; return store
 	}
 
 	/// Completion runs on the reader's executor, once after all records arrive.

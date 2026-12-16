@@ -1,29 +1,41 @@
-#!/bin/sh
+#!/usr/bin/env bash
+# Set INTROSPECTIVE_REQUIRE_TESTS=1 to block commits that seem to be missing tests.
+# Without it, the hook asks when a terminal is attached and only warns otherwise
+# (for example in GUI git clients, which have no terminal to answer a prompt).
 set -e
 
-fullpath () {
-	[[ `uname` == Darwin* ]] && realpath "$@" || readlink -f "$@"
-}
+repository_root="$(git rev-parse --show-toplevel)"
+script_directory="$repository_root/scripts"
 
-gitrootdir() {
-	git rev-parse --show-toplevel
-}
-
-SCRIPT_DIR="`dirname "$(fullpath "$0")"`"
-
-xunique -u -c "`gitrootdir`/Introspective.xcodeproj"
-
-missing_tests="`"$SCRIPT_DIR/missing-tests" -s`"
-if [[ -n $missing_tests ]]; then
-	echo "It seems that tests are missing for the following:"
-	echo "$missing_tests" | sed 's/^/  /'
-	exec < /dev/tty
-	while [[ true ]]; do
-		read -p "Continue with commit [y/n]? " continue
-		if [[ $continue == "y" ]]; then
-			exit 0
-		elif [[ $continue == "n" ]]; then
-			exit 1
-		fi
-	done
+if command -v xunique > /dev/null 2>&1; then
+	xunique -u -c "$repository_root/Introspective.xcodeproj"
+else
+	echo "warning: xunique is not installed, so project file UUIDs were not normalized" >&2
 fi
+
+missing_tests="$("$script_directory/missing-tests" -s)"
+if [[ -z $missing_tests ]]; then
+	exit 0
+fi
+
+echo "It seems that tests are missing for the following:"
+echo "$missing_tests" | sed 's/^/  /'
+
+if [[ $INTROSPECTIVE_REQUIRE_TESTS == 1 ]]; then
+	echo "Commit blocked because INTROSPECTIVE_REQUIRE_TESTS=1." >&2
+	exit 1
+fi
+
+if ! { exec < /dev/tty; } 2> /dev/null; then
+	echo "warning: committing without these tests (no terminal to confirm)" >&2
+	exit 0
+fi
+
+while true; do
+	read -r -p "Continue with commit [y/n]? " continue_answer
+	if [[ $continue_answer == "y" ]]; then
+		exit 0
+	elif [[ $continue_answer == "n" ]]; then
+		exit 1
+	fi
+done

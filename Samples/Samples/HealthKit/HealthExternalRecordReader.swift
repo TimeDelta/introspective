@@ -29,7 +29,7 @@ public final class HealthExternalRecordReader {
 	private func healthStore() -> HKHealthStore {
 		lock.lock(); defer { lock.unlock() }
 		if let store = backingStore { return store }
-		let store = HKHealthStore(); backingStore = store; return store
+		let store = SharedHealthStore.store; backingStore = store; return store
 	}
 	private func authorize(_ types: Set<HKObjectType>, completion: @escaping (Error?) -> Void) {
 		if let authorization = authorization { authorization(types, completion) }
@@ -235,7 +235,7 @@ public final class HealthExternalRecordReader {
 /// Apple's document query requests access to this particular document on demand.
 public final class HealthDocumentContentReader {
 	private let store: HKHealthStore
-	public init(store: HKHealthStore = HKHealthStore()) { self.store = store }
+	public init(store: HKHealthStore = SharedHealthStore.store) { self.store = store }
 	@discardableResult
 	public func read(document: HKCDADocumentSample,
 		completion: @escaping (Result<HKCDADocumentSample, Error>) -> Void) -> () -> Void {
@@ -273,7 +273,7 @@ public final class HealthDocumentContentReader {
 /// a private caller-selected file instead of buffering a large document in RAM.
 public final class HealthRecordAttachmentReader {
 	private let attachmentStore: HKAttachmentStore
-	public init(store: HKHealthStore = HKHealthStore()) { attachmentStore = HKAttachmentStore(healthStore: store) }
+	public init(store: HKHealthStore = SharedHealthStore.store) { attachmentStore = HKAttachmentStore(healthStore: store) }
 	@discardableResult
 	public func readAttachments(for record: HKObject,
 		completion: @escaping (Result<[HKAttachment], Error>) -> Void) -> () -> Void {

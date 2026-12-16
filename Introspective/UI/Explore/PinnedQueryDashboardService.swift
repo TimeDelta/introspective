@@ -67,7 +67,7 @@ protocol DashboardHealthObserving: AnyObject {
 }
 
 private final class SystemDashboardHealthObserver: DashboardHealthObserving {
-	private let store = HKHealthStore()
+	private let store = SharedHealthStore.store
 	func observe(_ types: Set<HKSampleType>, changed: @escaping () -> Void) -> (() -> Void) {
 		let queries = types.map { type in
 			HKObserverQuery(sampleType: type, predicate: nil) { _, completion, error in

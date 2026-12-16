@@ -114,10 +114,13 @@ public final class WithinXCalendarUnitsSubQueryMatcher: SubQueryMatcher, Equatab
 		}
 		// Calendar distance from a fixed date is monotonic on each side. Only
 		// adjacent endpoints can be closer; compute at most two calendar distances.
+		// An unsupported calendar unit cannot place a date inside the window.
 		if lower < sortedDates.count,
-			abs(try! calendar.distance(from: date, to: sortedDates[lower], in: timeUnit)) <= numberOfTimeUnits { return true }
+			let distanceToLater = try? calendar.distance(from: date, to: sortedDates[lower], in: timeUnit),
+			abs(distanceToLater) <= numberOfTimeUnits { return true }
 		if lower > 0,
-			abs(try! calendar.distance(from: date, to: sortedDates[lower - 1], in: timeUnit)) <= numberOfTimeUnits { return true }
+			let distanceToEarlier = try? calendar.distance(from: date, to: sortedDates[lower - 1], in: timeUnit),
+			abs(distanceToEarlier) <= numberOfTimeUnits { return true }
 		return false
 	}
 

@@ -15,6 +15,13 @@ import DependencyInjection
 import Globals
 import Settings
 
+/// Apple recommends one long-lived store per app: "You need only a single HealthKit store per app.
+/// These are long-lived objects; you create the store once, and keep a reference for later use."
+/// The static property is created on first use, so code that never reads Health creates no store.
+public enum SharedHealthStore {
+	public static let store = HKHealthStore()
+}
+
 /// Read authorization does not reveal whether access was granted. A successful
 /// request means the authorization interaction completed; an empty query result
 /// can mean either that no records match or that the user did not share them.
@@ -65,7 +72,7 @@ public final class HealthReadAuthorizationClient {
 	private typealias Operation = (@escaping (Bool, Error?) -> Void) -> Void
 	private let store: HealthReadAuthorizationStore
 
-	public convenience init(store: HKHealthStore = HKHealthStore()) {
+	public convenience init(store: HKHealthStore = SharedHealthStore.store) {
 		self.init(authorizationStore: SystemHealthReadAuthorizationStore(store))
 	}
 	public init(authorizationStore: HealthReadAuthorizationStore) { store = authorizationStore }
@@ -204,7 +211,7 @@ public final class HealthKitUtilImpl: HealthKitUtil, HealthReadAuthorizationProv
 	private var cachedPreferredUnits: [String: HKUnit] = [:]
 	private var preferredUnitRequests: [String: PreferredUnitResult] = [:]
 
-	public init(healthStore: HKHealthStore = HKHealthStore(),
+	public init(healthStore: HKHealthStore = SharedHealthStore.store,
 		authorizationClient: HealthReadAuthorizationClient? = nil,
 		preferredUnitsLookup: PreferredUnitsLookup? = nil) {
 		self.healthStore = healthStore

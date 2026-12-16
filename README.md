@@ -6,7 +6,7 @@
 - [The dangers of doing this wrong](#the-dangers-of-doing-this-wrong)
 - [Choosing the right recording method](#choosing-the-right-recording-method)
 - [Features](#main-features)
-- [Getting Started](#getting-started)
+- [Getting Started](#getting-started-with-contributing)
 - [Dependencies](#dependencies)
 - [Build Targets](#build-targets)
 - [Tests](#tests)
@@ -17,7 +17,7 @@
 Introspective is an iOS app that is focused on both mental and physical health. It is a new way to explore your health data. It allows you to write custom (easy-to-understand) queries against your data and create custom graphs that can show the relationship between different pieces of your health data. Self-tracking, as it is sometimes called, has a lot of potential value to offer. This tool helps you harness that value. It is available to download for free on the App Store at https://apps.apple.com/us/app/introspective/id1521706312
 
 ## Introduction
-What if a doctor had actual data available to customize the care of each individual to their specific needs, even if the patient doesn’t know what their needs are? Self-tracking is a recent trend that has seen a lot of purported benefit anecdotally. This data has a tremendous amount of potential value in the form of helping behavior modification therapy, reducing reliance on population statistics, reducing reliance on medications and even for preventative care. Current patient doctor interactions, especially in the field of psychiatry, are driven by the patient’s memory. There has long been research available to show how fallible human memory is but until self-tracking, there was not a better way. Imagine going to the doctor and just showing them a dashboard on your phone instead of spending 5-10 minutes answering a standard questionnaire. Imagine an app that could help autistic children gain emotional independence. Imagine screening for bipolar, seasonal affective disorder and other mood disorders. Imagine monitoring mood journals for suicidal ideation. For psychiatry in particular, this data could also allow the doctor to spend more time with each patient by providing them with a sort of dashboard for checkup appointments based on a patient’s diagnoses instead of them having to spend 5-10 mins asking each ongoing patient every time how they’ve been feeling over the past x months, etc (Importantly, this data would never have to leave the user’s mobile device as they can just bring it with them to show the doctor instead of transmitting the data, eliminating almost all privacy concerns from a technical level as far as compliance with HIPAA). This data can also be used for “augmented” introspection for an individual with lower than average emotional intelligence by automatically looking for trends in their mood across activities / days of the week, etc. and prompting them with questions of why they think the found correlations might be, as well as other appropriate questions. This would prep the patient to be thinking about things in between appointments. Not only would this be a better patient outcome, allowing them to have more independence and be better able to communicate their needs, but it would also reduce the amount of financial burden on insurance companies and the time burden on medical staff by increasing the efficiency of time spent by a therapist / counselor, allowing for both a reduction in the amount of time they need to spend with the patient and faster outcomes. The value of these and other preventative measures based on the tracked data is compounded even more when you consider the current shortage of doctors in the US and other countries.These are all possible.
+What if a doctor had actual data available to customize the care of each individual to their specific needs, even if the patient doesn’t know what their needs are? Self-tracking is a recent trend that has seen a lot of purported benefit anecdotally. This data has a tremendous amount of potential value in the form of helping behavior modification therapy, reducing reliance on population statistics, reducing reliance on medications and even for preventative care. Current patient doctor interactions, especially in the field of psychiatry, are driven by the patient’s memory. There has long been research available to show how fallible human memory is but until self-tracking, there was not a better way. Imagine going to the doctor and just showing them a dashboard on your phone instead of spending 5-10 minutes answering a standard questionnaire. Imagine an app that could help autistic children gain emotional independence. Imagine screening for bipolar, seasonal affective disorder and other mood disorders. Imagine monitoring mood journals for suicidal ideation. For psychiatry in particular, this data could also allow the doctor to spend more time with each patient by providing them with a sort of dashboard for checkup appointments based on a patient’s diagnoses instead of them having to spend 5-10 mins asking each ongoing patient every time how they’ve been feeling over the past x months, etc (Importantly, this data would not have to be transmitted to the doctor because the patient can bring the device and show it. That avoids sending the data to the provider, but it does not by itself settle every privacy obligation: HIPAA covers health care providers, health plans and their business associates, not a consumer app like this one, while the FTC's Health Breach Notification Rule applies to many health apps that HIPAA does not cover). This data can also be used for “augmented” introspection for an individual with lower than average emotional intelligence by automatically looking for trends in their mood across activities / days of the week, etc. and prompting them with questions of why they think the found correlations might be, as well as other appropriate questions. This would prep the patient to be thinking about things in between appointments. Not only would this be a better patient outcome, allowing them to have more independence and be better able to communicate their needs, but it would also reduce the amount of financial burden on insurance companies and the time burden on medical staff by increasing the efficiency of time spent by a therapist / counselor, allowing for both a reduction in the amount of time they need to spend with the patient and faster outcomes. The value of these and other preventative measures based on the tracked data is compounded even more when you consider the current shortage of doctors in the US and other countries.These are all possible.
 
 ## The dangers of doing this wrong
 ### Distorted data: tracking bias
@@ -175,6 +175,8 @@ used when interpreting estimated times and forgetfulness proxies.
 
 ## Getting Started with contributing
 
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the short version.
+
 Introspective requires **iOS 18 or later**. Build the app, extensions and internal frameworks with the current Xcode release. Apple Health State of Mind exchange, local recording, queries and CSV exchange are available on supported iOS versions.
 
 ### Local analytics tests
@@ -185,7 +187,7 @@ actual mood, stress and reminder-planning XCTest files without an iOS build.
 UIKit, Core Data migrations, HealthKit and UI automation still require macOS/Xcode.
 
 ### Code Formatting
-Code formatting is done via [SwiftFormat](https://github.com/nicklockwood/SwiftFormat). You _**must**_ [install it](https://github.com/nicklockwood/SwiftFormat#how-do-i-install-it) for the build to work because all non-test code is automatically formatted during the build process.
+Code formatting is done via [SwiftFormat](https://github.com/nicklockwood/SwiftFormat). [Install it](https://github.com/nicklockwood/SwiftFormat#how-do-i-install-it) before contributing: a build phase formats all non-test code, and if SwiftFormat is missing the build prints an error and continues without formatting.
 #### Links
 - [Rule Descriptions](https://github.com/nicklockwood/SwiftFormat/blob/master/Rules.md)
 - [Enabled Code Formatting Rules](config/enabled-code-format-rules.txt)
@@ -194,10 +196,11 @@ Code formatting is done via [SwiftFormat](https://github.com/nicklockwood/SwiftF
 
 
 ### Setting up Git pre-commit hook (optional for build but needed to contribute)
-1. If you are using a Mac, you will need to download [this file](https://github.com/TimeDelta/dotfiles/blob/master/compile/realpath.c), compile it and add it to your PATH.
-1. You will also need to download [this Python script](https://github.com/TimeDelta/dotfiles/blob/master/osx_bin/xunique) and add it to your PATH.
+1. Download [this Python script](https://github.com/TimeDelta/dotfiles/blob/master/osx_bin/xunique) and add it to your PATH.
 1. In terminal, navigate to the root clone directory and run `cd .git/hooks`
 1. Run `ln -s ../../scripts/pre-commit .`
+
+The hook asks before committing when it thinks tests are missing. In clients with no terminal it only warns. Set `INTROSPECTIVE_REQUIRE_TESTS=1` to block such commits instead.
 
 
 ## Dependencies
@@ -205,12 +208,12 @@ For dependency management, [CocoaPods](https://cocoapods.org) is used. See [Podf
 
 
 ## Build Targets
-There are 5 main build targets in this project:
-- **Release**: This target does aggressive optimizations and is the only target that should be used to release a new version of the app.
-- **Testing**: This target runs all tests (Unit, Functional and UI) and also provides some additional useful sections in the settings tab.
-- **Non-UI Testing**: This target will only run Unit and Functional tests but not any UI Tests. It does not provide the same sections under the settings tab that the "Testing" target does.
-- **DiscreteMoodWidget**: This target can be used to debug the [DiscreteMoodWidget](DiscreteMoodWidget).
-- **SiriIntents**: This target can be used to debug the commands under [SiriIntents directory](SiriIntents)
+The project has two build configurations. **Debug** honors the test launch arguments, which can reset the store and add a testing section to Settings; **Release** ignores them and is the configuration to ship. The workspace shares these schemes:
+- **CI-CD**: Builds the app. CI uses it for the Release compilation check and adds test targets to it with the `scripts/prepare-*.rb` scripts.
+- **DiscreteMoodWidget**: Debug the [DiscreteMoodWidget](DiscreteMoodWidget).
+- **MoodCheckInWidget**: Debug the [MoodCheckInWidget](MoodCheckInWidget).
+- **ActivityWidget**: Debug the [ActivityWidget](ActivityWidget).
+- **SiriIntents**: Debug the commands under the [SiriIntents directory](SiriIntents).
 
 
 ## Tests
@@ -262,7 +265,7 @@ CI running the application and test targets.
 
 ### Test Pre-requisites
 Any time you need to run a FunctionalTest class that requires Health App integration on a new simulator, you will first need to:
-1. Run the "Testing" target on the target iPhone simulator
+1. Run the app in the Debug configuration on the target iPhone simulator
 1. Go to the "Explore" tab in the app
 1. Choose "Query"
 1. Tap the only present TableViewCell
@@ -277,11 +280,17 @@ All FunctionalTest classes should now run properly on the target simulator.
 
 
 ### Mocks
-This project uses [SwiftyMocky](https://github.com/MakeAWishFoundation/SwiftyMocky) for mocking. This is why you will sometimes find `//sourcery: AutoMockable` on some protocols. As part of the build process, `rake mock` is ran in a Run Script Build Phase. Running `rake mock` in the root project directory will search for and regenerate any mockable protocols (marked with the previously mentioned comment) and any custom mocks that are in the [CustomMocks directory](IntrospectiveTests/CustomMocks) as defined by the [Rakefile](./Rakefile) and the [SwiftyMocky config generation script](./gen-swifty-mocky-config-files.sh).
+This project uses [SwiftyMocky](https://github.com/MakeAWishFoundation/SwiftyMocky) for mocking. This is why you will sometimes find `//sourcery: AutoMockable` on some protocols. As part of the build process, `rake mock` is ran in a Run Script Build Phase. Running `rake mock` in the root project directory will search for and regenerate any mockable protocols (marked with the previously mentioned comment) and any custom mocks that are in the [CustomMocks directory](IntrospectiveTests/CustomMocks) as defined by the [Rakefile](./Rakefile) and the [SwiftyMocky config generation script](scripts/gen-swifty-mocky-config-files.sh).
 
 
 ## Future Plans
 Currently, this project uses a public [Trello board](https://trello.com/b/jmYSr5bx/introspective), though this may be migrated to something else in the future. Feel free to take a look.
 
 ## Privacy Policy
-From the very beginning of this project, I decided that privacy and security were the number one priorities. As such, any and all of your data NEVER leaves your phone (unless you export it). Don't believe me? Look at the source code yourself.
+From the very beginning of this project, I decided that privacy and security were the number one priorities. Introspective has no account, analytics or network code, so it never sends your data to me or to any other server. Don't believe me? Look at the source code yourself.
+
+Your data can still leave your phone through features of iOS and through choices you make:
+- **Apple Health**: data that Introspective reads from or writes to Apple Health syncs through iCloud when Health sync is turned on.
+- **Device backups**: iCloud and computer backups include Introspective's data.
+- **Siri and Shortcuts**: Apple may process Siri requests, including the ones that record moods, activities and medications.
+- **Exports**: a CSV export goes wherever you send it.

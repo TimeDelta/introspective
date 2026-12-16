@@ -146,7 +146,7 @@ private final class HealthAttachmentPreviewController: QLPreviewController, QLPr
 
 final class HealthWorkoutRoutesViewController: UITableViewController {
 	let workout: HKWorkout
-	private lazy var store = HKHealthStore()
+	private lazy var store = SharedHealthStore.store
 	private var routes: [HKWorkoutRoute] = []
 	private var cancelRead: (() -> Void)?
 	private var generation = UUID()

@@ -52,9 +52,12 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 		willFinishLaunchingWithOptions _: [UIApplication.LaunchOptionsKey: Any]? = nil
 	) -> Bool {
 		// Settings and persistence resolve dependencies during launch. Set test mode first.
+		// Test modes can destroy the persistent store, so Release builds never read them.
+		#if DEBUG
 		Globals.testing = CommandLine.arguments.contains("--testing")
 		Globals.functionalTesting = CommandLine.arguments.contains("--functional-testing")
 		Globals.uiTesting = CommandLine.arguments.contains("--ui-testing")
+		#endif
 		#if DEBUG
 		UILaunchProfileRecorder.current?.record(.willFinishBegin)
 		#endif
