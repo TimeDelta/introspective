@@ -13,6 +13,7 @@
 		0BD796B66E4167CC72726F67 /* ActivityReminderService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B74A3EFFBD7312FE2FCFDE9 /* ActivityReminderService.swift */; };
 		11F432B6417CCC37E9A2FEBC /* ActivityMergeService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E2F9B1E11FAAEE147B1B1DD /* ActivityMergeService.swift */; };
 		3983C8BA7A75603C642372C2 /* MoodTracking.swift in Sources */ = {isa = PBXBuildFile; fileRef = 908988DE7D50D931BD9B71D0 /* MoodTracking.swift */; };
+		E902E6C25DCE47E78E3DF21A /* MoodWheel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26033EA0A9B14B959AF1CF7B /* MoodWheel.swift */; };
 		3F51413D379EF671A459ACE6 /* MoodReminderService.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAC2FA5E5B39E34A0D507A3B /* MoodReminderService.swift */; };
 		415ABAAC3EC9B23B14B8CA72 /* StressTrackingStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DA7506DC522BFD936DE4CAC /* StressTrackingStore.swift */; };
 		45D564847940750B7F61570E /* ActivityCopyService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F588CECA304713395AE9F5E /* ActivityCopyService.swift */; };
@@ -115,6 +116,7 @@
 		86C9F901387A002E28284DF2 /* Workout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Workout.swift; sourceTree = "<group>"; };
 		89D39D74E7CBBBF982200585 /* ActivityBoundaryService.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ActivityBoundaryService.swift; sourceTree = "<group>"; };
 		908988DE7D50D931BD9B71D0 /* MoodTracking.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MoodTracking.swift; sourceTree = "<group>"; };
+		26033EA0A9B14B959AF1CF7B /* MoodWheel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MoodWheel.swift; sourceTree = "<group>"; };
 		946D957102A3495392CE3137 /* RecordCSVExporter.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RecordCSVExporter.swift; sourceTree = "<group>"; };
 		99C812D7A90F94E939ACC19E /* ActivityWidgetRefresh.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ActivityWidgetRefresh.swift; sourceTree = "<group>"; };
 		9A03171CF18F3FF66913B6CC /* Pods-Samples.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Samples.release.xcconfig"; path = "../Pods/Target Support Files/Pods-Samples/Pods-Samples.release.xcconfig"; sourceTree = "<group>"; };
@@ -365,6 +367,7 @@
 				A2A8AFF42343E59100E883CE /* NumericSampleUtil.swift */,
 				A2A8AFF52343E59100E883CE /* HealthKitUtil.swift */,
 				908988DE7D50D931BD9B71D0 /* MoodTracking.swift */,
+				26033EA0A9B14B959AF1CF7B /* MoodWheel.swift */,
 				CAC2FA5E5B39E34A0D507A3B /* MoodReminderService.swift */,
 				7DA7506DC522BFD936DE4CAC /* StressTrackingStore.swift */,
 				D42FC46BBF09CE5D35B40796 /* StressReminderService.swift */,
@@ -558,6 +561,7 @@
 				F8CA19F263511E013C34E520 /* MetricContextEntry.swift in Sources */,
 				6F92655B529A4B349B64CF72 /* RecordCSVExporter.swift in Sources */,
 				3983C8BA7A75603C642372C2 /* MoodTracking.swift in Sources */,
+				E902E6C25DCE47E78E3DF21A /* MoodWheel.swift in Sources */,
 				3F51413D379EF671A459ACE6 /* MoodReminderService.swift in Sources */,
 				7A52E6CEA9C8DEAFE7EC64F9 /* StressCheckIn.swift in Sources */,
 				415ABAAC3EC9B23B14B8CA72 /* StressTrackingStore.swift in Sources */,
