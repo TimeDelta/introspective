@@ -588,6 +588,22 @@ private final class ActivityPastRecordViewController: UITableViewController {
 	private var start: Date?
 	private var end: Date?
 	private var definition: ActivityRecordingDefinition?
+	private let noteView = UITextView()
+	private lazy var noteCell: UITableViewCell = {
+		let cell = UITableViewCell()
+		cell.selectionStyle = .none
+		noteView.translatesAutoresizingMaskIntoConstraints = false
+		cell.contentView.addSubview(noteView)
+		let margins = cell.contentView.layoutMarginsGuide
+		NSLayoutConstraint.activate([
+			noteView.leadingAnchor.constraint(equalTo: margins.leadingAnchor),
+			noteView.trailingAnchor.constraint(equalTo: margins.trailingAnchor),
+			noteView.topAnchor.constraint(equalTo: margins.topAnchor),
+			noteView.bottomAnchor.constraint(equalTo: margins.bottomAnchor),
+			noteView.heightAnchor.constraint(equalToConstant: 112),
+		])
+		return cell
+	}()
 	private var saving = false
 	private let saved: (ActivityRecordingResult) -> Void
 	private lazy var dateSelection = ActivityReviewDateSelection(owner: self)
@@ -616,17 +632,30 @@ private final class ActivityPastRecordViewController: UITableViewController {
 		title = "Record Past Activity"
 		tableView.accessibilityIdentifier = fillsGap ? "activityGapEditor" : "activityPastEditor"
 		tableView.rowHeight = UITableView.automaticDimension; tableView.estimatedRowHeight = 72
+		tableView.keyboardDismissMode = .onDrag
+		noteView.font = .preferredFont(forTextStyle: .body)
+		noteView.adjustsFontForContentSizeCategory = true
+		noteView.backgroundColor = .clear
+		noteView.accessibilityLabel = "Activity note"
+		noteView.accessibilityIdentifier = "activityRecordingNote"
+		UITestFixtureLoader.configureLiteralInputForUITesting(noteView)
 		navigationItem.rightBarButtonItem = UIBarButtonItem(title: "Save", style: .done, target: self, action: #selector(save))
 		updateSave()
 	}
+	override func numberOfSections(in tableView: UITableView) -> Int { 2 }
 	override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-		partialDurationMinutes.isEmpty ? 3 : 4
+		section == 1 ? 1 : (partialDurationMinutes.isEmpty ? 3 : 4)
+	}
+	override func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
+		section == 1 ? "Optional note" : nil
 	}
 	override func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
-		fillsGap ? "The interval starts and ends at neighboring records or the day's boundary. Adjust it to the time you remember. Existing activities are not changed." :
+		guard section == 0 else { return nil }
+		return fillsGap ? "The interval starts and ends at neighboring records or the day's boundary. Adjust it to the time you remember. Existing activities are not changed." :
 			"Choose the start and end on this day. Different activities can overlap."
 	}
 	override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+		if indexPath.section == 1 { return noteCell }
 		let cell = UITableViewCell(style: .subtitle, reuseIdentifier: nil); cell.accessoryType = .disclosureIndicator
 		cell.textLabel?.text = ["Activity", "Start", "End", "Use part of this gap"][indexPath.row]
 		switch indexPath.row {
@@ -646,7 +675,9 @@ private final class ActivityPastRecordViewController: UITableViewController {
 		return cell
 	}
 	override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+		guard indexPath.section == 0 else { return }
 		tableView.deselectRow(at: indexPath, animated: false)
+		view.endEditing(true)
 		switch indexPath.row {
 		case 0: chooseDefinition()
 		case 3: chooseGapPart(source: tableView.cellForRow(at: indexPath))
@@ -732,10 +763,11 @@ private final class ActivityPastRecordViewController: UITableViewController {
 		guard !saving, let definition = definition, let interval = selectedInterval else { return }
 		saving = true
 		updateSave()
+		view.endEditing(true)
 		do {
 			let undoable = fillsGap ? try ActivityCatchUpService.recordGapWithUndo(definitionID: definition.id,
-				from: interval.start, to: interval.end) : try ActivityQuickRecorder.recordPastWithUndo(definitionID: definition.id,
-				from: interval.start, to: interval.end)
+				from: interval.start, to: interval.end, note: noteView.text) : try ActivityQuickRecorder.recordPastWithUndo(
+				definitionID: definition.id, from: interval.start, to: interval.end, note: noteView.text)
 			ActivityRecordingUndoSession.shared.record(undoable, title: "Recorded past activity")
 			guard let navigation = navigationController else { return }
 			navigation.popViewController(animated: false)

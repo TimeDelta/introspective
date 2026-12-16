@@ -373,13 +373,7 @@ public final class EditActivityTableViewControllerImpl: UITableViewController, E
 			activity.startSetAt = startDateSetAt
 			activity.end = endDate
 			activity.endSetAt = endDateSetAt
-			if injected(Settings.self).autoTrimWhitespaceInActivityNotes {
-				activity.note = note?.split(separator: "\n").map {
-					str in str.trimmingCharacters(in: .whitespaces)
-				}.joined(separator: "\n")
-			} else {
-				activity.note = note
-			}
+			activity.setEnteredNote(note, trimWhitespace: injected(Settings.self).autoTrimWhitespaceInActivityNotes)
 			try updateTagsForActivity(activity, using: transaction)
 			try retryOnFail({ try transaction.commit() }, maxRetries: 2)
 			activity = try injected(Database.self).pull(savedObject: activity)

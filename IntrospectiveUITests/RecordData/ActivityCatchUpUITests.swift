@@ -116,7 +116,8 @@ final class ActivityCatchUpUITests: UITest {
 		let musicStart = time(8, 0, 17, on: day).addingTimeInterval(0.125)
 		let work = ActivityDefinition(name: "Work", autoNote: false)
 		let music = ActivityDefinition(name: "Music", autoNote: false)
-		let reading = ActivityDefinition(name: "Reading", autoNote: false)
+		let reading = ActivityDefinition(name: "Reading", autoNote: true)
+		let note = "Read chapter two"
 		seed(activityDefinitions: [work, music, reading], activities: [
 			.init(work, start: day, end: nextDay),
 			.init(music, start: musicStart),
@@ -168,7 +169,14 @@ final class ActivityCatchUpUITests: UITest {
 		XCTAssertTrue(waitForElement(editor.cells["activityPastStart"].staticTexts[dateString(rememberedStart)]))
 		XCTAssertTrue(editor.cells["activityPastEnd"].staticTexts["Choose a time"].exists)
 		XCTAssertFalse(save.isEnabled, "Both past boundaries must be chosen before saving")
-		editor.cells["activityPastEnd"].tap()
+		let noteField = editor.textViews["activityRecordingNote"]
+		if !noteField.isHittable { editor.swipeUp() }
+		XCTAssertTrue(waitForHittableElement(noteField))
+		setTextFor(field: noteField, to: note)
+		let endRow = editor.cells["activityPastEnd"]
+		if !endRow.isHittable { editor.swipeDown() }
+		XCTAssertTrue(waitForHittableElement(endRow))
+		endRow.tap()
 		setDatePicker(to: rememberedEnd)
 		app.buttons["save button"].tap()
 		XCTAssertTrue(waitForElement(editor.cells["activityPastEnd"].staticTexts[dateString(rememberedEnd)]))
@@ -183,9 +191,12 @@ final class ActivityCatchUpUITests: UITest {
 		XCTAssertEqual(running(named: music.name).identifier, musicID)
 		let createdID = record(named: reading.name).identifier
 		XCTAssertNotEqual(createdID, originalID)
-		tapReviewRow(record(named: reading.name))
+		let withPreview = rows("activityReviewRecord.").matching(identifier: createdID)
+			.containing(NSPredicate(format: "label CONTAINS %@", note)).firstMatch
+		tapReviewRow(withPreview)
 		waitForValue(dateString(rememberedStart), of: app.tables.cells.staticTexts["start date"])
 		waitForValue(dateString(rememberedEnd), of: app.tables.cells.staticTexts["end date"])
+		waitForValue(note, of: app.textViews["activity note"])
 		app.navigationBars.buttons.element(boundBy: 0).tap()
 		XCTAssertTrue(waitForElement(review))
 		let undo = app.buttons["undoActivityRecording"]
