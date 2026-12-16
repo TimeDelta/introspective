@@ -39,6 +39,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 	private var activityNoteObserver: NSObjectProtocol?
 	private var activityCatchUpObserver: NSObjectProtocol?
 	private var openingActivityCatchUp = false
+	private var presentedStoreLoadFailure = false
 
 	override init() {
 		super.init()
@@ -179,11 +180,43 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 			}
 		}
 		Me.wasInBackground = false
+		presentStoreLoadFailureIfNeeded()
 		if !Globals.testing && !Globals.uiTesting {
 			openPendingActivityNote()
 			openPendingActivityCatchUp()
 			ActivityReminderService.refresh()
 		}
+	}
+
+	/// A store that fails to open leaves the app running without saved data. Explain that the data
+	/// is still on the device, so the user does not delete the app, and offer the files for support.
+	private func presentStoreLoadFailureIfNeeded() {
+		guard !presentedStoreLoadFailure, PersistentStoreLoadStatus.failure != nil,
+			var presenter = window?.rootViewController else { return }
+		while let presented = presenter.presentedViewController { presenter = presented }
+		presentedStoreLoadFailure = true
+		let alert = UIAlertController(
+			title: "Saved data couldn't be opened",
+			message: "Your records are still on this device, so please don't delete the app. "
+				+ "Changes you make now may not be saved. You can share the data files with the developer to get help.",
+			preferredStyle: .alert
+		)
+		let supportFileURLs = PersistentStoreLoadStatus.supportFileURLs
+		if !supportFileURLs.isEmpty {
+			alert.addAction(UIAlertAction(title: "Share Data Files", style: .default) { _ in
+				let share = UIActivityViewController(activityItems: supportFileURLs, applicationActivities: nil)
+				share.popoverPresentationController?.sourceView = presenter.view
+				share.popoverPresentationController?.sourceRect = CGRect(
+					x: presenter.view.bounds.midX,
+					y: presenter.view.bounds.midY,
+					width: 0,
+					height: 0
+				)
+				presenter.present(share, animated: true)
+			})
+		}
+		alert.addAction(UIAlertAction(title: "Not Now", style: .cancel))
+		presenter.present(alert, animated: true)
 	}
 
 	private func openPendingActivityCatchUp() {
