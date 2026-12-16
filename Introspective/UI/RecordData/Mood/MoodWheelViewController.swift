@@ -65,7 +65,7 @@ final class MoodWheelViewController: UIViewController {
 	override func viewDidLayoutSubviews() {
 		super.viewDidLayoutSubviews()
 		guard stage.bounds.width > 0 else { return }
-		let useList = traitCollection.preferredContentSizeCategory.isAccessibilityCategory || stage.bounds.width < 270
+		let useList = traitCollection.preferredContentSizeCategory.isAccessibilityCategory || stage.bounds.width < 300
 		if largeLabelList.isHidden == useList {
 			largeLabelList.isHidden = !useList
 			stage.showsLabels = !useList
@@ -92,7 +92,7 @@ final class MoodWheelViewController: UIViewController {
 		largeLabelList.axis = .vertical
 		largeLabelList.spacing = 4
 		largeLabelList.isHidden = true
-		for emotion in MoodWheelEmotion.allCases where emotion != .neutral {
+		for emotion in MoodWheelEmotion.wheelOrder {
 			let button = MoodWheelStage.emotionButton(emotion, overlay: false)
 			button.addAction(UIAction { [weak self] _ in self?.toggle(emotion) }, for: .touchUpInside)
 			largeLabelList.addArrangedSubview(button)
@@ -353,20 +353,22 @@ private final class MoodWheelStage: UIView {
 	override func layoutSubviews() {
 		super.layoutSubviews()
 		let side = min(bounds.width, bounds.height)
-		let chartSide = side * (showsLabels ? 0.76 : 0.94)
+		let chartSide = side * (showsLabels ? 0.68 : 0.94)
 		let center = CGPoint(x: bounds.midX, y: bounds.midY)
 		chart.frame = CGRect(x: center.x - chartSide / 2, y: center.y - chartSide / 2, width: chartSide, height: chartSide)
-		let anchors: [(CGFloat, CGFloat)] = [(0.5, 0.055), (0.81, 0.17), (0.95, 0.5), (0.81, 0.83),
-			(0.5, 0.945), (0.19, 0.83), (0.05, 0.5), (0.19, 0.17), (0.5, 0.5)]
-		for (emotion, anchor) in zip(MoodWheelEmotion.allCases, anchors) {
+		let order = MoodWheelEmotion.wheelOrder
+		let sector = 2 * CGFloat.pi / CGFloat(order.count)
+		for (index, emotion) in (order + [.neutral]).enumerated() {
 			guard let button = buttons[emotion] else { continue }
 			button.isHidden = emotion != .neutral && !showsLabels
 			let size = button.sizeThatFits(bounds.size)
 			let width = emotion == .neutral ? 46 : max(44, size.width)
-			let x = bounds.width * anchor.0 - width / 2
-			let y = bounds.height * anchor.1 - 22
-			button.frame = CGRect(x: min(max(0, x), bounds.width - width),
-				y: min(max(0, y), bounds.height - 44), width: width, height: 44)
+			let angle = CGFloat(index) * sector - .pi / 2
+			let orbit = emotion == .neutral ? 0 : side * 0.45
+			let x = center.x + cos(angle) * orbit - width / 2
+			let y = center.y + sin(angle) * orbit - 22
+			button.frame = CGRect(x: min(max(bounds.minX, x), bounds.maxX - width),
+				y: min(max(bounds.minY, y), bounds.maxY - 44), width: width, height: 44)
 		}
 	}
 
@@ -387,6 +389,7 @@ private final class MoodWheelStage: UIView {
 		if emotion == .neutral { button.titleLabel?.numberOfLines = 2 }
 		button.accessibilityIdentifier = "moodWheelEmotion.\(emotion.rawValue)"
 		button.accessibilityLabel = emotion.title
+		button.accessibilityHint = emotion.opposite.map { "Opposite \($0.title) on the wheel" }
 		if !overlay { button.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true }
 		return button
 	}

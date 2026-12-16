@@ -6,7 +6,21 @@ import DependencyInjection
 import Persistence
 
 public enum MoodWheelEmotion: String, CaseIterable, Codable {
-	case joy, interest, calm, sadness, fear, anger, disgust, surprise, neutral
+	case joy, interest, calm, sadness, fear, anger, disgust, surprise
+	case confidence, boredom, anticipation, attraction, neutral
+
+	private static let pairs: [(MoodWheelEmotion, MoodWheelEmotion)] = [
+		(.joy, .sadness), (.interest, .boredom), (.confidence, .fear),
+		(.calm, .anger), (.anticipation, .surprise), (.attraction, .disgust),
+	]
+
+	/// Start at the top and move clockwise. Each paired feeling is half a turn away.
+	public static let wheelOrder = pairs.map { $0.0 } + pairs.map { $0.1 }
+
+	public var opposite: MoodWheelEmotion? {
+		guard let index = Self.wheelOrder.firstIndex(of: self) else { return nil }
+		return Self.wheelOrder[(index + Self.pairs.count) % Self.wheelOrder.count]
+	}
 
 	public var title: String { rawValue.capitalized }
 }
