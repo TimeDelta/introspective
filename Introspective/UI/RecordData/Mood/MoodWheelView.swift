@@ -12,9 +12,7 @@ final class MoodWheelView: UIView, UIGestureRecognizerDelegate {
 	}
 	var onSelect: ((MoodWheelEmotion, Int) -> Void)?
 
-	private static let emotions: [MoodWheelEmotion] = [
-		.joy, .interest, .calm, .sadness, .fear, .anger, .disgust, .surprise,
-	]
+	private static let emotions = MoodWheelEmotion.wheelOrder
 	private static let outerRadii: [CGFloat] = [0.33, 0.50, 0.67, 0.835, 1]
 	private static let neutralRadius: CGFloat = 0.15
 	private static let fullTurn = CGFloat.pi * 2
@@ -153,8 +151,12 @@ final class MoodWheelView: UIView, UIGestureRecognizerDelegate {
 		switch emotion {
 		case .joy: light = 0xEFB64A; dark = 0xEFBE63
 		case .interest: light = 0xE9965F; dark = 0xF1A773
+		case .confidence: light = 0x69B2C8; dark = 0x8CC9DC
 		case .calm: light = 0x6EAF98; dark = 0x8DC9B1
+		case .anticipation: light = 0xC2A35A; dark = 0xDCC47E
+		case .attraction: light = 0xD880A0; dark = 0xEEA1BD
 		case .sadness: light = 0x8EA1D7; dark = 0xA5B5EC
+		case .boredom: light = 0x8B9E98; dark = 0xA7BAB4
 		case .fear: light = 0xB193CA; dark = 0xC5AADD
 		case .anger: light = 0xE88479; dark = 0xF09C91
 		case .disgust: light = 0x9AA967; dark = 0xB7C27F
