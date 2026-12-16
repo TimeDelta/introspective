@@ -9,6 +9,9 @@
 import Foundation
 import HealthKit
 
+import AttributeRestrictions
+import Attributes
+import BooleanAlgebra
 import Common
 import DependencyInjection
 import Samples
@@ -110,7 +113,16 @@ public class HealthKitQuery<SampleType: HealthKitSample>: SampleQueryImpl<Sample
 		} else { capturedPressureUnits = nil }
 		// A shared read context caches one complete record set for each type.
 		// A leaf's date filter must not truncate data needed by another leaf.
-		let stop = injected(HealthKitUtil.self).getSamples(for: SampleType.self, predicate: nil) { [weak self] samples, error in
+		// Blood pressure dates come from the readings inside each correlation, not the correlation.
+		let dateBounds = readContext?.cachesHealthResults == true || capturedPressureUnits != nil
+			? HealthDateBounds.unbounded
+			: HealthDateBounds.of(expression, now: QueryReadScope.date ?? Date()).widened()
+		let stop = injected(HealthKitUtil.self).getSamples(
+			for: SampleType.self,
+			from: dateBounds.earliest,
+			to: dateBounds.latest,
+			predicate: nil
+		) { [weak self] samples, error in
 			guard let self = self else { return }
 			self.performRead { [weak self] in
 				self?.processQueryResults(originalSamples: samples, error: error, token: token,
@@ -233,6 +245,95 @@ public class HealthKitQuery<SampleType: HealthKitSample>: SampleQueryImpl<Sample
 			}
 		} catch {
 			finish(nil, error, token: token)
+		}
+	}
+}
+
+/// The dates that every sample matching a query's expression falls between, so the Health read
+/// can skip the rest. Nil on a side means no bound. The exact filter still runs on every sample.
+struct HealthDateBounds: Equatable {
+	var earliest: Date?
+	var latest: Date?
+
+	static let unbounded = HealthDateBounds(earliest: nil, latest: nil)
+	/// Time zone conversion can move a sample's date by up to 26 hours, so widen by two days.
+	static let padding: TimeInterval = 2 * 24 * 60 * 60
+
+	/// Both sides must hold for an AND, so the tighter bound on each side wins.
+	func intersection(_ other: HealthDateBounds) -> HealthDateBounds {
+		HealthDateBounds(
+			earliest: [earliest, other.earliest].compactMap { $0 }.max(),
+			latest: [latest, other.latest].compactMap { $0 }.min()
+		)
+	}
+
+	/// Either side may hold for an OR, so a side is bounded only when both are.
+	func union(_ other: HealthDateBounds) -> HealthDateBounds {
+		HealthDateBounds(
+			earliest: earliest.flatMap { mine in other.earliest.map { min(mine, $0) } },
+			latest: latest.flatMap { mine in other.latest.map { max(mine, $0) } }
+		)
+	}
+
+	func widened() -> HealthDateBounds {
+		var widenedBounds = HealthDateBounds(
+			earliest: earliest.map { $0.addingTimeInterval(-Self.padding) },
+			latest: latest.map { $0.addingTimeInterval(Self.padding) }
+		)
+		// Conditions that no date can meet still read an empty window rather than an inverted one.
+		if let start = widenedBounds.earliest, let end = widenedBounds.latest, start > end {
+			widenedBounds.latest = start
+		}
+		return widenedBounds
+	}
+
+	/// Anything this doesn't recognize, including NOT, leaves the dates unbounded.
+	static func of(_ expression: BooleanExpression?, now: Date) -> HealthDateBounds {
+		guard let expression = expression else { return .unbounded }
+		switch expression {
+		case let andExpression as AndExpression:
+			guard let left = andExpression.expression1, let right = andExpression.expression2 else { return .unbounded }
+			return of(left, now: now).intersection(of(right, now: now))
+		case let orExpression as OrExpression:
+			guard let left = orExpression.expression1, let right = orExpression.expression2 else { return .unbounded }
+			return of(left, now: now).union(of(right, now: now))
+		case let group as BooleanExpressionGroup:
+			return of(group.subExpression, now: now)
+		case let restriction as DateAttributeRestriction:
+			return restrictionBounds(restriction, now: now)
+		default:
+			return .unbounded
+		}
+	}
+
+	private static func restrictionBounds(_ restriction: DateAttributeRestriction, now: Date) -> HealthDateBounds {
+		let attribute = restriction.restrictedAttribute
+		guard attribute.equalTo(CommonSampleAttributes.healthKitStartDate)
+			|| attribute.equalTo(CommonSampleAttributes.healthKitEndDate)
+			|| attribute.equalTo(CommonSampleAttributes.healthKitTimestamp)
+		else { return .unbounded }
+		let oneDay: TimeInterval = 24 * 60 * 60
+		switch restriction {
+		case let after as AfterDateAndTimeAttributeRestriction:
+			return HealthDateBounds(earliest: after.date, latest: nil)
+		case let after as AfterDateAttributeRestriction:
+			return HealthDateBounds(earliest: after.date, latest: nil)
+		case let before as BeforeDateAndTimeAttributeRestriction:
+			return HealthDateBounds(earliest: nil, latest: before.date)
+		case let before as BeforeDateAttributeRestriction:
+			return HealthDateBounds(earliest: nil, latest: before.date)
+		case let onDate as OnDateAttributeRestriction:
+			// The stored date can be any time on that day.
+			return HealthDateBounds(earliest: onDate.date.addingTimeInterval(-oneDay), latest: onDate.date.addingTimeInterval(oneDay))
+		case let inThePast as InThePastXTimeUnitsDateAttributeRestriction:
+			guard let start = Calendar.current.date(
+				byAdding: inThePast.timeUnit,
+				value: -inThePast.numberOfTimeUnits,
+				to: now
+			) else { return .unbounded }
+			return HealthDateBounds(earliest: start, latest: now)
+		default:
+			return .unbounded
 		}
 	}
 }
