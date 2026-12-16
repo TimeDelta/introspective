@@ -139,7 +139,6 @@ public final class StartActivityXAgoIntentHandler: ActivityIntentHandler<StartAc
 				startDate: start,
 				startDateSetAt: now
 			)
-			injected(Database.self).setModifiedExternally(true)
 			completeRecording(StartActivityXAgoIntentResponse.success(
 				activity: ActivityIntentInfo(activity),
 				numTimeUnits: numTimeUnits,

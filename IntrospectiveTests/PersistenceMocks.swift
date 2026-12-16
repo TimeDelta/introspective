@@ -598,12 +598,6 @@ open class DatabaseMock: Database, Mock {
 		return __value
     }
 
-    open func setModifiedExternally(_ modified: Bool) {
-        addInvocation(.m_setModifiedExternally__modified(Parameter<Bool>.value(`modified`)))
-		let perform = methodPerformValue(.m_setModifiedExternally__modified(Parameter<Bool>.value(`modified`))) as? (Bool) -> Void
-		perform?(`modified`)
-    }
-
     open func refreshContext() {
         addInvocation(.m_refreshContext)
 		let perform = methodPerformValue(.m_refreshContext) as? () -> Void
@@ -742,7 +736,6 @@ open class DatabaseMock: Database, Mock {
 
     fileprivate enum MethodType {
         case m_transaction
-        case m_setModifiedExternally__modified(Parameter<Bool>)
         case m_refreshContext
         case m_fetchedResultsController__type_typesortDescriptors_sortDescriptorscacheName_cacheName(Parameter<GenericAttribute>, Parameter<[NSSortDescriptor]>, Parameter<String?>)
         case m_query__fetchRequest(Parameter<GenericAttribute>)
@@ -757,24 +750,6 @@ open class DatabaseMock: Database, Mock {
         static func compareParameters(lhs: MethodType, rhs: MethodType, matcher: Matcher) -> Matcher.ComparisonResult {
             switch (lhs, rhs) {
             case (.m_transaction, .m_transaction): return .match
-
-            case (.m_setModifiedExternally__modified(let lhsModified), .m_setModifiedExternally__modified(let rhsModified)):
-				var noncapturingComparisons: [Bool] = []
-				var comparison: Bool
-				var results: [Matcher.ParameterComparisonResult] = []
-
-				if !isCapturing(lhsModified) && !isCapturing(rhsModified) {
-					comparison = Parameter.compare(lhs: lhsModified, rhs: rhsModified, with: matcher)
-					noncapturingComparisons.append(comparison)
-					results.append(Matcher.ParameterComparisonResult(comparison, lhsModified, rhsModified, "_ modified"))
-				}
-
-				if isCapturing(lhsModified) || isCapturing(rhsModified) {
-					comparison = Parameter.compare(lhs: lhsModified, rhs: rhsModified, with: matcher, nonCapturingParamsMatch: noncapturingComparisons.allSatisfy({$0}))
-					results.append(Matcher.ParameterComparisonResult(comparison, lhsModified, rhsModified, "_ modified"))
-				}
-
-				return Matcher.ComparisonResult(results)
 
             case (.m_refreshContext, .m_refreshContext): return .match
 
@@ -982,7 +957,6 @@ open class DatabaseMock: Database, Mock {
         func intValue() -> Int {
             switch self {
             case .m_transaction: return 0
-            case let .m_setModifiedExternally__modified(p0): return p0.intValue
             case .m_refreshContext: return 0
             case let .m_fetchedResultsController__type_typesortDescriptors_sortDescriptorscacheName_cacheName(p0, p1, p2): return p0.intValue + p1.intValue + p2.intValue
             case let .m_query__fetchRequest(p0): return p0.intValue
@@ -998,7 +972,6 @@ open class DatabaseMock: Database, Mock {
         func assertionName() -> String {
             switch self {
             case .m_transaction: return ".transaction()"
-            case .m_setModifiedExternally__modified: return ".setModifiedExternally(_:)"
             case .m_refreshContext: return ".refreshContext()"
             case .m_fetchedResultsController__type_typesortDescriptors_sortDescriptorscacheName_cacheName: return ".fetchedResultsController(type:sortDescriptors:cacheName:)"
             case .m_query__fetchRequest: return ".query(_:)"
@@ -1136,7 +1109,6 @@ open class DatabaseMock: Database, Mock {
         fileprivate var method: MethodType
 
         public static func transaction() -> Verify { return Verify(method: .m_transaction)}
-        public static func setModifiedExternally(_ modified: Parameter<Bool>) -> Verify { return Verify(method: .m_setModifiedExternally__modified(`modified`))}
         public static func refreshContext() -> Verify { return Verify(method: .m_refreshContext)}
         public static func fetchedResultsController<Type>(type: Parameter<Type.Type>, sortDescriptors: Parameter<[NSSortDescriptor]>, cacheName: Parameter<String?>) -> Verify where Type:NSManagedObject { return Verify(method: .m_fetchedResultsController__type_typesortDescriptors_sortDescriptorscacheName_cacheName(`type`.wrapAsGeneric(), `sortDescriptors`, `cacheName`))}
         public static func query<Type>(_ fetchRequest: Parameter<NSFetchRequest<Type>>) -> Verify where Type:NSManagedObject { return Verify(method: .m_query__fetchRequest(`fetchRequest`.wrapAsGeneric()))}
@@ -1155,9 +1127,6 @@ open class DatabaseMock: Database, Mock {
 
         public static func transaction(perform: @escaping () -> Void) -> Perform {
             return Perform(method: .m_transaction, performs: perform)
-        }
-        public static func setModifiedExternally(_ modified: Parameter<Bool>, perform: @escaping (Bool) -> Void) -> Perform {
-            return Perform(method: .m_setModifiedExternally__modified(`modified`), performs: perform)
         }
         public static func refreshContext(perform: @escaping () -> Void) -> Perform {
             return Perform(method: .m_refreshContext, performs: perform)

@@ -68,7 +68,6 @@ public final class StartActivitiesIntentHandler: ActivityIntentHandler<StartActi
 				let activity = try injected(ActivityDAO.self).startActivity(definition)
 				startedActivities.append(activity)
 			}
-			injected(Database.self).setModifiedExternally(true)
 			let activitiesInfo = startedActivities.map { a in ActivityIntentInfo(a) }
 			completeRecording(StartActivitiesIntentResponse.success(activities: activitiesInfo), completion: completion)
 		} catch {
