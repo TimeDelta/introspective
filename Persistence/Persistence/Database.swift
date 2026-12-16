@@ -193,8 +193,11 @@ internal class DatabaseImpl: Database {
 			// UI tests need a clean real SQLite store. Clear it before opening so
 			// launch does not load an old store, destroy it, and load a second time.
 			try! Me.resetPersistentStores(in: container)
+		} else {
+			// A reset store holds nothing worth keeping, and destroyPersistentStore can leave
+			// the emptied files in place, so only back up a store the app is about to open as is.
+			PersistentStoreBackup.backUpBeforeMigrationIfNeeded(container)
 		}
-		PersistentStoreBackup.backUpBeforeMigrationIfNeeded(container)
 		container.loadPersistentStores(completionHandler: { description, error in
 			if let error = error {
 				PersistentStoreLoadStatus.record(error, storeURL: description.url)
