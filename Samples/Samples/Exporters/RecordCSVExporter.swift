@@ -56,8 +56,8 @@ public class RecordCSVExporter<Record: NSManagedObject & CoreDataSample>: Export
 			type: Record.self, sortDescriptors: [NSSortDescriptor(key: Self.sortKey, ascending: true)]
 		).managedObjectContext
 		guard let coordinator = source.persistentStoreCoordinator else { throw GenericError("Missing export store.") }
-		let directory = try FileManager.default.url(for: .documentDirectory, in: .userDomainMask,
-			appropriateFor: nil, create: true)
+		let directory = try Self.exportDirectory()
+		Self.removeExportsLeftInDocuments()
 		let convertTimeZones = Self.usesConvertedDates ? injected(Settings.self).convertTimeZones : false
 		self.init(coordinator: coordinator, url: injected(ExporterUtil.self).urlOfExportFile(for: Record.self, in: directory),
 			convertTimeZones: convertTimeZones)
@@ -199,6 +199,35 @@ public class RecordCSVExporter<Record: NSManagedObject & CoreDataSample>: Export
 			pauseBeforeRecord = nil
 		}
 		return !paused && !cancelled
+	}
+
+	/// Exports live in a protected temporary folder so they stay out of device backups and the
+	/// system can purge them. A file opened while unlocked can finish writing after the device locks.
+	private static func exportDirectory() throws -> URL {
+		let fileManager = FileManager.default
+		let directory = fileManager.temporaryDirectory.appendingPathComponent("Exports", isDirectory: true)
+		try fileManager.createDirectory(at: directory, withIntermediateDirectories: true,
+			attributes: [.protectionKey: FileProtectionType.completeUnlessOpen])
+		try fileManager.setAttributes([.protectionKey: FileProtectionType.completeUnlessOpen],
+			ofItemAtPath: directory.path)
+		return directory
+	}
+
+	/// Earlier versions wrote exports to Documents, which the app does not share with Files, so
+	/// those copies were only reachable through device backups.
+	private static func removeExportsLeftInDocuments() {
+		let fileManager = FileManager.default
+		guard let documents = try? fileManager.url(for: .documentDirectory, in: .userDomainMask,
+			appropriateFor: nil, create: false),
+			let fileUrls = try? fileManager.contentsOfDirectory(at: documents, includingPropertiesForKeys: nil)
+		else { return }
+		let exportFileNamePattern =
+			#"^.+ \d{4}-\d{2}-\d{2}_\d{2}:\d{2} [0-9A-Fa-f]{8}(-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}\.csv$"#
+		for fileUrl in fileUrls
+			where fileUrl.lastPathComponent.range(of: exportFileNamePattern, options: .regularExpression) != nil
+		{
+			try? fileManager.removeItem(at: fileUrl)
+		}
 	}
 
 	private func discardPartialExport() {
