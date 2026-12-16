@@ -21,7 +21,10 @@ public enum MoodReminderService {
 			// Disabled reminders must still be removed if the database is unavailable.
 			guard settings.enabled else { scheduler.replace(dates: [], completion: completion); return }
 			let calendar = Calendar.current
-			let dates = try injected(MoodDAO.self).getMoods(from: calendar.startOfDay(for: now), to: now).map { MoodWeeklyReview.timestamp(for: $0) }
+			var dates = try injected(MoodDAO.self).getMoods(from: calendar.startOfDay(for: now), to: now).map { MoodWeeklyReview.timestamp(for: $0) }
+			if settings.skipRecordedDays, let day = calendar.dateInterval(of: .day, for: now) {
+				dates += try MoodWheelStore.checkIns(from: day.start, to: day.end).map(\.date)
+			}
 			let plan = try MoodReminderPlan.dates(settings: settings, now: now, recordedDates: dates, calendar: calendar)
 			scheduler.replace(dates: plan, calendar: calendar, completion: completion)
 		} catch { completion(error) }

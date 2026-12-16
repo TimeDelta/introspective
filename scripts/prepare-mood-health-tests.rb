@@ -47,6 +47,8 @@ end
   Introspective/UI/RecordData/LostItemsViewController.swift
   Introspective/UI/RecordData/Mood/MoodTrackingViewController.swift
   Introspective/UI/RecordData/Mood/MoodRemindersViewController.swift
+  Introspective/UI/RecordData/Mood/MoodWheelView.swift
+  Introspective/UI/RecordData/Mood/MoodWheelViewController.swift
   Introspective/UI/Explore/HealthLibraryViewController.swift
   Introspective/UI/Results/HealthRecordDetailViewController.swift
   Introspective/UI/Results/HealthRecordAttachmentsViewController.swift

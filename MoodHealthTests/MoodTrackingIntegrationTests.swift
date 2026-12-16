@@ -286,7 +286,7 @@ final class MoodTrackingIntegrationTests: XCTestCase {
 		wait(for: [completed], timeout: 5)
 		XCTAssertTrue(delivery.snapshot().isEmpty)
 	}
-	func testActualPresetSaveSuppressesTodayAndDeletionRestoresItsReminder() throws {
+	func testPresetAndWheelCheckInsSuppressTodayAndDeletionRestoresItsReminder() throws {
 		let calendar = Calendar.current
 		let now = try XCTUnwrap(calendar.date(bySettingHour: 12, minute: 0, second: 0, of: Date()))
 		var settings = MoodReminderSettings(); settings.enabled = true; settings.times = [18 * 60]
@@ -301,6 +301,10 @@ final class MoodTrackingIntegrationTests: XCTestCase {
 		let saved = try MoodPresetRecorder.record(MoodCheckInPreset(name: "Today", rating: 1, minimum: 0, maximum: 2), at: now)
 		refresh(13)
 		container.viewContext.delete(try XCTUnwrap(saved as? MoodImpl)); try container.viewContext.save()
+		refresh(14)
+		let wheel = try MoodWheelStore.save(MoodWheelDraft(feelings: [.init(emotion: .calm, level: 3)]), at: now)
+		refresh(13)
+		try MoodWheelStore.delete(wheel)
 		refresh(14)
 	}
 	func testNotificationDeliveryFailureIsReportedAndDoesNotBlockLaterReplacement() {

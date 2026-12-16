@@ -339,6 +339,9 @@ final class RecordDataTableViewController: UITableViewController, UIPopoverPrese
 final class MoodHistoryViewController: UITableViewController, UISearchResultsUpdating {
 	var clock: () -> Date = { Date() }
 	var calendarProvider: () -> Calendar = { .current }
+	var loadMoodWheelEntries: (Date, Date) throws -> [MoodWheelEntry] = {
+		try MoodWheelStore.checkIns(from: $0, to: $1)
+	}
 	private let period: UISegmentedControl = {
 		let control = UISegmentedControl(items: ["Today", "7 Days", "30 Days", "Day"])
 		control.selectedSegmentIndex = 1
@@ -353,12 +356,15 @@ final class MoodHistoryViewController: UITableViewController, UISearchResultsUpd
 	private var selectedDayHeight: NSLayoutConstraint?
 	private var moods: [Mood] = []
 	private var displayed: [Mood] = []
+	private var wheelEntries: [MoodWheelEntry] = []
+	private var displayedWheelEntries: [MoodWheelEntry] = []
 	private var selectedDay: Date?
 	private var selectedDayCalendar: Calendar?
 	private var historyWindow: MoodHistoryWindow?
 	private var reviewCalendar = Calendar.current
 	private var summary: MoodReviewSummary?
 	private var loadError: String?
+	private var wheelLoadError: String?
 	private var observers: [NSObjectProtocol] = []
 	private var pickerObserver: NSObjectProtocol?
 	private weak var dayPicker: UIViewController?
@@ -552,7 +558,9 @@ final class MoodHistoryViewController: UITableViewController, UISearchResultsUpd
 			selection = .day(date)
 		default: selection = .recentDays(7)
 		}
-		moods = []; displayed = []; summary = nil; loadError = nil
+		moods = []; displayed = []; wheelEntries = []; displayedWheelEntries = []
+		summary = nil; loadError = nil; wheelLoadError = nil
+		search.searchBar.placeholder = "Search mood notes"
 		historyWindow = MoodHistoryWindow(selection: selection, asOf: now, calendar: calendar)
 		if let date = historyWindow?.selectedDay { selectedDay = date; selectedDayCalendar = calendar }
 		updateHeader()
@@ -564,11 +572,19 @@ final class MoodHistoryViewController: UITableViewController, UISearchResultsUpd
 			moods = try injected(MoodDAO.self).getMoods(from: window.interval.start, to: window.interval.end)
 				.filter { window.contains(MoodWeeklyReview.timestamp(for: $0)) }
 				.sorted { MoodWeeklyReview.timestamp(for: $0) > MoodWeeklyReview.timestamp(for: $1) }
-			updateSearchResults(for: search)
 		} catch {
 			loadError = "Could not load check-ins for this period. Pull to refresh to try again."
-			tableView.reloadData()
 		}
+		do {
+			wheelEntries = try loadMoodWheelEntries(window.interval.start, window.interval.end)
+				.filter { window.contains($0.date) }
+				.sorted {
+					$0.date == $1.date ? String(describing: $0.id) < String(describing: $1.id) : $0.date > $1.date
+				}
+		} catch {
+			wheelLoadError = "Could not load Mood Wheel entries for this period. Pull to refresh to try again."
+		}
+		updateSearchResults(for: search)
 	}
 
 	func updateSearchResults(for searchController: UISearchController) {
@@ -576,21 +592,43 @@ final class MoodHistoryViewController: UITableViewController, UISearchResultsUpd
 		displayed = text.isEmpty ? moods : moods.filter {
 			($0.note ?? "").range(of: text, options: [.caseInsensitive, .diacriticInsensitive]) != nil
 		}
+		displayedWheelEntries = text.isEmpty ? wheelEntries : wheelEntries.filter { entry in
+			entry.draft.note.range(of: text, options: [.caseInsensitive, .diacriticInsensitive]) != nil ||
+				entry.draft.feelings.contains {
+					$0.emotion.title.range(of: text, options: [.caseInsensitive, .diacriticInsensitive]) != nil
+				}
+		}
+		search.searchBar.placeholder = wheelEntries.isEmpty ? "Search mood notes" : "Search notes or feelings"
 		summary = loadError == nil && historyWindow != nil ? MoodReviewSummary(moods: displayed, calendar: reviewCalendar) : nil
 		tableView.reloadData()
 	}
 
-	override func numberOfSections(in tableView: UITableView) -> Int { 2 }
+	override func numberOfSections(in tableView: UITableView) -> Int { displayedWheelEntries.isEmpty ? 2 : 3 }
 	override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-		section == 0 ? 1 : displayed.count
+		switch section {
+		case 0: return 1
+		case 1: return displayed.count
+		default: return displayedWheelEntries.count
+		}
 	}
 	override func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
-		section == 0 ? "Summary" : "Check-ins"
+		switch section {
+		case 0: return "Summary"
+		case 1: return wheelEntries.isEmpty ? "Check-ins" : "Rated Check-ins"
+		default: return "Mood Wheel"
+		}
 	}
 	override func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
-		if let message = loadError { return section == 0 ? message : nil }
-		if section == 1 { return displayed.isEmpty ? "No matching check-ins. Tap + to record a mood, including a missed check-in." : nil }
-		return "Average across displayed check-ins, adjusted for each entry's original scale. 0% is the lowest rating; 100% is the highest. Invalid scales and non-finite or out-of-range ratings are excluded from the average. Missing days are not zero ratings. Dates use recorded instants in your current calendar and time zone. These are descriptive summaries, not clinical scores."
+		if section == 0, let message = loadError {
+			return [message, wheelLoadError].compactMap { $0 }.joined(separator: "\n")
+		}
+		if section == 2 { return "Descriptor levels are shown separately from the mood-scale average." }
+		if section == 1 {
+			guard loadError == nil && displayed.isEmpty else { return nil }
+			return wheelEntries.isEmpty ? "No matching check-ins. Tap + to record a mood, including a missed check-in." : "No matching ratings."
+		}
+		let explanation = "Average across displayed check-ins, adjusted for each entry's original scale. 0% is the lowest rating; 100% is the highest. Invalid scales and non-finite or out-of-range ratings are excluded from the average. Missing days are not zero ratings. Dates use recorded instants in your current calendar and time zone. These are descriptive summaries, not clinical scores."
+		return [explanation, wheelLoadError].compactMap { $0 }.joined(separator: "\n")
 	}
 	override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
 		let cell = UITableViewCell(style: .subtitle, reuseIdentifier: nil)
@@ -599,7 +637,8 @@ final class MoodHistoryViewController: UITableViewController, UISearchResultsUpd
 		if indexPath.section == 0 {
 			cell.accessibilityIdentifier = "moodHistorySummary"
 			if let summary = summary {
-				cell.textLabel?.text = "\(summary.checkInCount) check-ins on \(summary.recordedDayCount) days"
+				let checkIns = wheelEntries.isEmpty ? "check-ins" : "rated check-ins"
+				cell.textLabel?.text = "\(summary.checkInCount) \(checkIns) on \(summary.recordedDayCount) days"
 				let average = summary.averagePosition.map { "Average position: \(number($0 * 100))% of mood scale" } ?? "Average unavailable"
 				cell.detailTextLabel?.text = average + "\n\(summary.ratedCheckInCount) valid ratings · \(summary.checkInCount - summary.ratedCheckInCount) excluded"
 			} else {
@@ -607,18 +646,36 @@ final class MoodHistoryViewController: UITableViewController, UISearchResultsUpd
 				cell.detailTextLabel?.text = loadError
 			}
 			cell.selectionStyle = .none
-		} else {
+		} else if indexPath.section == 1 {
 			let mood = displayed[indexPath.row]
 			cell.textLabel?.text = "\(entryDates.string(from: MoodWeeklyReview.timestamp(for: mood))) · \(number(mood.rating)) (\(number(mood.minRating))–\(number(mood.maxRating)))"
 			cell.detailTextLabel?.text = mood.note?.isEmpty == false ? mood.note : "No note"
+			cell.accessoryType = .disclosureIndicator
+		} else {
+			let entry = displayedWheelEntries[indexPath.row]
+			cell.accessibilityIdentifier = "moodWheelHistoryEntry"
+			cell.textLabel?.text = "\(entryDates.string(from: entry.date)) · \(wheelDescription(entry))"
+			cell.detailTextLabel?.text = entry.draft.note.isEmpty ? "No note" : entry.draft.note
+			cell.textLabel?.font = .preferredFont(forTextStyle: .body)
+			cell.detailTextLabel?.font = .preferredFont(forTextStyle: .caption1)
+			cell.textLabel?.adjustsFontForContentSizeCategory = true
+			cell.detailTextLabel?.adjustsFontForContentSizeCategory = true
 			cell.accessoryType = .disclosureIndicator
 		}
 		return cell
 	}
 	override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
 		tableView.deselectRow(at: indexPath, animated: false)
-		guard indexPath.section == 1 else { return }
-		edit(displayed[indexPath.row])
+		if indexPath.section == 1, displayed.indices.contains(indexPath.row) {
+			edit(displayed[indexPath.row])
+		} else if indexPath.section == 2, displayedWheelEntries.indices.contains(indexPath.row) {
+			pushToNavigationController(MoodWheelViewController(entry: displayedWheelEntries[indexPath.row]))
+		}
+	}
+	private func wheelDescription(_ entry: MoodWheelEntry) -> String {
+		entry.draft.feelings.map { feeling in
+			feeling.level == 0 ? feeling.emotion.title : "\(feeling.emotion.title) \(feeling.level)/5"
+		}.joined(separator: " · ")
 	}
 	@objc private func addMood() { edit(nil) }
 	private func edit(_ mood: Mood?) {

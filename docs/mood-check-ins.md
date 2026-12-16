@@ -4,6 +4,20 @@ Open **Record → Check-ins** for Weekly Review, Check-in Presets and Reminders.
 The existing **Mood History** remains the place to add a missed check-in or edit
 an existing one.
 
+## Mood Wheel
+
+Open **Record → Check-ins → Mood Wheel**. Tap a ring for each feeling you want
+to record. Rings run from 1 (faint) to 5 (intense). Tap an emotion's label to
+select it, or tap its chip to adjust its intensity with the numbered buttons.
+Remove individual entries with ×. The center records Neutral by itself at 0.
+
+**Save check-in** records the selected emotions, their individual intensities,
+and an optional note together. Find the entry under **Mood Wheel** in **Mood
+History** to edit or delete it. Mood History search matches wheel notes and
+emotion names. Wheel intensities describe the strength of each feeling.
+Weekly Review and Apple Health use overall ratings from rated check-ins.
+Wheel entries also count toward **Skip recorded days** in Mood Reminders.
+
 ## Weekly review
 
 The default compares the last seven complete calendar days, ending yesterday,

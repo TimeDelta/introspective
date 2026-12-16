@@ -16,7 +16,9 @@ final class MoodTrackingCoordinator {
 		observers.append(center.addObserver(forName: .NSManagedObjectContextDidSave, object: nil, queue: nil) { [weak self] notification in
 			// Inspect the entity names on the saving context's queue; never pass managed objects to the UI queue.
 			let affectsCheckIns = [NSInsertedObjectsKey, NSUpdatedObjectsKey, NSDeletedObjectsKey].contains { key in
-				(notification.userInfo?[key] as? Set<NSManagedObject>)?.contains { ["Mood", "StressCheckIn"].contains($0.entity.name ?? "") } == true
+				(notification.userInfo?[key] as? Set<NSManagedObject>)?.contains {
+					["Mood", "MoodWheelCheckIn", "StressCheckIn"].contains($0.entity.name ?? "")
+				} == true
 			}
 			if affectsCheckIns { DispatchQueue.main.async { self?.queueRefresh() } }
 		})

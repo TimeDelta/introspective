@@ -25,6 +25,7 @@ final class MoodHistoryDayTests: UnitTest {
 		controller = MoodHistoryViewController(style: .grouped)
 		controller.clock = { fixedNow }
 		controller.calendarProvider = { fixedCalendar }
+		controller.loadMoodWheelEntries = { _, _ in [] }
 		Given(mockMoodDAO, .getMoods(from: .any, to: .any, willReturn: []))
 		Perform(mockMoodDAO, .getMoods(from: .any, to: .any, perform: { [weak self] from, to in
 			self?.queries.append((from, to))
