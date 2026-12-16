@@ -197,10 +197,11 @@ choose **Show All Activities** to see the start action.
 
 Choose **Record past activity…** to add a completed activity on the selected
 day. Pick a saved activity and set its start and end before tapping **Save**.
-The new entry can overlap other activities, including running timers. If the
-same activity already has a record covering any of that time, choose a separate
-interval. Short entries are kept, Auto-Note applies, and **Undo** removes the new
-entry.
+You can add an optional note in the same form. The new entry can overlap other
+activities, including running timers. If the same activity already has a record
+covering any of that time, choose a separate interval. Short entries are kept.
+**Undo** removes the new entry and its note.
+Auto-Note opens the note editor if you leave the note blank.
 
 Activity Review shows a short preview of each saved note under its activity's
 time. Open the record to read or edit the full note.
@@ -221,10 +222,11 @@ Select one, choose a saved activity, and save the portion you
 remember. Start and end default to the exact neighboring record timestamps or
 the local day's boundaries. Accepting those defaults preserves their precision;
 explicitly changing a picker value uses the existing lower-unit zeroing rules.
-The form checks for newly recorded overlaps before saving and leaves existing
-records unchanged. Short explicit catch-up records are retained even when
-automatic short-activity ignoring is enabled. Auto-Note still applies. Tap
-**Undo** after saving to remove the new entry and refresh the unrecorded time.
+The form checks for newly recorded overlaps before saving. Short explicit
+catch-up records are retained even when automatic short-activity ignoring is
+enabled. Add a note in the form to save it with the activity, or leave it blank
+to use the activity's Auto-Note setting. Tap **Undo** after saving to remove the
+new entry and refresh the unrecorded time.
 
 Choose **Use part of this gap** for the first or last 5, 15, or 30 minutes when
 that duration fits. Each choice measures the exact duration from the original

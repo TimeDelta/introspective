@@ -571,6 +571,12 @@ public class Activity: NSManagedObject, CoreDataSample, SearchableSample {
 
 	// MARK: - Helper Functions
 
+	public final func setEnteredNote(_ note: String?, trimWhitespace: Bool) {
+		self.note = trimWhitespace ? note?.split(separator: "\n").map {
+			$0.trimmingCharacters(in: .whitespaces)
+		}.joined(separator: "\n") : note
+	}
+
 	private final func removeAllTags() {
 		for tag in tagsArray() {
 			removeFromTags(tag)

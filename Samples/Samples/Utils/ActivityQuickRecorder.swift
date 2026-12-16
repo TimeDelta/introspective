@@ -152,37 +152,37 @@ public enum ActivityQuickRecorder {
 
 	@discardableResult internal static func recordGap(definitionID: String, from start: Date, to end: Date,
 		recordedAt: Date, contextFactory: () -> NSManagedObjectContext) throws -> ActivityRecordingResult {
-		try recordCompleted(definitionID: definitionID, from: start, to: end, recordedAt: recordedAt,
+		try recordCompleted(definitionID: definitionID, from: start, to: end, note: nil, recordedAt: recordedAt,
 			requiresUnrecordedTime: true, captureUndo: false, contextFactory: contextFactory).recording
 	}
 
 	/// Record a missed completed activity and capture an Undo receipt for that record.
 	@discardableResult public static func recordGapWithUndo(definitionID: String, from start: Date, to end: Date,
-		recordedAt: Date = Date()) throws -> ActivityUndoableRecordingResult {
-		try recordGapWithUndo(definitionID: definitionID, from: start, to: end, recordedAt: recordedAt,
+		note: String? = nil, recordedAt: Date = Date()) throws -> ActivityUndoableRecordingResult {
+		try recordGapWithUndo(definitionID: definitionID, from: start, to: end, note: note, recordedAt: recordedAt,
 			contextFactory: newContext)
 	}
 
 	/// Record a completed interval, allowing other activities to cover the same time.
 	@discardableResult public static func recordPastWithUndo(definitionID: String, from start: Date, to end: Date,
-		recordedAt: Date = Date()) throws -> ActivityUndoableRecordingResult {
-		try recordCompleted(definitionID: definitionID, from: start, to: end, recordedAt: recordedAt,
+		note: String? = nil, recordedAt: Date = Date()) throws -> ActivityUndoableRecordingResult {
+		try recordCompleted(definitionID: definitionID, from: start, to: end, note: note, recordedAt: recordedAt,
 			requiresUnrecordedTime: false, captureUndo: true, contextFactory: newContext)
 	}
 
 	@discardableResult internal static func recordGapWithUndo(definitionID: String, from start: Date, to end: Date,
-		recordedAt: Date, contextFactory: () -> NSManagedObjectContext) throws -> ActivityUndoableRecordingResult {
-		try recordCompleted(definitionID: definitionID, from: start, to: end, recordedAt: recordedAt,
+		note: String? = nil, recordedAt: Date, contextFactory: () -> NSManagedObjectContext) throws -> ActivityUndoableRecordingResult {
+		try recordCompleted(definitionID: definitionID, from: start, to: end, note: note, recordedAt: recordedAt,
 			requiresUnrecordedTime: true, captureUndo: true, contextFactory: contextFactory)
 	}
 
-	private static func recordCompleted(definitionID: String, from start: Date, to end: Date, recordedAt: Date,
+	private static func recordCompleted(definitionID: String, from start: Date, to end: Date, note: String?, recordedAt: Date,
 		requiresUnrecordedTime: Bool, captureUndo: Bool,
 		contextFactory: () -> NSManagedObjectContext) throws -> ActivityUndoableRecordingResult {
 		guard end.timeIntervalSinceReferenceDate.isFinite, end > start, end <= recordedAt else {
 			throw ActivityRecordingError("Choose a positive activity interval ending at or before now.")
 		}
-		return try perform(.recordCompleted(definitionID, end, requiresUnrecordedTime: requiresUnrecordedTime),
+		return try perform(.recordCompleted(definitionID, end, note: note, requiresUnrecordedTime: requiresUnrecordedTime),
 			at: start, recordedAt: recordedAt,
 			captureUndo: captureUndo, contextFactory: contextFactory)
 	}
@@ -250,7 +250,7 @@ public enum ActivityQuickRecorder {
 		case start(String)
 		case stop(String)
 		case switchActivity(String, String)
-		case recordCompleted(String, Date, requiresUnrecordedTime: Bool)
+		case recordCompleted(String, Date, note: String?, requiresUnrecordedTime: Bool)
 	}
 
 	private static func perform(_ operation: Operation, at: Date, recordedAt: Date, captureUndo: Bool,
@@ -337,7 +337,7 @@ public enum ActivityQuickRecorder {
 			let started = try existingTarget ?? create(target, at: at, recordedAt: recordedAt, in: context)
 			return ActivityRecordingResult(startedActivityID: identifier(started), stoppedActivityIDs: [activityID],
 				autoNoteActivityIDs: autoNote ? [activityID] : [], didChange: true)
-		case let .recordCompleted(definitionID, end, requiresUnrecordedTime):
+		case let .recordCompleted(definitionID, end, note, requiresUnrecordedTime):
 			let definition = try requiredDefinition(definitionID, in: context, coordinator: coordinator)
 			let occupied = Activity.fetchRequest()
 			let overlaps = NSPredicate(format: "startDate < %@ AND (endDate == nil OR (endDate > startDate AND endDate > %@))",
@@ -357,9 +357,13 @@ public enum ActivityQuickRecorder {
 			}
 			let recorded = try create(definition, at: at, recordedAt: recordedAt, in: context)
 			recorded.end = end; recorded.endSetAt = recordedAt
+			if let note = note, !note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+				recorded.setEnteredNote(note, trimWhitespace: injected(Settings.self).autoTrimWhitespaceInActivityNotes)
+			}
 			let id = identifier(recorded)
+			let needsNote = definition.autoNote && recorded.note == nil
 			return ActivityRecordingResult(startedActivityID: id,
-				autoNoteActivityIDs: definition.autoNote ? [id] : [], didChange: true)
+				autoNoteActivityIDs: needsNote ? [id] : [], didChange: true)
 		}
 	}
 
@@ -382,7 +386,7 @@ public enum ActivityQuickRecorder {
 			if let source = try activity(activityID, in: context, coordinator: coordinator) {
 				objects.append(source); definitions.insert(identifier(source.definition))
 			}
-		case let .recordCompleted(definitionID, _, _):
+		case let .recordCompleted(definitionID, _, _, _):
 			let definition = try requiredDefinition(definitionID, in: context, coordinator: coordinator)
 			definitions.insert(identifier(definition))
 		}
