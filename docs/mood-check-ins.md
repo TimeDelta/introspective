@@ -23,6 +23,10 @@ emotion names. Wheel intensities describe the strength of each feeling.
 Weekly Review and Apple Health use overall ratings from rated check-ins.
 Wheel entries also count toward **Skip recorded days** in Mood Reminders.
 
+Leave **Check-in time** on **Now** to record the moment you save. For a missed
+check-in, choose **Earlier** and select its date and time. Earlier entries save
+at the selected minute with seconds and fractions cleared.
+
 ## Weekly review
 
 The default compares the last seven complete calendar days, ending yesterday,
