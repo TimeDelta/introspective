@@ -7,6 +7,28 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		82EAB2E558D34AAAD53F9FA7 /* CSVLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = C928D2FDC166AAB1EF26F8EE /* CSVLibrary */; };
+		D50E98A7EBB1FFE7EF0F80C0 /* NotificationBannerLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = 2A51E03584E49A02B8926135 /* NotificationBannerLibrary */; };
+		866902793D1BEB3DEBDCE5C3 /* Presentr in Frameworks */ = {isa = PBXBuildFile; productRef = 5BC7E4F4426B1A1CAF626A93 /* Presentr */; };
+		2531EB131DACDCBC8E5D93EE /* InstructionsLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = F501A9202229D1C51FC8C3ED /* InstructionsLibrary */; };
+		F79498F40FD4A8EFF615A5CB /* CSVLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = FBCCFEAB1255914ACF866BF9 /* CSVLibrary */; };
+		14F2372A982692EB56F8762B /* NotificationBannerLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = 3A626A23BA814134A17AC0BC /* NotificationBannerLibrary */; };
+		4FAA18E157274E97B679ABCE /* Presentr in Frameworks */ = {isa = PBXBuildFile; productRef = 0C2D25E7AB519B5BCD1DB14D /* Presentr */; };
+		D9FE92EB64B05332F1B1BC45 /* InstructionsLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = EDC4702868D017ED0563A762 /* InstructionsLibrary */; };
+		3216BA7BEF102AB8027F2DCF /* CSVLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = F053172504FA4BD27078F8C5 /* CSVLibrary */; };
+		BD56E000A3B94BB2992776BB /* NotificationBannerLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = 6E66B7FF6B4C6261E674FAC8 /* NotificationBannerLibrary */; };
+		304D799DAE8C93957492D8DD /* Presentr in Frameworks */ = {isa = PBXBuildFile; productRef = 6CFA9EA93019FB8827967AE2 /* Presentr */; };
+		073B605079037967E42A53F9 /* CSVLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = C3B0A160D54E705DC03CBD95 /* CSVLibrary */; };
+		A1A26F2EF24936FE6FDD878F /* NotificationBannerLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = D969212B98CB477CF4E53EB4 /* NotificationBannerLibrary */; };
+		677278B5BEA8E7E43FF05891 /* Presentr in Frameworks */ = {isa = PBXBuildFile; productRef = F6C34154D5A502A33C7072EB /* Presentr */; };
+		93EA4BBCEC1F571F94701D5E /* Presentr in Frameworks */ = {isa = PBXBuildFile; productRef = 5F4EDEEB42AE76F05798F4CB /* Presentr */; };
+		A507E9581D1AF70C562F59AF /* SwiftDateLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = 1E95180016EAF57D2B3FBB5C /* SwiftDateLibrary */; };
+		CC838CBA98CD6BC86FE9E907 /* AAInfographicsLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = 49A85F7542958923A8ED5FAA /* AAInfographicsLibrary */; };
+		9AEEBB2787C781D9E1B5DCA9 /* NotificationBannerLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = CAC0D2C342CCFD411DF14E96 /* NotificationBannerLibrary */; };
+		53D30B636E7AD0F7A26F8172 /* CalendarKitLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = BFAD287CD11C9F728AD88402 /* CalendarKitLibrary */; };
+		FE2B2D14F449FEB2788A29E0 /* WSTagsField in Frameworks */ = {isa = PBXBuildFile; productRef = 2781C8EB5E0D475BB4C4274D /* WSTagsField */; };
+		9832BFED9809ADEBA76ABAFE /* CSVLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = 3F82E3A4F9BE77E1E2A317D4 /* CSVLibrary */; };
+		9E40C3EEDCEB522FA7B2BFDD /* InstructionsLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = 978AFBE27C1765D206405058 /* InstructionsLibrary */; };
 		85D76D189591BA9DD679E02B /* SwiftDateLibrary in Embed Frameworks */ = {isa = PBXBuildFile; productRef = 971986260CC3F1BAB387256C /* SwiftDateLibrary */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		67D30140698061BBDDEFEC60 /* Presentr in Embed Frameworks */ = {isa = PBXBuildFile; productRef = D80917426CBAA1475DCAE60B /* Presentr */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		C52A92369E818425DA9C92FF /* SwiftDateLibrary in Embed Frameworks */ = {isa = PBXBuildFile; productRef = BBDF2AE56D6EBA1BE1BFC3AA /* SwiftDateLibrary */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
@@ -1414,6 +1436,10 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				F79498F40FD4A8EFF615A5CB /* CSVLibrary in Frameworks */,
+				14F2372A982692EB56F8762B /* NotificationBannerLibrary in Frameworks */,
+				4FAA18E157274E97B679ABCE /* Presentr in Frameworks */,
+				D9FE92EB64B05332F1B1BC45 /* InstructionsLibrary in Frameworks */,
 				4C971DF07451135A7CA8FDCB /* SwiftDateLibrary in Frameworks */,
 				F0FBB552CEE264D98368C230738CA775 /* Common.framework in Frameworks */,
 				E596F4B8CD4E862C6534A015ACB43C06 /* Settings.framework in Frameworks */,
@@ -1428,6 +1454,9 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				073B605079037967E42A53F9 /* CSVLibrary in Frameworks */,
+				A1A26F2EF24936FE6FDD878F /* NotificationBannerLibrary in Frameworks */,
+				677278B5BEA8E7E43FF05891 /* Presentr in Frameworks */,
 				1BCA0A3C2E55A3AAF650A566 /* SwiftDateLibrary in Frameworks */,
 				F0636239E4183C1C81DD7494 /* Foundation.framework in Frameworks */,
 				AA29223AC252478A3F4BB5EE /* Common.framework in Frameworks */,
@@ -1473,6 +1502,9 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				3216BA7BEF102AB8027F2DCF /* CSVLibrary in Frameworks */,
+				BD56E000A3B94BB2992776BB /* NotificationBannerLibrary in Frameworks */,
+				304D799DAE8C93957492D8DD /* Presentr in Frameworks */,
 				DF1E95D27077D4BE846CC0A0 /* SwiftDateLibrary in Frameworks */,
 				AAFE1DD5B4524A91F59486AB /* Foundation.framework in Frameworks */,
 				4F718A71C858D594DE08232B /* Common.framework in Frameworks */,
@@ -1495,6 +1527,10 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				82EAB2E558D34AAAD53F9FA7 /* CSVLibrary in Frameworks */,
+				D50E98A7EBB1FFE7EF0F80C0 /* NotificationBannerLibrary in Frameworks */,
+				866902793D1BEB3DEBDCE5C3 /* Presentr in Frameworks */,
+				2531EB131DACDCBC8E5D93EE /* InstructionsLibrary in Frameworks */,
 				014EBF77355DE1A7492168EF /* SwiftDateLibrary in Frameworks */,
 				A26589F32BFC0527881D20D03E4CB48C /* UIExtensions.framework in Frameworks */,
 				16EC18B8606BB88FF2D732F3158D39B3 /* Settings.framework in Frameworks */,
@@ -1511,6 +1547,14 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				93EA4BBCEC1F571F94701D5E /* Presentr in Frameworks */,
+				A507E9581D1AF70C562F59AF /* SwiftDateLibrary in Frameworks */,
+				CC838CBA98CD6BC86FE9E907 /* AAInfographicsLibrary in Frameworks */,
+				9AEEBB2787C781D9E1B5DCA9 /* NotificationBannerLibrary in Frameworks */,
+				53D30B636E7AD0F7A26F8172 /* CalendarKitLibrary in Frameworks */,
+				FE2B2D14F449FEB2788A29E0 /* WSTagsField in Frameworks */,
+				9832BFED9809ADEBA76ABAFE /* CSVLibrary in Frameworks */,
+				9E40C3EEDCEB522FA7B2BFDD /* InstructionsLibrary in Frameworks */,
 				5FF5FE4EAD16771865E6A5AD /* SwiftyMocky in Frameworks */,
 				7F4FB26C1FC048641C36A578 /* Hamcrest in Frameworks */,
 			);
@@ -3360,6 +3404,10 @@
 			);
 			name = DiscreteMoodWidget;
 			packageProductDependencies = (
+				C928D2FDC166AAB1EF26F8EE /* CSVLibrary */,
+				2A51E03584E49A02B8926135 /* NotificationBannerLibrary */,
+				5BC7E4F4426B1A1CAF626A93 /* Presentr */,
+				F501A9202229D1C51FC8C3ED /* InstructionsLibrary */,
 				E171A9E4311D91EF27F695FB /* SwiftDateLibrary */,
 			);
 			productName = DiscreteMoodWidget;
@@ -3380,6 +3428,9 @@
 			);
 			name = MoodCheckInWidget;
 			packageProductDependencies = (
+				F053172504FA4BD27078F8C5 /* CSVLibrary */,
+				6E66B7FF6B4C6261E674FAC8 /* NotificationBannerLibrary */,
+				6CFA9EA93019FB8827967AE2 /* Presentr */,
 				50DD5C7DFB3BC066EFD3975B /* SwiftDateLibrary */,
 			);
 			productName = MoodCheckInWidget;
@@ -3422,6 +3473,10 @@
 			);
 			name = SiriIntents;
 			packageProductDependencies = (
+				FBCCFEAB1255914ACF866BF9 /* CSVLibrary */,
+				3A626A23BA814134A17AC0BC /* NotificationBannerLibrary */,
+				0C2D25E7AB519B5BCD1DB14D /* Presentr */,
+				EDC4702868D017ED0563A762 /* InstructionsLibrary */,
 				486856F51F30429C693C133C /* SwiftDateLibrary */,
 			);
 			productName = SiriIntents;
@@ -3479,6 +3534,14 @@
 			);
 			name = IntrospectiveTests;
 			packageProductDependencies = (
+				5F4EDEEB42AE76F05798F4CB /* Presentr */,
+				1E95180016EAF57D2B3FBB5C /* SwiftDateLibrary */,
+				49A85F7542958923A8ED5FAA /* AAInfographicsLibrary */,
+				CAC0D2C342CCFD411DF14E96 /* NotificationBannerLibrary */,
+				BFAD287CD11C9F728AD88402 /* CalendarKitLibrary */,
+				2781C8EB5E0D475BB4C4274D /* WSTagsField */,
+				3F82E3A4F9BE77E1E2A317D4 /* CSVLibrary */,
+				978AFBE27C1765D206405058 /* InstructionsLibrary */,
 				9B43FF64FD0CA629A4F73082 /* SwiftyMocky */,
 				4B8D00216C78C9550286E15C /* Hamcrest */,
 			);
@@ -3500,6 +3563,9 @@
 			);
 			name = ActivityWidget;
 			packageProductDependencies = (
+				C3B0A160D54E705DC03CBD95 /* CSVLibrary */,
+				D969212B98CB477CF4E53EB4 /* NotificationBannerLibrary */,
+				F6C34154D5A502A33C7072EB /* Presentr */,
 				C3886BA486E2D01062439CD5 /* SwiftDateLibrary */,
 			);
 			productName = ActivityWidget;
@@ -4990,6 +5056,94 @@
 		};
 /* End XCVersionGroup section */
 /* Begin XCSwiftPackageProductDependency section */
+		C928D2FDC166AAB1EF26F8EE /* CSVLibrary */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CSVLibrary;
+		};
+		2A51E03584E49A02B8926135 /* NotificationBannerLibrary */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = NotificationBannerLibrary;
+		};
+		5BC7E4F4426B1A1CAF626A93 /* Presentr */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Presentr;
+		};
+		F501A9202229D1C51FC8C3ED /* InstructionsLibrary */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = InstructionsLibrary;
+		};
+		FBCCFEAB1255914ACF866BF9 /* CSVLibrary */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CSVLibrary;
+		};
+		3A626A23BA814134A17AC0BC /* NotificationBannerLibrary */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = NotificationBannerLibrary;
+		};
+		0C2D25E7AB519B5BCD1DB14D /* Presentr */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Presentr;
+		};
+		EDC4702868D017ED0563A762 /* InstructionsLibrary */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = InstructionsLibrary;
+		};
+		F053172504FA4BD27078F8C5 /* CSVLibrary */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CSVLibrary;
+		};
+		6E66B7FF6B4C6261E674FAC8 /* NotificationBannerLibrary */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = NotificationBannerLibrary;
+		};
+		6CFA9EA93019FB8827967AE2 /* Presentr */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Presentr;
+		};
+		C3B0A160D54E705DC03CBD95 /* CSVLibrary */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CSVLibrary;
+		};
+		D969212B98CB477CF4E53EB4 /* NotificationBannerLibrary */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = NotificationBannerLibrary;
+		};
+		F6C34154D5A502A33C7072EB /* Presentr */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Presentr;
+		};
+		5F4EDEEB42AE76F05798F4CB /* Presentr */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Presentr;
+		};
+		1E95180016EAF57D2B3FBB5C /* SwiftDateLibrary */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SwiftDateLibrary;
+		};
+		49A85F7542958923A8ED5FAA /* AAInfographicsLibrary */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = AAInfographicsLibrary;
+		};
+		CAC0D2C342CCFD411DF14E96 /* NotificationBannerLibrary */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = NotificationBannerLibrary;
+		};
+		BFAD287CD11C9F728AD88402 /* CalendarKitLibrary */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CalendarKitLibrary;
+		};
+		2781C8EB5E0D475BB4C4274D /* WSTagsField */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = WSTagsField;
+		};
+		3F82E3A4F9BE77E1E2A317D4 /* CSVLibrary */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CSVLibrary;
+		};
+		978AFBE27C1765D206405058 /* InstructionsLibrary */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = InstructionsLibrary;
+		};
 		9B43FF64FD0CA629A4F73082 /* SwiftyMocky */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = SwiftyMocky;
