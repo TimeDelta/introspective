@@ -8,9 +8,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main():
-    sources = sorted((ROOT / "Pods/SwiftyMocky/Sources/SwiftyMocky").rglob("*.swift"))
+    sources = sorted((ROOT / "Dependencies/Vendor/SwiftyMocky/Sources").rglob("*.swift"))
     if not sources:
-        raise FileNotFoundError("Run pod install --deployment before checking SwiftyMocky")
+        raise FileNotFoundError("Missing the SwiftyMocky sources in Dependencies/Vendor/SwiftyMocky")
     sdk = subprocess.check_output(["xcrun", "--sdk", "iphonesimulator", "--show-sdk-path"], text=True).strip()
     developer_platform = subprocess.check_output(
         ["xcrun", "--sdk", "iphonesimulator", "--show-sdk-platform-path"], text=True).strip()

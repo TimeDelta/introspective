@@ -52,7 +52,6 @@ jobs:
               fromJSON('[{"kind":"tests"},{"kind":"legacy"},{"kind":"release"}]') }}
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
-      COCOAPODS_DISABLE_STATS: 'true'
       CI_BUILD_KIND: ${{ matrix.kind }}
       CI_UI_SHARD: '1'
       CI_UI_SHARD_COUNT: '1'
@@ -63,11 +62,11 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Capture build inputs before CocoaPods modifies projects
+      - name: Capture build inputs before CI scripts modify projects
         id: build-inputs
         shell: bash
         run: |
-          echo "fingerprint=${{ hashFiles('Podfile', 'Podfile.lock', '**/project.pbxproj', '!Pods/**', 'scripts/prepare-*.rb') }}" >> "$GITHUB_OUTPUT"
+          echo "fingerprint=${{ hashFiles('Dependencies/**', '**/project.pbxproj', 'scripts/prepare-*.rb') }}" >> "$GITHUB_OUTPUT"
           # Refresh the compiled baseline weekly instead of retaining a copy of
           # the same dependencies for every source commit.
           echo "epoch=$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
@@ -81,26 +80,9 @@ jobs:
           {
             xcodebuild -version
             xcrun --sdk iphoneos --show-sdk-version
-            pod --version
+            ruby -rxcodeproj -e 'puts "xcodeproj #{Xcodeproj::VERSION}"'
             swiftformat --version
           } | tee ci-output/tool-versions.log
-
-      - name: Restore frozen CocoaPods dependencies
-        uses: actions/cache@v4
-        with:
-          path: |
-            Pods
-            ~/Library/Caches/CocoaPods
-          key: pods-v1-${{ runner.os }}-${{ runner.arch }}-xcode26.3-${{ hashFiles('Podfile', 'Podfile.lock') }}
-
-      - name: Resolve CocoaPods dependencies
-        shell: bash
-        run: |
-          set -euo pipefail
-          # Always verify the reviewed lockfile, even when dependencies are cached.
-          # This retains the modified TimeDelta/WSTagsField commit and frozen versions.
-          pod install --deployment 2>&1 | tee ci-output/pod-install.log
-          cp Podfile.lock ci-output/Podfile.lock
 
       - name: Restore Xcode build products
         id: build-cache
@@ -117,6 +99,17 @@ jobs:
         shell: bash
         # Clang modules embed SDK header timestamps from the runner that built them.
         run: rm -rf -- "${CI_DERIVED_DATA:?}/ModuleCache.noindex"
+
+      - name: Resolve Swift packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Package.swift pins every remote package to an exact version.
+          xcodebuild -resolvePackageDependencies \
+            -workspace Introspective.xcworkspace \
+            -scheme CI-CD \
+            -derivedDataPath "$CI_DERIVED_DATA" 2>&1 | tee ci-output/package-resolution.log
+          cp Introspective.xcworkspace/xcshareddata/swiftpm/Package.resolved ci-output/Package.resolved
 
       - name: Generate build version
         shell: bash
@@ -153,11 +146,20 @@ jobs:
             xcrun simctl boot "$simulator_id"
           fi
 
-      - name: Regenerate original test mocks from frozen dependencies
+      - name: Regenerate original test mocks with pinned Sourcery
         if: matrix.kind == 'legacy'
         shell: bash
         run: |
           set -euo pipefail
+          # The pinned Sourcery release that the SwiftyMocky template was written for.
+          sourcery_dir="$RUNNER_TEMP/sourcery-2.3.0"
+          mkdir -p "$sourcery_dir"
+          curl --fail --silent --show-error --location --retry 3 \
+            --output "$sourcery_dir/sourcery.zip" \
+            https://github.com/krzysztofzablocki/Sourcery/releases/download/2.3.0/sourcery-2.3.0.zip
+          echo "4dfd413f34ff6b095025da9cad14404f1e6f9a5607dd47a94d29a8c40c9d3b91  $sourcery_dir/sourcery.zip" | shasum -a 256 --check
+          unzip -q -o "$sourcery_dir/sourcery.zip" bin/sourcery bin/ejs.js -d "$sourcery_dir"
+          export SOURCERY="$sourcery_dir/bin/sourcery"
           ./scripts/run-ci-command.sh ci-output/mock-generation.log python3 scripts/generate-legacy-mocks.py --cache-path "$CI_DERIVED_DATA/sourcery-cache"
 
       - name: Preserve timestamps for unchanged cached build inputs
@@ -328,7 +330,6 @@ jobs:
       simulator_device_type: ${{ steps.simulator.outputs.device_type }}
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
-      COCOAPODS_DISABLE_STATS: 'true'
       CI_BUILD_KIND: ui
       CI_TEST_SCHEME: UIRegressionTests
     steps:
@@ -337,11 +338,11 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Capture build inputs before CocoaPods modifies projects
+      - name: Capture build inputs before CI scripts modify projects
         id: build-inputs
         shell: bash
         run: |
-          echo "fingerprint=${{ hashFiles('Podfile', 'Podfile.lock', '**/project.pbxproj', '!Pods/**', 'scripts/prepare-*.rb') }}" >> "$GITHUB_OUTPUT"
+          echo "fingerprint=${{ hashFiles('Dependencies/**', '**/project.pbxproj', 'scripts/prepare-*.rb') }}" >> "$GITHUB_OUTPUT"
           # Refresh the compiled baseline weekly instead of retaining a copy of
           # the same dependencies for every source commit.
           echo "epoch=$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
@@ -356,26 +357,9 @@ jobs:
           {
             cat ci-output/xcode-version.txt
             xcrun --sdk iphoneos --show-sdk-version
-            pod --version
+            ruby -rxcodeproj -e 'puts "xcodeproj #{Xcodeproj::VERSION}"'
             swiftformat --version
           } | tee ci-output/tool-versions.log
-
-      - name: Restore frozen CocoaPods dependencies
-        uses: actions/cache@v4
-        with:
-          path: |
-            Pods
-            ~/Library/Caches/CocoaPods
-          key: pods-v1-${{ runner.os }}-${{ runner.arch }}-xcode26.3-${{ hashFiles('Podfile', 'Podfile.lock') }}
-
-      - name: Resolve CocoaPods dependencies
-        shell: bash
-        run: |
-          set -euo pipefail
-          # Always verify the reviewed lockfile, even when dependencies are cached.
-          # This retains the modified TimeDelta/WSTagsField commit and frozen versions.
-          pod install --deployment 2>&1 | tee ci-output/pod-install.log
-          cp Podfile.lock ci-output/Podfile.lock
 
       - name: Restore Xcode build products
         id: build-cache
@@ -392,6 +376,17 @@ jobs:
         shell: bash
         # Clang modules embed SDK header timestamps from the runner that built them.
         run: rm -rf -- "${CI_DERIVED_DATA:?}/ModuleCache.noindex"
+
+      - name: Resolve Swift packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Package.swift pins every remote package to an exact version.
+          xcodebuild -resolvePackageDependencies \
+            -workspace Introspective.xcworkspace \
+            -scheme CI-CD \
+            -derivedDataPath "$CI_DERIVED_DATA" 2>&1 | tee ci-output/package-resolution.log
+          cp Introspective.xcworkspace/xcshareddata/swiftpm/Package.resolved ci-output/Package.resolved
 
       - name: Generate build version
         shell: bash

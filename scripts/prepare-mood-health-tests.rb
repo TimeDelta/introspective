@@ -1,6 +1,6 @@
 #!/usr/bin/env ruby
-# Run after pod install. Xcodeproj is supplied by CocoaPods.
-# Generate a focused test target without changing the legacy suite or Podfile.
+# Uses the xcodeproj gem that ships with the runner's Ruby tools.
+# Generate a focused test target without changing the legacy suite.
 require 'xcodeproj'
 
 Dir.chdir(File.expand_path('..', __dir__))
@@ -85,8 +85,7 @@ end
 target.build_configurations.each do |config|
   app_config = app.build_configurations.find { |item| item.name == config.name }
   raise "Missing app configuration #{config.name}" unless app_config
-  # Reuse production pod search paths, not the legacy test/mocking dependencies.
-  config.base_configuration_reference = app_config.base_configuration_reference
+  # The app's Swift packages are linked below, not the legacy test/mocking ones.
   %w[TEST_HOST BUNDLE_LOADER TEST_TARGET_NAME].each { |key| config.build_settings.delete(key) }
   config.build_settings.merge!(
     'PRODUCT_NAME' => '$(TARGET_NAME)',
@@ -115,9 +114,23 @@ app.copy_files_build_phases.select { |phase| phase.dst_subfolder_spec == '10' }.
     copied.settings = { 'ATTRIBUTES' => ['CodeSignOnCopy', 'RemoveHeadersOnCopy'] }
   end
 end
-pods_embed = target.shell_script_build_phases.find { |phase| phase.name == 'Embed production pods' }
-pods_embed ||= target.new_shell_script_build_phase('Embed production pods')
-pods_embed.shell_script = '"${PODS_ROOT}/Target Support Files/Pods-Introspective/Pods-Introspective-frameworks.sh"'
+# Link and embed the same Swift package products as the app.
+linked_products = target.package_product_dependencies.map(&:product_name)
+app.package_product_dependencies.each do |app_product|
+  next if linked_products.include?(app_product.product_name)
+  product = project.new(Xcodeproj::Project::Object::XCSwiftPackageProductDependency)
+  product.product_name = app_product.product_name
+  product.package = app_product.package if app_product.package
+  target.package_product_dependencies << product
+  linked = project.new(Xcodeproj::Project::Object::PBXBuildFile)
+  linked.product_ref = product
+  target.frameworks_build_phase.files << linked
+  embedded = project.new(Xcodeproj::Project::Object::PBXBuildFile)
+  embedded.product_ref = product
+  embedded.settings = { 'ATTRIBUTES' => ['CodeSignOnCopy', 'RemoveHeadersOnCopy'] }
+  embed.files << embedded
+end
+raise 'MoodHealthTests must link the app packages' if target.package_product_dependencies.empty?
 
 project.save
 
