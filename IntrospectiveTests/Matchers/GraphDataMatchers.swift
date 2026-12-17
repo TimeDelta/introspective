@@ -25,7 +25,7 @@ func hasSeries(_ seriesMatcher: Matcher<AASeriesElement>) -> Matcher<GraphData> 
 				let label = series.name ?? "data"
 				let data: [String] = series.data?.map{ value -> String in
 					if let element = value as? AADataElement {
-						return element.toJSON() ?? element.toDic()?.description ?? "no description available"
+						return element.toJSON() ?? element.toDic().description
 					}
 					return String(describing: value)
 				} ?? [""]
