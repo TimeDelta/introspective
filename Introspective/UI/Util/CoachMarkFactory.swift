@@ -45,4 +45,10 @@ public protocol CoachMarksControllerProtocol {
 	func restoreAfterChangeDidComplete()
 }
 
-extension CoachMarksController: CoachMarksControllerProtocol {}
+extension CoachMarksController: CoachMarksControllerProtocol {
+	// Instructions 2 adds an emulatingSkip parameter with a default value,
+	// which does not satisfy this requirement by itself.
+	public func stop(immediately: Bool) {
+		stop(immediately: immediately, emulatingSkip: false)
+	}
+}
