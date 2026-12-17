@@ -351,11 +351,11 @@ open class CoachMarksControllerProtocolMock: CoachMarksControllerProtocol, Mock 
 	}
 	private var __p_interfaceOrientations: (InterfaceOrientations)?
 
-    public var skipView: CoachMarkSkipView? {
+    public var skipView: (UIView & CoachMarkSkipView)? {
 		get {	invocations.append(.p_skipView_get); return __p_skipView ?? optionalGivenGetterValue(.p_skipView_get, "CoachMarksControllerProtocolMock - stub value for skipView was not defined") }
 		set {	invocations.append(.p_skipView_set(.value(newValue))); __p_skipView = newValue }
 	}
-	private var __p_skipView: (CoachMarkSkipView)?
+	private var __p_skipView: (UIView & CoachMarkSkipView)?
 
 
 
@@ -406,7 +406,7 @@ open class CoachMarksControllerProtocolMock: CoachMarksControllerProtocol, Mock 
         case p_interfaceOrientations_get
 		case p_interfaceOrientations_set(Parameter<InterfaceOrientations>)
         case p_skipView_get
-		case p_skipView_set(Parameter<CoachMarkSkipView?>)
+		case p_skipView_set(Parameter<(UIView & CoachMarkSkipView)?>)
 
         static func compareParameters(lhs: MethodType, rhs: MethodType, matcher: Matcher) -> Matcher.ComparisonResult {
             switch (lhs, rhs) {
@@ -464,7 +464,7 @@ open class CoachMarksControllerProtocolMock: CoachMarksControllerProtocol, Mock 
             case (.p_interfaceOrientations_get,.p_interfaceOrientations_get): return Matcher.ComparisonResult.match
 			case (.p_interfaceOrientations_set(let left),.p_interfaceOrientations_set(let right)): return Matcher.ComparisonResult([Matcher.ParameterComparisonResult(Parameter<InterfaceOrientations>.compare(lhs: left, rhs: right, with: matcher), left, right, "newValue")])
             case (.p_skipView_get,.p_skipView_get): return Matcher.ComparisonResult.match
-			case (.p_skipView_set(let left),.p_skipView_set(let right)): return Matcher.ComparisonResult([Matcher.ParameterComparisonResult(Parameter<CoachMarkSkipView?>.compare(lhs: left, rhs: right, with: matcher), left, right, "newValue")])
+			case (.p_skipView_set(let left),.p_skipView_set(let right)): return Matcher.ComparisonResult([Matcher.ParameterComparisonResult(Parameter<(UIView & CoachMarkSkipView)?>.compare(lhs: left, rhs: right, with: matcher), left, right, "newValue")])
             default: return .none
             }
         }
@@ -548,7 +548,7 @@ open class CoachMarksControllerProtocolMock: CoachMarksControllerProtocol, Mock 
         public static func interfaceOrientations(getter defaultValue: InterfaceOrientations...) -> PropertyStub {
             return Given(method: .p_interfaceOrientations_get, products: defaultValue.map({ StubProduct.return($0 as Any) }))
         }
-        public static func skipView(getter defaultValue: CoachMarkSkipView?...) -> PropertyStub {
+        public static func skipView(getter defaultValue: (UIView & CoachMarkSkipView)?...) -> PropertyStub {
             return Given(method: .p_skipView_get, products: defaultValue.map({ StubProduct.return($0 as Any) }))
         }
 
@@ -576,7 +576,7 @@ open class CoachMarksControllerProtocolMock: CoachMarksControllerProtocol, Mock 
         public static var interfaceOrientations: Verify { return Verify(method: .p_interfaceOrientations_get) }
 		public static func interfaceOrientations(set newValue: Parameter<InterfaceOrientations>) -> Verify { return Verify(method: .p_interfaceOrientations_set(newValue)) }
         public static var skipView: Verify { return Verify(method: .p_skipView_get) }
-		public static func skipView(set newValue: Parameter<CoachMarkSkipView?>) -> Verify { return Verify(method: .p_skipView_set(newValue)) }
+		public static func skipView(set newValue: Parameter<(UIView & CoachMarkSkipView)?>) -> Verify { return Verify(method: .p_skipView_set(newValue)) }
     }
 
     public struct Perform {

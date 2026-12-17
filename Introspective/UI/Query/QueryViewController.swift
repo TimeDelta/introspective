@@ -1055,7 +1055,7 @@ final class QueryViewControllerCoachMarksDataSourceAndDelegate: CoachMarksDataSo
 		_ coachMarksController: CoachMarksController,
 		coachMarkViewsAt index: Int,
 		madeFrom coachMark: CoachMark
-	) -> (bodyView: CoachMarkBodyView, arrowView: CoachMarkArrowView?) {
+	) -> (bodyView: UIView & CoachMarkBodyView, arrowView: (UIView & CoachMarkArrowView)?) {
 		delegate.coachMarksController(coachMarksController, coachMarkViewsAt: index, madeFrom: coachMark)
 	}
 
