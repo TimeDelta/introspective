@@ -11,6 +11,7 @@ final class MoodWheelViewController: UIViewController {
 	private var writing = false
 
 	private let scroll = UIScrollView()
+	private lazy var heading = label(entry == nil ? "How do you feel right now?" : "How did you feel?", style: .largeTitle)
 	private let stage = MoodWheelStage(frame: .zero)
 	private let largeLabelList = UIStackView()
 	private let selectedList = UIStackView()
@@ -76,7 +77,6 @@ final class MoodWheelViewController: UIViewController {
 	}
 
 	private func build() {
-		let heading = label(entry == nil ? "How do you feel right now?" : "How did you feel?", style: .largeTitle)
 		let titleFont = UIFont.systemFont(ofSize: 43)
 		if let serif = titleFont.fontDescriptor.withDesign(.serif) {
 			heading.font = UIFontMetrics(forTextStyle: .largeTitle).scaledFont(for: UIFont(descriptor: serif, size: 43))
@@ -313,8 +313,10 @@ final class MoodWheelViewController: UIViewController {
 
 	@objc private func changeTimeMode() {
 		view.endEditing(true)
+		let earlier = timeMode.selectedSegmentIndex == 1
 		earlierTime.maximumDate = Date()
-		earlierTime.isHidden = timeMode.selectedSegmentIndex != 1
+		earlierTime.isHidden = !earlier
+		heading.text = earlier ? "How did you feel?" : "How do you feel right now?"
 	}
 
 	@objc private func save() {
