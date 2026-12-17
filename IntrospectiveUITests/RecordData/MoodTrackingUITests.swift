@@ -100,6 +100,45 @@ final class MoodTrackingUITests: UITest {
 		XCTAssertEqual(app.tables.cells.staticTexts["mood"].value as? String, "7 (1-10)")
 		XCTAssertEqual(app.tables.cells.staticTexts["note"].value as? String, "Quiet evening")
 	}
+	func testMoodWheelRecordsAMissedCheckInAtItsChosenTime() {
+		let calendar = Calendar.autoupdatingCurrent
+		let day = calendar.date(byAdding: .day, value: -2, to: calendar.startOfDay(for: Date()))!
+		let earlier = calendar.date(bySettingHour: 9, minute: 25, second: 0, of: day)!
+		openTools()
+		app.tables.staticTexts["Mood Wheel"].tap()
+		let editor = app.scrollViews["moodWheelScroll"]
+		XCTAssertTrue(waitForElement(editor))
+		let neutral = app.buttons["moodWheelEmotion.neutral"]
+		XCTAssertTrue(waitForHittableElement(neutral))
+		neutral.tap()
+
+		let time = app.segmentedControls["moodWheelTime"]
+		reveal(time, in: editor)
+		XCTAssertTrue(time.buttons["Now"].isSelected)
+		time.buttons["Earlier"].tap()
+		reveal(app.pickerWheels.firstMatch, in: editor)
+		setDatePicker(to: earlier)
+		let save = app.buttons["saveMoodWheel"]
+		XCTAssertTrue(waitForHittableElement(save))
+		save.tap()
+
+		let tools = app.navigationBars["Mood Check-ins"]
+		XCTAssertTrue(waitForElement(tools))
+		tools.buttons.firstMatch.tap()
+		let historyButton = app.navigationBars.buttons["Mood History"]
+		XCTAssertTrue(waitForHittableElement(historyButton))
+		historyButton.tap()
+		let history = app.tables["moodHistory"]
+		XCTAssertTrue(waitForElement(history))
+		let entry = history.cells["moodWheelHistoryEntry"].firstMatch
+		reveal(entry, in: history)
+		let formatter = DateFormatter()
+		formatter.calendar = calendar; formatter.timeZone = calendar.timeZone
+		formatter.dateStyle = .medium; formatter.timeStyle = .short
+		let title = formatter.string(from: earlier) + " · Neutral"
+		XCTAssertTrue(entry.staticTexts[title].exists)
+	}
+
 	func testRemindersStartDisabledAndTimeSelectionCanBeSavedWithoutPermission() {
 		openTools(); app.tables.staticTexts["Reminders"].tap()
 		XCTAssertTrue(app.tables["moodReminders"].waitForExistence(timeout: 5))
