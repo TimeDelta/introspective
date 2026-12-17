@@ -8,6 +8,7 @@
 
 import Foundation
 import Instructions
+import UIKit
 
 // sourcery: AutoMockable
 public protocol CoachMarkFactory {

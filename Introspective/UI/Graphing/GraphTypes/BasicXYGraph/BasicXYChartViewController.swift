@@ -59,7 +59,8 @@ public final class BasicXYChartViewControllerImpl: UIViewController, BasicXYChar
 
 		chartModel = chartModel.chartType(chartType)
 		chartView = AAChartView()
-		chartView.scrollEnabled = false
+		// AAChartView 9 has no scrollEnabled property. It is a web view, so turn off its scroll view.
+		chartView.scrollView.isScrollEnabled = false
 		view.insertSubview(chartView, at: 0)
 		updateChartFrame()
 
