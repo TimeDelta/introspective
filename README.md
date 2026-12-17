@@ -204,7 +204,7 @@ The hook asks before committing when it thinks tests are missing. In clients wit
 
 
 ## Dependencies
-For dependency management, [CocoaPods](https://cocoapods.org) is used. See [Podfile](./Podfile) for configuration.
+Dependencies come from Swift Package Manager through the local package in [Dependencies](./Dependencies/Package.swift), which the workspace includes. Xcode resolves it when you open `Introspective.xcworkspace`. Remote packages are pinned to exact versions. Presentr, WSTagsField, SwiftyMocky and SwiftHamcrest are copied into `Dependencies/Vendor` with their licenses, because they have no usable Swift package or carry changes for this app.
 
 
 ## Build Targets

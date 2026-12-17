@@ -8,7 +8,7 @@ Thanks for helping. This file covers the steps that most changes need. The
 - The app needs iOS 18 or later and the current Xcode release.
 - Install [SwiftFormat](https://github.com/nicklockwood/SwiftFormat#how-do-i-install-it). A build phase formats non-test code with it.
 - Set up the [pre-commit hook](README.md#setting-up-git-pre-commit-hook-optional-for-build-but-needed-to-contribute).
-- Run `pod install` and open `Introspective.xcworkspace`, not the project file.
+- Open `Introspective.xcworkspace`, not the project file. Xcode fetches the Swift packages the first time.
 
 ## Making a change
 - Branch from `master` and keep each pull request to one change.
