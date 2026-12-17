@@ -1,0 +1,34 @@
+# Temporary and read-only: prints the CocoaPods sources that have no usable
+# Swift package (Presentr, and SwiftyMocky with the Podfile's patch) as a
+# checksummed archive in the job log, so they can be copied into Vendor/.
+# Removed again on this branch once the copy is committed.
+name: Print pod sources for Vendor
+
+on:
+  push:
+    branches: [feature/swiftpm]
+    paths: [.github/workflows/vendor-pod-sources.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  print-pod-sources:
+    runs-on: macos-15-intel
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+      COCOAPODS_DISABLE_STATS: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the pods listed in Podfile.lock
+        run: pod install --deployment
+      - name: Print Presentr and SwiftyMocky as a base64 archive
+        run: |
+          set -euo pipefail
+          find Pods/Presentr Pods/SwiftyMocky -name '.DS_Store' -delete
+          find Pods/Presentr Pods/SwiftyMocky -type f | sort
+          COPYFILE_DISABLE=1 tar -czf pod-sources.tar.gz -C Pods Presentr SwiftyMocky
+          echo "ARCHIVE_SHA256 $(shasum -a 256 pod-sources.tar.gz | cut -d' ' -f1)"
+          echo "BEGIN_POD_SOURCES"
+          base64 -b 76 -i pod-sources.tar.gz
+          echo "END_POD_SOURCES"
