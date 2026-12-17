@@ -27,7 +27,7 @@ else
   # Core Data diagnostics consume the first error lines and artifact upload fails.
   # The complete log still retains those framework diagnostics.
   awk '/CoreData: error:/ && !/XCTAssert|XCTest issue/ { next }
-    /error:|fatal error:|: note: |XCTest issue|Test [Cc]ase.*failed|TEST.*FAILED/ {
+    /error:|fatal error:|XCTest issue|Test [Cc]ase.*failed|TEST.*FAILED/ {
       print; count++; if (count == 50) exit
     }' "$ci_command_log" >&2
   # Linker failures name their symbols and inputs outside the error lines.
