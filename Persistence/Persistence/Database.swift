@@ -60,6 +60,107 @@ public extension Database {
 	}
 }
 
+/// Records why the shared store failed to open, so the app can tell the user and offer a way forward.
+public enum PersistentStoreLoadStatus {
+	public private(set) static var failure: Error?
+	private static var failedStoreURL: URL?
+
+	/// The store files and any pre-migration copies, for the user to share when asking for help.
+	public static var supportFileURLs: [URL] {
+		guard let storeURL = failedStoreURL else { return [] }
+		var fileURLs = PersistentStoreBackup.storeFiles(at: storeURL)
+		if let newestBackup = PersistentStoreBackup.newestBackupDirectory(nextTo: storeURL),
+			let backupFiles = try? FileManager.default.contentsOfDirectory(
+				at: newestBackup,
+				includingPropertiesForKeys: nil
+			)
+		{
+			fileURLs += backupFiles
+		}
+		return fileURLs
+	}
+
+	internal static func record(_ error: Error, storeURL: URL?) {
+		failure = error
+		failedStoreURL = storeURL
+	}
+}
+
+/// Copies the SQLite files aside before Core Data migrates them, so a failed migration
+/// cannot leave the only copy of the user's data in a state the app cannot open.
+internal enum PersistentStoreBackup {
+	private static let backupsToKeep = 2
+	private static let log = Log()
+
+	static func backUpBeforeMigrationIfNeeded(_ container: NSPersistentContainer) {
+		for description in container.persistentStoreDescriptions where description.type == NSSQLiteStoreType {
+			guard let storeURL = description.url, FileManager.default.fileExists(atPath: storeURL.path) else { continue }
+			do {
+				let metadata = try NSPersistentStoreCoordinator.metadataForPersistentStore(
+					ofType: NSSQLiteStoreType,
+					at: storeURL,
+					options: nil
+				)
+				let needsMigration = !container.managedObjectModel.isConfiguration(
+					withName: description.configuration,
+					compatibleWithStoreMetadata: metadata
+				)
+				if needsMigration {
+					try copyStoreFiles(at: storeURL)
+				}
+			} catch {
+				log.error("Could not back up the store before migration: %@", errorInfo(error))
+			}
+		}
+	}
+
+	static func storeFiles(at storeURL: URL) -> [URL] {
+		["", "-wal", "-shm"]
+			.map { URL(fileURLWithPath: storeURL.path + $0) }
+			.filter { FileManager.default.fileExists(atPath: $0.path) }
+	}
+
+	static func newestBackupDirectory(nextTo storeURL: URL) -> URL? {
+		backupDirectories(nextTo: storeURL).first
+	}
+
+	private static func backupsDirectory(nextTo storeURL: URL) -> URL {
+		storeURL.deletingLastPathComponent().appendingPathComponent("StoreBackups", isDirectory: true)
+	}
+
+	/// Newest first, because directory names are UTC timestamps.
+	private static func backupDirectories(nextTo storeURL: URL) -> [URL] {
+		let directories = (try? FileManager.default.contentsOfDirectory(
+			at: backupsDirectory(nextTo: storeURL),
+			includingPropertiesForKeys: nil
+		)) ?? []
+		return directories.sorted { $0.lastPathComponent > $1.lastPathComponent }
+	}
+
+	private static func copyStoreFiles(at storeURL: URL) throws {
+		let fileManager = FileManager.default
+		let formatter = DateFormatter()
+		formatter.locale = Locale(identifier: "en_US_POSIX")
+		formatter.timeZone = TimeZone(identifier: "UTC")
+		formatter.dateFormat = "yyyyMMdd'T'HHmmss'Z'"
+		let destination = backupsDirectory(nextTo: storeURL)
+			.appendingPathComponent(formatter.string(from: Date()), isDirectory: true)
+		try fileManager.createDirectory(at: destination, withIntermediateDirectories: true)
+		do {
+			for file in storeFiles(at: storeURL) {
+				try fileManager.copyItem(at: file, to: destination.appendingPathComponent(file.lastPathComponent))
+			}
+		} catch {
+			// A partial copy is not a backup, and keeping it could push out a complete older one.
+			try? fileManager.removeItem(at: destination)
+			throw error
+		}
+		for oldBackup in backupDirectories(nextTo: storeURL).dropFirst(backupsToKeep) {
+			try? fileManager.removeItem(at: oldBackup)
+		}
+	}
+}
+
 internal class DatabaseImpl: Database {
 	private typealias Me = DatabaseImpl
 
@@ -92,9 +193,14 @@ internal class DatabaseImpl: Database {
 			// UI tests need a clean real SQLite store. Clear it before opening so
 			// launch does not load an old store, destroy it, and load a second time.
 			try! Me.resetPersistentStores(in: container)
+		} else {
+			// A reset store holds nothing worth keeping, and destroyPersistentStore can leave
+			// the emptied files in place, so only back up a store the app is about to open as is.
+			PersistentStoreBackup.backUpBeforeMigrationIfNeeded(container)
 		}
-		container.loadPersistentStores(completionHandler: { _, error in
+		container.loadPersistentStores(completionHandler: { description, error in
 			if let error = error {
+				PersistentStoreLoadStatus.record(error, storeURL: description.url)
 				/*
 				 Typical reasons for an error here include:
 				 * The parent directory does not exist, cannot be created, or disallows writing.
