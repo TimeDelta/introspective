@@ -7,6 +7,7 @@
 //
 
 import Foundation
+import UIKit
 import Hamcrest
 
 func hasText(_ text: String) -> Matcher<UITableViewCell> {

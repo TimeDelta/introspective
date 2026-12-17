@@ -7,6 +7,7 @@
 //
 
 import Foundation
+import UIKit
 import Hamcrest
 
 func isEnabled<Type: UIControl>() -> Matcher<Type> {
