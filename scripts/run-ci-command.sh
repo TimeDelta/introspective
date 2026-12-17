@@ -30,6 +30,10 @@ else
     /error:|fatal error:|XCTest issue|Test [Cc]ase.*failed|TEST.*FAILED/ {
       print; count++; if (count == 30) exit
     }' "$ci_command_log" >&2
+  # Linker failures name their symbols and inputs outside the error lines.
+  awk '/^Undefined symbols|^ld: |duplicate symbol|^  "|referenced from:|^      [^ ].* in / {
+      print; count++; if (count == 60) exit
+    }' "$ci_command_log" >&2
   tail -n 90 "$ci_command_log" >&2
   exit "$ci_command_status"
 fi
