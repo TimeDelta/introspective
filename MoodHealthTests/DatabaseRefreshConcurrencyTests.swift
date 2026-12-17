@@ -44,6 +44,14 @@ private final class DatabaseRefreshContextProbe: NSManagedObjectContext {
 		else { performAndWait { self.refreshAllOnOwningQueue() } }
 	}
 	private func refreshAllOnOwningQueue() { super.refreshAllObjects() }
+	override func execute(_ request: NSPersistentStoreRequest) throws -> NSPersistentStoreResult {
+		record("execute")
+		if Thread.isMainThread { return try executeOnOwningQueue(request) }
+		return try performAndWait { try self.executeOnOwningQueue(request) }
+	}
+	private func executeOnOwningQueue(_ request: NSPersistentStoreRequest) throws -> NSPersistentStoreResult {
+		try super.execute(request)
+	}
 	override func save() throws {
 		record("save")
 		if Thread.isMainThread { try saveOnOwningQueue() }
@@ -117,6 +125,7 @@ final class DatabaseRefreshConcurrencyTests: XCTestCase {
 		container = DatabaseRefreshContainer(model: Self.model)
 		let description = NSPersistentStoreDescription(url: directory.appendingPathComponent("refresh.sqlite"))
 		description.shouldAddStoreAsynchronously = false
+		description.setOption(true as NSNumber, forKey: NSPersistentHistoryTrackingKey)
 		container.persistentStoreDescriptions = [description]
 		var failure: Error?
 		container.loadPersistentStores { _, error in failure = error }
@@ -133,6 +142,9 @@ final class DatabaseRefreshConcurrencyTests: XCTestCase {
 
 	override func tearDownWithError() throws {
 		tag = nil
+		if let identifier = container?.persistentStoreCoordinator.persistentStores.first?.identifier {
+			UserDefaults.standard.removeObject(forKey: "PersistentHistoryToken." + identifier)
+		}
 		if let container = container {
 			container.viewContext.performAndWait { container.viewContext.reset() }
 			for store in container.persistentStoreCoordinator.persistentStores {
@@ -144,7 +156,6 @@ final class DatabaseRefreshConcurrencyTests: XCTestCase {
 	}
 
 	@MainActor func testBackgroundRefreshWithNoExternalChangesUsesTheMainQueueAndPreservesPendingEdits() throws {
-		try storeSync(modified: false)
 		tag.name = "Pending UI edit"
 		try refreshFromBackground()
 		assertRootQueueSafety()
@@ -154,19 +165,16 @@ final class DatabaseRefreshConcurrencyTests: XCTestCase {
 		XCTAssertEqual(tag.name, "Pending UI edit")
 		XCTAssertTrue(tag.hasChanges)
 		XCTAssertEqual(try storedTagName(), "Stored name")
-		XCTAssertEqual(try storedSyncFlags(), [false])
 	}
 
-	@MainActor func testBackgroundExternalRefreshReturnsWithUpdatedValuesClearedMetadataAndOrderedNotifications() throws {
-		try storeSync(modified: false)
+	@MainActor func testBackgroundExternalRefreshReturnsWithUpdatedValuesAndOrderedNotifications() throws {
 		XCTAssertEqual(tag.name, "Stored name")
-		try externallyChangeTagAndMarkModified()
+		try externallyChangeTag()
 		XCTAssertEqual(tag.name, "Stored name", "This view context has not merged the writer's update")
 		try refreshFromBackground {
 			// Check completion at the caller, before it can enqueue any follow-up
 			// work on the main queue; refreshContext remains synchronous.
 			self.assertRefreshNotifications()
-			XCTAssertEqual(try self.storedSyncFlags(), [false])
 		}
 		assertRootQueueSafety()
 		XCTAssertEqual(container.probe.snapshot().filter { $0.operation == "refreshAllObjects" }.count, 1)
@@ -175,62 +183,49 @@ final class DatabaseRefreshConcurrencyTests: XCTestCase {
 		XCTAssertFalse(tag.hasChanges)
 	}
 
-	@MainActor func testBackgroundMetadataWriteIsDurableWithoutSavingUnrelatedViewEdits() throws {
-		tag.name = "Pending UI edit"
-		let complete = expectation(description: "Metadata write returned")
-		let subject = database!
-		DispatchQueue.global(qos: .userInteractive).async {
-			subject.setModifiedExternally(true)
-			do { XCTAssertEqual(try self.storedSyncFlags(), [true]) }
-			catch { XCTFail("Reading metadata after the synchronous setter failed: \(error)") }
-			complete.fulfill()
-		}
-		wait(for: [complete], timeout: 5)
-		XCTAssertEqual(container.probe.snapshot().filter { $0.operation == "save" }.count, 0)
-		XCTAssertEqual(tag.name, "Pending UI edit")
-		XCTAssertTrue(tag.hasChanges)
-		XCTAssertEqual(try storedTagName(), "Stored name")
-		XCTAssertTrue(notifications.snapshot().isEmpty)
-	}
-
-	@MainActor func testColdBackgroundRefreshCreatesOneViewOwnedSyncRecordWithoutSavingUIEdits() throws {
-		XCTAssertEqual(try storedSyncFlags(), [])
-		tag.name = "Pending UI edit"
+	@MainActor func testThisProcessesOwnSavesDoNotCauseAFullRefresh() throws {
+		tag.name = "Saved by the app"
+		try container.viewContext.save()
+		container.probe.clearCalls()
 		try refreshFromBackground()
 		assertRootQueueSafety()
-		XCTAssertEqual(try storedSyncFlags(), [false])
-		let syncs = try container.viewContext.fetch(NSFetchRequest<CoreDataSync>(entityName: CoreDataSync.entityName))
-		XCTAssertEqual(syncs.count, 1)
-		XCTAssertTrue(syncs.allSatisfy { $0.managedObjectContext === container.viewContext })
-		XCTAssertEqual(container.probe.snapshot().filter { $0.operation == "save" }.count, 0)
+		XCTAssertEqual(container.probe.snapshot().filter { $0.operation == "refreshAllObjects" }.count, 0)
 		XCTAssertTrue(notifications.snapshot().isEmpty)
-		XCTAssertEqual(tag.name, "Pending UI edit"); XCTAssertTrue(tag.hasChanges)
-		XCTAssertEqual(try storedTagName(), "Stored name")
+		XCTAssertEqual(try storedTagName(), "Saved by the app")
 	}
 
-	@MainActor func testReentrantMainQueueRefreshPreservesPendingEditsWhileClearingStoredMetadata() throws {
-		try storeSync(modified: true)
+	@MainActor func testReentrantMainQueueRefreshPreservesPendingEdits() throws {
+		try externallyInsertTag()
 		tag.name = "Pending UI edit"
 		container.viewContext.performAndWait { database.refreshContext() }
 		assertRootQueueSafety()
 		assertRefreshNotifications()
 		XCTAssertEqual(container.probe.snapshot().filter { $0.operation == "refreshAllObjects" }.count, 1)
 		XCTAssertEqual(container.probe.snapshot().filter { $0.operation == "save" }.count, 0)
-		XCTAssertEqual(try storedSyncFlags(), [false])
 		XCTAssertEqual(tag.name, "Pending UI edit"); XCTAssertTrue(tag.hasChanges)
 		XCTAssertEqual(try storedTagName(), "Stored name")
 	}
 
-	@MainActor func testLaterForegroundRefreshSkipsTheFullRefreshAfterTheFlagWasCleared() throws {
-		try storeSync(modified: true)
+	@MainActor func testLaterForegroundRefreshSkipsTheFullRefreshAfterChangesWereMerged() throws {
+		try externallyChangeTag()
 		try refreshFromBackground()
-		XCTAssertEqual(try storedSyncFlags(), [false])
 		container.probe.clearCalls(); notifications.clearCalls()
 		try refreshFromBackground()
 		assertRootQueueSafety()
 		XCTAssertEqual(container.probe.snapshot().filter { $0.operation == "refreshAllObjects" }.count, 0)
 		XCTAssertTrue(notifications.snapshot().isEmpty)
-		XCTAssertEqual(try storedSyncFlags(), [false])
+	}
+
+	@MainActor func testAChangeSavedAfterTheLastRefreshIsMergedByTheNextOne() throws {
+		// The old flag could lose a change saved while the app was clearing it.
+		// History keeps every transaction until the app has merged past it.
+		try externallyChangeTag()
+		try refreshFromBackground()
+		try externallyChangeTag(to: "Changed again by extension")
+		container.probe.clearCalls(); notifications.clearCalls()
+		try refreshFromBackground()
+		assertRefreshNotifications()
+		XCTAssertEqual(tag.name, "Changed again by extension")
 	}
 
 	private func refreshFromBackground(afterReturn: @escaping @Sendable () throws -> Void = {}) throws {
@@ -248,9 +243,9 @@ final class DatabaseRefreshConcurrencyTests: XCTestCase {
 
 	private func assertRootQueueSafety(file: StaticString = #file, line: UInt = #line) {
 		let calls = container.probe.snapshot()
-		XCTAssertTrue(calls.contains { $0.operation == "refresh" }, "The real sync-record refresh must be exercised", file: file, line: line)
-		XCTAssertTrue(calls.allSatisfy { $0.onMainThread }, "Every view-context refresh/save must enter on its owning main queue", file: file, line: line)
-		XCTAssertTrue(calls.allSatisfy { $0.ownsObject }, "The view context must never receive a writer-owned sync record", file: file, line: line)
+		XCTAssertTrue(calls.contains { $0.operation == "execute" }, "The history fetch must be exercised", file: file, line: line)
+		XCTAssertTrue(calls.allSatisfy { $0.onMainThread }, "Every view-context fetch/refresh/save must enter on its owning main queue", file: file, line: line)
+		XCTAssertTrue(calls.allSatisfy { $0.ownsObject }, "The view context must never receive another context's object", file: file, line: line)
 	}
 
 	private func assertRefreshNotifications(file: StaticString = #file, line: UInt = #line) {
@@ -261,30 +256,23 @@ final class DatabaseRefreshConcurrencyTests: XCTestCase {
 		XCTAssertEqual(calls.last?.qos, .userInteractive, file: file, line: line)
 	}
 
-	private func storeSync(modified: Bool) throws {
-		let entity = try XCTUnwrap(Self.model.entitiesByName[CoreDataSync.entityName])
-		let sync = CoreDataSync(entity: entity, insertInto: container.viewContext)
-		sync.externallyModified = modified
-		try container.viewContext.save()
-		container.probe.clearCalls()
-	}
-
-	private func externallyChangeTagAndMarkModified() throws {
+	/// A background context with no transaction author stands in for a widget or Siri process.
+	private func externallyChangeTag(to name: String = "Changed by extension") throws {
 		let writer = container.newBackgroundContext()
 		let id = tag.objectID
 		try writer.performAndWait {
 			let externalTag = try XCTUnwrap(try writer.existingObject(with: id) as? Tag)
-			externalTag.name = "Changed by extension"
-			let sync = try XCTUnwrap(try writer.fetch(NSFetchRequest<CoreDataSync>(entityName: CoreDataSync.entityName)).first)
-			sync.externallyModified = true
+			externalTag.name = name
 			try writer.save()
 		}
 	}
 
-	private func storedSyncFlags() throws -> [Bool] {
-		let reader = container.newBackgroundContext()
-		return try reader.performAndWait {
-			try reader.fetch(NSFetchRequest<CoreDataSync>(entityName: CoreDataSync.entityName)).map { $0.externallyModified }
+	private func externallyInsertTag() throws {
+		let writer = container.newBackgroundContext()
+		try writer.performAndWait {
+			let entity = try XCTUnwrap(Self.model.entitiesByName[Tag.entityName])
+			Tag(entity: entity, insertInto: writer).name = "Inserted by extension"
+			try writer.save()
 		}
 	}
 

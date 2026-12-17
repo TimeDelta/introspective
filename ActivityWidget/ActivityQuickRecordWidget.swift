@@ -46,7 +46,6 @@ typealias ActivityWidgetActionResult = IntentResultContainer<Never, OpenActivity
 	}
 
 	static func didRecord() async {
-		injected(Database.self).setModifiedExternally(true)
 		WidgetCenter.shared.reloadTimelines(ofKind: widgetKind)
 		ControlCenter.shared.reloadControls(ofKind: controlKind)
 		// Keep the extension alive for reminder delivery after the activity is saved.

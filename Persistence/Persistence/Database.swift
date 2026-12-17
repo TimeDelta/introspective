@@ -19,10 +19,9 @@ public protocol Database {
 	/// - Note: `Transaction` objects are only needed for modifications to the database.
 	func transaction() -> Transaction
 
-	/// Set whether or not the CoreData persistence has been modified externally (i.e. by an app extension)
-	func setModifiedExternally(_ modified: Bool)
-	/// Refresh all objects in the CoreData `ManagedObjectContext`
-	/// - Note: Necessary when i.e. an app extension modifies the persistence layer
+	/// Merge changes that another process (a widget or Siri) saved since this process last looked,
+	/// and refresh all objects in the view context when there are any.
+	/// - Note: Changes are found through persistent history, so extensions don't need to report them.
 	func refreshContext()
 
 	func fetchedResultsController<Type: NSManagedObject>(
@@ -57,6 +56,53 @@ public extension Database {
 		cacheName: String? = nil
 	) -> NSFetchedResultsController<Type> {
 		fetchedResultsController(type: type, sortDescriptors: sortDescriptors, cacheName: cacheName)
+	}
+}
+
+/// Reads the store's persistent history after the last transaction this process has seen.
+/// The token is kept per store, in this process's own user defaults.
+internal final class PersistentHistoryReader {
+	private typealias Me = PersistentHistoryReader
+	private static let log = Log()
+	private let defaults: UserDefaults
+	private let tokenKey: String
+
+	init(storeIdentifier: String, defaults: UserDefaults = .standard) {
+		self.defaults = defaults
+		tokenKey = "PersistentHistoryToken." + storeIdentifier
+	}
+
+	var lastToken: NSPersistentHistoryToken? {
+		get {
+			guard let data = defaults.data(forKey: tokenKey) else { return nil }
+			return try? NSKeyedUnarchiver.unarchivedObject(ofClass: NSPersistentHistoryToken.self, from: data)
+		}
+		set {
+			guard let token = newValue,
+				let data = try? NSKeyedArchiver.archivedData(withRootObject: token, requiringSecureCoding: true)
+			else {
+				defaults.removeObject(forKey: tokenKey)
+				return
+			}
+			defaults.set(data, forKey: tokenKey)
+		}
+	}
+
+	/// Call on the context's queue.
+	func transactionsSinceLastToken(in context: NSManagedObjectContext) throws -> [NSPersistentHistoryTransaction] {
+		let request = NSPersistentHistoryChangeRequest.fetchHistory(after: lastToken)
+		request.resultType = .transactionsAndChanges
+		let result = try context.execute(request) as? NSPersistentHistoryResult
+		return result?.result as? [NSPersistentHistoryTransaction] ?? []
+	}
+
+	/// Call on the context's queue. A failed purge only leaves history to be deleted next time.
+	func deleteHistory(before token: NSPersistentHistoryToken, in context: NSManagedObjectContext) {
+		do {
+			_ = try context.execute(NSPersistentHistoryChangeRequest.deleteHistory(before: token))
+		} catch {
+			Me.log.error("Failed to delete merged persistent history: %@", errorInfo(error))
+		}
 	}
 }
 
@@ -173,22 +219,34 @@ internal class DatabaseImpl: Database {
 
 	public init(_ container: NSPersistentContainer) {
 		persistentContainer = container
+		container.viewContext.transactionAuthor = Me.transactionAuthor
 	}
 
 	// Keep this designated initializer available to FunctionalTestDatabase.
 	public init(_ objectModel: NSManagedObjectModel) {
 		persistentContainer = Me.makePersistentContainer(objectModel, resetPersistentStores: false)
+		persistentContainer.viewContext.transactionAuthor = Me.transactionAuthor
 	}
 
 	public init(_ objectModel: NSManagedObjectModel, resetPersistentStores: Bool) {
 		persistentContainer = Me.makePersistentContainer(objectModel, resetPersistentStores: resetPersistentStores)
+		persistentContainer.viewContext.transactionAuthor = Me.transactionAuthor
 	}
+
+	/// Each process (app, widgets, Siri) marks its own saves, so `refreshContext` can tell
+	/// which history transactions came from somewhere else.
+	internal static let transactionAuthor = Bundle.main.bundleIdentifier ?? "Introspective"
 
 	private static func makePersistentContainer(
 		_ objectModel: NSManagedObjectModel,
 		resetPersistentStores: Bool
 	) -> NSPersistentContainer {
 		let container = SharedPersistentContainer(name: "Introspective", managedObjectModel: objectModel)
+		// Every process that opens the shared store must turn this on. A coordinator that opens a
+		// store with history but without this option gets the store read-only.
+		for description in container.persistentStoreDescriptions {
+			description.setOption(true as NSNumber, forKey: NSPersistentHistoryTrackingKey)
+		}
 		if resetPersistentStores {
 			// UI tests need a clean real SQLite store. Clear it before opening so
 			// launch does not load an old store, destroy it, and load a second time.
@@ -319,33 +377,10 @@ internal class DatabaseImpl: Database {
 
 	public final func transaction() -> Transaction {
 		let backgroundContext = persistentContainer.newBackgroundContext()
+		backgroundContext.transactionAuthor = Me.transactionAuthor
 		backgroundContext.automaticallyMergesChangesFromParent = true
 		backgroundContext.mergePolicy = NSMergePolicy.mergeByPropertyObjectTrump
 		return TransactionImpl(context: backgroundContext, mainContext: persistentContainer.viewContext)
-	}
-
-	public final func setModifiedExternally(_ modified: Bool) {
-		// The sync flag has its own writer. Updating metadata must neither access
-		// managed objects off their queue nor save unrelated pending UI edits.
-		let writer = persistentContainer.newBackgroundContext()
-		writer.mergePolicy = NSMergePolicy.mergeByPropertyObjectTrump
-		writer.performAndWait {
-			defer { writer.reset() }
-			do {
-				var syncs = try writer.fetch(CoreDataSync.fetchRequest())
-				if syncs.isEmpty {
-					guard let entity = NSEntityDescription.entity(forEntityName: CoreDataSync.entityName, in: writer),
-						let sync = NSManagedObject(entity: entity, insertInto: writer) as? CoreDataSync else {
-						throw GenericError("Unable to initialize persistence synchronization.")
-					}
-					syncs = [sync]
-				}
-				for sync in syncs { sync.externallyModified = modified }
-				try retryOnFail({ try writer.save() }, maxRetries: 2)
-			} catch {
-				Me.log.error("Unable to update core data sync", errorInfo(error))
-			}
-		}
 	}
 
 	public final func refreshContext() {
@@ -353,19 +388,41 @@ internal class DatabaseImpl: Database {
 		// Foreground callbacks may arrive through AsyncUtil's background queue.
 		// Keep the complete read/refresh operation on the context's owning queue.
 		viewContext.performAndWait {
-			do {
-				let sync = try getOrCreateSync()
-				viewContext.refresh(sync, mergeChanges: true)
-				if !sync.externallyModified { return }
-			} catch {
-				Me.log.error("Failed to check if context should be refreshed: %@", errorInfo(error))
-				// Refresh all objects in context on failure.
-			}
+			guard let store = persistentContainer.persistentStoreCoordinator.persistentStores.first else { return }
+			// Nil means there is no way to tell what changed, so everything is refreshed.
+			let externalTransactions = externalTransactionsSinceLastRefresh(in: store, context: viewContext)
+			if externalTransactions?.isEmpty == true { return }
 			injected(NotificationUtil.self).post(.persistenceLayerWillRefresh, object: nil)
+			for transaction in externalTransactions ?? [] {
+				viewContext.mergeChanges(fromContextDidSave: transaction.objectIDNotification())
+			}
 			viewContext.refreshAllObjects()
-			// Only the sync writer commits this flag; the view context stays unsaved.
-			setModifiedExternally(false)
 			injected(NotificationUtil.self).post(.persistenceLayerDidRefresh, object: nil, qos: .userInteractive)
+		}
+	}
+
+	/// Call on the context's queue. Returns nil when the store's history can't be read.
+	private final func externalTransactionsSinceLastRefresh(
+		in store: NSPersistentStore,
+		context: NSManagedObjectContext
+	) -> [NSPersistentHistoryTransaction]? {
+		// In-memory stores and stores opened without the option have no history to read.
+		guard store.type == NSSQLiteStoreType,
+			(store.options?[NSPersistentHistoryTrackingKey] as? NSNumber)?.boolValue == true
+		else { return nil }
+		let historyReader = PersistentHistoryReader(storeIdentifier: store.identifier)
+		do {
+			let transactions = try historyReader.transactionsSinceLastToken(in: context)
+			if let newestToken = transactions.last?.token {
+				historyReader.lastToken = newestToken
+				// Only the app reads history, so what it has merged is no longer needed.
+				historyReader.deleteHistory(before: newestToken, in: context)
+			}
+			return transactions.filter { $0.author != Me.transactionAuthor }
+		} catch {
+			Me.log.error("Failed to read persistent history: %@", errorInfo(error))
+			historyReader.lastToken = nil
+			return nil
 		}
 	}
 
@@ -401,17 +458,6 @@ internal class DatabaseImpl: Database {
 			throw FailedToInstantiateObject(objectTypeName: objectTypeName)
 		}
 		return castedObject
-	}
-
-	private final func getOrCreateSync() throws -> CoreDataSync {
-		let syncRequest: NSFetchRequest<CoreDataSync> = CoreDataSync.fetchRequest()
-		if let sync = try query(syncRequest).first { return sync }
-		setModifiedExternally(false)
-		// Return the view context's own instance, never the writer's object.
-		guard let sync = try query(syncRequest).first else {
-			throw GenericError("Unable to read persistence synchronization.")
-		}
-		return sync
 	}
 }
 

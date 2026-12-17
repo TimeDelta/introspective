@@ -18,7 +18,6 @@ private final class InspectionDefinitionDatabaseProbe: Database, InjectionProvid
 	init(_ base: Database) { self.base = base }
 	func get<Value>(_ type: Value.Type) throws -> Value { self as! Value }
 	func transaction() -> Transaction { base.transaction() }
-	func setModifiedExternally(_ modified: Bool) { base.setModifiedExternally(modified) }
 	func refreshContext() { base.refreshContext() }
 	func fetchedResultsController<T: NSManagedObject>(type: T.Type, sortDescriptors: [NSSortDescriptor],
 		cacheName: String?) -> NSFetchedResultsController<T> {

@@ -74,7 +74,6 @@ public final class StartActivityFromEndOfLastIntentHandler: ActivityIntentHandle
 				startDate: start,
 				startDateSetAt: now
 			)
-			injected(Database.self).setModifiedExternally(true)
 			completeRecording(StartActivityFromEndOfLastIntentResponse.success(activity: ActivityIntentInfo(activity)), completion: completion)
 		} catch {
 			Me.log.error("Failed StartActivityFromEndOfLastIntent: %@", errorInfo(error))

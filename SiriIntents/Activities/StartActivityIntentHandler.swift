@@ -123,7 +123,6 @@ public final class StartActivityIntentHandler: ActivityIntentHandler<StartActivi
 				note: intent.note,
 				extraTags: try parseTags(intent.extraTags ?? [])
 			)
-			injected(Database.self).setModifiedExternally(true)
 			completeRecording(StartActivityIntentResponse.success(activity: ActivityIntentInfo(activity)), completion: completion)
 		} catch {
 			Me.log.error("Failed StartActivityIntent: %@", errorInfo(error))

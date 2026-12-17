@@ -9,7 +9,8 @@
 import CoreData
 import Foundation
 
-/// Used to determine sync status
+/// No longer used: changes from extensions are found through persistent history.
+/// The entity stays because removing it from the model needs a new model version.
 public final class CoreDataSync: NSManagedObject, CoreDataObject {
 	@nonobjc static func fetchRequest() -> NSFetchRequest<CoreDataSync> {
 		NSFetchRequest<CoreDataSync>(entityName: entityName)

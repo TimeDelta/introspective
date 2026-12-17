@@ -146,7 +146,6 @@ private final class ActivityLookupDatabase: Database {
 	var returnedCounts = [Int]()
 	init(_ base: Database) { self.base = base }
 	func transaction() -> Transaction { base.transaction() }
-	func setModifiedExternally(_ modified: Bool) { base.setModifiedExternally(modified) }
 	func refreshContext() { base.refreshContext() }
 	func fetchedResultsController<T: NSManagedObject>(type: T.Type, sortDescriptors: [NSSortDescriptor],
 		cacheName: String?) -> NSFetchedResultsController<T> {

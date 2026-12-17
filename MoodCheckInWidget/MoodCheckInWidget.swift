@@ -44,7 +44,6 @@ struct RecordMoodPresetIntent: AppIntent {
 		}
 		try MoodWidgetDependencies.prepare()
 		try MoodPresetRecorder.record(preset)
-		injected(Database.self).setModifiedExternally(true)
 		// A reminder error must not turn an already-saved mood into an apparent failed check-in.
 		await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
 			MoodReminderService.refresh { _ in continuation.resume() }
