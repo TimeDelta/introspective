@@ -11,8 +11,12 @@ import Foundation
 
 public class SharedPersistentContainer: NSPersistentContainer {
 	open class override func defaultDirectoryURL() -> URL {
-		let storeURL = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.Introspective")?
-			.appendingPathComponent("Introspective.sqlite")
-		return storeURL!
+		// Existing installs keep their store under this path, so it must not change without a migration.
+		guard let appGroupURL = FileManager.default
+			.containerURL(forSecurityApplicationGroupIdentifier: "group.Introspective")
+		else {
+			fatalError("The group.Introspective app group is unavailable. Check this target's App Groups entitlement.")
+		}
+		return appGroupURL.appendingPathComponent("Introspective.sqlite")
 	}
 }
