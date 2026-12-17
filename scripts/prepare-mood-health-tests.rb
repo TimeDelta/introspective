@@ -132,67 +132,17 @@ app.package_product_dependencies.each do |app_product|
 end
 raise 'MoodHealthTests must link the app packages' if target.package_product_dependencies.empty?
 
-# Xcode copies a Swift package's resource bundle only into top-level products
-# such as the app. This bundle runs hostless, so Bundle.main is xctest and each
-# library's Bundle.module looks beside the code that asks for it. That code can
-# be in the embedded framework or in this test bundle, so copy each bundle to
-# both places and sign the framework again.
-resource_phase_name = 'Copy package resources into embedded frameworks'
-resource_phase = target.shell_script_build_phases.find { |phase| phase.name == resource_phase_name }
-resource_phase ||= target.new_shell_script_build_phase(resource_phase_name)
-resource_phase.always_out_of_date = '1'
-resource_phase.shell_script = <<~'SCRIPT'
-  set -euo pipefail
-  embedded_frameworks="$TARGET_BUILD_DIR/$FRAMEWORKS_FOLDER_PATH"
-  test_bundle_resources="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH"
-  copy_module_bundles() {
-    module_name="$1"
-    framework_name="$2"
-    copied_count=0
-    for resource_bundle in "$BUILT_PRODUCTS_DIR"/*_"$module_name".bundle; do
-      [ -d "$resource_bundle" ] || continue
-      framework_path="$embedded_frameworks/$framework_name.framework"
-      if [ ! -d "$framework_path" ]; then
-        echo "error: $framework_name.framework is not embedded for $(basename "$resource_bundle")"
-        exit 1
-      fi
-      for destination in "$framework_path" "$test_bundle_resources"; do
-        rm -rf "$destination/$(basename "$resource_bundle")"
-        cp -RL "$resource_bundle" "$destination/"
-      done
-      if [ "${CODE_SIGNING_ALLOWED:-YES}" = YES ]; then
-        /usr/bin/codesign --force --sign "${EXPANDED_CODE_SIGN_IDENTITY:--}" \
-          --timestamp=none --preserve-metadata=identifier,entitlements,flags "$framework_path"
-      fi
-      copied_count=$((copied_count + 1))
-    done
-    echo "$module_name: copied $copied_count resource bundle(s) into $framework_name.framework and the test bundle"
-    if [ "$copied_count" = 0 ] && [ "${3:-optional}" = required ]; then
-      echo "error: no resource bundle for $module_name in $BUILT_PRODUCTS_DIR"
-      exit 1
-    fi
-  }
-  copy_module_bundles AAInfographics AAInfographicsLibrary required
-  copy_module_bundles Presentr Presentr required
-  copy_module_bundles Instructions InstructionsLibrary
-  copy_module_bundles CalendarKit CalendarKitLibrary
-  copy_module_bundles NotificationBannerSwift NotificationBannerLibrary
-  copy_module_bundles MarqueeLabel NotificationBannerLibrary
-  copy_module_bundles SnapKit NotificationBannerLibrary
-  copy_module_bundles SwiftDate SwiftDateLibrary
-  copy_module_bundles CSV CSVLibrary
-SCRIPT
-# Run after the frameworks are embedded.
-target.build_phases.delete(resource_phase)
-target.build_phases << resource_phase
 
 project.save
 
 scheme = Xcodeproj::XCScheme.new('Introspective.xcodeproj/xcshareddata/xcschemes/CI-CD.xcscheme')
 scheme.test_action.testables = [Xcodeproj::XCScheme::TestAction::TestableReference.new(target)]
 scheme.test_action.build_configuration = 'Debug'
-# Debug builds of a package's Bundle.module look in this folder first. Xcode
-# builds every package resource bundle into the build products folder.
+# Xcode copies a Swift package's resource bundle only into top-level products
+# such as the app. This bundle runs without a host app, so each library's
+# Bundle.module would not find its resources. In Debug builds Bundle.module
+# looks first in PACKAGE_RESOURCE_BUNDLE_PATH, so point it at the build
+# products folder, where Xcode builds every package resource bundle.
 products_folder = if ENV['CI_DERIVED_DATA']
   File.join(ENV['CI_DERIVED_DATA'], 'Build/Products/Debug-iphonesimulator')
 else
