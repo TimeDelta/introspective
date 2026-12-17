@@ -5,20 +5,13 @@ Dir.chdir(File.expand_path('..', __dir__))
 project = Xcodeproj::Project.open('Introspective.xcodeproj')
 target = project.targets.find { |item| item.name == 'IntrospectiveUITests' }
 raise 'Missing IntrospectiveUITests target' unless target
-# CocoaPods can silently omit a nested runner's own dependency settings.
-# Catch that configuration failure before compiling the full application.
-target.build_configurations.each do |configuration|
-  reference = configuration.base_configuration_reference
-  raise "Missing UI CocoaPods configuration for #{configuration.name}" unless reference && reference.real_path.file?
-  contents = reference.real_path.read
-  unless contents.include?('SwiftDate') && !contents.include?('AAInfographics')
-    raise "UI CocoaPods configuration must link SwiftDate without application-only pods"
-  end
-end
-embed_script = 'Pods/Target Support Files/Pods-IntrospectiveUITests/Pods-IntrospectiveUITests-frameworks.sh'
-unless File.file?(embed_script) && File.read(embed_script).include?('SwiftDate.framework')
-  raise 'Missing SwiftDate embedding in UI runner'
-end
+# The UI runner needs SwiftDate only. Catch a missing or widened package link
+# before compiling the full application.
+products = target.package_product_dependencies.map(&:product_name).sort
+raise "UI runner must link only SwiftDateLibrary, found #{products}" unless products == ['SwiftDateLibrary']
+embedded = target.copy_files_build_phases.select { |phase| phase.dst_subfolder_spec == '10' }
+                 .flat_map(&:files).filter_map { |file| file.product_ref&.product_name }
+raise 'Missing SwiftDate embedding in UI runner' unless embedded.include?('SwiftDateLibrary')
 scheme = Xcodeproj::XCScheme.new('Introspective.xcodeproj/xcshareddata/xcschemes/CI-CD.xcscheme')
 testable = Xcodeproj::XCScheme::TestAction::TestableReference.new(target)
 testable.parallelizable = true

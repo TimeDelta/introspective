@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-"""Regenerate original test mocks using the versions frozen in Podfile.lock.
+"""Regenerate original test mocks with the SwiftyMocky template copied into the repo.
 
-The SwiftyMocky pod ships its template, so a separately installed CLI is not
-needed. JSON configs are valid YAML and avoid a Python package dependency.
+The template comes from Dependencies/Vendor/SwiftyMocky. Sourcery itself is the
+pinned 2.3.0 release that CI downloads; set SOURCERY to its executable or put
+sourcery on PATH. JSON configs are valid YAML and avoid a Python package dependency.
 """
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -158,14 +161,16 @@ def main():
     options = parser.parse_args()
     config_dir = ROOT / "ci-output/mock-configs"
     config_dir.mkdir(parents=True, exist_ok=True)
-    sourcery = ROOT / "Pods/Sourcery/bin/sourcery"
-    source = ROOT / "Pods/SwiftyMocky/Sources/SwiftyMocky/Mock.swifttemplate"
+    sourcery = os.environ.get("SOURCERY") or shutil.which("sourcery")
+    source = ROOT / "Dependencies/Vendor/SwiftyMocky/Sources/Mock.swifttemplate"
     if source.exists():
         template = ROOT / "ci-output/mock-templates/Mock.swifttemplate"
         template.parent.mkdir(parents=True, exist_ok=True)
         template.write_text(compatible_template(source.read_text()))
     elif not options.config_only:
-        raise FileNotFoundError("Run pod install --deployment before generating mocks")
+        raise FileNotFoundError("Missing the SwiftyMocky template in Dependencies/Vendor/SwiftyMocky")
+    if not options.config_only and not sourcery:
+        raise FileNotFoundError("Set SOURCERY to the Sourcery 2.3.0 executable or put sourcery on PATH")
     configs = []
     for module, config in configurations():
         path = config_dir / (module + ".yml")
@@ -181,7 +186,8 @@ def main():
             compiler = subprocess.check_output(["xcrun", "swiftc", "--version"])
             # The frozen template's executable key does not include the compiler
             # or runtime version. Keep its cache isolated when either changes.
-            identity = b"\0".join([(ROOT / "Podfile.lock").read_bytes(),
+            identity = b"\0".join([(ROOT / "Dependencies/Package.swift").read_bytes(),
+                                    subprocess.check_output([str(sourcery), "--version"]),
                                     template.read_bytes(), compiler])
             namespace = hashlib.sha256(identity).hexdigest()
             command += ["--cacheBasePath", str(options.cache_path / namespace)]

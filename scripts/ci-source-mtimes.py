@@ -14,10 +14,7 @@ SCHEMA = 1
 def input_files(root):
     files = set(subprocess.check_output(['git', 'ls-files', '-z'], cwd=root).decode().split('\0')) - {''}
     files.add('Common/Common/GitVersion.swift')
-    files.add('Pods/Pods.xcodeproj/project.pbxproj')
     files.update(str(p.relative_to(root)) for p in (root / 'IntrospectiveTests').rglob('*.swift'))
-    support = root / 'Pods/Target Support Files'
-    files.update(str(p.relative_to(root)) for p in support.rglob('*') if p.is_file())
     return sorted(files)
 
 
