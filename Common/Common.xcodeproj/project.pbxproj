@@ -3,17 +3,19 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 50;
+	objectVersion = 54;
 	objects = {
 
 /* Begin PBXBuildFile section */
+		577C66A00FB986C762F29284 /* SwiftDateLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = C9721C078EA83EBEBC4DC0E4 /* SwiftDateLibrary */; };
+		8C031E2C6EAEC9052B43C447 /* CSVLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = 9BCE8C855CDC54155EDD55BD /* CSVLibrary */; };
+		CAF7D6A0B4AD17DE72056552 /* Presentr in Frameworks */ = {isa = PBXBuildFile; productRef = 54DF1BEC42C01443225C00EF /* Presentr */; };
 		1FDC4D48310B7E34D1954CA9 /* StressReminderScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CAD5EAFFEC8269103CC443B /* StressReminderScheduler.swift */; };
 		36F1AC433A42850C009E19BB /* StressReminderSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = A39B5999D58A7D88433F2BFA /* StressReminderSettings.swift */; };
 		42A985DE7B78D2C4E214664C /* PinnedQuerySummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68B11908B0BE575E2580B082 /* PinnedQuerySummary.swift */; };
 		4AFB4A8DF3817E1044556D2D /* MoodTrackingPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = B80E680A15F38FEA3DFC5227 /* MoodTrackingPreferences.swift */; };
 		664A6CF384AEB43F7F718A9A /* StressTracking.swift in Sources */ = {isa = PBXBuildFile; fileRef = F278DDC5C0B2F825FD042883 /* StressTracking.swift */; };
 		724339AF6FCD212F4289FB79 /* PinnedQueryPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5204E457BE5A3E3545471C85 /* PinnedQueryPreferences.swift */; };
-		783F1CE4A185E3B4FB2AB76F /* Pods_Common.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4A825662DDC9FD7206084851 /* Pods_Common.framework */; };
 		7B68F76ECCDE871BFD4674EC /* MoodReminderScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46627E6C468F4AE051656A74 /* MoodReminderScheduler.swift */; };
 		829DB52352B92613DDDFA2F0 /* ActivityCatchUpRouting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A2206287B052521725E2E70 /* ActivityCatchUpRouting.swift */; };
 		8CA32ED8F5B88086F7069F44 /* ActivityReminderScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = E89D459E329D89FAB0278E2C /* ActivityReminderScheduler.swift */; };
@@ -62,7 +64,6 @@
 		34A388AF6E2F4C5F173F39B9 /* ActivityReminderSettings.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ActivityReminderSettings.swift; sourceTree = "<group>"; };
 		3A2206287B052521725E2E70 /* ActivityCatchUpRouting.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ActivityCatchUpRouting.swift; sourceTree = "<group>"; };
 		46627E6C468F4AE051656A74 /* MoodReminderScheduler.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MoodReminderScheduler.swift; sourceTree = "<group>"; };
-		4A825662DDC9FD7206084851 /* Pods_Common.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Common.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		5204E457BE5A3E3545471C85 /* PinnedQueryPreferences.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PinnedQueryPreferences.swift; sourceTree = "<group>"; };
 		5CAD5EAFFEC8269103CC443B /* StressReminderScheduler.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StressReminderScheduler.swift; sourceTree = "<group>"; };
 		68B11908B0BE575E2580B082 /* PinnedQuerySummary.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PinnedQuerySummary.swift; sourceTree = "<group>"; };
@@ -107,8 +108,6 @@
 		A39B5999D58A7D88433F2BFA /* StressReminderSettings.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StressReminderSettings.swift; sourceTree = "<group>"; };
 		B6B42FBAACE1FB2E97CB4D16 /* MoodReviewAnalytics.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MoodReviewAnalytics.swift; sourceTree = "<group>"; };
 		B80E680A15F38FEA3DFC5227 /* MoodTrackingPreferences.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MoodTrackingPreferences.swift; sourceTree = "<group>"; };
-		BEE347F7517D062FCF6D9E93 /* Pods-Common.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Common.debug.xcconfig"; path = "../Pods/Target Support Files/Pods-Common/Pods-Common.debug.xcconfig"; sourceTree = "<group>"; };
-		D73FC94853EB05B670B63689 /* Pods-Common.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Common.release.xcconfig"; path = "../Pods/Target Support Files/Pods-Common/Pods-Common.release.xcconfig"; sourceTree = "<group>"; };
 		E18C65008E8C8F0D0246FB4A /* StressReviewAnalytics.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StressReviewAnalytics.swift; sourceTree = "<group>"; };
 		E89D459E329D89FAB0278E2C /* ActivityReminderScheduler.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ActivityReminderScheduler.swift; sourceTree = "<group>"; };
 		F278DDC5C0B2F825FD042883 /* StressTracking.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StressTracking.swift; sourceTree = "<group>"; };
@@ -119,8 +118,10 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				577C66A00FB986C762F29284 /* SwiftDateLibrary in Frameworks */,
+				8C031E2C6EAEC9052B43C447 /* CSVLibrary in Frameworks */,
+				CAF7D6A0B4AD17DE72056552 /* Presentr in Frameworks */,
 				A231CEBD23415CE500CCE625 /* DependencyInjection.framework in Frameworks */,
-				783F1CE4A185E3B4FB2AB76F /* Pods_Common.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -178,7 +179,6 @@
 			children = (
 				A2B88B56233EA02A00E37728 /* Common */,
 				A2B88B55233EA02A00E37728 /* Products */,
-				B31B94792EB354EDC62B9D9A /* Pods */,
 				D783DBA65D1B1DD5098918AC /* Frameworks */,
 				85EF06AC13D91EFDC102DFEC /* PrivacyInfo.xcprivacy */,
 			);
@@ -224,20 +224,10 @@
 			path = Extensions;
 			sourceTree = "<group>";
 		};
-		B31B94792EB354EDC62B9D9A /* Pods */ = {
-			isa = PBXGroup;
-			children = (
-				BEE347F7517D062FCF6D9E93 /* Pods-Common.debug.xcconfig */,
-				D73FC94853EB05B670B63689 /* Pods-Common.release.xcconfig */,
-			);
-			name = Pods;
-			sourceTree = "<group>";
-		};
 		D783DBA65D1B1DD5098918AC /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
 				A231CEBC23415CE500CCE625 /* DependencyInjection.framework */,
-				4A825662DDC9FD7206084851 /* Pods_Common.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -260,7 +250,6 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = A2B88B5C233EA02A00E37728 /* Build configuration list for PBXNativeTarget "Common" */;
 			buildPhases = (
-				B79D12D0132FDD2C73811F1F /* [CP] Check Pods Manifest.lock */,
 				A2B88B4F233EA02A00E37728 /* Headers */,
 				A2B88B50233EA02A00E37728 /* Sources */,
 				A2B88B51233EA02A00E37728 /* Frameworks */,
@@ -271,6 +260,11 @@
 			dependencies = (
 			);
 			name = Common;
+			packageProductDependencies = (
+				C9721C078EA83EBEBC4DC0E4 /* SwiftDateLibrary */,
+				9BCE8C855CDC54155EDD55BD /* CSVLibrary */,
+				54DF1BEC42C01443225C00EF /* Presentr */,
+			);
 			productName = Common;
 			productReference = A2B88B54233EA02A00E37728 /* Common.framework */;
 			productType = "com.apple.product-type.framework";
@@ -319,24 +313,6 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
-		B79D12D0132FDD2C73811F1F /* [CP] Check Pods Manifest.lock */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
-				"${PODS_ROOT}/Manifest.lock",
-			);
-			name = "[CP] Check Pods Manifest.lock";
-			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-Common-checkManifestLockResult.txt",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
-			showEnvVarsInLog = 0;
-		};
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -519,7 +495,6 @@
 		};
 		A2B88B5D233EA02A00E37728 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = BEE347F7517D062FCF6D9E93 /* Pods-Common.debug.xcconfig */;
 			buildSettings = {
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_IDENTITY = "";
@@ -550,7 +525,6 @@
 		};
 		A2B88B5E233EA02A00E37728 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = D73FC94853EB05B670B63689 /* Pods-Common.release.xcconfig */;
 			buildSettings = {
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_IDENTITY = "";
@@ -600,6 +574,20 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+/* Begin XCSwiftPackageProductDependency section */
+		C9721C078EA83EBEBC4DC0E4 /* SwiftDateLibrary */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SwiftDateLibrary;
+		};
+		9BCE8C855CDC54155EDD55BD /* CSVLibrary */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CSVLibrary;
+		};
+		54DF1BEC42C01443225C00EF /* Presentr */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Presentr;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = A2B88B4B233EA02A00E37728 /* Project object */;
 }

@@ -3,10 +3,14 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 50;
+	objectVersion = 54;
 	objects = {
 
 /* Begin PBXBuildFile section */
+		FBE25D2E92F0BDD6615A57C4 /* SwiftDateLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = 8295CC60FD830BF07C1346C8 /* SwiftDateLibrary */; };
+		E7403BEADA85084D3A2E51B6 /* CSVLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = 41301463F5DA240E2B1A1D6A /* CSVLibrary */; };
+		DA99961E50395C791FFA1DF5 /* NotificationBannerLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = 6D26410F7014B569DDCE78F3 /* NotificationBannerLibrary */; };
+		AEAFB60355B3D707692878B3 /* Presentr in Frameworks */ = {isa = PBXBuildFile; productRef = BCF477E8B8201D43D714F6F2 /* Presentr */; };
 		004CA9C9D5D8F765AFEF57DA /* ActivityQuickRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = F86461DC90F3B9B3E8F0337D /* ActivityQuickRecorder.swift */; };
 		05DD0D8091C0E629F691EC85 /* HealthExternalRecordReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = F82D1876E85FDA9F890223AB /* HealthExternalRecordReader.swift */; };
 		05EE468F7D732430A9675A69 /* HealthCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F832C201E0EAEA7509F7D2D /* HealthCatalog.swift */; };
@@ -89,7 +93,6 @@
 		A2E30FCD2736DB27004D0A60 /* Steps.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2E30FCC2736DB27004D0A60 /* Steps.swift */; };
 		B2E4B39E5FD75B575B22E284 /* HealthCatalogSamples.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF14BF19D8E822C9D467B511 /* HealthCatalogSamples.swift */; };
 		BC5AD1238A3080EAD8E802FF /* ActivityWidgetRefresh.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99C812D7A90F94E939ACC19E /* ActivityWidgetRefresh.swift */; };
-		D965E6C4E68635A121CEC18D /* Pods_Samples.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0FD9205055C3D47CACA310F2 /* Pods_Samples.framework */; };
 		DA9537C37875DF68EC5EEF8E /* ActivityBoundaryService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89D39D74E7CBBBF982200585 /* ActivityBoundaryService.swift */; };
 		DCAFB226A05B2931E06EBB14 /* HealthCatalog.generated.swift in Sources */ = {isa = PBXBuildFile; fileRef = A35A33A3C3C6F99E625549C3 /* HealthCatalog.generated.swift */; };
 		E748299A3C0D1EA94FEECCB0 /* LostItemEvent.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAAC731F89AB66BE8320CF9C /* LostItemEvent.swift */; };
@@ -100,11 +103,9 @@
 
 /* Begin PBXFileReference section */
 		0F588CECA304713395AE9F5E /* ActivityCopyService.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ActivityCopyService.swift; sourceTree = "<group>"; };
-		0FD9205055C3D47CACA310F2 /* Pods_Samples.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Samples.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		1631A36D270B5450240BAD5F /* ActivityBackdate.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ActivityBackdate.swift; sourceTree = "<group>"; };
 		25137F308E23E99D8421A4EE /* TimeCoverageSummary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeCoverageSummary.swift; sourceTree = "<group>"; };
 		2C8315286ED134F315F27EBE /* ActivityCatchUpService.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ActivityCatchUpService.swift; sourceTree = "<group>"; };
-		398DBEC9CC741AD39131D0DA /* Pods-Samples.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Samples.debug.xcconfig"; path = "../Pods/Target Support Files/Pods-Samples/Pods-Samples.debug.xcconfig"; sourceTree = "<group>"; };
 		3A4AE572F858591FB5513F5B /* MetricContextEntry.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MetricContextEntry.swift; sourceTree = "<group>"; };
 		3DF31687F2AE02A03A17F829 /* ActivitySplitService.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ActivitySplitService.swift; sourceTree = "<group>"; };
 		4B74A3EFFBD7312FE2FCFDE9 /* ActivityReminderService.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ActivityReminderService.swift; sourceTree = "<group>"; };
@@ -119,7 +120,6 @@
 		26033EA0A9B14B959AF1CF7B /* MoodWheel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MoodWheel.swift; sourceTree = "<group>"; };
 		946D957102A3495392CE3137 /* RecordCSVExporter.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RecordCSVExporter.swift; sourceTree = "<group>"; };
 		99C812D7A90F94E939ACC19E /* ActivityWidgetRefresh.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ActivityWidgetRefresh.swift; sourceTree = "<group>"; };
-		9A03171CF18F3FF66913B6CC /* Pods-Samples.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Samples.release.xcconfig"; path = "../Pods/Target Support Files/Pods-Samples/Pods-Samples.release.xcconfig"; sourceTree = "<group>"; };
 		A2034F1624A700F200557F69 /* MoodDAO.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoodDAO.swift; sourceTree = "<group>"; };
 		A2034F8024ADB58700557F69 /* TagDAO.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TagDAO.swift; sourceTree = "<group>"; };
 		A224F6652679BB0A007C3577 /* Pain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pain.swift; sourceTree = "<group>"; };
@@ -200,6 +200,10 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				FBE25D2E92F0BDD6615A57C4 /* SwiftDateLibrary in Frameworks */,
+				E7403BEADA85084D3A2E51B6 /* CSVLibrary in Frameworks */,
+				DA99961E50395C791FFA1DF5 /* NotificationBannerLibrary in Frameworks */,
+				AEAFB60355B3D707692878B3 /* Presentr in Frameworks */,
 				A2A8B0152343E7AC00E883CE /* Globals.framework in Frameworks */,
 				A2AF201F2343C85300E04517 /* Settings.framework in Frameworks */,
 				A29E1C472343AC73008B4AE9 /* CoreData.framework in Frameworks */,
@@ -208,22 +212,12 @@
 				A22D627C234398DD0023470F /* DependencyInjection.framework in Frameworks */,
 				A22D627A234398D90023470F /* Common.framework in Frameworks */,
 				A2DEB93C23439F4800551E0B /* Persistence.framework in Frameworks */,
-				D965E6C4E68635A121CEC18D /* Pods_Samples.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		7F16E8AFFD6C59A90A05CBCE /* Pods */ = {
-			isa = PBXGroup;
-			children = (
-				398DBEC9CC741AD39131D0DA /* Pods-Samples.debug.xcconfig */,
-				9A03171CF18F3FF66913B6CC /* Pods-Samples.release.xcconfig */,
-			);
-			name = Pods;
-			sourceTree = "<group>";
-		};
 		A0399D3D59F2AEA8649300AC /* Catalog */ = {
 			isa = PBXGroup;
 			children = (
@@ -242,7 +236,6 @@
 				A22D62302343983E0023470F /* Samples */,
 				A22D622F2343983E0023470F /* Products */,
 				A22D6278234398D90023470F /* Frameworks */,
-				7F16E8AFFD6C59A90A05CBCE /* Pods */,
 			);
 			sourceTree = "<group>";
 		};
@@ -339,7 +332,6 @@
 				A2DEB93123439D5200551E0B /* Attributes.framework */,
 				A22D627B234398DD0023470F /* DependencyInjection.framework */,
 				A22D6279234398D90023470F /* Common.framework */,
-				0FD9205055C3D47CACA310F2 /* Pods_Samples.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -422,7 +414,6 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = A22D62362343983E0023470F /* Build configuration list for PBXNativeTarget "Samples" */;
 			buildPhases = (
-				6AC1CDC9FD24FBF5878363CE /* [CP] Check Pods Manifest.lock */,
 				A22D62292343983E0023470F /* Headers */,
 				A22D622A2343983E0023470F /* Sources */,
 				A22D622B2343983E0023470F /* Frameworks */,
@@ -433,6 +424,12 @@
 			dependencies = (
 			);
 			name = Samples;
+			packageProductDependencies = (
+				8295CC60FD830BF07C1346C8 /* SwiftDateLibrary */,
+				41301463F5DA240E2B1A1D6A /* CSVLibrary */,
+				6D26410F7014B569DDCE78F3 /* NotificationBannerLibrary */,
+				BCF477E8B8201D43D714F6F2 /* Presentr */,
+			);
 			productName = Samples;
 			productReference = A22D622E2343983E0023470F /* Samples.framework */;
 			productType = "com.apple.product-type.framework";
@@ -480,24 +477,6 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
-		6AC1CDC9FD24FBF5878363CE /* [CP] Check Pods Manifest.lock */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
-				"${PODS_ROOT}/Manifest.lock",
-			);
-			name = "[CP] Check Pods Manifest.lock";
-			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-Samples-checkManifestLockResult.txt",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
-			showEnvVarsInLog = 0;
-		};
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -714,7 +693,6 @@
 		};
 		A22D62372343983E0023470F /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 398DBEC9CC741AD39131D0DA /* Pods-Samples.debug.xcconfig */;
 			buildSettings = {
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_IDENTITY = "";
@@ -745,7 +723,6 @@
 		};
 		A22D62382343983E0023470F /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 9A03171CF18F3FF66913B6CC /* Pods-Samples.release.xcconfig */;
 			buildSettings = {
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_IDENTITY = "";
@@ -795,6 +772,24 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+/* Begin XCSwiftPackageProductDependency section */
+		8295CC60FD830BF07C1346C8 /* SwiftDateLibrary */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SwiftDateLibrary;
+		};
+		41301463F5DA240E2B1A1D6A /* CSVLibrary */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CSVLibrary;
+		};
+		6D26410F7014B569DDCE78F3 /* NotificationBannerLibrary */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = NotificationBannerLibrary;
+		};
+		BCF477E8B8201D43D714F6F2 /* Presentr */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Presentr;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = A22D62252343983E0023470F /* Project object */;
 }

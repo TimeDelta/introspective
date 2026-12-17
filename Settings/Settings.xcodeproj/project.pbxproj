@@ -3,10 +3,14 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 50;
+	objectVersion = 54;
 	objects = {
 
 /* Begin PBXBuildFile section */
+		BEB35ADAD5F872E006E2EBE6 /* CSVLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = 29585E527A352815D7B4C11B /* CSVLibrary */; };
+		896EFEB915F608B707366A01 /* NotificationBannerLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = 02DF06905CAB0B68E477FC99 /* NotificationBannerLibrary */; };
+		49CB2F63A96C0FCE446E58EE /* Presentr in Frameworks */ = {isa = PBXBuildFile; productRef = 34258F802C78420C4E3A03A4 /* Presentr */; };
+		C9C288289CB5A16AEC7C59C5 /* SwiftDateLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = 2D0FBC2F0DFA43E24418970E /* SwiftDateLibrary */; };
 		A23C24122343CB1A00EE00C4 /* Common.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A23C24112343CB1A00EE00C4 /* Common.framework */; };
 		A23C24142343CB2700EE00C4 /* DependencyInjection.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A23C24132343CB2700EE00C4 /* DependencyInjection.framework */; };
 		A23C24162343CB3600EE00C4 /* SettingsInjectionProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = A23C24152343CB3600EE00C4 /* SettingsInjectionProvider.swift */; };
@@ -33,6 +37,10 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BEB35ADAD5F872E006E2EBE6 /* CSVLibrary in Frameworks */,
+				896EFEB915F608B707366A01 /* NotificationBannerLibrary in Frameworks */,
+				49CB2F63A96C0FCE446E58EE /* Presentr in Frameworks */,
+				C9C288289CB5A16AEC7C59C5 /* SwiftDateLibrary in Frameworks */,
 				A23C24182343CBE100EE00C4 /* Persistence.framework in Frameworks */,
 				A23C24142343CB2700EE00C4 /* DependencyInjection.framework in Frameworks */,
 				A23C24122343CB1A00EE00C4 /* Common.framework in Frameworks */,
@@ -109,6 +117,12 @@
 			dependencies = (
 			);
 			name = Settings;
+			packageProductDependencies = (
+				29585E527A352815D7B4C11B /* CSVLibrary */,
+				02DF06905CAB0B68E477FC99 /* NotificationBannerLibrary */,
+				34258F802C78420C4E3A03A4 /* Presentr */,
+				2D0FBC2F0DFA43E24418970E /* SwiftDateLibrary */,
+			);
 			productName = Settings;
 			productReference = A2AF200F2343C7D500E04517 /* Settings.framework */;
 			productType = "com.apple.product-type.framework";
@@ -372,6 +386,24 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+/* Begin XCSwiftPackageProductDependency section */
+		29585E527A352815D7B4C11B /* CSVLibrary */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CSVLibrary;
+		};
+		02DF06905CAB0B68E477FC99 /* NotificationBannerLibrary */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = NotificationBannerLibrary;
+		};
+		34258F802C78420C4E3A03A4 /* Presentr */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Presentr;
+		};
+		2D0FBC2F0DFA43E24418970E /* SwiftDateLibrary */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SwiftDateLibrary;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = A2AF20062343C7D500E04517 /* Project object */;
 }

@@ -3,10 +3,14 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 50;
+	objectVersion = 54;
 	objects = {
 
 /* Begin PBXBuildFile section */
+		187D83CE7231AB91C9B3BFCE /* CSVLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = C87DA91FF0AB4E637F1C13F2 /* CSVLibrary */; };
+		09F43D6FFE3B09CD4B825C2D /* NotificationBannerLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = 59036B3D47F4B80270BB61A4 /* NotificationBannerLibrary */; };
+		141ED02AF930800792E9613C /* Presentr in Frameworks */ = {isa = PBXBuildFile; productRef = 9866B2FFA2B77897934B3698 /* Presentr */; };
+		E01ADC915FC35883BEA538E9 /* SwiftDateLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = 69400C46EF5A47237416EB35 /* SwiftDateLibrary */; };
 		2B7A02B1F59B0D45A5F4B18A /* CatalogHealthKitQuery.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5233B7E3FF329D71EB95004 /* CatalogHealthKitQuery.swift */; };
 		48E7A0ED331C09F052D569FC /* QueryExplanation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A29B862B57D10AF98024386 /* QueryExplanation.swift */; };
 		79915E015A6E733565271508 /* AttributeRestrictions.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A24E2E9C23451D1300A7707D /* AttributeRestrictions.framework */; };
@@ -50,16 +54,13 @@
 		A2D138D82691212400762A3D /* StoredQueriesDAO.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2D138D72691212400762A3D /* StoredQueriesDAO.swift */; };
 		A2E30FCF2736DED0004D0A60 /* StepsQuery.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2E30FCE2736DED0004D0A60 /* StepsQuery.swift */; };
 		A502176DCABEE35F09521D1D /* QueryReadContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = CACB494357D78FC5FF41C9EB /* QueryReadContext.swift */; };
-		A8C8041364B7AEAB1B0AF143 /* Pods_Queries.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 627A4CECE02EEC6128B44450 /* Pods_Queries.framework */; };
 		B6A1C28603590E90ACE0E534 /* HealthCatalogQueryRegistry.generated.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD86AE687D154F536DA7D7B2 /* HealthCatalogQueryRegistry.generated.swift */; };
 		D3E3193D29FFF5E262EDB92E /* AdditionalHealthQueries.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73853E503281753BCB44B76B /* AdditionalHealthQueries.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		4A29B862B57D10AF98024386 /* QueryExplanation.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = QueryExplanation.swift; sourceTree = "<group>"; };
-		627A4CECE02EEC6128B44450 /* Pods_Queries.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Queries.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		73853E503281753BCB44B76B /* AdditionalHealthQueries.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdditionalHealthQueries.swift; sourceTree = "<group>"; };
-		7DDA82AE26229DC5EBB7AB9B /* Pods-Queries.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Queries.debug.xcconfig"; path = "../Pods/Target Support Files/Pods-Queries/Pods-Queries.debug.xcconfig"; sourceTree = "<group>"; };
 		A20675902625CB5A00AA86C0 /* WithinXCalendarUnitsBeforeSubQueryMatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WithinXCalendarUnitsBeforeSubQueryMatcher.swift; sourceTree = "<group>"; };
 		A20675972630A5C500AA86C0 /* WithinXCalendarUnitsAfterSubQueryMatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WithinXCalendarUnitsAfterSubQueryMatcher.swift; sourceTree = "<group>"; };
 		A224F669267A3B11007C3577 /* PainQuery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PainQuery.swift; sourceTree = "<group>"; };
@@ -104,7 +105,6 @@
 		A2E30FCE2736DED0004D0A60 /* StepsQuery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StepsQuery.swift; sourceTree = "<group>"; };
 		B5233B7E3FF329D71EB95004 /* CatalogHealthKitQuery.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CatalogHealthKitQuery.swift; sourceTree = "<group>"; };
 		CACB494357D78FC5FF41C9EB /* QueryReadContext.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = QueryReadContext.swift; sourceTree = "<group>"; };
-		CB1F8E8071C704DA6DDA5236 /* Pods-Queries.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Queries.release.xcconfig"; path = "../Pods/Target Support Files/Pods-Queries/Pods-Queries.release.xcconfig"; sourceTree = "<group>"; };
 		DD86AE687D154F536DA7D7B2 /* HealthCatalogQueryRegistry.generated.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HealthCatalogQueryRegistry.generated.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -113,11 +113,14 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				187D83CE7231AB91C9B3BFCE /* CSVLibrary in Frameworks */,
+				09F43D6FFE3B09CD4B825C2D /* NotificationBannerLibrary in Frameworks */,
+				141ED02AF930800792E9613C /* Presentr in Frameworks */,
+				E01ADC915FC35883BEA538E9 /* SwiftDateLibrary in Frameworks */,
 				A24E2E9F23451D1E00A7707D /* BooleanAlgebra.framework in Frameworks */,
 				A24E2E9B23451D0300A7707D /* Samples.framework in Frameworks */,
 				A24E2E9923451CFA00A7707D /* DependencyInjection.framework in Frameworks */,
 				A24E2E9723451CF500A7707D /* Common.framework in Frameworks */,
-				A8C8041364B7AEAB1B0AF143 /* Pods_Queries.framework in Frameworks */,
 				79915E015A6E733565271508 /* AttributeRestrictions.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -131,7 +134,6 @@
 				A24E2E8C23451CE500A7707D /* Queries */,
 				A24E2E8B23451CE500A7707D /* Products */,
 				A24E2E9523451CF500A7707D /* Frameworks */,
-				F1FFF54FB9A7928732BBD285 /* Pods */,
 			);
 			sourceTree = "<group>";
 		};
@@ -173,7 +175,6 @@
 				A24E2E9A23451D0300A7707D /* Samples.framework */,
 				A24E2E9823451CFA00A7707D /* DependencyInjection.framework */,
 				A24E2E9623451CF500A7707D /* Common.framework */,
-				627A4CECE02EEC6128B44450 /* Pods_Queries.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -228,15 +229,6 @@
 			path = CoreData;
 			sourceTree = "<group>";
 		};
-		F1FFF54FB9A7928732BBD285 /* Pods */ = {
-			isa = PBXGroup;
-			children = (
-				7DDA82AE26229DC5EBB7AB9B /* Pods-Queries.debug.xcconfig */,
-				CB1F8E8071C704DA6DDA5236 /* Pods-Queries.release.xcconfig */,
-			);
-			name = Pods;
-			sourceTree = "<group>";
-		};
 /* End PBXGroup section */
 
 /* Begin PBXHeadersBuildPhase section */
@@ -255,7 +247,6 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = A24E2E9223451CE500A7707D /* Build configuration list for PBXNativeTarget "Queries" */;
 			buildPhases = (
-				3BC7359418C23BC0BC1B3FCB /* [CP] Check Pods Manifest.lock */,
 				A24E2E8523451CE500A7707D /* Headers */,
 				A24E2E8623451CE500A7707D /* Sources */,
 				A24E2E8723451CE500A7707D /* Frameworks */,
@@ -266,6 +257,12 @@
 			dependencies = (
 			);
 			name = Queries;
+			packageProductDependencies = (
+				C87DA91FF0AB4E637F1C13F2 /* CSVLibrary */,
+				59036B3D47F4B80270BB61A4 /* NotificationBannerLibrary */,
+				9866B2FFA2B77897934B3698 /* Presentr */,
+				69400C46EF5A47237416EB35 /* SwiftDateLibrary */,
+			);
 			productName = Queries;
 			productReference = A24E2E8A23451CE500A7707D /* Queries.framework */;
 			productType = "com.apple.product-type.framework";
@@ -313,24 +310,6 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
-		3BC7359418C23BC0BC1B3FCB /* [CP] Check Pods Manifest.lock */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
-				"${PODS_ROOT}/Manifest.lock",
-			);
-			name = "[CP] Check Pods Manifest.lock";
-			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-Queries-checkManifestLockResult.txt",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
-			showEnvVarsInLog = 0;
-		};
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -507,7 +486,6 @@
 		};
 		A24E2E9323451CE500A7707D /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 7DDA82AE26229DC5EBB7AB9B /* Pods-Queries.debug.xcconfig */;
 			buildSettings = {
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_IDENTITY = "";
@@ -538,7 +516,6 @@
 		};
 		A24E2E9423451CE500A7707D /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = CB1F8E8071C704DA6DDA5236 /* Pods-Queries.release.xcconfig */;
 			buildSettings = {
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_IDENTITY = "";
@@ -588,6 +565,24 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+/* Begin XCSwiftPackageProductDependency section */
+		C87DA91FF0AB4E637F1C13F2 /* CSVLibrary */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CSVLibrary;
+		};
+		59036B3D47F4B80270BB61A4 /* NotificationBannerLibrary */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = NotificationBannerLibrary;
+		};
+		9866B2FFA2B77897934B3698 /* Presentr */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Presentr;
+		};
+		69400C46EF5A47237416EB35 /* SwiftDateLibrary */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SwiftDateLibrary;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = A24E2E8123451CE500A7707D /* Project object */;
 }

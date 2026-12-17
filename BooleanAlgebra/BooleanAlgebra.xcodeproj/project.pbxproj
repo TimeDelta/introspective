@@ -3,10 +3,14 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 50;
+	objectVersion = 54;
 	objects = {
 
 /* Begin PBXBuildFile section */
+		7D22630E4CA066ED4A9E6226 /* CSVLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = E0378248F5BBC0133505520F /* CSVLibrary */; };
+		1041302B896FD962255991FF /* Presentr in Frameworks */ = {isa = PBXBuildFile; productRef = 1482E756832ADB07D6FBC604 /* Presentr */; };
+		A9CBC59E5723A40067F97EAC /* SwiftDateLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = 58D0F8530D90FA3F1D7F865C /* SwiftDateLibrary */; };
+		321B2C87D03008B22948261A /* NotificationBannerLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = 0B6E5B7D7D0E90A26A341419 /* NotificationBannerLibrary */; };
 		A22D62232343975F0023470F /* Common.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A22D62222343975F0023470F /* Common.framework */; };
 		A231CF292342557B00CCE625 /* BooleanAlgebra.h in Headers */ = {isa = PBXBuildFile; fileRef = A231CF272342557B00CCE625 /* BooleanAlgebra.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		A231CF35234255A300CCE625 /* BooleanExpression.swift in Sources */ = {isa = PBXBuildFile; fileRef = A231CF2F234255A100CCE625 /* BooleanExpression.swift */; };
@@ -24,11 +28,9 @@
 		A29CCF4324D4FE6E00218CE2 /* NotExpression.swift in Sources */ = {isa = PBXBuildFile; fileRef = A29CCF4224D4FE6D00218CE2 /* NotExpression.swift */; };
 		A2D138BE268CFE5800762A3D /* StoredBooleanExpressionGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2D138BD268CFE5800762A3D /* StoredBooleanExpressionGroup.swift */; };
 		A2D138CC26902B3700762A3D /* Samples.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A2D138CB26902B3700762A3D /* Samples.framework */; };
-		CFEFD80C13DA3E21C891636B /* Pods_BooleanAlgebra.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = DD478BED6662D617D5C83AE9 /* Pods_BooleanAlgebra.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		5EFF5FB7C594EE399D59F463 /* Pods-BooleanAlgebra.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-BooleanAlgebra.debug.xcconfig"; path = "../Pods/Target Support Files/Pods-BooleanAlgebra/Pods-BooleanAlgebra.debug.xcconfig"; sourceTree = "<group>"; };
 		A22D62222343975F0023470F /* Common.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = Common.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		A231CF242342557B00CCE625 /* BooleanAlgebra.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = BooleanAlgebra.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		A231CF272342557B00CCE625 /* BooleanAlgebra.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = BooleanAlgebra.h; sourceTree = "<group>"; };
@@ -48,8 +50,6 @@
 		A29CCF4224D4FE6D00218CE2 /* NotExpression.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotExpression.swift; sourceTree = "<group>"; };
 		A2D138BD268CFE5800762A3D /* StoredBooleanExpressionGroup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoredBooleanExpressionGroup.swift; sourceTree = "<group>"; };
 		A2D138CB26902B3700762A3D /* Samples.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = Samples.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		DD478BED6662D617D5C83AE9 /* Pods_BooleanAlgebra.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_BooleanAlgebra.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		E95C29B43EE4501D07734B6E /* Pods-BooleanAlgebra.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-BooleanAlgebra.release.xcconfig"; path = "../Pods/Target Support Files/Pods-BooleanAlgebra/Pods-BooleanAlgebra.release.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -57,11 +57,14 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				7D22630E4CA066ED4A9E6226 /* CSVLibrary in Frameworks */,
+				1041302B896FD962255991FF /* Presentr in Frameworks */,
+				A9CBC59E5723A40067F97EAC /* SwiftDateLibrary in Frameworks */,
+				321B2C87D03008B22948261A /* NotificationBannerLibrary in Frameworks */,
 				A2D138CC26902B3700762A3D /* Samples.framework in Frameworks */,
 				A24BE3032688E71100E6FECF /* Persistence.framework in Frameworks */,
 				A22D62232343975F0023470F /* Common.framework in Frameworks */,
 				A231CF3F2342564E00CCE625 /* DependencyInjection.framework in Frameworks */,
-				CFEFD80C13DA3E21C891636B /* Pods_BooleanAlgebra.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -74,7 +77,6 @@
 				A231CF262342557B00CCE625 /* BooleanAlgebra */,
 				A231CF252342557B00CCE625 /* Products */,
 				A231CF3D2342564E00CCE625 /* Frameworks */,
-				DAE9BE2CC24D75541D9D2488 /* Pods */,
 			);
 			sourceTree = "<group>";
 		};
@@ -114,18 +116,8 @@
 				A24BE3022688E71100E6FECF /* Persistence.framework */,
 				A22D62222343975F0023470F /* Common.framework */,
 				A231CF3E2342564E00CCE625 /* DependencyInjection.framework */,
-				DD478BED6662D617D5C83AE9 /* Pods_BooleanAlgebra.framework */,
 			);
 			name = Frameworks;
-			sourceTree = "<group>";
-		};
-		DAE9BE2CC24D75541D9D2488 /* Pods */ = {
-			isa = PBXGroup;
-			children = (
-				5EFF5FB7C594EE399D59F463 /* Pods-BooleanAlgebra.debug.xcconfig */,
-				E95C29B43EE4501D07734B6E /* Pods-BooleanAlgebra.release.xcconfig */,
-			);
-			name = Pods;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -146,7 +138,6 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = A231CF2C2342557B00CCE625 /* Build configuration list for PBXNativeTarget "BooleanAlgebra" */;
 			buildPhases = (
-				3FA6A4F23C15C33F502CC429 /* [CP] Check Pods Manifest.lock */,
 				A231CF1F2342557B00CCE625 /* Headers */,
 				A231CF202342557B00CCE625 /* Sources */,
 				A231CF212342557B00CCE625 /* Frameworks */,
@@ -157,6 +148,12 @@
 			dependencies = (
 			);
 			name = BooleanAlgebra;
+			packageProductDependencies = (
+				E0378248F5BBC0133505520F /* CSVLibrary */,
+				1482E756832ADB07D6FBC604 /* Presentr */,
+				58D0F8530D90FA3F1D7F865C /* SwiftDateLibrary */,
+				0B6E5B7D7D0E90A26A341419 /* NotificationBannerLibrary */,
+			);
 			productName = BooleanAlgebra;
 			productReference = A231CF242342557B00CCE625 /* BooleanAlgebra.framework */;
 			productType = "com.apple.product-type.framework";
@@ -204,24 +201,6 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
-		3FA6A4F23C15C33F502CC429 /* [CP] Check Pods Manifest.lock */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
-				"${PODS_ROOT}/Manifest.lock",
-			);
-			name = "[CP] Check Pods Manifest.lock";
-			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-BooleanAlgebra-checkManifestLockResult.txt",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
-			showEnvVarsInLog = 0;
-		};
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -371,7 +350,6 @@
 		};
 		A231CF2D2342557B00CCE625 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 5EFF5FB7C594EE399D59F463 /* Pods-BooleanAlgebra.debug.xcconfig */;
 			buildSettings = {
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_IDENTITY = "";
@@ -402,7 +380,6 @@
 		};
 		A231CF2E2342557B00CCE625 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = E95C29B43EE4501D07734B6E /* Pods-BooleanAlgebra.release.xcconfig */;
 			buildSettings = {
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_IDENTITY = "";
@@ -452,6 +429,24 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+/* Begin XCSwiftPackageProductDependency section */
+		E0378248F5BBC0133505520F /* CSVLibrary */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CSVLibrary;
+		};
+		1482E756832ADB07D6FBC604 /* Presentr */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Presentr;
+		};
+		58D0F8530D90FA3F1D7F865C /* SwiftDateLibrary */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SwiftDateLibrary;
+		};
+		0B6E5B7D7D0E90A26A341419 /* NotificationBannerLibrary */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = NotificationBannerLibrary;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = A231CF1B2342557B00CCE625 /* Project object */;
 }

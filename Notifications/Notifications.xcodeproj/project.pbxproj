@@ -3,11 +3,14 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 50;
+	objectVersion = 54;
 	objects = {
 
 /* Begin PBXBuildFile section */
-		6C08D2CB0901860F80CAEBE1 /* Pods_Notifications.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 59E4D8D52F92616D950C864F /* Pods_Notifications.framework */; };
+		19415D55198A99B162C41A9C /* NotificationBannerLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = 16FC43BDC3B3C5162D5563B0 /* NotificationBannerLibrary */; };
+		EFA0F638724822EBC00B9C97 /* CSVLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = 24075BB3674299C672FCF081 /* CSVLibrary */; };
+		5D93B9755775F55714FABD6E /* Presentr in Frameworks */ = {isa = PBXBuildFile; productRef = 57AB07CA493E60ACCF682A1C /* Presentr */; };
+		69E2C098EA4FC16D113AEC5D /* SwiftDateLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = DAFC3E9A752EA3B0D209881E /* SwiftDateLibrary */; };
 		8CD0E0B7307E1082CB050C2F /* Samples.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2E7210AD67C04869CA1E278D /* Samples.framework */; };
 		A24F9092234647A70047A11C /* Notifications.h in Headers */ = {isa = PBXBuildFile; fileRef = A24F9090234647A70047A11C /* Notifications.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		A24F9099234647B80047A11C /* UserNotificationDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A24F9098234647B80047A11C /* UserNotificationDelegate.swift */; };
@@ -17,10 +20,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		2608FE33C89B752EBC6EC724 /* Pods-Notifications.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Notifications.release.xcconfig"; path = "../Pods/Target Support Files/Pods-Notifications/Pods-Notifications.release.xcconfig"; sourceTree = "<group>"; };
 		2E7210AD67C04869CA1E278D /* Samples.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = Samples.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		59E4D8D52F92616D950C864F /* Pods_Notifications.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Notifications.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		83BE22CB3086C81001907BAF /* Pods-Notifications.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Notifications.debug.xcconfig"; path = "../Pods/Target Support Files/Pods-Notifications/Pods-Notifications.debug.xcconfig"; sourceTree = "<group>"; };
 		A24F908D234647A70047A11C /* Notifications.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Notifications.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		A24F9090234647A70047A11C /* Notifications.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Notifications.h; sourceTree = "<group>"; };
 		A24F9091234647A70047A11C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -35,10 +35,13 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				19415D55198A99B162C41A9C /* NotificationBannerLibrary in Frameworks */,
+				EFA0F638724822EBC00B9C97 /* CSVLibrary in Frameworks */,
+				5D93B9755775F55714FABD6E /* Presentr in Frameworks */,
+				69E2C098EA4FC16D113AEC5D /* SwiftDateLibrary in Frameworks */,
 				A24F90A0234647D30047A11C /* Queries.framework in Frameworks */,
 				A24F909E234647CF0047A11C /* DependencyInjection.framework in Frameworks */,
 				A24F909C234647CB0047A11C /* Common.framework in Frameworks */,
-				6C08D2CB0901860F80CAEBE1 /* Pods_Notifications.framework in Frameworks */,
 				8CD0E0B7307E1082CB050C2F /* Samples.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -46,22 +49,12 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		8DA8C555BD42FF3E28B42C72 /* Pods */ = {
-			isa = PBXGroup;
-			children = (
-				83BE22CB3086C81001907BAF /* Pods-Notifications.debug.xcconfig */,
-				2608FE33C89B752EBC6EC724 /* Pods-Notifications.release.xcconfig */,
-			);
-			name = Pods;
-			sourceTree = "<group>";
-		};
 		A24F9083234647A70047A11C = {
 			isa = PBXGroup;
 			children = (
 				A24F908F234647A70047A11C /* Notifications */,
 				A24F908E234647A70047A11C /* Products */,
 				A24F909A234647CB0047A11C /* Frameworks */,
-				8DA8C555BD42FF3E28B42C72 /* Pods */,
 			);
 			sourceTree = "<group>";
 		};
@@ -89,7 +82,6 @@
 				A24F909F234647D30047A11C /* Queries.framework */,
 				A24F909D234647CF0047A11C /* DependencyInjection.framework */,
 				A24F909B234647CB0047A11C /* Common.framework */,
-				59E4D8D52F92616D950C864F /* Pods_Notifications.framework */,
 				2E7210AD67C04869CA1E278D /* Samples.framework */,
 			);
 			name = Frameworks;
@@ -113,7 +105,6 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = A24F9095234647A70047A11C /* Build configuration list for PBXNativeTarget "Notifications" */;
 			buildPhases = (
-				97D6C9943D526BDD737C1B61 /* [CP] Check Pods Manifest.lock */,
 				A24F9088234647A70047A11C /* Headers */,
 				A24F9089234647A70047A11C /* Sources */,
 				A24F908A234647A70047A11C /* Frameworks */,
@@ -124,6 +115,12 @@
 			dependencies = (
 			);
 			name = Notifications;
+			packageProductDependencies = (
+				16FC43BDC3B3C5162D5563B0 /* NotificationBannerLibrary */,
+				24075BB3674299C672FCF081 /* CSVLibrary */,
+				57AB07CA493E60ACCF682A1C /* Presentr */,
+				DAFC3E9A752EA3B0D209881E /* SwiftDateLibrary */,
+			);
 			productName = Notifications;
 			productReference = A24F908D234647A70047A11C /* Notifications.framework */;
 			productType = "com.apple.product-type.framework";
@@ -171,24 +168,6 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
-		97D6C9943D526BDD737C1B61 /* [CP] Check Pods Manifest.lock */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
-				"${PODS_ROOT}/Manifest.lock",
-			);
-			name = "[CP] Check Pods Manifest.lock";
-			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-Notifications-checkManifestLockResult.txt",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
-			showEnvVarsInLog = 0;
-		};
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -327,7 +306,6 @@
 		};
 		A24F9096234647A70047A11C /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 83BE22CB3086C81001907BAF /* Pods-Notifications.debug.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_IDENTITY = "";
 				CODE_SIGN_STYLE = Automatic;
@@ -356,7 +334,6 @@
 		};
 		A24F9097234647A70047A11C /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 2608FE33C89B752EBC6EC724 /* Pods-Notifications.release.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_IDENTITY = "";
 				CODE_SIGN_STYLE = Automatic;
@@ -405,6 +382,24 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+/* Begin XCSwiftPackageProductDependency section */
+		16FC43BDC3B3C5162D5563B0 /* NotificationBannerLibrary */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = NotificationBannerLibrary;
+		};
+		24075BB3674299C672FCF081 /* CSVLibrary */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CSVLibrary;
+		};
+		57AB07CA493E60ACCF682A1C /* Presentr */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Presentr;
+		};
+		DAFC3E9A752EA3B0D209881E /* SwiftDateLibrary */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SwiftDateLibrary;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = A24F9084234647A70047A11C /* Project object */;
 }
