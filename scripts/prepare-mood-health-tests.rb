@@ -191,10 +191,16 @@ project.save
 scheme = Xcodeproj::XCScheme.new('Introspective.xcodeproj/xcshareddata/xcschemes/CI-CD.xcscheme')
 scheme.test_action.testables = [Xcodeproj::XCScheme::TestAction::TestableReference.new(target)]
 scheme.test_action.build_configuration = 'Debug'
-# Debug builds of a package's Bundle.module also look in this folder first.
+# Debug builds of a package's Bundle.module look in this folder first. Xcode
+# builds every package resource bundle into the build products folder.
+products_folder = if ENV['CI_DERIVED_DATA']
+  File.join(ENV['CI_DERIVED_DATA'], 'Build/Products/Debug-iphonesimulator')
+else
+  '$(BUILT_PRODUCTS_DIR)'
+end
 scheme.test_action.should_use_launch_scheme_args_env = false
 scheme.test_action.environment_variables = Xcodeproj::XCScheme::EnvironmentVariables.new([
-  { key: 'PACKAGE_RESOURCE_BUNDLE_PATH', value: '$(BUILT_PRODUCTS_DIR)/MoodHealthTests.xctest', enabled: true }
+  { key: 'PACKAGE_RESOURCE_BUNDLE_PATH', value: products_folder, enabled: true }
 ])
 # Include production sources compiled into the hostless bundle as well as frameworks.
 scheme.test_action.code_coverage_enabled = true
