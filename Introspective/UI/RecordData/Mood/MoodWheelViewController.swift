@@ -17,6 +17,8 @@ final class MoodWheelViewController: UIViewController {
 	private let emptySelection = UILabel()
 	private let intensityTitle = UILabel()
 	private let levelRow = UIStackView()
+	private let timeMode = UISegmentedControl(items: ["Now", "Earlier"])
+	private let earlierTime = UIDatePicker()
 	private let note = UITextView()
 	private let saveButton = UIButton(type: .system)
 	private var largeLabels: [MoodWheelEmotion: UIButton] = [:]
@@ -150,8 +152,23 @@ final class MoodWheelViewController: UIViewController {
 		note.accessibilityIdentifier = "moodWheelNote"
 		note.heightAnchor.constraint(greaterThanOrEqualToConstant: 92).isActive = true
 		UITestFixtureLoader.configureLiteralInputForUITesting(note)
-		let selectionPanel = panel([label("Your check-in", style: .headline), emptySelection,
-			selectedList, intensityTitle, levelRow, label("Optional note", style: .subheadline), note], inset: 16)
+		var checkInFields: [UIView] = [label("Your check-in", style: .headline), emptySelection,
+			selectedList, intensityTitle, levelRow]
+		if entry == nil {
+			timeMode.selectedSegmentIndex = 0
+			timeMode.accessibilityLabel = "Check-in time"
+			timeMode.accessibilityIdentifier = "moodWheelTime"
+			timeMode.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
+			timeMode.addTarget(self, action: #selector(changeTimeMode), for: .valueChanged)
+			earlierTime.datePickerMode = .dateAndTime
+			earlierTime.preferredDatePickerStyle = .wheels
+			earlierTime.calendar = .autoupdatingCurrent
+			earlierTime.accessibilityIdentifier = "moodWheelEarlierTime"
+			earlierTime.isHidden = true
+			checkInFields += [label("Check-in time", style: .headline), timeMode, earlierTime]
+		}
+		checkInFields += [label("Optional note", style: .subheadline), note]
+		let selectionPanel = panel(checkInFields, inset: 16)
 
 		let column = UIStackView(arrangedSubviews: [heading, instruction, wheelPanel, selectionPanel])
 		column.axis = .vertical
@@ -294,6 +311,12 @@ final class MoodWheelViewController: UIViewController {
 		scroll.scrollRectToVisible(note.convert(note.bounds, to: scroll).insetBy(dx: 0, dy: -8), animated: true)
 	}
 
+	@objc private func changeTimeMode() {
+		view.endEditing(true)
+		earlierTime.maximumDate = Date()
+		earlierTime.isHidden = timeMode.selectedSegmentIndex != 1
+	}
+
 	@objc private func save() {
 		guard !writing, !selected.isEmpty else { return }
 		view.endEditing(true)
@@ -303,7 +326,15 @@ final class MoodWheelViewController: UIViewController {
 		writing = true
 		refresh()
 		do {
-			_ = try MoodWheelStore.save(MoodWheelDraft(feelings: feelings, note: note.text ?? ""), editing: entry)
+			let now = Date()
+			let timestamp: Date
+			if timeMode.selectedSegmentIndex == 1 {
+				guard earlierTime.date <= now else { throw MoodTrackingError("Choose a check-in time at or before now.") }
+				timestamp = try ActivityBackdate.date(value: 0, unit: .minute, now: earlierTime.date)
+			} else {
+				timestamp = now
+			}
+			_ = try MoodWheelStore.save(MoodWheelDraft(feelings: feelings, note: note.text ?? ""), editing: entry, at: timestamp)
 			navigationController?.popViewController(animated: true)
 			UIAccessibility.post(notification: .announcement, argument: "Mood check-in saved.")
 		} catch {
