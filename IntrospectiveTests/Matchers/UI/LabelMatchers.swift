@@ -7,6 +7,7 @@
 //
 
 import Foundation
+import UIKit
 import Hamcrest
 
 func hasText(_ expectedTextMatcher: Matcher<String>) -> Matcher<UILabel?> {

@@ -7,6 +7,7 @@
 //
 
 import Foundation
+import UIKit
 import Hamcrest
 
 func hasText(_ expectedText: String) -> Matcher<UITextView?> {

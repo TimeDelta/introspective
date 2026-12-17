@@ -7,6 +7,7 @@
 //
 
 import Foundation
+import UIKit
 import SwiftyMocky
 @testable import Introspective
 

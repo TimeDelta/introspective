@@ -7,6 +7,7 @@
 //
 
 import Foundation
+import UIKit
 import Hamcrest
 
 /// - Parameter component: The component of the picker for which the expected row should apply.
