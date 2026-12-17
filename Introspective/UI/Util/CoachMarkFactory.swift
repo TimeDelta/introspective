@@ -36,7 +36,7 @@ public protocol CoachMarksControllerProtocol {
 	var rotationStyle: RotationStyle { get set }
 	var statusBarVisibility: StatusBarVisibility { get set }
 	var interfaceOrientations: InterfaceOrientations { get set }
-	var skipView: CoachMarkSkipView? { get set }
+	var skipView: (UIView & CoachMarkSkipView)? { get set }
 
 	func start(in presentationContext: PresentationContext)
 	func stop(immediately: Bool)

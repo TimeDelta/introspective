@@ -25,7 +25,7 @@ public final class DefaultCoachMarksDataSourceAndDelegate: CoachMarksDataSourceA
 
 	// MARK: - Static Functions
 
-	static func defaultSkipInstructionsView() -> CoachMarkSkipView {
+	static func defaultSkipInstructionsView() -> UIView & CoachMarkSkipView {
 		let skipView = CoachMarkSkipDefaultView()
 		skipView.setTitle("Skip instructions", for: .normal)
 		skipView.accessibilityIdentifier = "skip instructions"
@@ -73,7 +73,7 @@ public final class DefaultCoachMarksDataSourceAndDelegate: CoachMarksDataSourceA
 		_ coachMarksController: CoachMarksController,
 		coachMarkViewsAt index: Int,
 		madeFrom coachMark: CoachMark
-	) -> (bodyView: CoachMarkBodyView, arrowView: CoachMarkArrowView?) {
+	) -> (bodyView: UIView & CoachMarkBodyView, arrowView: (UIView & CoachMarkArrowView)?) {
 		let coachViews = coachMarksController.helper.makeDefaultCoachViews(
 			withArrow: coachMarksInfo(index).useArrow,
 			arrowOrientation: coachMark.arrowOrientation
