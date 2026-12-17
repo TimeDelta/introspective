@@ -11,6 +11,11 @@ to record. Rings run from 1 (faint) to 5 (intense). Tap an emotion's label to
 select it, or tap its chip to adjust its intensity with the numbered buttons.
 Remove individual entries with ×. The center records Neutral by itself at 0.
 
+Each pair sits across the center of the wheel. The pairs are Joy and Sadness,
+Interest and Boredom, Confidence and Fear, Calm and Anger, Anticipation and
+Surprise, and Attraction and Disgust. You can select both emotions in a pair
+and give each its own intensity.
+
 **Save check-in** records the selected emotions, their individual intensities,
 and an optional note together. Find the entry under **Mood Wheel** in **Mood
 History** to edit or delete it. Mood History search matches wheel notes and

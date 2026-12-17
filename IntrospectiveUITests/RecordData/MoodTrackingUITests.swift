@@ -13,12 +13,12 @@ final class MoodTrackingUITests: UITest {
 		XCTAssertTrue(waitForElement(editor))
 		let save = app.buttons["saveMoodWheel"]
 		XCTAssertFalse(save.isEnabled)
-		let calm = app.buttons["moodWheelEmotion.calm"]
-		let fear = app.buttons["moodWheelEmotion.fear"]
-		XCTAssertTrue(waitForHittableElement(calm))
-		calm.tap()
-		XCTAssertTrue(waitForHittableElement(fear))
-		fear.tap()
+		let interest = app.buttons["moodWheelEmotion.interest"]
+		let boredom = app.buttons["moodWheelEmotion.boredom"]
+		XCTAssertTrue(waitForHittableElement(interest))
+		interest.tap()
+		XCTAssertTrue(waitForHittableElement(boredom))
+		boredom.tap()
 		let mild = app.buttons["moodWheelLevel.2"]
 		reveal(mild, in: editor)
 		mild.tap()
@@ -39,28 +39,28 @@ final class MoodTrackingUITests: UITest {
 		XCTAssertTrue(waitForElement(history.staticTexts["An overall rating"]))
 		let entry = history.cells["moodWheelHistoryEntry"].firstMatch
 		reveal(entry, in: history)
-		let title = NSPredicate(format: "label CONTAINS %@", "Calm 3/5 · Fear 2/5")
+		let title = NSPredicate(format: "label CONTAINS %@", "Interest 3/5 · Boredom 2/5")
 		XCTAssertTrue(entry.staticTexts.matching(title).firstMatch.exists)
 		XCTAssertTrue(entry.staticTexts["Took a pause"].exists)
 		entry.tap()
 
 		XCTAssertTrue(waitForElement(app.navigationBars["Edit Mood Check-in"]))
-		let calmChip = app.buttons["moodWheelSelected.calm"]
-		let fearChip = app.buttons["moodWheelSelected.fear"]
-		reveal(calmChip, in: editor)
-		waitForValue("Level 3 of 5", of: calmChip)
-		waitForValue("Level 2 of 5", of: fearChip)
-		let remove = app.buttons["removeMoodWheel.calm"]
+		let interestChip = app.buttons["moodWheelSelected.interest"]
+		let boredomChip = app.buttons["moodWheelSelected.boredom"]
+		reveal(interestChip, in: editor)
+		waitForValue("Level 3 of 5", of: interestChip)
+		waitForValue("Level 2 of 5", of: boredomChip)
+		let remove = app.buttons["removeMoodWheel.interest"]
 		reveal(remove, in: editor)
 		remove.tap()
-		XCTAssertTrue(waitForDisappearance(calmChip))
-		waitForValue("Level 2 of 5", of: fearChip)
+		XCTAssertTrue(waitForDisappearance(interestChip))
+		waitForValue("Level 2 of 5", of: boredomChip)
 		XCTAssertTrue(waitForHittableElement(save))
 		save.tap()
 
 		XCTAssertTrue(waitForElement(history))
 		reveal(entry, in: history)
-		XCTAssertTrue(entry.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Fear 2/5")).firstMatch.exists)
+		XCTAssertTrue(entry.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Boredom 2/5")).firstMatch.exists)
 		XCTAssertFalse(entry.staticTexts.matching(title).firstMatch.exists)
 		XCTAssertEqual(history.cells.matching(identifier: "moodWheelHistoryEntry").count, 1)
 	}

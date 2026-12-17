@@ -70,6 +70,96 @@ final class MoodWheelStorageTests: XCTestCase {
 		try MoodWheelStore.checkIns(from: timestamp.addingTimeInterval(-60), to: timestamp.addingTimeInterval(3600))
 	}
 
+	func testClockwiseWheelOrderContainsEveryNonneutralEmotionExactlyOnce() {
+		let order = MoodWheelEmotion.wheelOrder
+		XCTAssertEqual(order, [.joy, .interest, .confidence, .calm, .anticipation, .attraction,
+			.sadness, .boredom, .fear, .anger, .surprise, .disgust])
+		XCTAssertEqual(order.count, 12)
+		XCTAssertEqual(Set(order).count, order.count)
+		XCTAssertFalse(order.contains(.neutral))
+		XCTAssertEqual(Set(order), Set(MoodWheelEmotion.allCases).subtracting([.neutral]))
+	}
+
+	func testOppositePairsAreSymmetricAndExactlyHalfAWheelApart() throws {
+		let pairs: [(MoodWheelEmotion, MoodWheelEmotion)] = [
+			(.joy, .sadness), (.interest, .boredom), (.confidence, .fear),
+			(.calm, .anger), (.anticipation, .surprise), (.attraction, .disgust),
+		]
+		let order = MoodWheelEmotion.wheelOrder
+		for (first, second) in pairs {
+			XCTAssertEqual(first.opposite, second)
+			XCTAssertEqual(second.opposite, first)
+			let firstIndex = try XCTUnwrap(order.firstIndex(of: first))
+			let secondIndex = try XCTUnwrap(order.firstIndex(of: second))
+			XCTAssertEqual((firstIndex + 6) % 12, secondIndex, "\(first.title) and \(second.title) must face one another")
+		}
+		XCTAssertNil(MoodWheelEmotion.neutral.opposite)
+	}
+
+	func testExistingEmotionIdentifiersKeepTheirStoredRawValues() throws {
+		let identifiers: [(MoodWheelEmotion, String)] = [
+			(.joy, "joy"), (.interest, "interest"), (.calm, "calm"), (.sadness, "sadness"),
+			(.fear, "fear"), (.anger, "anger"), (.disgust, "disgust"), (.surprise, "surprise"), (.neutral, "neutral"),
+		]
+		for (emotion, identifier) in identifiers {
+			XCTAssertEqual(emotion.rawValue, identifier)
+			XCTAssertEqual(MoodWheelEmotion(rawValue: identifier), emotion)
+			let payload = try PropertyListSerialization.data(fromPropertyList: ["emotion": identifier, "level": emotion == .neutral ? 0 : 3],
+				format: .binary, options: 0)
+			XCTAssertEqual(try PropertyListDecoder().decode(MoodWheelFeeling.self, from: payload),
+				MoodWheelFeeling(emotion: emotion, level: emotion == .neutral ? 0 : 3))
+		}
+	}
+
+	func testExpandedFeelingsRoundTripWithoutRewritingPreviouslyStoredPayloads() throws {
+		// Construct the earlier wire format directly, without the current enum encoder.
+		let legacyFeelings: [[String: Any]] = [
+			["emotion": "joy", "level": 1], ["emotion": "interest", "level": 2],
+			["emotion": "calm", "level": 3], ["emotion": "sadness", "level": 4],
+			["emotion": "fear", "level": 5], ["emotion": "anger", "level": 1],
+			["emotion": "disgust", "level": 2], ["emotion": "surprise", "level": 3],
+		]
+		let legacyPayload = try PropertyListSerialization.data(fromPropertyList: legacyFeelings, format: .binary, options: 0)
+		let neutralPayload = try PropertyListSerialization.data(fromPropertyList: [["emotion": "neutral", "level": 0]],
+			format: .binary, options: 0)
+		let oldNote = "  Earlier mixed feelings\nKeep this note 🧠  "
+		let old = NSEntityDescription.insertNewObject(forEntityName: "MoodWheelCheckIn", into: container.viewContext)
+		old.setValue(timestamp, forKey: "timestamp")
+		old.setValue(legacyPayload, forKey: "feelingsData")
+		old.setValue(oldNote, forKey: "note")
+		let neutral = NSEntityDescription.insertNewObject(forEntityName: "MoodWheelCheckIn", into: container.viewContext)
+		neutral.setValue(timestamp.addingTimeInterval(30), forKey: "timestamp")
+		neutral.setValue(neutralPayload, forKey: "feelingsData")
+		try container.viewContext.save()
+		let oldIdentity = old.objectID.uriRepresentation(), neutralIdentity = neutral.objectID.uriRepresentation()
+		let expanded = MoodWheelDraft(feelings: [.init(emotion: .confidence, level: 1),
+			.init(emotion: .anticipation, level: 2), .init(emotion: .attraction, level: 4), .init(emotion: .boredom, level: 5)],
+			note: "  A new combination\nStill independently rated  ")
+		let created = try MoodWheelStore.save(expanded, at: timestamp.addingTimeInterval(60))
+		let createdIdentity = created.id.uriRepresentation()
+
+		try reopen()
+		let values = try entries()
+		XCTAssertEqual(values.count, 3)
+		let restored = try XCTUnwrap(values.first { $0.id.uriRepresentation() == createdIdentity })
+		XCTAssertEqual(restored.draft, expanded)
+		XCTAssertEqual(restored.date, timestamp.addingTimeInterval(60))
+		let earlier = try XCTUnwrap(values.first { $0.id.uriRepresentation() == oldIdentity })
+		XCTAssertEqual(earlier.date, timestamp)
+		XCTAssertEqual(earlier.draft.note, oldNote)
+		XCTAssertEqual(earlier.draft.feelings, [.init(emotion: .joy, level: 1), .init(emotion: .interest, level: 2),
+			.init(emotion: .calm, level: 3), .init(emotion: .sadness, level: 4), .init(emotion: .fear, level: 5),
+			.init(emotion: .anger, level: 1), .init(emotion: .disgust, level: 2), .init(emotion: .surprise, level: 3)])
+		let earlierNeutral = try XCTUnwrap(values.first { $0.id.uriRepresentation() == neutralIdentity })
+		XCTAssertEqual(earlierNeutral.date, timestamp.addingTimeInterval(30))
+		XCTAssertEqual(earlierNeutral.draft, MoodWheelDraft(feelings: [.init(emotion: .neutral, level: 0)]))
+		let rawRecords = try container.viewContext.fetch(NSFetchRequest<NSManagedObject>(entityName: "MoodWheelCheckIn"))
+		XCTAssertEqual(rawRecords.first { $0.objectID.uriRepresentation() == oldIdentity }?.value(forKey: "feelingsData") as? Data,
+			legacyPayload)
+		XCTAssertEqual(rawRecords.first { $0.objectID.uriRepresentation() == neutralIdentity }?.value(forKey: "feelingsData") as? Data,
+			neutralPayload)
+	}
+
 	func testValidationRejectsEmptyDuplicateAndInvalidLevelsWithoutSavingPartialRecords() throws {
 		let invalid = [
 			MoodWheelDraft(),
