@@ -3,10 +3,14 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 50;
+	objectVersion = 54;
 	objects = {
 
 /* Begin PBXBuildFile section */
+		BFB42AC0695AB9EB746B28B7 /* NotificationBannerLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = 3E6BED556EAB3D05CEFD582A /* NotificationBannerLibrary */; };
+		FE2F32D997EC60D7BF3ABA31 /* CSVLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = 0C70E746716112C3278C10F1 /* CSVLibrary */; };
+		0C68605CF14CFA77E0780BBA /* Presentr in Frameworks */ = {isa = PBXBuildFile; productRef = F9AAF3F269D10B8B55282C15 /* Presentr */; };
+		5E565728447F2884C7817EF7 /* SwiftDateLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = 22E63D0A94D7224ED9264538 /* SwiftDateLibrary */; };
 		A231CF4F234259B100CCE625 /* Persistence.h in Headers */ = {isa = PBXBuildFile; fileRef = A231CF4D234259B100CCE625 /* Persistence.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		A231CF57234259BB00CCE625 /* DependencyInjection.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A231CF56234259BB00CCE625 /* DependencyInjection.framework */; };
 		A231CF59234259C200CCE625 /* Common.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A231CF58234259C200CCE625 /* Common.framework */; };
@@ -22,12 +26,9 @@
 		A2A8B0132343E79D00E883CE /* Globals.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A2A8B0122343E79D00E883CE /* Globals.framework */; };
 		A2C88ACC23467D63005EAD2A /* SharedPersistentContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2C88ACB23467D63005EAD2A /* SharedPersistentContainer.swift */; };
 		A2EBFD7D24DDB5A4000B656D /* CoreDataSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2EBFD7C24DDB5A4000B656D /* CoreDataSync.swift */; };
-		BA71B70EDC6BE887ECD6D793 /* Pods_Persistence.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 114D7D4B8F574499AC7FF8B9 /* Pods_Persistence.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		0F37B0D3BEA5351B56C4B577 /* Pods-Persistence.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Persistence.debug.xcconfig"; path = "../Pods/Target Support Files/Pods-Persistence/Pods-Persistence.debug.xcconfig"; sourceTree = "<group>"; };
-		114D7D4B8F574499AC7FF8B9 /* Pods_Persistence.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Persistence.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		A231CF4A234259B100CCE625 /* Persistence.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Persistence.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		A231CF4D234259B100CCE625 /* Persistence.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Persistence.h; sourceTree = "<group>"; };
 		A231CF4E234259B100CCE625 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -45,7 +46,6 @@
 		A2A8B0122343E79D00E883CE /* Globals.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = Globals.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		A2C88ACB23467D63005EAD2A /* SharedPersistentContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedPersistentContainer.swift; sourceTree = "<group>"; };
 		A2EBFD7C24DDB5A4000B656D /* CoreDataSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreDataSync.swift; sourceTree = "<group>"; };
-		D8A41BC6C00FBD6FB17B7CF8 /* Pods-Persistence.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Persistence.release.xcconfig"; path = "../Pods/Target Support Files/Pods-Persistence/Pods-Persistence.release.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -53,10 +53,13 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BFB42AC0695AB9EB746B28B7 /* NotificationBannerLibrary in Frameworks */,
+				FE2F32D997EC60D7BF3ABA31 /* CSVLibrary in Frameworks */,
+				0C68605CF14CFA77E0780BBA /* Presentr in Frameworks */,
+				5E565728447F2884C7817EF7 /* SwiftDateLibrary in Frameworks */,
 				A2A8B0132343E79D00E883CE /* Globals.framework in Frameworks */,
 				A231CF59234259C200CCE625 /* Common.framework in Frameworks */,
 				A231CF57234259BB00CCE625 /* DependencyInjection.framework in Frameworks */,
-				BA71B70EDC6BE887ECD6D793 /* Pods_Persistence.framework in Frameworks */,
 				A29E1C492343AC86008B4AE9 /* CoreData.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -64,22 +67,12 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		388196FE938D8EC545563D80 /* Pods */ = {
-			isa = PBXGroup;
-			children = (
-				0F37B0D3BEA5351B56C4B577 /* Pods-Persistence.debug.xcconfig */,
-				D8A41BC6C00FBD6FB17B7CF8 /* Pods-Persistence.release.xcconfig */,
-			);
-			name = Pods;
-			sourceTree = "<group>";
-		};
 		A231CF40234259B000CCE625 = {
 			isa = PBXGroup;
 			children = (
 				A231CF4C234259B100CCE625 /* Persistence */,
 				A231CF4B234259B100CCE625 /* Products */,
 				A231CF55234259BB00CCE625 /* Frameworks */,
-				388196FE938D8EC545563D80 /* Pods */,
 			);
 			sourceTree = "<group>";
 		};
@@ -117,7 +110,6 @@
 				A29E1C482343AC86008B4AE9 /* CoreData.framework */,
 				A231CF58234259C200CCE625 /* Common.framework */,
 				A231CF56234259BB00CCE625 /* DependencyInjection.framework */,
-				114D7D4B8F574499AC7FF8B9 /* Pods_Persistence.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -140,7 +132,6 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = A231CF52234259B100CCE625 /* Build configuration list for PBXNativeTarget "Persistence" */;
 			buildPhases = (
-				C3A12DD0CBDE0AA11EE1E5D3 /* [CP] Check Pods Manifest.lock */,
 				A231CF45234259B100CCE625 /* Headers */,
 				A231CF46234259B100CCE625 /* Sources */,
 				A231CF47234259B100CCE625 /* Frameworks */,
@@ -151,6 +142,12 @@
 			dependencies = (
 			);
 			name = Persistence;
+			packageProductDependencies = (
+				3E6BED556EAB3D05CEFD582A /* NotificationBannerLibrary */,
+				0C70E746716112C3278C10F1 /* CSVLibrary */,
+				F9AAF3F269D10B8B55282C15 /* Presentr */,
+				22E63D0A94D7224ED9264538 /* SwiftDateLibrary */,
+			);
 			productName = Persistence;
 			productReference = A231CF4A234259B100CCE625 /* Persistence.framework */;
 			productType = "com.apple.product-type.framework";
@@ -198,24 +195,6 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
-		C3A12DD0CBDE0AA11EE1E5D3 /* [CP] Check Pods Manifest.lock */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
-				"${PODS_ROOT}/Manifest.lock",
-			);
-			name = "[CP] Check Pods Manifest.lock";
-			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-Persistence-checkManifestLockResult.txt",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
-			showEnvVarsInLog = 0;
-		};
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -363,7 +342,6 @@
 		};
 		A231CF53234259B100CCE625 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 0F37B0D3BEA5351B56C4B577 /* Pods-Persistence.debug.xcconfig */;
 			buildSettings = {
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_IDENTITY = "";
@@ -394,7 +372,6 @@
 		};
 		A231CF54234259B100CCE625 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = D8A41BC6C00FBD6FB17B7CF8 /* Pods-Persistence.release.xcconfig */;
 			buildSettings = {
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_IDENTITY = "";
@@ -444,6 +421,24 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+/* Begin XCSwiftPackageProductDependency section */
+		3E6BED556EAB3D05CEFD582A /* NotificationBannerLibrary */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = NotificationBannerLibrary;
+		};
+		0C70E746716112C3278C10F1 /* CSVLibrary */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CSVLibrary;
+		};
+		F9AAF3F269D10B8B55282C15 /* Presentr */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Presentr;
+		};
+		22E63D0A94D7224ED9264538 /* SwiftDateLibrary */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SwiftDateLibrary;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = A231CF41234259B000CCE625 /* Project object */;
 }

@@ -3,11 +3,14 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 50;
+	objectVersion = 54;
 	objects = {
 
 /* Begin PBXBuildFile section */
-		23F786ABFD3F384EA7F48CD7 /* Pods_UIExtensions.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A1147016D2448C6885D1A65F /* Pods_UIExtensions.framework */; };
+		2BECD595957BC65F75B80712 /* InstructionsLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = D69C48D2B936B8661BC67C3E /* InstructionsLibrary */; };
+		1858B9E74C2FDD5442C730DA /* CSVLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = 6C1597C7EE8BE8693BFD013E /* CSVLibrary */; };
+		0AD6811E47279B4E406DD15E /* Presentr in Frameworks */ = {isa = PBXBuildFile; productRef = 0B8E1B9AFEBA84B44B43D866 /* Presentr */; };
+		3F937BB429705C11539E6011 /* SwiftDateLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = DB7DEB0E0065B9542DB81593 /* SwiftDateLibrary */; };
 		A29D44A623479C0300D41E1C /* CoachMarkSkipViewConstraint.swift in Sources */ = {isa = PBXBuildFile; fileRef = A29D44A523479C0300D41E1C /* CoachMarkSkipViewConstraint.swift */; };
 		A2E2C4AE234799BD00840BEA /* UIExtensions.h in Headers */ = {isa = PBXBuildFile; fileRef = A2E2C4AC234799BD00840BEA /* UIExtensions.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		A2E2C4BC234799E500840BEA /* ScrollViewExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2E2C4B4234799E300840BEA /* ScrollViewExtensions.swift */; };
@@ -23,9 +26,6 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		0587B8E3B37E202897495C29 /* Pods-UIExtensions.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-UIExtensions.debug.xcconfig"; path = "../Pods/Target Support Files/Pods-UIExtensions/Pods-UIExtensions.debug.xcconfig"; sourceTree = "<group>"; };
-		4F8E0D9CC28F630AA25FE880 /* Pods-UIExtensions.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-UIExtensions.release.xcconfig"; path = "../Pods/Target Support Files/Pods-UIExtensions/Pods-UIExtensions.release.xcconfig"; sourceTree = "<group>"; };
-		A1147016D2448C6885D1A65F /* Pods_UIExtensions.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_UIExtensions.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		A29D44A523479C0300D41E1C /* CoachMarkSkipViewConstraint.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CoachMarkSkipViewConstraint.swift; sourceTree = "<group>"; };
 		A2E2C4A9234799BD00840BEA /* UIExtensions.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = UIExtensions.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		A2E2C4AC234799BD00840BEA /* UIExtensions.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = UIExtensions.h; sourceTree = "<group>"; };
@@ -47,9 +47,12 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				2BECD595957BC65F75B80712 /* InstructionsLibrary in Frameworks */,
+				1858B9E74C2FDD5442C730DA /* CSVLibrary in Frameworks */,
+				0AD6811E47279B4E406DD15E /* Presentr in Frameworks */,
+				3F937BB429705C11539E6011 /* SwiftDateLibrary in Frameworks */,
 				A2E2C4C823479A1900840BEA /* DependencyInjection.framework in Frameworks */,
 				A2E2C4C623479A1500840BEA /* Common.framework in Frameworks */,
-				23F786ABFD3F384EA7F48CD7 /* Pods_UIExtensions.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -62,7 +65,6 @@
 				A2E2C4AB234799BD00840BEA /* UIExtensions */,
 				A2E2C4AA234799BD00840BEA /* Products */,
 				A2E2C4C423479A1500840BEA /* Frameworks */,
-				D0DC66BB6A9996BB7025AD15 /* Pods */,
 			);
 			sourceTree = "<group>";
 		};
@@ -97,18 +99,8 @@
 			children = (
 				A2E2C4C723479A1900840BEA /* DependencyInjection.framework */,
 				A2E2C4C523479A1500840BEA /* Common.framework */,
-				A1147016D2448C6885D1A65F /* Pods_UIExtensions.framework */,
 			);
 			name = Frameworks;
-			sourceTree = "<group>";
-		};
-		D0DC66BB6A9996BB7025AD15 /* Pods */ = {
-			isa = PBXGroup;
-			children = (
-				0587B8E3B37E202897495C29 /* Pods-UIExtensions.debug.xcconfig */,
-				4F8E0D9CC28F630AA25FE880 /* Pods-UIExtensions.release.xcconfig */,
-			);
-			name = Pods;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -129,7 +121,6 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = A2E2C4B1234799BD00840BEA /* Build configuration list for PBXNativeTarget "UIExtensions" */;
 			buildPhases = (
-				78A935487197C4489142360A /* [CP] Check Pods Manifest.lock */,
 				A2E2C4A4234799BD00840BEA /* Headers */,
 				A2E2C4A5234799BD00840BEA /* Sources */,
 				A2E2C4A6234799BD00840BEA /* Frameworks */,
@@ -140,6 +131,12 @@
 			dependencies = (
 			);
 			name = UIExtensions;
+			packageProductDependencies = (
+				D69C48D2B936B8661BC67C3E /* InstructionsLibrary */,
+				6C1597C7EE8BE8693BFD013E /* CSVLibrary */,
+				0B8E1B9AFEBA84B44B43D866 /* Presentr */,
+				DB7DEB0E0065B9542DB81593 /* SwiftDateLibrary */,
+			);
 			productName = UIExtensions;
 			productReference = A2E2C4A9234799BD00840BEA /* UIExtensions.framework */;
 			productType = "com.apple.product-type.framework";
@@ -187,24 +184,6 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
-		78A935487197C4489142360A /* [CP] Check Pods Manifest.lock */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
-				"${PODS_ROOT}/Manifest.lock",
-			);
-			name = "[CP] Check Pods Manifest.lock";
-			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-UIExtensions-checkManifestLockResult.txt",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
-			showEnvVarsInLog = 0;
-		};
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -351,7 +330,6 @@
 		};
 		A2E2C4B2234799BD00840BEA /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 0587B8E3B37E202897495C29 /* Pods-UIExtensions.debug.xcconfig */;
 			buildSettings = {
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_IDENTITY = "";
@@ -382,7 +360,6 @@
 		};
 		A2E2C4B3234799BD00840BEA /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 4F8E0D9CC28F630AA25FE880 /* Pods-UIExtensions.release.xcconfig */;
 			buildSettings = {
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_IDENTITY = "";
@@ -432,6 +409,24 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+/* Begin XCSwiftPackageProductDependency section */
+		D69C48D2B936B8661BC67C3E /* InstructionsLibrary */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = InstructionsLibrary;
+		};
+		6C1597C7EE8BE8693BFD013E /* CSVLibrary */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CSVLibrary;
+		};
+		0B8E1B9AFEBA84B44B43D866 /* Presentr */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Presentr;
+		};
+		DB7DEB0E0065B9542DB81593 /* SwiftDateLibrary */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SwiftDateLibrary;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = A2E2C4A0234799BD00840BEA /* Project object */;
 }

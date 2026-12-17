@@ -3,11 +3,14 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 50;
+	objectVersion = 54;
 	objects = {
 
 /* Begin PBXBuildFile section */
-		6AF997F9CF3F11C8A423F271 /* Pods_SampleFetchers.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F5F25BB2B82F7872272C6BDA /* Pods_SampleFetchers.framework */; };
+		CEB9704229EA2BC90E5FC9A1 /* SwiftDateLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = 142CEA8E328F73BE9BFB65CC /* SwiftDateLibrary */; };
+		2FC84CDE9DE68F4A990D716C /* NotificationBannerLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = F91D7C5DA814520CAB5D1D78 /* NotificationBannerLibrary */; };
+		361B7C0B71ED07DB3C4563B6 /* CSVLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = 3A637A024867AB62ACB1CC3C /* CSVLibrary */; };
+		079EFEA6BE4500359746BBA9 /* Presentr in Frameworks */ = {isa = PBXBuildFile; productRef = 30DC34854CBE3A370007148A /* Presentr */; };
 		A21B1CBE2505BFAA00169CA1 /* SampleFetchersInjectionProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = A21B1CBD2505BFAA00169CA1 /* SampleFetchersInjectionProvider.swift */; };
 		A24BE2FD2688C91100E6FECF /* DietarySugarSampleFetcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = A24BE2FC2688C91100E6FECF /* DietarySugarSampleFetcher.swift */; };
 		A287DED925816370000B8166 /* FatigueSampleFetcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = A287DED825816370000B8166 /* FatigueSampleFetcher.swift */; };
@@ -38,8 +41,6 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		27779F8FE2911FE886249515 /* Pods-SampleFetchers.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-SampleFetchers.debug.xcconfig"; path = "Target Support Files/Pods-SampleFetchers/Pods-SampleFetchers.debug.xcconfig"; sourceTree = "<group>"; };
-		396C110F754257C264AAE79E /* Pods-SampleFetchers.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-SampleFetchers.release.xcconfig"; path = "Target Support Files/Pods-SampleFetchers/Pods-SampleFetchers.release.xcconfig"; sourceTree = "<group>"; };
 		A21B1CBD2505BFAA00169CA1 /* SampleFetchersInjectionProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleFetchersInjectionProvider.swift; sourceTree = "<group>"; };
 		A24BE2FC2688C91100E6FECF /* DietarySugarSampleFetcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DietarySugarSampleFetcher.swift; sourceTree = "<group>"; };
 		A287DED825816370000B8166 /* FatigueSampleFetcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FatigueSampleFetcher.swift; sourceTree = "<group>"; };
@@ -69,7 +70,6 @@
 		A2A24369250562A500FE18CA /* AttributeRestrictions.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = AttributeRestrictions.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		A2E30FD227370316004D0A60 /* StepsSampleFetcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StepsSampleFetcher.swift; sourceTree = "<group>"; };
 		A2E30FD6273ABB1C004D0A60 /* TwoDateHealthKitSampleFetcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TwoDateHealthKitSampleFetcher.swift; sourceTree = "<group>"; };
-		F5F25BB2B82F7872272C6BDA /* Pods_SampleFetchers.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_SampleFetchers.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -77,36 +77,28 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				CEB9704229EA2BC90E5FC9A1 /* SwiftDateLibrary in Frameworks */,
+				2FC84CDE9DE68F4A990D716C /* NotificationBannerLibrary in Frameworks */,
+				361B7C0B71ED07DB3C4563B6 /* CSVLibrary in Frameworks */,
+				079EFEA6BE4500359746BBA9 /* Presentr in Frameworks */,
 				A2A2436A250562A500FE18CA /* AttributeRestrictions.framework in Frameworks */,
 				A2A2434D25055C1100FE18CA /* Queries.framework in Frameworks */,
 				A2A2436725055EBB00FE18CA /* BooleanAlgebra.framework in Frameworks */,
 				A2A2434A25055C0600FE18CA /* Samples.framework in Frameworks */,
 				A2A2434625055BF900FE18CA /* DependencyInjection.framework in Frameworks */,
 				A2A2436425055EA100FE18CA /* Attributes.framework in Frameworks */,
-				6AF997F9CF3F11C8A423F271 /* Pods_SampleFetchers.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		9163AF30C21CF7B3508E205F /* Pods */ = {
-			isa = PBXGroup;
-			children = (
-				27779F8FE2911FE886249515 /* Pods-SampleFetchers.debug.xcconfig */,
-				396C110F754257C264AAE79E /* Pods-SampleFetchers.release.xcconfig */,
-			);
-			name = Pods;
-			path = ../Pods;
-			sourceTree = "<group>";
-		};
 		A2A2432A25055B5000FE18CA = {
 			isa = PBXGroup;
 			children = (
 				A2A2433625055B5000FE18CA /* SampleFetchers */,
 				A2A2433525055B5000FE18CA /* Products */,
 				A2A2434425055BF900FE18CA /* Frameworks */,
-				9163AF30C21CF7B3508E205F /* Pods */,
 			);
 			sourceTree = "<group>";
 		};
@@ -156,7 +148,6 @@
 				A2A2434C25055C1100FE18CA /* Queries.framework */,
 				A2A2434925055C0600FE18CA /* Samples.framework */,
 				A2A2434525055BF900FE18CA /* DependencyInjection.framework */,
-				F5F25BB2B82F7872272C6BDA /* Pods_SampleFetchers.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -179,7 +170,6 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = A2A2433C25055B5000FE18CA /* Build configuration list for PBXNativeTarget "SampleFetchers" */;
 			buildPhases = (
-				AAFBA11197152DC97603E368 /* [CP] Check Pods Manifest.lock */,
 				A2A2432F25055B5000FE18CA /* Headers */,
 				A2A2433025055B5000FE18CA /* Sources */,
 				A2A2433125055B5000FE18CA /* Frameworks */,
@@ -190,6 +180,12 @@
 			dependencies = (
 			);
 			name = SampleFetchers;
+			packageProductDependencies = (
+				142CEA8E328F73BE9BFB65CC /* SwiftDateLibrary */,
+				F91D7C5DA814520CAB5D1D78 /* NotificationBannerLibrary */,
+				3A637A024867AB62ACB1CC3C /* CSVLibrary */,
+				30DC34854CBE3A370007148A /* Presentr */,
+			);
 			productName = SampleFetchers;
 			productReference = A2A2433425055B5000FE18CA /* SampleFetchers.framework */;
 			productType = "com.apple.product-type.framework";
@@ -238,28 +234,6 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
-		AAFBA11197152DC97603E368 /* [CP] Check Pods Manifest.lock */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
-				"${PODS_ROOT}/Manifest.lock",
-			);
-			name = "[CP] Check Pods Manifest.lock";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-SampleFetchers-checkManifestLockResult.txt",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
-			showEnvVarsInLog = 0;
-		};
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -415,7 +389,6 @@
 		};
 		A2A2433D25055B5000FE18CA /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 27779F8FE2911FE886249515 /* Pods-SampleFetchers.debug.xcconfig */;
 			buildSettings = {
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_STYLE = Automatic;
@@ -445,7 +418,6 @@
 		};
 		A2A2433E25055B5000FE18CA /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 396C110F754257C264AAE79E /* Pods-SampleFetchers.release.xcconfig */;
 			buildSettings = {
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_STYLE = Automatic;
@@ -494,6 +466,24 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+/* Begin XCSwiftPackageProductDependency section */
+		142CEA8E328F73BE9BFB65CC /* SwiftDateLibrary */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SwiftDateLibrary;
+		};
+		F91D7C5DA814520CAB5D1D78 /* NotificationBannerLibrary */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = NotificationBannerLibrary;
+		};
+		3A637A024867AB62ACB1CC3C /* CSVLibrary */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CSVLibrary;
+		};
+		30DC34854CBE3A370007148A /* Presentr */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Presentr;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = A2A2432B25055B5000FE18CA /* Project object */;
 }

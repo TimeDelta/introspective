@@ -7,21 +7,17 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		58546FD70D669C66E0CBA807 /* Pods_DependencyInjection.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = BF009FE8175733F38747C690 /* Pods_DependencyInjection.framework */; };
 		A231CEB223415BFE00CCE625 /* DependencyInjection.h in Headers */ = {isa = PBXBuildFile; fileRef = A231CEB023415BFE00CCE625 /* DependencyInjection.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		A231CEB923415C2200CCE625 /* DependencyInjector.swift in Sources */ = {isa = PBXBuildFile; fileRef = A231CEB823415C2200CCE625 /* DependencyInjector.swift */; };
 		A231CEC12342482300CCE625 /* InjectionProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = A231CEC02342482300CCE625 /* InjectionProvider.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		1F082BA6F649686045D82F61 /* Pods-DependencyInjection.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-DependencyInjection.release.xcconfig"; path = "../Pods/Target Support Files/Pods-DependencyInjection/Pods-DependencyInjection.release.xcconfig"; sourceTree = "<group>"; };
-		30042D8D4A5F99CB84C3B465 /* Pods-DependencyInjection.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-DependencyInjection.debug.xcconfig"; path = "../Pods/Target Support Files/Pods-DependencyInjection/Pods-DependencyInjection.debug.xcconfig"; sourceTree = "<group>"; };
 		A231CEAD23415BFE00CCE625 /* DependencyInjection.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = DependencyInjection.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		A231CEB023415BFE00CCE625 /* DependencyInjection.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DependencyInjection.h; sourceTree = "<group>"; };
 		A231CEB123415BFE00CCE625 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A231CEB823415C2200CCE625 /* DependencyInjector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DependencyInjector.swift; sourceTree = "<group>"; };
 		A231CEC02342482300CCE625 /* InjectionProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InjectionProvider.swift; sourceTree = "<group>"; };
-		BF009FE8175733F38747C690 /* Pods_DependencyInjection.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_DependencyInjection.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -29,28 +25,17 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				58546FD70D669C66E0CBA807 /* Pods_DependencyInjection.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		8D4CCD6F323F55EC6ED491DA /* Frameworks */ = {
-			isa = PBXGroup;
-			children = (
-				BF009FE8175733F38747C690 /* Pods_DependencyInjection.framework */,
-			);
-			name = Frameworks;
-			sourceTree = "<group>";
-		};
 		A231CEA323415BFE00CCE625 = {
 			isa = PBXGroup;
 			children = (
 				A231CEAF23415BFE00CCE625 /* DependencyInjection */,
 				A231CEAE23415BFE00CCE625 /* Products */,
-				DA7B4F391F90B8AD7AE97147 /* Pods */,
-				8D4CCD6F323F55EC6ED491DA /* Frameworks */,
 			);
 			sourceTree = "<group>";
 		};
@@ -73,15 +58,6 @@
 			path = DependencyInjection;
 			sourceTree = "<group>";
 		};
-		DA7B4F391F90B8AD7AE97147 /* Pods */ = {
-			isa = PBXGroup;
-			children = (
-				30042D8D4A5F99CB84C3B465 /* Pods-DependencyInjection.debug.xcconfig */,
-				1F082BA6F649686045D82F61 /* Pods-DependencyInjection.release.xcconfig */,
-			);
-			name = Pods;
-			sourceTree = "<group>";
-		};
 /* End PBXGroup section */
 
 /* Begin PBXHeadersBuildPhase section */
@@ -100,7 +76,6 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = A231CEB523415BFE00CCE625 /* Build configuration list for PBXNativeTarget "DependencyInjection" */;
 			buildPhases = (
-				0C88A081B346D73502313836 /* [CP] Check Pods Manifest.lock */,
 				A231CEA823415BFE00CCE625 /* Headers */,
 				A231CEA923415BFE00CCE625 /* Sources */,
 				A231CEAA23415BFE00CCE625 /* Frameworks */,
@@ -158,24 +133,6 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
-		0C88A081B346D73502313836 /* [CP] Check Pods Manifest.lock */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
-				"${PODS_ROOT}/Manifest.lock",
-			);
-			name = "[CP] Check Pods Manifest.lock";
-			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-DependencyInjection-checkManifestLockResult.txt",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
-			showEnvVarsInLog = 0;
-		};
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -315,7 +272,6 @@
 		};
 		A231CEB623415BFE00CCE625 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 30042D8D4A5F99CB84C3B465 /* Pods-DependencyInjection.debug.xcconfig */;
 			buildSettings = {
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_IDENTITY = "";
@@ -345,7 +301,6 @@
 		};
 		A231CEB723415BFE00CCE625 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 1F082BA6F649686045D82F61 /* Pods-DependencyInjection.release.xcconfig */;
 			buildSettings = {
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_IDENTITY = "";

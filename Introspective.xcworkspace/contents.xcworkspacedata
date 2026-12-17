@@ -56,7 +56,7 @@
       location = "group:UIExtensions/UIExtensions.xcodeproj">
    </FileRef>
    <FileRef
-      location = "group:Pods/Pods.xcodeproj">
+      location = "group:Dependencies">
    </FileRef>
    <FileRef
       location = "group:Non-UI Testing.xctestplan">
