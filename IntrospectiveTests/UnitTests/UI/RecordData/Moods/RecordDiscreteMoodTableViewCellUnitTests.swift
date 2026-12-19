@@ -23,7 +23,7 @@ class RecordDiscreteMoodTableViewCellUnitTests: UnitTest {
 
 	private var cell: RecordDiscreteMoodTableViewCell!
 	private var mockMood: MoodMock!
-	private var mockTransaction: TransactionMock!
+	private var mockTransaction: FakeTransaction!
 
 	override func setUp() {
 		super.setUp()
@@ -31,8 +31,8 @@ class RecordDiscreteMoodTableViewCellUnitTests: UnitTest {
 		Given(mockMoodUiUtil, .colorForMood(rating: .any, minRating: .any, maxRating: .any, willReturn: UIColor.white))
 		Given(mockMoodUiUtil, .feedbackMessage(for: .any, min: .any, max: .any, willReturn: "not nil"))
 
-		mockTransaction = TransactionMock()
-		Given(mockDatabase, .transaction(willReturn: mockTransaction))
+		mockTransaction = FakeTransaction()
+		fakeDatabase.transactionToReturn = mockTransaction
 
 		mockMood = MoodMock()
 		Given(mockSampleFactory, .mood(using: .any, willReturn: mockMood))
@@ -82,7 +82,7 @@ class RecordDiscreteMoodTableViewCellUnitTests: UnitTest {
 		cell.doneButtonPressed(self)
 
 		// then
-		Verify(mockTransaction, .commit())
+		XCTAssertGreaterThan(mockTransaction.commitCallCount, 0)
 	}
 
 	func testAddNoteButtonTitleSetToAddNoteOnSave() {
@@ -301,9 +301,9 @@ final class DiscreteRatingCellRenderingTests: UnitTest {
 	}
 
 	func testSavingMoodPersistsTappedRatingAndResetsWithoutRebuilding() {
-		let transaction = TransactionMock()
+		let transaction = FakeTransaction()
 		let mood = MoodMock()
-		Given(mockDatabase, .transaction(willReturn: transaction))
+		fakeDatabase.transactionToReturn = transaction
 		Given(mockSampleFactory, .mood(using: .any, willReturn: mood))
 		Given(mockUiUtil, .value(for: .value(.text), from: .any, keyIsOptional: .any, willReturn: "Saved note"))
 		let controls = makeCell(.mood)
@@ -323,7 +323,7 @@ final class DiscreteRatingCellRenderingTests: UnitTest {
 		XCTAssertEqual(mood.minRating, 0)
 		XCTAssertEqual(mood.maxRating, 7)
 		XCTAssertEqual(mood.note, "Saved note")
-		Verify(transaction, .exactly(1), .commit())
+		XCTAssertEqual(transaction.commitCallCount, 1)
 		Verify(mood, .exactly(1), .setSource(.value(.introspective)))
 		XCTAssertNil(moodCell.note)
 		XCTAssertEqual(controls.noteButton.title(for: .normal), "Add Note")

@@ -824,8 +824,8 @@ final class ResultsViewControllerUnitTests: UnitTest {
 
 	func testGivenSection1WithDeletableSampleAtGivenIndex_trailingSwipeActionsConfigurationForRowAt_returnsActionThatDeletesCorrectSample() {
 		// given
-		let transaction = TransactionMock()
-		Given(mockDatabase, .transaction(willReturn: transaction))
+		let transaction = FakeTransaction()
+		fakeDatabase.transactionToReturn = transaction
 		let samples = [coreDataSampleMock(), coreDataSampleMock()]
 		fakeSampleUtil.stubGetOnly(returning: samples)
 		controller.samples = copyArray(samples)
@@ -857,16 +857,16 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		yesHandler(UIAlertAction())
 
 		// then
-		let deletedObjectCaptor = ArgumentCaptor<CoreDataObject>()
-		Verify(transaction, .delete(.capturing(deletedObjectCaptor)))
-		assertThat(deletedObjectCaptor.allValues, hasItem(sameObject(samples[indexToDelete])))
-		assertThat(deletedObjectCaptor.allValues, not(hasItem(sameObject(samples[abs(indexToDelete - 1)]))))
+		let deletedObjects = transaction.deletedObjects
+		XCTAssertFalse(deletedObjects.isEmpty)
+		assertThat(deletedObjects, hasItem(sameObject(samples[indexToDelete])))
+		assertThat(deletedObjects, not(hasItem(sameObject(samples[abs(indexToDelete - 1)]))))
 	}
 
 	func testGivenSection1WithDeletableSampleAtGivenIndex_trailingSwipeActionsConfigurationForRowAt_returnsActionThatRecomputesInformationOnDelete() {
 		// given
-		let transaction = TransactionMock()
-		Given(mockDatabase, .transaction(willReturn: transaction))
+		let transaction = FakeTransaction()
+		fakeDatabase.transactionToReturn = transaction
 		let samples = [coreDataSampleMock(), coreDataSampleMock()]
 		fakeSampleUtil.stubGetOnly(returning: samples)
 		controller.samples = copyArray(samples)
@@ -903,8 +903,8 @@ final class ResultsViewControllerUnitTests: UnitTest {
 
 	func testGivenSection1WithDeletableSampleAtGivenIndexWhileSearching_trailingSwipeActionsConfigurationForRowAt_returnsActionThatDeletesCorrectSample() {
 		// given
-		let transaction = TransactionMock()
-		Given(mockDatabase, .transaction(willReturn: transaction))
+		let transaction = FakeTransaction()
+		fakeDatabase.transactionToReturn = transaction
 
 		let searchText = "fhiewopq nhfuiopew q"
 		let sampleToDelete = searchableCoreDataSampleMock()
@@ -944,11 +944,11 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		yesHandler(UIAlertAction())
 
 		// thens
-		let deletedObjectCaptor = ArgumentCaptor<CoreDataObject>()
-		Verify(transaction, .delete(.capturing(deletedObjectCaptor)))
-		assertThat(deletedObjectCaptor.allValues, not(hasItem(sameObject(otherSample1))))
-		assertThat(deletedObjectCaptor.allValues, hasItem(sameObject(sampleToDelete)))
-		assertThat(deletedObjectCaptor.allValues, not(hasItem(sameObject(otherSample2))))
+		let deletedObjects = transaction.deletedObjects
+		XCTAssertFalse(deletedObjects.isEmpty)
+		assertThat(deletedObjects, not(hasItem(sameObject(otherSample1))))
+		assertThat(deletedObjects, hasItem(sameObject(sampleToDelete)))
+		assertThat(deletedObjects, not(hasItem(sameObject(otherSample2))))
 	}
 
 	// MARK: - saveEditedSampleGroupInformation()
@@ -1204,8 +1204,8 @@ final class ResultsViewControllerUnitTests: UnitTest {
 	func testBulkDeletionUsesOnlyVisibleSearchResultsAndPreservesHiddenRecords() throws {
 		let records = try bulkDeletionMoods(notes: ["hidden first", "visible record", "hidden last"])
 		mockMoodTableViewCell()
-		let transaction = TransactionMock()
-		Given(mockDatabase, .transaction(willReturn: transaction))
+		let transaction = FakeTransaction()
+		fakeDatabase.transactionToReturn = transaction
 		controller.setSearchText("visible")
 		controller.samples = records
 		controller.viewDidLoad()
@@ -1213,7 +1213,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		let confirm = try bulkDeletionConfirmation()
 		let committed = expectation(description: "Visible selection deletion committed")
 		committed.assertForOverFulfill = true
-		Perform(transaction, .commit(perform: { committed.fulfill() }))
+		transaction.onCommit = { committed.fulfill() }
 
 		confirm(UIAlertAction())
 		wait(for: [committed], timeout: 5)
@@ -1221,16 +1221,16 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		let visibleOnly: Parameter<[NSManagedObject]> = .matching { objects in
 			objects.count == 1 && objects[0] === records[1]
 		}
-		Verify(transaction, .once, .deleteAll(visibleOnly))
-		Verify(transaction, .once, .commit())
-		Verify(mockDatabase, .once, .transaction())
+		XCTAssertEqual(transaction.deletedObjectLists.filter { $0.elementsEqual(visibleOnly, by: ===) }.count, 1)
+		XCTAssertEqual(transaction.commitCallCount, 1)
+		XCTAssertEqual(fakeDatabase.transactionCallCount, 1)
 	}
 
 	func testBulkDeletionKeepsConfirmedSelectionWhenSearchChangesAndDisablesEmptyResults() throws {
 		let records = try bulkDeletionMoods(notes: ["visible record", "hidden record"])
 		mockMoodTableViewCell()
-		let transaction = TransactionMock()
-		Given(mockDatabase, .transaction(willReturn: transaction))
+		let transaction = FakeTransaction()
+		fakeDatabase.transactionToReturn = transaction
 		controller.setSearchText("visible")
 		controller.samples = records
 		controller.viewDidLoad()
@@ -1249,7 +1249,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		Verify(mockUiUtil, .once, .alertAction(title: .value("Yes"), style: .any, handler: .any))
 		let committed = expectation(description: "Original confirmation selection committed")
 		committed.assertForOverFulfill = true
-		Perform(transaction, .commit(perform: { committed.fulfill() }))
+		transaction.onCommit = { committed.fulfill() }
 
 		confirm(UIAlertAction())
 		wait(for: [committed], timeout: 5)
@@ -1257,9 +1257,9 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		let originallyVisible: Parameter<[NSManagedObject]> = .matching { objects in
 			objects.count == 1 && objects[0] === records[0]
 		}
-		Verify(transaction, .once, .deleteAll(originallyVisible))
-		Verify(transaction, .once, .commit())
-		Verify(mockDatabase, .once, .transaction())
+		XCTAssertEqual(transaction.deletedObjectLists.filter { $0.elementsEqual(originallyVisible, by: ===) }.count, 1)
+		XCTAssertEqual(transaction.commitCallCount, 1)
+		XCTAssertEqual(fakeDatabase.transactionCallCount, 1)
 	}
 
 	// MARK: - Helper Functions

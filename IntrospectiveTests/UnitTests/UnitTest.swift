@@ -29,7 +29,7 @@ import SwiftyMocky
 
 class UnitTest: Test {
 
-	var mockDatabase: DatabaseMock!
+	var fakeDatabase: FakeDatabase!
 
 	var fakeSettings: FakeSettings!
 
@@ -79,8 +79,8 @@ class UnitTest: Test {
 	}
 
 	private func setMocks() {
-		mockDatabase = DatabaseMock()
-		injectionProvider.register(mockDatabase, as: Database.self)
+		fakeDatabase = FakeDatabase()
+		injectionProvider.register(fakeDatabase, as: Database.self)
 
 		fakeSettings = FakeSettings()
 		injectionProvider.register(fakeSettings, as: Settings.self)
