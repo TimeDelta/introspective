@@ -99,7 +99,7 @@ class NumericSampleUtilUnitTests: UnitTest {
 		let samples = SampleCreatorTestUtil.createSamples(withValues: values, for: Me.attribute)
 		let aggregationUnit: Calendar.Component = .year
 		let aggregationDate = Date()
-		Given(mockSampleUtil, .sort(samples: .any([Sample].self), by: .value(aggregationUnit), willReturn: [(date: aggregationDate, samples: samples)]))
+		fakeSampleUtil.stubSort(by: aggregationUnit, returning: [(date: aggregationDate, samples: samples)])
 
 		// when
 		let averages = try util.average(for: Me.attribute, over: samples, per: aggregationUnit)
@@ -121,7 +121,7 @@ class NumericSampleUtilUnitTests: UnitTest {
 		let samples = SampleCreatorTestUtil.createSamples(entries, for: Me.attribute)
 		let aggregationUnit: Calendar.Component = .year
 		let aggregationDate = Date()
-		Given(mockSampleUtil, .sort(samples: .any([Sample].self), by: .value(aggregationUnit), willReturn: [(date: aggregationDate, samples: samples)]))
+		fakeSampleUtil.stubSort(by: aggregationUnit, returning: [(date: aggregationDate, samples: samples)])
 		var expectedAverage = 0.0
 		for entry in entries {
 			expectedAverage += entry.value!
@@ -152,7 +152,7 @@ class NumericSampleUtilUnitTests: UnitTest {
 		]
 		let samples = SampleCreatorTestUtil.createSamples(entries, for: Me.attribute)
 		let aggregationUnit: Calendar.Component = .year
-		Given(mockSampleUtil, .sort(samples: .any([Sample].self), by: .value(aggregationUnit), willReturn: generateAggregationSortReturnValue(for: samples)))
+		fakeSampleUtil.stubSort(by: aggregationUnit, returning: generateAggregationSortReturnValue(for: samples))
 		let expectedAverages: [(date: Date?, value: Double)] = [
 			(date: date1, value: value1),
 			(date: date2, value: value2),
@@ -188,7 +188,7 @@ class NumericSampleUtilUnitTests: UnitTest {
 		]
 		let samples = SampleCreatorTestUtil.createSamples(entries, for: Me.attribute)
 		let aggregationUnit: Calendar.Component = .year
-		Given(mockSampleUtil, .sort(samples: .any([Sample].self), by: .value(aggregationUnit), willReturn: generateAggregationSortReturnValue(for: samples)))
+		fakeSampleUtil.stubSort(by: aggregationUnit, returning: generateAggregationSortReturnValue(for: samples))
 		let expectedAverages: [(date: Date?, value: Double)] = [
 			(date: date1, value: 6.0),
 			(date: date2, value: 2.0),
@@ -224,7 +224,7 @@ class NumericSampleUtilUnitTests: UnitTest {
 		]
 		let samples = SampleCreatorTestUtil.createSamples(entries, for: Me.attribute)
 		let aggregationUnit: Calendar.Component = .year
-		Given(mockSampleUtil, .sort(samples: .any([Sample].self), by: .value(aggregationUnit), willReturn: generateAggregationSortReturnValue(for: samples)))
+		fakeSampleUtil.stubSort(by: aggregationUnit, returning: generateAggregationSortReturnValue(for: samples))
 		let expectedAverages: [(date: Date?, value: Double)] = [
 			(date: date1, value: 6.0),
 			(date: date2, value: 2.0),
@@ -275,7 +275,7 @@ class NumericSampleUtilUnitTests: UnitTest {
 		let aggregationUnit: Calendar.Component = .year
 		let samples = [SampleCreatorTestUtil.createSample()]
 		let aggregationDate = Date()
-		Given(mockSampleUtil, .sort(samples: .any([Sample].self), by: .value(aggregationUnit), willReturn: [(date: aggregationDate, samples: samples)]))
+		fakeSampleUtil.stubSort(by: aggregationUnit, returning: [(date: aggregationDate, samples: samples)])
 
 		// when
 		let counts = try util.count(over: samples, per: aggregationUnit)
@@ -293,7 +293,7 @@ class NumericSampleUtilUnitTests: UnitTest {
 		let date2 = Date("2018-02-01")!
 		let date3 = Date("2018-03-01")!
 		let samples = SampleCreatorTestUtil.createSamples(withDates: [date1, date2, date3])
-		Given(mockSampleUtil, .sort(samples: .any([Sample].self), by: .value(aggregationUnit), willReturn: generateAggregationSortReturnValue(for: samples)))
+		fakeSampleUtil.stubSort(by: aggregationUnit, returning: generateAggregationSortReturnValue(for: samples))
 		let expectedCounts: [(date: Date?, value: Int)] = [
 			(date: date1, value: 1),
 			(date: date2, value: 1),
@@ -318,7 +318,7 @@ class NumericSampleUtilUnitTests: UnitTest {
 		let date2 = Date("2018-01-02")!
 		let date3 = Date("2018-01-03")!
 		let samples = SampleCreatorTestUtil.createSamples(withDates: [date1, date1, date2, date2, date2, date3, date3, date3, date3])
-		Given(mockSampleUtil, .sort(samples: .any([Sample].self), by: .value(aggregationUnit), willReturn: generateAggregationSortReturnValue(for: samples)))
+		fakeSampleUtil.stubSort(by: aggregationUnit, returning: generateAggregationSortReturnValue(for: samples))
 		let expectedCounts: [(date: Date?, value: Int)] = [
 			(date: date1, value: 2),
 			(date: date2, value: 3),
@@ -343,7 +343,7 @@ class NumericSampleUtilUnitTests: UnitTest {
 		let date2 = Date("2018-01-02")!
 		let date3 = Date("2018-01-03")!
 		let samples = SampleCreatorTestUtil.createSamples(withDates: [date1, date2, date3, date2, date3, date1, date3, date2, date3])
-		Given(mockSampleUtil, .sort(samples: .any([Sample].self), by: .value(aggregationUnit), willReturn: generateAggregationSortReturnValue(for: samples)))
+		fakeSampleUtil.stubSort(by: aggregationUnit, returning: generateAggregationSortReturnValue(for: samples))
 		let expectedCounts: [(date: Date?, value: Int)] = [
 			(date: date1, value: 2),
 			(date: date2, value: 3),
@@ -423,7 +423,7 @@ class NumericSampleUtilUnitTests: UnitTest {
 		let value = 5.4
 		let samples = SampleCreatorTestUtil.createSamples(withValues: [value], for: Me.attribute)
 		let aggregationDate = Date()
-		Given(mockSampleUtil, .sort(samples: .any([Sample].self), by: .value(aggregationUnit), willReturn: [(date: aggregationDate, samples: samples)]))
+		fakeSampleUtil.stubSort(by: aggregationUnit, returning: [(date: aggregationDate, samples: samples)])
 
 		// when
 		let maxs: [(date: Date?, value: Double)] = try util.max(for: Me.attribute, over: samples, per: aggregationUnit, as: Double.self)
@@ -448,7 +448,7 @@ class NumericSampleUtilUnitTests: UnitTest {
 			(startDate: date2, value: value2),
 			(startDate: date3, value: value3),
 		], for: Me.attribute)
-		Given(mockSampleUtil, .sort(samples: .any([Sample].self), by: .value(aggregationUnit), willReturn: generateAggregationSortReturnValue(for: samples)))
+		fakeSampleUtil.stubSort(by: aggregationUnit, returning: generateAggregationSortReturnValue(for: samples))
 		let expectedMaxs: [(date: Date?, value: Double)] = [
 			(date: date1, value: value1),
 			(date: date2, value: value2),
@@ -486,7 +486,7 @@ class NumericSampleUtilUnitTests: UnitTest {
 			(startDate: date3, value: value3 - 1),
 			(startDate: date3, value: value3 - 3)
 		], for: Me.attribute)
-		Given(mockSampleUtil, .sort(samples: .any([Sample].self), by: .value(aggregationUnit), willReturn: generateAggregationSortReturnValue(for: samples)))
+		fakeSampleUtil.stubSort(by: aggregationUnit, returning: generateAggregationSortReturnValue(for: samples))
 		let expectedMaxs: [(date: Date?, value: Double)] = [
 			(date: date1, value: value1),
 			(date: date2, value: value2),
@@ -524,7 +524,7 @@ class NumericSampleUtilUnitTests: UnitTest {
 			(startDate: date3, value: value3 - 2),
 			(startDate: date2, value: value2 - 2),
 		], for: Me.attribute)
-		Given(mockSampleUtil, .sort(samples: .any([Sample].self), by: .value(aggregationUnit), willReturn: generateAggregationSortReturnValue(for: samples)))
+		fakeSampleUtil.stubSort(by: aggregationUnit, returning: generateAggregationSortReturnValue(for: samples))
 		let expectedMaxs: [(date: Date?, value: Double)] = [
 			(date: date1, value: value1),
 			(date: date2, value: value2),
@@ -604,7 +604,7 @@ class NumericSampleUtilUnitTests: UnitTest {
 		let value = 23.5
 		let samples = SampleCreatorTestUtil.createSamples(withValues: [value], for: Me.attribute)
 		let aggregationDate = Date()
-		Given(mockSampleUtil, .sort(samples: .any([Sample].self), by: .value(aggregationUnit), willReturn: [(date: aggregationDate, samples: samples)]))
+		fakeSampleUtil.stubSort(by: aggregationUnit, returning: [(date: aggregationDate, samples: samples)])
 
 		// when
 		let mins: [(date: Date?, value: Double)] = try util.min(for: Me.attribute, over: samples, per: aggregationUnit, as: Double.self)
@@ -629,7 +629,7 @@ class NumericSampleUtilUnitTests: UnitTest {
 			(startDate: date2, value: value2),
 			(startDate: date3, value: value3),
 		], for: Me.attribute)
-		Given(mockSampleUtil, .sort(samples: .any([Sample].self), by: .value(aggregationUnit), willReturn: generateAggregationSortReturnValue(for: samples)))
+		fakeSampleUtil.stubSort(by: aggregationUnit, returning: generateAggregationSortReturnValue(for: samples))
 		let expectedMins: [(date: Date?, value: Double)] = [
 			(date: date1, value: value1),
 			(date: date2, value: value2),
@@ -667,7 +667,7 @@ class NumericSampleUtilUnitTests: UnitTest {
 			(startDate: date3, value: value3 + 2),
 			(startDate: date3, value: value3),
 		], for: Me.attribute)
-		Given(mockSampleUtil, .sort(samples: .any([Sample].self), by: .value(aggregationUnit), willReturn: generateAggregationSortReturnValue(for: samples)))
+		fakeSampleUtil.stubSort(by: aggregationUnit, returning: generateAggregationSortReturnValue(for: samples))
 		let expectedMins: [(date: Date?, value: Double)] = [
 			(date: date1, value: value1),
 			(date: date2, value: value2),
@@ -705,7 +705,7 @@ class NumericSampleUtilUnitTests: UnitTest {
 			(startDate: date2, value: value2 + 2),
 			(startDate: date2, value: value2),
 		], for: Me.attribute)
-		Given(mockSampleUtil, .sort(samples: .any([Sample].self), by: .value(aggregationUnit), willReturn: generateAggregationSortReturnValue(for: samples)))
+		fakeSampleUtil.stubSort(by: aggregationUnit, returning: generateAggregationSortReturnValue(for: samples))
 		let expectedMins: [(date: Date?, value: Double)] = [
 			(date: date1, value: value1),
 			(date: date2, value: value2),
@@ -791,7 +791,7 @@ class NumericSampleUtilUnitTests: UnitTest {
 		let value = 4.2
 		let samples = SampleCreatorTestUtil.createSamples(withValues: [value], for: Me.attribute)
 		let aggregationDate = Date()
-		Given(mockSampleUtil, .sort(samples: .any([Sample].self), by: .value(aggregationUnit), willReturn: [(date: aggregationDate, samples: samples)]))
+		fakeSampleUtil.stubSort(by: aggregationUnit, returning: [(date: aggregationDate, samples: samples)])
 
 		// when
 		let sums: [(date: Date?, value: Double)] = try util.sum(for: Me.attribute, over: samples, per: aggregationUnit, as: Double.self)
@@ -816,7 +816,7 @@ class NumericSampleUtilUnitTests: UnitTest {
 			(startDate: date2, value: value2),
 			(startDate: date3, value: value3)
 		], for: Me.attribute)
-		Given(mockSampleUtil, .sort(samples: .any([Sample].self), by: .value(aggregationUnit), willReturn: generateAggregationSortReturnValue(for: samples)))
+		fakeSampleUtil.stubSort(by: aggregationUnit, returning: generateAggregationSortReturnValue(for: samples))
 		let expectedSums: [(date: Date?, value: Double)] = [
 			(date: date1, value: value1),
 			(date: date2, value: value2),
@@ -854,7 +854,7 @@ class NumericSampleUtilUnitTests: UnitTest {
 			(startDate: date3, value: value3 + 1),
 			(startDate: date3, value: value3 + 3),
 		], for: Me.attribute)
-		Given(mockSampleUtil, .sort(samples: .any([Sample].self), by: .value(aggregationUnit), willReturn: generateAggregationSortReturnValue(for: samples)))
+		fakeSampleUtil.stubSort(by: aggregationUnit, returning: generateAggregationSortReturnValue(for: samples))
 		let expectedSums: [(date: Date?, value: Double)] = [
 			(date: date1, value: 2 * value1 + 1),
 			(date: date2, value: 3 * value2 + 3),
@@ -892,7 +892,7 @@ class NumericSampleUtilUnitTests: UnitTest {
 			(startDate: date1, value: value1),
 			(startDate: date3, value: value3 + 2),
 		], for: Me.attribute)
-		Given(mockSampleUtil, .sort(samples: .any([Sample].self), by: .value(aggregationUnit), willReturn: generateAggregationSortReturnValue(for: samples)))
+		fakeSampleUtil.stubSort(by: aggregationUnit, returning: generateAggregationSortReturnValue(for: samples))
 		let expectedSums: [(date: Date?, value: Double)] = [
 			(date: date1, value: 2 * value1 + 1),
 			(date: date2, value: 3 * value2 + 3),

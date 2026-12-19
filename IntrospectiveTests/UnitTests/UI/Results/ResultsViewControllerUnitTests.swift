@@ -157,7 +157,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 			date3,
 			date1,
 		])
-		Given(mockSampleUtil, .getOnly(samples: .any([Sample].self), from: .any, to: .any, willReturn: samples))
+		fakeSampleUtil.stubGetOnly(returning: samples)
 
 		// when
 		controller.samples = copyArray(samples)
@@ -434,7 +434,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		// given
 		let section = 1
 		let samples = [HeartRate(1, Date())]
-		Given(mockSampleUtil, .getOnly(samples: .any([Sample].self), from: .any, to: .any, willReturn: samples))
+		fakeSampleUtil.stubGetOnly(returning: samples)
 		controller.samples = samples
 
 		// when
@@ -482,7 +482,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 	func testGivenSection0AndInformationAdded_tableViewNumberOfRowsInSection_returnsNumberOfInformationsAdded() {
 		// given
 		let samples = SampleCreatorTestUtil.createSamples(count: 1, withAttributes: [TextAttribute(id: 0, name: "")])
-		Given(mockSampleUtil, .getOnly(samples: .any([Sample].self), from: .any, to: .any, willReturn: samples))
+		fakeSampleUtil.stubGetOnly(returning: samples)
 		controller.samples = samples
 		controller.viewDidLoad()
 		let expectedRows = 3
@@ -499,7 +499,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		// given
 		let expectedRows = 3
 		let samples = SampleCreatorTestUtil.createSamples(count: expectedRows, withAttributes: [TextAttribute(id: 0, name: "")])
-		Given(mockSampleUtil, .getOnly(samples: .any([Sample].self), from: .any, to: .any, willReturn: samples))
+		fakeSampleUtil.stubGetOnly(returning: samples)
 		controller.samples = samples
 		controller.viewDidLoad()
 
@@ -513,7 +513,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 	func testGivenSection2_tableViewNumberOfRowsInSection_returns0() {
 		// given
 		let samples = SampleCreatorTestUtil.createSamples(count: 1, withAttributes: [TextAttribute(id: 0, name: "")])
-		Given(mockSampleUtil, .getOnly(samples: .any([Sample].self), from: .any, to: .any, willReturn: samples))
+		fakeSampleUtil.stubGetOnly(returning: samples)
 		controller.samples = samples
 		controller.viewDidLoad()
 
@@ -529,7 +529,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 	func testGivenSection0_tableViewCellForRowAt_returnsSampleGroupInformationTableViewCellWithCorrectInformation() {
 		// given
 		let samples = SampleCreatorTestUtil.createSamples(count: 1, withAttributes: [TextAttribute(id: 0, name: "")])
-		Given(mockSampleUtil, .getOnly(samples: .any([Sample].self), from: .any, to: .any, willReturn: samples))
+		fakeSampleUtil.stubGetOnly(returning: samples)
 		controller.samples = samples
 		controller.viewDidLoad()
 		let information = setInformation(count: 2)[0]
@@ -548,7 +548,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 	func testGivenSection0_tableViewCellForRowAt_returnsSampleGroupInformationTableViewCellWithCorrectValue() {
 		// given
 		let samples = SampleCreatorTestUtil.createSamples(count: 1, withAttributes: [TextAttribute(id: 0, name: "")])
-		Given(mockSampleUtil, .getOnly(samples: .any([Sample].self), from: .any, to: .any, willReturn: samples))
+		fakeSampleUtil.stubGetOnly(returning: samples)
 		controller.samples = samples
 		controller.viewDidLoad()
 		let expectedValue = "fheiruwqhnbi"
@@ -572,7 +572,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		for sample in samples {
 			Given(sample, .attributes(getter: [TextAttribute(id: 0, name: "")]))
 		}
-		Given(mockSampleUtil, .getOnly(samples: .any([Sample].self), from: .any, to: .any, willReturn: samples))
+		fakeSampleUtil.stubGetOnly(returning: samples)
 		controller.samples = samples
 		controller.viewDidLoad()
 		mockMoodTableViewCell()
@@ -593,7 +593,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 	func testGivenSection0_tableViewDidSelectRowAt_setsCorrectSelectedInformationOnPresentedController() {
 		// given
 		let samples = SampleCreatorTestUtil.createSamples(count: 1, withAttributes: [TextAttribute(id: 0, name: "")])
-		Given(mockSampleUtil, .getOnly(samples: .any([Sample].self), from: .any, to: .any, willReturn: samples))
+		fakeSampleUtil.stubGetOnly(returning: samples)
 		controller.samples = samples
 		controller.viewDidLoad()
 		let informationIndex = 1
@@ -612,7 +612,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 	func testGivenSection0_tableViewDidSelectRowAt_setsCorrectSelectedAttributeOnPresentedController() {
 		// given
 		let samples = SampleCreatorTestUtil.createSamples(count: 1, withAttributes: [TextAttribute(id: 0, name: "")])
-		Given(mockSampleUtil, .getOnly(samples: .any([Sample].self), from: .any, to: .any, willReturn: samples))
+		fakeSampleUtil.stubGetOnly(returning: samples)
 		controller.samples = samples
 		controller.viewDidLoad()
 		let informationIndex = 1
@@ -641,7 +641,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 	func testGivenSection1WithNonDeletableSampleAtSpecifiedRow_tableViewCanEditRowAt_returnsFalse() {
 		// given
 		let samples = SampleCreatorTestUtil.createSamples(count: 1, withAttributes: [TextAttribute(id: 0, name: "")])
-		Given(mockSampleUtil, .getOnly(samples: .any([Sample].self), from: .any, to: .any, willReturn: samples))
+		fakeSampleUtil.stubGetOnly(returning: samples)
 		samples[0].attributedName = ""
 		controller.samples = samples
 
@@ -657,7 +657,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		let sample = coreDataSampleMock()
 		Given(CoreDataSampleMock.self, .attributes(getter: [HeartRate.heartRate]))
 		Given(sample, .attributes(getter: [HeartRate.heartRate]))
-		Given(mockSampleUtil, .getOnly(samples: .any([Sample].self), from: .any, to: .any, willReturn: [sample]))
+		fakeSampleUtil.stubGetOnly(returning: [sample])
 		Given(sample, .attributedName(getter: ""))
 		controller.samples = [sample]
 		controller.viewDidLoad()
@@ -692,7 +692,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 	func testGivenMoveFromSection1ToSection1_tableViewMoveRowAt_doesNotChangeSamples() {
 		// given
 		let samples = SampleCreatorTestUtil.createSamples(count: 2, withAttributes: [TextAttribute(id: 0, name: "")])
-		Given(mockSampleUtil, .getOnly(samples: .any([Sample].self), from: .any, to: .any, willReturn: samples))
+		fakeSampleUtil.stubGetOnly(returning: samples)
 		controller.samples = copyArray(samples)
 		controller.viewDidLoad()
 		let loadedOrder = controller.samples!.map { ObjectIdentifier($0 as AnyObject) }
@@ -708,7 +708,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 	func testGivenMoveFromSection0ToSection1_tableViewMoveRowAt_doesNotChangeSamples() {
 		// given
 		let samples = SampleCreatorTestUtil.createSamples(count: 2, withAttributes: [TextAttribute(id: 0, name: "")])
-		Given(mockSampleUtil, .getOnly(samples: .any([Sample].self), from: .any, to: .any, willReturn: samples))
+		fakeSampleUtil.stubGetOnly(returning: samples)
 		controller.samples = copyArray(samples)
 		controller.viewDidLoad()
 		let loadedOrder = controller.samples!.map { ObjectIdentifier($0 as AnyObject) }
@@ -724,7 +724,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 	func testGivenMoveFromSection1ToSection0_tableViewMoveRowAt_doesNotChangeSamples() {
 		// given
 		let samples = SampleCreatorTestUtil.createSamples(count: 2, withAttributes: [TextAttribute(id: 0, name: "")])
-		Given(mockSampleUtil, .getOnly(samples: .any([Sample].self), from: .any, to: .any, willReturn: samples))
+		fakeSampleUtil.stubGetOnly(returning: samples)
 		controller.samples = copyArray(samples)
 		controller.viewDidLoad()
 		let loadedOrder = controller.samples!.map { ObjectIdentifier($0 as AnyObject) }
@@ -740,7 +740,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 	func testGivenMoveFromSection0ToSection0_tableViewMoveRowAt_swapsCorrectInformation() {
 		// given
 		let samples = SampleCreatorTestUtil.createSamples(count: 1, withAttributes: [TextAttribute(id: 0, name: "")])
-		Given(mockSampleUtil, .getOnly(samples: .any([Sample].self), from: .any, to: .any, willReturn: samples))
+		fakeSampleUtil.stubGetOnly(returning: samples)
 		controller.samples = samples
 		controller.viewDidLoad()
 		Given(mockNumericSampleUtil, .average(for: .any, over: .any, willReturn: 0.0))
@@ -760,7 +760,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 	func testGivenSection0_trailingSwipeActionsConfigurationForRowAt_returnsActionThatUsingDeletesInformationAtSpecifiedIndex() {
 		// given
 		let samples = SampleCreatorTestUtil.createSamples(count: 1, withAttributes: [TextAttribute(id: 0, name: "")])
-		Given(mockSampleUtil, .getOnly(samples: .any([Sample].self), from: .any, to: .any, willReturn: samples))
+		fakeSampleUtil.stubGetOnly(returning: samples)
 		controller.samples = samples
 		controller.viewDidLoad()
 		Given(mockNumericSampleUtil, .average(for: .any, over: .any, willReturn: 0.0))
@@ -790,7 +790,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 	func testGivenSection1WithNonDeletableSampleAtGivenIndex_trailingSwipeActionsConfigurationForRowAt_returnsArrayWithoutDeleteAction() {
 		// given
 		let samples = SampleCreatorTestUtil.createSamples(count: 1, withAttributes: [TextAttribute(id: 0, name: "")])
-		Given(mockSampleUtil, .getOnly(samples: .any([Sample].self), from: .any, to: .any, willReturn: samples))
+		fakeSampleUtil.stubGetOnly(returning: samples)
 		controller.samples = samples
 		controller.viewDidLoad()
 
@@ -810,7 +810,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 	func testGivenSection1WithDeletableSampleAtGivenIndex_trailingSwipeActionsConfigurationForRowAt_returnsArrayWithCorrectNumberOfActions() {
 		// given
 		let samples = [coreDataSampleMock()]
-		Given(mockSampleUtil, .getOnly(samples: .any([Sample].self), from: .any, to: .any, willReturn: samples))
+		fakeSampleUtil.stubGetOnly(returning: samples)
 		controller.samples = samples
 		controller.viewDidLoad()
 		Given(mockUiUtil, .contextualAction(style: .any, title: .any, handler: .any, willReturn: UIContextualAction()))
@@ -831,7 +831,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		let transaction = TransactionMock()
 		Given(mockDatabase, .transaction(willReturn: transaction))
 		let samples = [coreDataSampleMock(), coreDataSampleMock()]
-		Given(mockSampleUtil, .getOnly(samples: .any([Sample].self), from: .any, to: .any, willReturn: samples))
+		fakeSampleUtil.stubGetOnly(returning: samples)
 		controller.samples = copyArray(samples)
 		controller.viewDidLoad()
 		let indexToDelete = 0
@@ -872,7 +872,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		let transaction = TransactionMock()
 		Given(mockDatabase, .transaction(willReturn: transaction))
 		let samples = [coreDataSampleMock(), coreDataSampleMock()]
-		Given(mockSampleUtil, .getOnly(samples: .any([Sample].self), from: .any, to: .any, willReturn: samples))
+		fakeSampleUtil.stubGetOnly(returning: samples)
 		controller.samples = copyArray(samples)
 		controller.viewDidLoad()
 		let indexToDelete = 0
@@ -920,7 +920,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 			sampleToDelete,
 			otherSample2,
 		]
-		Given(mockSampleUtil, .getOnly(samples: .any([Sample].self), from: .any, to: .any, willReturn: samples))
+		fakeSampleUtil.stubGetOnly(returning: samples)
 		controller.setSearchText(searchText)
 		controller.samples = samples
 		controller.viewDidLoad()
@@ -960,7 +960,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 	func testGivenInformationEditedNotification_saveEditedSampleGroupInformation_editsCorrectInformation() {
 		// given
 		let samples = SampleCreatorTestUtil.createSamples(count: 1, withAttributes: [TextAttribute(id: 0, name: "")])
-		Given(mockSampleUtil, .getOnly(samples: .any([Sample].self), from: .any, to: .any, willReturn: samples))
+		fakeSampleUtil.stubGetOnly(returning: samples)
 		controller.samples = samples
 		controller.viewDidLoad()
 		let originalInformation = setInformation(count: 2)
@@ -986,7 +986,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 	func testGivenInformationEditedNotification_saveEditedSampleGroupInformation_computesValueForNewInformation() {
 		// given
 		let samples = SampleCreatorTestUtil.createSamples(count: 1, withAttributes: [TextAttribute(id: 0, name: "")])
-		Given(mockSampleUtil, .getOnly(samples: .any([Sample].self), from: .any, to: .any, willReturn: samples))
+		fakeSampleUtil.stubGetOnly(returning: samples)
 		controller.samples = samples
 		controller.viewDidLoad()
 		setInformation(count: 2)
@@ -1118,7 +1118,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 			Given(sample, .equalTo(.any(Sample.self), willReturn: true))
 			Given(sample, .attributes(getter: [TextAttribute(id: 0, name: "")]))
 		}
-		Given(mockSampleUtil, .getOnly(samples: .any([Sample].self), from: .any, to: .any, willReturn: samples))
+		fakeSampleUtil.stubGetOnly(returning: samples)
 		controller.samples = samples
 		controller.viewDidLoad()
 		mockMoodTableViewCell()
@@ -1145,7 +1145,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 			Given(sample, .equalTo(.any(Sample.self), willReturn: true))
 			Given(sample, .attributes(getter: [TextAttribute(id: 0, name: "")]))
 		}
-		Given(mockSampleUtil, .getOnly(samples: .any([Sample].self), from: .any, to: .any, willReturn: samples))
+		fakeSampleUtil.stubGetOnly(returning: samples)
 		controller.samples = samples
 		controller.viewDidLoad()
 		let information = setInformation(count: 2)
@@ -1180,7 +1180,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		// given
 		let mood = moodMock()
 		Given(mood, .attributes(getter: [TextAttribute(id: 0, name: "")]))
-		Given(mockSampleUtil, .getOnly(samples: .any, from: .any, to: .any, willReturn: [mood]))
+		fakeSampleUtil.stubGetOnly(returning: [mood])
 		controller.samples = [mood]
 		controller.viewDidLoad()
 		Given(mockUiUtil, .alertAction(title: .any, style: .any, handler: .any, willReturn: UIAlertAction()))
@@ -1195,7 +1195,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 	func testGivenSamplesAreNotDeletable_presentActions_doesNotIncludeActionToDeleteSamples() {
 		// given
 		let samples = SampleCreatorTestUtil.createSamples(count: 1, withAttributes: [TextAttribute(id: 0, name: "")])
-		Given(mockSampleUtil, .getOnly(samples: .any([Sample].self), from: .any, to: .any, willReturn: samples))
+		fakeSampleUtil.stubGetOnly(returning: samples)
 		controller.samples = samples
 		controller.viewDidLoad()
 		Given(mockUiUtil, .alertAction(title: .any, style: .any, handler: .any, willReturn: UIAlertAction()))
