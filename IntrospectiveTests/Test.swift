@@ -209,14 +209,14 @@ final class ManagedObjectCleanupFunctionalTests: FunctionalTest {
 final class MoodEditorCellBehaviorTests: UnitTest {
 	override func setUp() {
 		super.setUp()
-		Given(mockSettings, .minMood(getter: 1))
-		Given(mockSettings, .maxMood(getter: 10))
+		fakeSettings.minMood = 1
+		fakeSettings.maxMood = 10
 		Given(mockMoodUiUtil, .valueToString(.any, willReturn: "value"))
 		Given(mockMoodUiUtil, .colorForMood(rating: .any, minRating: .any, maxRating: .any, willReturn: .white))
-		Given(mockSettings, .minFatigue(getter: 1))
-		Given(mockSettings, .maxFatigue(getter: 10))
-		Given(mockSettings, .minPain(getter: 1))
-		Given(mockSettings, .maxPain(getter: 10))
+		fakeSettings.minFatigue = 1
+		fakeSettings.maxFatigue = 10
+		fakeSettings.minPain = 1
+		fakeSettings.maxPain = 10
 		Matcher.default.register(FatigueUiUtil.Protocol.self) { _, _ in true }
 		Matcher.default.register(PainUiUtil.Protocol.self) { _, _ in true }
 		injectionProvider.register(FatigueUiUtilImpl(), as: FatigueUiUtil.self)

@@ -15,11 +15,11 @@ final class MoodSettingsNavigationTests: UnitTest {
 
 	override func setUp() {
 		super.setUp()
-		Given(mockSettings, .minMood(getter: 0))
-		Given(mockSettings, .maxMood(getter: 10))
-		Given(mockSettings, .scaleMoodsOnImport(getter: false))
-		Given(mockSettings, .discreteMoods(getter: false))
-		Given(mockSettings, .changed(.any, willReturn: false))
+		fakeSettings.minMood = 0
+		fakeSettings.maxMood = 10
+		fakeSettings.scaleMoodsOnImport = false
+		fakeSettings.discreteMoods = false
+		fakeSettings.stubChanged(None, false)
 		Given(mockMoodUiUtil, .valueToString(.value(0), willReturn: "0"))
 		Given(mockMoodUiUtil, .valueToString(.value(10), willReturn: "10"))
 		Given(mockUiUtil, .setBackButton(for: .any, title: .any, action: .any, willReturn: UIBarButtonItem()))
@@ -74,23 +74,23 @@ final class MoodSettingsNavigationTests: UnitTest {
 
 	func testChangedMinimumKeepsTheEditorUntilTheScalingChoice() throws {
 		controller.minMoodField.text = "1"
-		Given(mockSettings, .changed(.value(.minMood), willReturn: true))
+		fakeSettings.stubChanged(.minMood, true)
 		try assertScalingChoice(messageIncludes: "new minimum")
-		Verify(mockSettings, .once, .setMinMood(.value(1)))
+		XCTAssertEqual(fakeSettings.valuesSet(for: .minMood, as: Double.self).filter { $0 == 1 }.count, 1)
 	}
 
 	func testChangedMaximumKeepsTheEditorUntilTheScalingChoice() throws {
 		controller.maxMoodField.text = "9"
-		Given(mockSettings, .changed(.value(.maxMood), willReturn: true))
+		fakeSettings.stubChanged(.maxMood, true)
 		try assertScalingChoice(messageIncludes: "new maximum")
-		Verify(mockSettings, .once, .setMaxMood(.value(9)))
+		XCTAssertEqual(fakeSettings.valuesSet(for: .maxMood, as: Double.self).filter { $0 == 9 }.count, 1)
 	}
 
 	func testChangingBothBoundsPresentsOneChoiceWithoutSavingOrPopping() throws {
 		controller.minMoodField.text = "1"
 		controller.maxMoodField.text = "9"
-		Given(mockSettings, .changed(.value(.minMood), willReturn: true))
-		Given(mockSettings, .changed(.value(.maxMood), willReturn: true))
+		fakeSettings.stubChanged(.minMood, true)
+		fakeSettings.stubChanged(.maxMood, true)
 		try assertScalingChoice(messageIncludes: "new minimum and maximum")
 	}
 
@@ -98,11 +98,11 @@ final class MoodSettingsNavigationTests: UnitTest {
 		controller.scaleMoodsOnImportSwitch.isOn = true
 		controller.useDiscreteMoodsSwitch.isOn = true
 		try finishEditing()
-		Verify(mockSettings, .once, .save())
-		Verify(mockSettings, .once, .setMinMood(.value(0)))
-		Verify(mockSettings, .once, .setMaxMood(.value(10)))
-		Verify(mockSettings, .once, .setScaleMoodsOnImport(.value(true)))
-		Verify(mockSettings, .once, .setDiscreteMoods(.value(true)))
+		XCTAssertEqual(fakeSettings.saveCallCount, 1)
+		XCTAssertEqual(fakeSettings.valuesSet(for: .minMood, as: Double.self).filter { $0 == 0 }.count, 1)
+		XCTAssertEqual(fakeSettings.valuesSet(for: .maxMood, as: Double.self).filter { $0 == 10 }.count, 1)
+		XCTAssertEqual(fakeSettings.valuesSet(for: .scaleMoodsOnImport, as: Bool.self).filter { $0 == true }.count, 1)
+		XCTAssertEqual(fakeSettings.valuesSet(for: .discreteMoods, as: Bool.self).filter { $0 == true }.count, 1)
 		XCTAssertEqual(navigation.popCount, 1)
 		XCTAssertTrue(navigation.topViewController === settingsRoot)
 		XCTAssertEqual(navigation.viewControllers.count, 1)
@@ -152,7 +152,7 @@ final class MoodSettingsNavigationTests: UnitTest {
 		XCTAssertTrue(alert.message?.contains(fragment) == true, file: file, line: line)
 		XCTAssertEqual(alert.actions.map { $0.title }, ["Yes", "No"], file: file, line: line)
 		XCTAssertEqual(alert.actions.map { $0.style }, [.destructive, .default], file: file, line: line)
-		Verify(mockSettings, .never, .save(), file: file, line: line)
+		XCTAssertEqual(fakeSettings.saveCallCount, 0, file: file, line: line)
 		XCTAssertEqual(navigation.popCount, 0, file: file, line: line)
 		XCTAssertTrue(navigation.topViewController === controller, file: file, line: line)
 		XCTAssertEqual(navigation.viewControllers.count, 2, file: file, line: line)
@@ -164,11 +164,11 @@ final class MoodSettingsNavigationTests: UnitTest {
 		let alert = try presentedAlert()
 		XCTAssertEqual(alert.title, title, file: file, line: line)
 		if let message = message { XCTAssertEqual(alert.message, message, file: file, line: line) }
-		Verify(mockSettings, .never, .setMinMood(.any), file: file, line: line)
-		Verify(mockSettings, .never, .setMaxMood(.any), file: file, line: line)
-		Verify(mockSettings, .never, .setScaleMoodsOnImport(.any), file: file, line: line)
-		Verify(mockSettings, .never, .setDiscreteMoods(.any), file: file, line: line)
-		Verify(mockSettings, .never, .save(), file: file, line: line)
+		XCTAssertEqual(fakeSettings.valuesSet(for: .minMood, as: Double.self).count, 0, file: file, line: line)
+		XCTAssertEqual(fakeSettings.valuesSet(for: .maxMood, as: Double.self).count, 0, file: file, line: line)
+		XCTAssertEqual(fakeSettings.valuesSet(for: .scaleMoodsOnImport, as: Bool.self).count, 0, file: file, line: line)
+		XCTAssertEqual(fakeSettings.valuesSet(for: .discreteMoods, as: Bool.self).count, 0, file: file, line: line)
+		XCTAssertEqual(fakeSettings.saveCallCount, 0, file: file, line: line)
 		XCTAssertEqual(navigation.popCount, 0, file: file, line: line)
 		XCTAssertTrue(navigation.topViewController === controller, file: file, line: line)
 	}

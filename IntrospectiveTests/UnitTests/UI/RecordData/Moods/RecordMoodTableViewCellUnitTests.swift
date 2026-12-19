@@ -38,8 +38,8 @@ final class RecordMoodTableViewCellUnitTests: UnitTest {
 		Given(mockMood, .minRating(getter: 0))
 		Given(mockMood, .maxRating(getter: 7))
 
-		Given(mockSettings, .minMood(getter: 0.0))
-		Given(mockSettings, .maxMood(getter: 7.0))
+		fakeSettings.minMood = 0.0
+		fakeSettings.maxMood = 7.0
 
 		ratingSlider = UISlider()
 		addNoteButton = UIButton()
@@ -93,8 +93,8 @@ final class RecordMoodTableViewCellUnitTests: UnitTest {
 	}
 
 	func testSavingChangedRatingResetsVisibleControlsWithOneRender() {
-		Given(mockSettings, .minMood(getter: 2))
-		Given(mockSettings, .maxMood(getter: 10))
+		fakeSettings.minMood = 2
+		fakeSettings.maxMood = 10
 		Given(mockMoodUiUtil, .valueToString(.value(2), willReturn: "2"))
 		Given(mockMoodUiUtil, .valueToString(.value(6), willReturn: "6"))
 		Given(mockMoodUiUtil, .valueToString(.value(10), willReturn: "10"))
@@ -216,14 +216,14 @@ final class ContinuousRatingCellRenderingTests: UnitTest {
 	private func setRange(for kind: RatingKind, min: Double, max: Double) {
 		switch kind {
 		case .mood:
-			Given(mockSettings, .minMood(getter: min))
-			Given(mockSettings, .maxMood(getter: max))
+			fakeSettings.minMood = min
+			fakeSettings.maxMood = max
 		case .fatigue:
-			Given(mockSettings, .minFatigue(getter: min))
-			Given(mockSettings, .maxFatigue(getter: max))
+			fakeSettings.minFatigue = min
+			fakeSettings.maxFatigue = max
 		case .pain:
-			Given(mockSettings, .minPain(getter: min))
-			Given(mockSettings, .maxPain(getter: max))
+			fakeSettings.minPain = min
+			fakeSettings.maxPain = max
 		}
 	}
 

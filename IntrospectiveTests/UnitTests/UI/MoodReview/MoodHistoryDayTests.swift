@@ -273,8 +273,8 @@ final class MoodHistoryDayTests: UnitTest {
 	}
 
 	func testEditorInitialTimestampPreservesPrecisionWithoutLoadingAndExistingMoodTakesPriority() throws {
-		Given(mockSettings, .minMood(getter: 0))
-		Given(mockSettings, .maxMood(getter: 10))
+		fakeSettings.minMood = 0
+		fakeSettings.maxMood = 10
 		fakeCalendarUtil.stubStyledString("Timestamp")
 		let initial = date(2024, 3, 10, 13).addingTimeInterval(0.125)
 		let stored = date(2024, 3, 10, 15).addingTimeInterval(0.875)
@@ -316,8 +316,8 @@ final class MoodHistoryDayTests: UnitTest {
 	}
 
 	func testSavingBackfilledEditorPersistsItsInitialTimestampWithFullPrecision() throws {
-		Given(mockSettings, .minMood(getter: 0))
-		Given(mockSettings, .maxMood(getter: 10))
+		fakeSettings.minMood = 0
+		fakeSettings.maxMood = 10
 		let initial = date(2024, 3, 10, 13).addingTimeInterval(0.125)
 		let created = try storedMood(date(2020, 1, 1))
 		let transaction = TransactionMock()
