@@ -31,11 +31,11 @@ final class MedicationDoseTableViewCellFunctionalTests: FunctionalTest {
 	final override func setUp() {
 		super.setUp()
 
-		let mockCalendarUtil = CalendarUtilMock()
-		injectionProvider.register(mockCalendarUtil, as: CalendarUtil.self)
-		Given(mockCalendarUtil, .string(for: .value(timestamp), dateStyle: .any, timeStyle: .any, willReturn: timestampText))
-		Given(mockCalendarUtil, .currentTimeZone(willReturn: TimeZone.autoupdatingCurrent))
-		Given(mockCalendarUtil, .convert(.value(timestamp), from: .any, to: .any, willReturn: timestamp))
+		let fakeCalendarUtil = FakeCalendarUtil()
+		injectionProvider.register(fakeCalendarUtil, as: CalendarUtil.self)
+		fakeCalendarUtil.stubStyledString(timestampText, for: timestamp)
+		fakeCalendarUtil.timeZone = TimeZone.autoupdatingCurrent
+		fakeCalendarUtil.stubConversion(of: timestamp, returning: timestamp)
 
 		nameLabel = UILabel()
 		doseAndTimestampLabel = UILabel()

@@ -69,7 +69,7 @@ final class DirectionalCalendarMatcherUnitTests: UnitTest {
     }
 
     func testCalendarErrorsFailClosedInBothDirections() {
-        Given(mockCalendarUtil, .distance(from: .any, to: .any, in: .any, willThrow: GenericError("calendar unavailable")))
+        fakeCalendarUtil.stubDistanceError(GenericError("calendar unavailable"))
         let reference = SampleCreatorTestUtil.createSample(startDate: instant)
         let after = SampleCreatorTestUtil.createSample(startDate: instant.addingTimeInterval(60))
         let before = SampleCreatorTestUtil.createSample(startDate: instant.addingTimeInterval(-60))
@@ -78,7 +78,7 @@ final class DirectionalCalendarMatcherUnitTests: UnitTest {
     }
 
     func testNegativeCalendarSentinelCannotOverflowAbsoluteValue() {
-        Given(mockCalendarUtil, .distance(from: .any, to: .any, in: .any, willReturn: Int.min))
+        fakeCalendarUtil.stubDistance(Int.min)
         let reference = SampleCreatorTestUtil.createSample(startDate: instant)
         let after = SampleCreatorTestUtil.createSample(startDate: instant.addingTimeInterval(60))
         let before = SampleCreatorTestUtil.createSample(startDate: instant.addingTimeInterval(-60))
@@ -93,7 +93,7 @@ final class DirectionalCalendarMatcherUnitTests: UnitTest {
             XCTAssertTrue(try matcher.getSamples(from: [undated], matching: []).isEmpty)
             XCTAssertTrue(try matcher.getSamples(from: [undated], matching: [undated]).isEmpty)
         }
-        Verify(mockCalendarUtil, .never, .distance(from: .any, to: .any, in: .any))
+        XCTAssertTrue(fakeCalendarUtil.distanceCalls.isEmpty)
     }
 }
 

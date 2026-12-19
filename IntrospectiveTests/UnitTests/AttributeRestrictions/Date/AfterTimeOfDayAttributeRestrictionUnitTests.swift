@@ -32,7 +32,7 @@ final class AfterTimeOfDayAttributeRestrictionUnitTests: UnitTest {
 
 	func test_description_containsAfter() {
 		// given
-		Given(mockCalendarUtil, .string(for: .any, dateStyle: .any, timeStyle: .any, willReturn: ""))
+		fakeCalendarUtil.stubStyledString("")
 
 		// when
 		let description = restriction.description
@@ -47,7 +47,7 @@ final class AfterTimeOfDayAttributeRestrictionUnitTests: UnitTest {
 		restriction.timeOfDay = timeOfDay
 
 		let expectedTimeString = "i should be in the description"
-		Given(mockCalendarUtil, .string(for: .any, dateStyle: .any, timeStyle: .any, willReturn: expectedTimeString))
+		fakeCalendarUtil.stubStyledString(expectedTimeString)
 
 		// when
 		let description = restriction.description
@@ -174,7 +174,7 @@ final class AfterTimeOfDayAttributeRestrictionUnitTests: UnitTest {
 
 	func test_copy_returnsCopy() {
 		// given
-		Given(mockCalendarUtil, .string(for: .any, dateStyle: .any, timeStyle: .any, willReturn: "abc"))
+		fakeCalendarUtil.stubStyledString("abc")
 
 		// when
 		let copy = restriction.copy()

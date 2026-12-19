@@ -103,7 +103,7 @@ class EditActivityTableViewControllerUnitTests: UnitTest {
 		// force call to viewDidLoad() before setting start date or it will be overwritten
 		let _ = tableView.allowsSelection
 		controller.startDate = expectedStartDate
-		Given(mockCalendarUtil, .string(for: .value(expectedStartDate), dateStyle: .any, timeStyle: .any, willReturn: expectedStartDateText))
+		fakeCalendarUtil.stubStyledString(expectedStartDateText, for: expectedStartDate)
 
 		// when
 		let cell = controller.tableView(tableView, cellForRowAt: index)

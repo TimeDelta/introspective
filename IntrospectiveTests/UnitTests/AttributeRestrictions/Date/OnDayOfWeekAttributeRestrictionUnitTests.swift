@@ -117,7 +117,7 @@ final class OnDayOfWeekAttributeRestrictionUnitTests: UnitTest {
 		restriction.daysOfWeek = restrictionDaysOfWeek
 		let sampleDate = Date()
 		fakeSample.stubValue(sampleDate, for: Me.restrictedAttribute)
-		Given(mockCalendarUtil, .date(.value(sampleDate), isOnOneOf: .value(restrictionDaysOfWeek), willReturn: false))
+		fakeCalendarUtil.stubDate(sampleDate, isOnOneOf: restrictionDaysOfWeek, returning: false)
 
 		// when
 		let samplePasses = try! restriction.samplePasses(fakeSample)
@@ -133,7 +133,7 @@ final class OnDayOfWeekAttributeRestrictionUnitTests: UnitTest {
 		restriction.daysOfWeek = restrictionDaysOfWeek
 		let sampleDate = Date()
 		fakeSample.stubValue(sampleDate, for: Me.restrictedAttribute)
-		Given(mockCalendarUtil, .date(.value(sampleDate), isOnOneOf: .value(restrictionDaysOfWeek), willReturn: true))
+		fakeCalendarUtil.stubDate(sampleDate, isOnOneOf: restrictionDaysOfWeek, returning: true)
 
 		// when
 		let samplePasses = try! restriction.samplePasses(fakeSample)

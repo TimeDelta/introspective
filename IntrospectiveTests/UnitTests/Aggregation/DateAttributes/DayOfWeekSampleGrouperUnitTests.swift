@@ -579,7 +579,7 @@ class DayOfWeekSampleGrouperUnitTests: UnitTest {
 
 	private final func dateForDayOfWeek(_ dayOfWeek: DayOfWeek) -> Date {
 		let date = Date().dateBySet([.weekday: dayOfWeek.intValue + 1])!
-		Given(mockCalendarUtil, .dayOfWeek(forDate: .value(date), willReturn: dayOfWeek))
+		fakeCalendarUtil.stubDayOfWeek(dayOfWeek, for: date)
 		return date
 	}
 }

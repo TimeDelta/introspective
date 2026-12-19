@@ -69,7 +69,7 @@ final class XYGraphDataGeneratorUnitTests: UnitTest {
 
 	func testsGivenAllDates_areAllDates_returnsTrue() {
 		// given
-		Given(mockCalendarUtil, .date(from: .any, format: .any, willReturn: Date()))
+		fakeCalendarUtil.stubParsedDate(Date())
 
 		// when
 		let areAllDates = generator.areAllDates([""])
@@ -80,7 +80,7 @@ final class XYGraphDataGeneratorUnitTests: UnitTest {
 
 	func testsGivenOnlySomeDates_areAllDates_returnsFalse() {
 		// given
-		Given(mockCalendarUtil, .date(from: .any, format: .any, willReturn: Date(), nil, Date()))
+		fakeCalendarUtil.stubParsedDate(Date())
 
 		// when
 		let areAllDates = generator.areAllDates(["date", "not a date", "date"])
@@ -169,9 +169,9 @@ final class XYGraphDataGeneratorUnitTests: UnitTest {
 			(groupValue: "1", sampleValue: date1String),
 			(groupValue: "2", sampleValue: date2String),
 		]
-		Given(mockCalendarUtil, .date(from: .value(date1String), format: .any, willReturn: date1))
-		Given(mockCalendarUtil, .date(from: .value(date2String), format: .any, willReturn: date2))
-		Given(mockCalendarUtil, .date(from: .value(date3String), format: .any, willReturn: date3))
+		fakeCalendarUtil.stubParsedDate(date1, from: date1String)
+		fakeCalendarUtil.stubParsedDate(date2, from: date2String)
+		fakeCalendarUtil.stubParsedDate(date3, from: date3String)
 		Given(mockStringUtil, .isNumber(.any, willReturn: false))
 
 		// when
@@ -197,7 +197,7 @@ final class XYGraphDataGeneratorUnitTests: UnitTest {
 			(groupValue: "2", sampleValue: day2.fullDayName),
 		]
 		Given(mockStringUtil, .isNumber(.any, willReturn: false))
-		Given(mockCalendarUtil, .date(from: .any, format: .any, willReturn: nil))
+		fakeCalendarUtil.stubParsedDate(nil)
 		Given(mockStringUtil, .isDayOfWeek(.any, willReturn: true))
 
 		// when
@@ -220,7 +220,7 @@ final class XYGraphDataGeneratorUnitTests: UnitTest {
 			(groupValue: "3", sampleValue: "c"),
 		]
 		Given(mockStringUtil, .isNumber(.any, willReturn: false))
-		Given(mockCalendarUtil, .date(from: .any, format: .any, willReturn: nil))
+		fakeCalendarUtil.stubParsedDate(nil)
 		Given(mockStringUtil, .isDayOfWeek(.any, willReturn: false))
 
 		// when
@@ -264,9 +264,9 @@ final class XYGraphDataGeneratorUnitTests: UnitTest {
 			(groupValue: date1String, sampleValue: "1"),
 			(groupValue: date2String, sampleValue: "2"),
 		]
-		Given(mockCalendarUtil, .date(from: .value(date1String), format: .any, willReturn: date1))
-		Given(mockCalendarUtil, .date(from: .value(date2String), format: .any, willReturn: date2))
-		Given(mockCalendarUtil, .date(from: .value(date3String), format: .any, willReturn: date3))
+		fakeCalendarUtil.stubParsedDate(date1, from: date1String)
+		fakeCalendarUtil.stubParsedDate(date2, from: date2String)
+		fakeCalendarUtil.stubParsedDate(date3, from: date3String)
 		Given(mockStringUtil, .isNumber(.any, willReturn: false))
 
 		// when
@@ -292,7 +292,7 @@ final class XYGraphDataGeneratorUnitTests: UnitTest {
 			(groupValue: day2.fullDayName, sampleValue: "2"),
 		]
 		Given(mockStringUtil, .isNumber(.any, willReturn: false))
-		Given(mockCalendarUtil, .date(from: .any, format: .any, willReturn: nil))
+		fakeCalendarUtil.stubParsedDate(nil)
 		Given(mockStringUtil, .isDayOfWeek(.any, willReturn: true))
 
 		// when
@@ -315,7 +315,7 @@ final class XYGraphDataGeneratorUnitTests: UnitTest {
 			(groupValue: "c", sampleValue: "2"),
 		]
 		Given(mockStringUtil, .isNumber(.any, willReturn: false))
-		Given(mockCalendarUtil, .date(from: .any, format: .any, willReturn: nil))
+		fakeCalendarUtil.stubParsedDate(nil)
 		Given(mockStringUtil, .isDayOfWeek(.any, willReturn: false))
 
 		// when

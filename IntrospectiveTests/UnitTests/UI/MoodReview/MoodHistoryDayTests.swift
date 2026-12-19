@@ -275,7 +275,7 @@ final class MoodHistoryDayTests: UnitTest {
 	func testEditorInitialTimestampPreservesPrecisionWithoutLoadingAndExistingMoodTakesPriority() throws {
 		Given(mockSettings, .minMood(getter: 0))
 		Given(mockSettings, .maxMood(getter: 10))
-		Given(mockCalendarUtil, .string(for: .any, dateStyle: .any, timeStyle: .any, willReturn: "Timestamp"))
+		fakeCalendarUtil.stubStyledString("Timestamp")
 		let initial = date(2024, 3, 10, 13).addingTimeInterval(0.125)
 		let stored = date(2024, 3, 10, 15).addingTimeInterval(0.875)
 		injectionProvider.register(MoodHistoryDisplayTimeShift(), as: CoreDataSampleUtil.self)
@@ -286,24 +286,24 @@ final class MoodHistoryDayTests: UnitTest {
 		editor.initialTimestamp = initial
 		XCTAssertFalse(editor.isViewLoaded)
 		renderTimestamp(editor)
-		Verify(mockCalendarUtil, .once, .string(for: .value(initial), dateStyle: .any, timeStyle: .any))
+		XCTAssertEqual(fakeCalendarUtil.styledStringCalls.filter { $0 == initial }.count, 1)
 		for invalid in [Date(timeIntervalSinceReferenceDate: .nan), Date(timeIntervalSinceReferenceDate: .infinity)] {
 			editor.initialTimestamp = invalid
 			renderTimestamp(editor)
 		}
-		Verify(mockCalendarUtil, .exactly(3), .string(for: .value(initial), dateStyle: .any, timeStyle: .any))
+		XCTAssertEqual(fakeCalendarUtil.styledStringCalls.filter { $0 == initial }.count, 3)
 
 		editor.mood = existing
 		editor.initialTimestamp = date(2020, 1, 1)
 		renderTimestamp(editor)
-		Verify(mockCalendarUtil, .once, .string(for: .value(stored), dateStyle: .any, timeStyle: .any))
+		XCTAssertEqual(fakeCalendarUtil.styledStringCalls.filter { $0 == stored }.count, 1)
 		XCTAssertFalse(editor.isViewLoaded)
 
 		let otherEditor = EditMoodTableViewControllerImpl(style: .grouped)
 		otherEditor.mood = existing
 		otherEditor.initialTimestamp = initial
 		renderTimestamp(otherEditor)
-		Verify(mockCalendarUtil, .exactly(2), .string(for: .value(stored), dateStyle: .any, timeStyle: .any))
+		XCTAssertEqual(fakeCalendarUtil.styledStringCalls.filter { $0 == stored }.count, 2)
 		XCTAssertFalse(otherEditor.isViewLoaded)
 
 		let transaction = TransactionMock()

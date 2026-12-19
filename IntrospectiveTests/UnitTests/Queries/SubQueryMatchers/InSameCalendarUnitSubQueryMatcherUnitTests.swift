@@ -69,7 +69,7 @@ final class InSameCalendarUnitSubQueryMatcherUnitTests: UnitTest {
 		matcher.timeUnit = timeUnit
 		Given(mockSampleUtil, .aggregate(samples: .value(subQuerySamples), by: .value(timeUnit), for: .value(CommonSampleAttributes.startDate), willReturn: [Date: [Sample]]()))
 		Given(mockSampleUtil, .aggregate(samples: .value(subQuerySamples), by: .value(timeUnit), for: .value(CommonSampleAttributes.endDate), willReturn: [Date: [Sample]]()))
-		Given(mockCalendarUtil, .start(of: .value(timeUnit), in: .any(Date.self), willReturn: Date()))
+		fakeCalendarUtil.stubStart(of: timeUnit, returning: Date())
 
 		// when
 		let matchingSamples = try matcher.getSamples(from: querySamples, matching: subQuerySamples)
@@ -89,8 +89,8 @@ final class InSameCalendarUnitSubQueryMatcherUnitTests: UnitTest {
 		matcher.timeUnit = timeUnit
 		Given(mockSampleUtil, .aggregate(samples: .value(subQuerySamples), by: .value(timeUnit), for: .value(CommonSampleAttributes.startDate), willReturn: [subQuerySampleDate: subQuerySamples]))
 		Given(mockSampleUtil, .aggregate(samples: .value(subQuerySamples), by: .value(timeUnit), for: .value(CommonSampleAttributes.endDate), willReturn: [Date: [Sample]]()))
-		Given(mockCalendarUtil, .start(of: .value(timeUnit), in: .value(querySampleDate1), willReturn: subQuerySampleDate))
-		Given(mockCalendarUtil, .start(of: .value(timeUnit), in: .value(querySampleDate2), willReturn: querySampleDate2))
+		fakeCalendarUtil.stubStart(of: timeUnit, in: querySampleDate1, returning: subQuerySampleDate)
+		fakeCalendarUtil.stubStart(of: timeUnit, in: querySampleDate2, returning: querySampleDate2)
 
 		// when
 		let matchingSamples = try matcher.getSamples(from: querySamples, matching: subQuerySamples)
@@ -116,8 +116,8 @@ final class InSameCalendarUnitSubQueryMatcherUnitTests: UnitTest {
 		matcher.timeUnit = timeUnit
 		Given(mockSampleUtil, .aggregate(samples: .value(subQuerySamples), by: .value(timeUnit), for: .value(CommonSampleAttributes.startDate), willReturn: [subQuerySampleDate1: subQuerySamples]))
 		Given(mockSampleUtil, .aggregate(samples: .value(subQuerySamples), by: .value(timeUnit), for: .value(CommonSampleAttributes.endDate), willReturn: [Date: [Sample]]()))
-		Given(mockCalendarUtil, .start(of: .value(timeUnit), in: .value(querySampleDate1), willReturn: subQuerySampleDate1))
-		Given(mockCalendarUtil, .start(of: .value(timeUnit), in: .value(querySampleDate2), willReturn: querySampleDate2))
+		fakeCalendarUtil.stubStart(of: timeUnit, in: querySampleDate1, returning: subQuerySampleDate1)
+		fakeCalendarUtil.stubStart(of: timeUnit, in: querySampleDate2, returning: querySampleDate2)
 
 		// when
 		let matchingSamples = try matcher.getSamples(from: querySamples, matching: subQuerySamples)
@@ -145,8 +145,8 @@ final class InSameCalendarUnitSubQueryMatcherUnitTests: UnitTest {
 		Given(mockSampleUtil, .sort(samples: .value(subQuerySamples), by: .value(.start), in: .value(.orderedDescending), willReturn: subQuerySamples))
 		Given(mockSampleUtil, .aggregate(samples: .value([subQuerySamples[0]]), by: .value(timeUnit), for: .value(CommonSampleAttributes.startDate), willReturn: [subQuerySampleDate1: [subQuerySamples[0]]]))
 		Given(mockSampleUtil, .aggregate(samples: .value([subQuerySamples[0]]), by: .value(timeUnit), for: .value(CommonSampleAttributes.endDate), willReturn: [Date: [Sample]]()))
-		Given(mockCalendarUtil, .start(of: .value(timeUnit), in: .value(querySampleDate1), willReturn: subQuerySampleDate1))
-		Given(mockCalendarUtil, .start(of: .value(timeUnit), in: .value(querySampleDate2), willReturn: querySampleDate2))
+		fakeCalendarUtil.stubStart(of: timeUnit, in: querySampleDate1, returning: subQuerySampleDate1)
+		fakeCalendarUtil.stubStart(of: timeUnit, in: querySampleDate2, returning: querySampleDate2)
 
 		// when
 		let matchingSamples = try matcher.getSamples(from: querySamples, matching: subQuerySamples)

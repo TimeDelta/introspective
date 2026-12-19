@@ -46,8 +46,8 @@ final class WeightTableViewCellUnitTests: UnitTest {
 
 	func testGivenNonNilWeight_weightDidSet_setsValueLabelTextAsWeightValue() {
 		// given
-		Given(mockCalendarUtil, .string(for: .value(timestamp), inFormat: .any, willReturn: ""))
-		Given(mockCalendarUtil, .string(for: .value(timestamp), dateStyle: .any, timeStyle: .any, willReturn: ""))
+		fakeCalendarUtil.stubFormattedString("", for: timestamp)
+		fakeCalendarUtil.stubStyledString("", for: timestamp)
 
 		// when
 		cell.weight = weightSample
@@ -59,8 +59,8 @@ final class WeightTableViewCellUnitTests: UnitTest {
 	func testGivenNonNilWeight_weightDidSet_setsTimestampLabelTextAsDate() {
 		// given
 		let timestampString = "this should be on the timestamp label"
-		Given(mockCalendarUtil, .string(for: .value(timestamp), inFormat: .any, willReturn: timestampString))
-		Given(mockCalendarUtil, .string(for: .value(timestamp), dateStyle: .any, timeStyle: .any, willReturn: timestampString))
+		fakeCalendarUtil.stubFormattedString(timestampString, for: timestamp)
+		fakeCalendarUtil.stubStyledString(timestampString, for: timestamp)
 
 		// when
 		cell.weight = weightSample

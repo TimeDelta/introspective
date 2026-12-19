@@ -50,7 +50,7 @@ final class SampleUtilUnitTests: UnitTest {
 			DayOfWeek.Thursday,
 			DayOfWeek.Friday,
 		])
-		Given(mockCalendarUtil, .date(.value(date), isOnOneOf: .value(daysOfWeek), willReturn: false))
+		fakeCalendarUtil.stubDate(date, isOnOneOf: daysOfWeek, returning: false)
 
 		// when
 		let onOneOf = util.sample(sample, occursOnOneOf: daysOfWeek)
@@ -63,7 +63,7 @@ final class SampleUtilUnitTests: UnitTest {
 		// given
 		let sample = SampleCreatorTestUtil.createSample(startDate: Date())
 		let daysOfWeek = Set<DayOfWeek>(DayOfWeek.allDays)
-		Given(mockCalendarUtil, .date(.any(Date.self), isOnOneOf: .value(daysOfWeek), willReturn: true))
+		fakeCalendarUtil.stubDate(isOnOneOf: daysOfWeek, returning: true)
 
 		// when
 		let onOneOf = util.sample(sample, occursOnOneOf: daysOfWeek)
@@ -77,7 +77,7 @@ final class SampleUtilUnitTests: UnitTest {
 		let date = DateInRegion().dateAt(.nextWeekday(.saturday)).date
 		let sample = SampleCreatorTestUtil.createSample(startDate: date)
 		let daysOfWeek = Set<DayOfWeek>([DayOfWeek.Saturday])
-		Given(mockCalendarUtil, .date(.any(Date.self), isOnOneOf: .value(daysOfWeek), willReturn: true))
+		fakeCalendarUtil.stubDate(isOnOneOf: daysOfWeek, returning: true)
 
 		// when
 		let onOneOf = util.sample(sample, occursOnOneOf: daysOfWeek)
@@ -92,8 +92,8 @@ final class SampleUtilUnitTests: UnitTest {
 		let endDate = DateInRegion().dateAt(.nextWeekday(.saturday)).date
 		let sample = SampleCreatorTestUtil.createSample(startDate: startDate, endDate: endDate)
 		let daysOfWeek = Set<DayOfWeek>([DayOfWeek.Saturday])
-		Given(mockCalendarUtil, .date(.value(startDate), isOnOneOf: .value(daysOfWeek), willReturn: false))
-		Given(mockCalendarUtil, .date(.value(endDate), isOnOneOf: .value(daysOfWeek), willReturn: true))
+		fakeCalendarUtil.stubDate(startDate, isOnOneOf: daysOfWeek, returning: false)
+		fakeCalendarUtil.stubDate(endDate, isOnOneOf: daysOfWeek, returning: true)
 
 		// when
 		let onOneOf = util.sample(sample, occursOnOneOf: daysOfWeek)
@@ -106,7 +106,7 @@ final class SampleUtilUnitTests: UnitTest {
 		// given
 		let sample = SampleCreatorTestUtil.createSample(startDate: Date(), endDate: Date())
 		let daysOfWeek = Set<DayOfWeek>(DayOfWeek.allDays)
-		Given(mockCalendarUtil, .date(.any(Date.self), isOnOneOf: .value(daysOfWeek), willReturn: false))
+		fakeCalendarUtil.stubDate(isOnOneOf: daysOfWeek, returning: false)
 
 		// when
 		let onOneOf = util.sample(sample, occursOnOneOf: daysOfWeek)
@@ -141,8 +141,8 @@ final class SampleUtilUnitTests: UnitTest {
 		let expectedStartDate = Date()
 		let expectedEndDate = expectedStartDate + 1.years
 		let samples = SampleCreatorTestUtil.createSamples(withDates: [expectedStartDate, expectedEndDate])
-		Given(mockCalendarUtil, .compare(.value(expectedStartDate), .value(expectedEndDate), willReturn: .orderedAscending))
-		Given(mockCalendarUtil, .compare(.value(expectedEndDate), .value(expectedStartDate), willReturn: .orderedDescending))
+		fakeCalendarUtil.stubComparison(of: expectedStartDate, and: expectedEndDate, returning: .orderedAscending)
+		fakeCalendarUtil.stubComparison(of: expectedEndDate, and: expectedStartDate, returning: .orderedDescending)
 
 		// when
 		let convertedSamples = util.convertOneDateSamplesToTwoDateSamples(
@@ -166,8 +166,8 @@ final class SampleUtilUnitTests: UnitTest {
 		let date1 = Date()
 		let date2 = Date() + 1.years
 		let samples = SampleCreatorTestUtil.createSamples(withDates: [date1, date2])
-		Given(mockCalendarUtil, .compare(.value(date1), .value(date2), willReturn: .orderedAscending))
-		Given(mockCalendarUtil, .compare(.value(date2), .value(date1), willReturn: .orderedDescending))
+		fakeCalendarUtil.stubComparison(of: date1, and: date2, returning: .orderedAscending)
+		fakeCalendarUtil.stubComparison(of: date2, and: date1, returning: .orderedDescending)
 
 		// when
 		let convertedSamples = util.convertOneDateSamplesToTwoDateSamples(
@@ -203,21 +203,21 @@ final class SampleUtilUnitTests: UnitTest {
 		let date3 = Date() + 2.days
 		let date4 = Date() + 1.years
 		let samples = SampleCreatorTestUtil.createSamples(withDates: [date1, date2, date3, date4])
-		Given(mockCalendarUtil, .compare(.value(date1), .value(date2), willReturn: .orderedAscending))
-		Given(mockCalendarUtil, .compare(.value(date1), .value(date3), willReturn: .orderedAscending))
-		Given(mockCalendarUtil, .compare(.value(date1), .value(date4), willReturn: .orderedAscending))
+		fakeCalendarUtil.stubComparison(of: date1, and: date2, returning: .orderedAscending)
+		fakeCalendarUtil.stubComparison(of: date1, and: date3, returning: .orderedAscending)
+		fakeCalendarUtil.stubComparison(of: date1, and: date4, returning: .orderedAscending)
 
-		Given(mockCalendarUtil, .compare(.value(date2), .value(date1), willReturn: .orderedDescending))
-		Given(mockCalendarUtil, .compare(.value(date2), .value(date3), willReturn: .orderedAscending))
-		Given(mockCalendarUtil, .compare(.value(date2), .value(date4), willReturn: .orderedAscending))
+		fakeCalendarUtil.stubComparison(of: date2, and: date1, returning: .orderedDescending)
+		fakeCalendarUtil.stubComparison(of: date2, and: date3, returning: .orderedAscending)
+		fakeCalendarUtil.stubComparison(of: date2, and: date4, returning: .orderedAscending)
 
-		Given(mockCalendarUtil, .compare(.value(date3), .value(date1), willReturn: .orderedDescending))
-		Given(mockCalendarUtil, .compare(.value(date3), .value(date2), willReturn: .orderedDescending))
-		Given(mockCalendarUtil, .compare(.value(date3), .value(date4), willReturn: .orderedAscending))
+		fakeCalendarUtil.stubComparison(of: date3, and: date1, returning: .orderedDescending)
+		fakeCalendarUtil.stubComparison(of: date3, and: date2, returning: .orderedDescending)
+		fakeCalendarUtil.stubComparison(of: date3, and: date4, returning: .orderedAscending)
 
-		Given(mockCalendarUtil, .compare(.value(date4), .value(date1), willReturn: .orderedDescending))
-		Given(mockCalendarUtil, .compare(.value(date4), .value(date2), willReturn: .orderedDescending))
-		Given(mockCalendarUtil, .compare(.value(date4), .value(date3), willReturn: .orderedDescending))
+		fakeCalendarUtil.stubComparison(of: date4, and: date1, returning: .orderedDescending)
+		fakeCalendarUtil.stubComparison(of: date4, and: date2, returning: .orderedDescending)
+		fakeCalendarUtil.stubComparison(of: date4, and: date3, returning: .orderedDescending)
 
 		// when
 		let convertedSamples = util.convertOneDateSamplesToTwoDateSamples(
@@ -272,8 +272,8 @@ final class SampleUtilUnitTests: UnitTest {
 		let expectedStartDate = Date()
 		let expectedEndDate = expectedStartDate + 1.years
 		let samples = SampleCreatorTestUtil.createSamples(withDates: [expectedStartDate, expectedEndDate])
-		Given(mockCalendarUtil, .compare(.value(expectedStartDate), .value(expectedEndDate), willReturn: .orderedAscending))
-		Given(mockCalendarUtil, .compare(.value(expectedEndDate), .value(expectedStartDate), willReturn: .orderedDescending))
+		fakeCalendarUtil.stubComparison(of: expectedStartDate, and: expectedEndDate, returning: .orderedAscending)
+		fakeCalendarUtil.stubComparison(of: expectedEndDate, and: expectedStartDate, returning: .orderedDescending)
 
 		// when
 		let convertedSamples = util.convertOneDateSamplesToTwoDateSamples(
@@ -297,8 +297,8 @@ final class SampleUtilUnitTests: UnitTest {
 		let date1 = Date()
 		let date2 = Date() + 1.years
 		let samples = SampleCreatorTestUtil.createSamples(withDates: [date1, date2])
-		Given(mockCalendarUtil, .compare(.value(date1), .value(date2), willReturn: .orderedAscending))
-		Given(mockCalendarUtil, .compare(.value(date2), .value(date1), willReturn: .orderedDescending))
+		fakeCalendarUtil.stubComparison(of: date1, and: date2, returning: .orderedAscending)
+		fakeCalendarUtil.stubComparison(of: date2, and: date1, returning: .orderedDescending)
 
 		// when
 		let convertedSamples = util.convertOneDateSamplesToTwoDateSamples(
@@ -334,21 +334,21 @@ final class SampleUtilUnitTests: UnitTest {
 		let date3 = Date() + 2.days
 		let date4 = Date() + 1.years
 		let samples = SampleCreatorTestUtil.createSamples(withDates: [date1, date2, date3, date4])
-		Given(mockCalendarUtil, .compare(.value(date1), .value(date2), willReturn: .orderedAscending))
-		Given(mockCalendarUtil, .compare(.value(date1), .value(date3), willReturn: .orderedAscending))
-		Given(mockCalendarUtil, .compare(.value(date1), .value(date4), willReturn: .orderedAscending))
+		fakeCalendarUtil.stubComparison(of: date1, and: date2, returning: .orderedAscending)
+		fakeCalendarUtil.stubComparison(of: date1, and: date3, returning: .orderedAscending)
+		fakeCalendarUtil.stubComparison(of: date1, and: date4, returning: .orderedAscending)
 
-		Given(mockCalendarUtil, .compare(.value(date2), .value(date1), willReturn: .orderedDescending))
-		Given(mockCalendarUtil, .compare(.value(date2), .value(date3), willReturn: .orderedAscending))
-		Given(mockCalendarUtil, .compare(.value(date2), .value(date4), willReturn: .orderedAscending))
+		fakeCalendarUtil.stubComparison(of: date2, and: date1, returning: .orderedDescending)
+		fakeCalendarUtil.stubComparison(of: date2, and: date3, returning: .orderedAscending)
+		fakeCalendarUtil.stubComparison(of: date2, and: date4, returning: .orderedAscending)
 
-		Given(mockCalendarUtil, .compare(.value(date3), .value(date1), willReturn: .orderedDescending))
-		Given(mockCalendarUtil, .compare(.value(date3), .value(date2), willReturn: .orderedDescending))
-		Given(mockCalendarUtil, .compare(.value(date3), .value(date4), willReturn: .orderedAscending))
+		fakeCalendarUtil.stubComparison(of: date3, and: date1, returning: .orderedDescending)
+		fakeCalendarUtil.stubComparison(of: date3, and: date2, returning: .orderedDescending)
+		fakeCalendarUtil.stubComparison(of: date3, and: date4, returning: .orderedAscending)
 
-		Given(mockCalendarUtil, .compare(.value(date4), .value(date1), willReturn: .orderedDescending))
-		Given(mockCalendarUtil, .compare(.value(date4), .value(date2), willReturn: .orderedDescending))
-		Given(mockCalendarUtil, .compare(.value(date4), .value(date3), willReturn: .orderedDescending))
+		fakeCalendarUtil.stubComparison(of: date4, and: date1, returning: .orderedDescending)
+		fakeCalendarUtil.stubComparison(of: date4, and: date2, returning: .orderedDescending)
+		fakeCalendarUtil.stubComparison(of: date4, and: date3, returning: .orderedDescending)
 
 		// when
 		let convertedSamples = util.convertOneDateSamplesToTwoDateSamples(
@@ -507,7 +507,7 @@ final class SampleUtilUnitTests: UnitTest {
 		let unit = Calendar.Component.hour
 		let beginningOfUnit = date.dateAtStartOf(unit)
 		let samples = SampleCreatorTestUtil.createSamples(withDates: [date])
-		Given(mockCalendarUtil, .start(of: .value(unit), in: .value(date), willReturn: beginningOfUnit))
+		fakeCalendarUtil.stubStart(of: unit, in: date, returning: beginningOfUnit)
 
 		// when
 		let aggregatedSamples = try util.aggregate(samples: samples, by: unit, for: CommonSampleAttributes.startDate)
@@ -530,8 +530,8 @@ final class SampleUtilUnitTests: UnitTest {
 		let unit = Calendar.Component.day
 		let beginningOfUnit = date1.dateAtStartOf(unit)
 		let samples = SampleCreatorTestUtil.createSamples(withDates: [date1, date2])
-		Given(mockCalendarUtil, .start(of: .value(unit), in: .value(date1), willReturn: beginningOfUnit))
-		Given(mockCalendarUtil, .start(of: .value(unit), in: .value(date2), willReturn: beginningOfUnit))
+		fakeCalendarUtil.stubStart(of: unit, in: date1, returning: beginningOfUnit)
+		fakeCalendarUtil.stubStart(of: unit, in: date2, returning: beginningOfUnit)
 
 		// when
 		let aggregatedSamples = try util.aggregate(samples: samples, by: unit, for: CommonSampleAttributes.startDate)
@@ -555,8 +555,8 @@ final class SampleUtilUnitTests: UnitTest {
 		let beginningOfUnit1 = date1.dateAtStartOf(unit)
 		let beginningOfUnit2 = date2.dateAtStartOf(unit)
 		let samples = SampleCreatorTestUtil.createSamples(withDates: [date1, date2])
-		Given(mockCalendarUtil, .start(of: .value(unit), in: .value(date1), willReturn: beginningOfUnit1))
-		Given(mockCalendarUtil, .start(of: .value(unit), in: .value(date2), willReturn: beginningOfUnit2))
+		fakeCalendarUtil.stubStart(of: unit, in: date1, returning: beginningOfUnit1)
+		fakeCalendarUtil.stubStart(of: unit, in: date2, returning: beginningOfUnit2)
 
 		// when
 		let aggregatedSamples = try util.aggregate(samples: samples, by: unit, for: CommonSampleAttributes.startDate)
@@ -589,8 +589,8 @@ final class SampleUtilUnitTests: UnitTest {
 		let beginningOfUnit1 = date1.dateAtStartOf(unit)
 		let beginningOfUnit2 = date2.dateAtStartOf(unit)
 		let samples: [Sample] = SampleCreatorTestUtil.createSamples(withDates: [date2, date1])
-		Given(mockCalendarUtil, .start(of: .value(unit), in: .value(date1), willReturn: beginningOfUnit1))
-		Given(mockCalendarUtil, .start(of: .value(unit), in: .value(date2), willReturn: beginningOfUnit2))
+		fakeCalendarUtil.stubStart(of: unit, in: date1, returning: beginningOfUnit1)
+		fakeCalendarUtil.stubStart(of: unit, in: date2, returning: beginningOfUnit2)
 
 		// when
 		let sortedAggregations = try util.sort(samples: samples, by: unit)
@@ -622,9 +622,9 @@ final class SampleUtilUnitTests: UnitTest {
 		let sample1 = samples[2]
 		let sample2 = samples[0]
 		let sample3 = samples[1]
-		Given(mockCalendarUtil, .start(of: .value(unit), in: .value(date1), willReturn: beginningOfUnit1))
-		Given(mockCalendarUtil, .start(of: .value(unit), in: .value(date2), willReturn: beginningOfUnit2))
-		Given(mockCalendarUtil, .start(of: .value(unit), in: .value(date3), willReturn: beginningOfUnit3))
+		fakeCalendarUtil.stubStart(of: unit, in: date1, returning: beginningOfUnit1)
+		fakeCalendarUtil.stubStart(of: unit, in: date2, returning: beginningOfUnit2)
+		fakeCalendarUtil.stubStart(of: unit, in: date3, returning: beginningOfUnit3)
 
 		// when
 		let sortedAggregations = try util.sort(samples: samples, by: unit)
@@ -653,8 +653,8 @@ final class SampleUtilUnitTests: UnitTest {
 		let beginningOfUnit1 = date1.dateAtStartOf(unit)
 		let beginningOfUnit2 = date2.dateAtStartOf(unit)
 		let samples = SampleCreatorTestUtil.createSamples(withDates: [date2, date1])
-		Given(mockCalendarUtil, .start(of: .value(unit), in: .value(date1), willReturn: beginningOfUnit1))
-		Given(mockCalendarUtil, .start(of: .value(unit), in: .value(date2), willReturn: beginningOfUnit2))
+		fakeCalendarUtil.stubStart(of: unit, in: date1, returning: beginningOfUnit1)
+		fakeCalendarUtil.stubStart(of: unit, in: date2, returning: beginningOfUnit2)
 
 		// when
 		let sortedAggregations = try util.sort(samples: samples, by: unit)
@@ -686,9 +686,9 @@ final class SampleUtilUnitTests: UnitTest {
 		let sample1 = samples[2]
 		let sample2 = samples[0]
 		let sample3 = samples[1]
-		Given(mockCalendarUtil, .start(of: .value(unit), in: .value(date1), willReturn: beginningOfUnit1))
-		Given(mockCalendarUtil, .start(of: .value(unit), in: .value(date2), willReturn: beginningOfUnit2))
-		Given(mockCalendarUtil, .start(of: .value(unit), in: .value(date3), willReturn: beginningOfUnit3))
+		fakeCalendarUtil.stubStart(of: unit, in: date1, returning: beginningOfUnit1)
+		fakeCalendarUtil.stubStart(of: unit, in: date2, returning: beginningOfUnit2)
+		fakeCalendarUtil.stubStart(of: unit, in: date3, returning: beginningOfUnit3)
 
 		// when
 		let sortedAggregations = try util.sort(samples: samples, by: unit)

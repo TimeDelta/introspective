@@ -29,8 +29,8 @@ final class SleepTableViewCellUnitTests: UnitTest {
 	final override func setUp() {
 		super.setUp()
 
-		Given(mockCalendarUtil, .string(for: .value(startTime), dateStyle: .any, timeStyle: .any, willReturn: startTimeText))
-		Given(mockCalendarUtil, .string(for: .value(endTime), dateStyle: .any, timeStyle: .any, willReturn: endTimeText))
+		fakeCalendarUtil.stubStyledString(startTimeText, for: startTime)
+		fakeCalendarUtil.stubStyledString(endTimeText, for: endTime)
 
 		valueLabel = UILabel()
 		timestampLabel = UILabel()
