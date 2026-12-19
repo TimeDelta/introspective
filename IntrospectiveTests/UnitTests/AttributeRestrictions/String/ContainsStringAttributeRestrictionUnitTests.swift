@@ -8,7 +8,6 @@
 
 import XCTest
 import Hamcrest
-import SwiftyMocky
 @testable import Introspective
 @testable import AttributeRestrictions
 @testable import Attributes
@@ -105,11 +104,11 @@ final class ContainsStringAttributeRestrictionUnitTests: UnitTest {
 
 	func testGivenSampleWithNonStringValueForGivenAttribute_samplePasses_throwsTypeMismatchError() throws {
 		// given
-		let mockSample = SampleMock()
-		Given(mockSample, .value(of: .value(Me.restrictedAttribute), willReturn: 1 as Any))
+		let fakeSample = FakeSample()
+		fakeSample.stubValue(1 as Any, for: Me.restrictedAttribute)
 
 		// when
-		XCTAssertThrowsError(try restriction.samplePasses(mockSample)) { error in
+		XCTAssertThrowsError(try restriction.samplePasses(fakeSample)) { error in
 			// then
 			XCTAssert(error is TypeMismatchError)
 		}
