@@ -6,49 +6,46 @@ import SwiftyMocky
 @testable import Settings
 
 final class MoodRescalingUnitTests: UnitTest {
-    private func emptyTransaction() -> TransactionMock {
-        let transaction = TransactionMock()
-        Given(mockDatabase, .transaction(willReturn: transaction))
-        Given(transaction, .query(.any(NSFetchRequest<MoodImpl>.self), willReturn: []))
+    private func emptyTransaction() -> FakeTransaction {
+        let transaction = FakeTransaction()
+        fakeDatabase.transactionToReturn = transaction
+        transaction.stubQuery(for: MoodImpl.self, returning: [])
         return transaction
     }
 
     func testEmptyBatchCommitsExactlyOnce() throws {
         let transaction = emptyTransaction()
         try MoodUtilImpl().scaleMoods()
-        Verify(transaction, .once, .commit())
+        XCTAssertEqual(transaction.commitCallCount, 1)
     }
 
     func testFetchFailurePropagatesWithoutCommitting() {
-        let transaction = TransactionMock()
+        let transaction = FakeTransaction()
         let failure = NSError(domain: "MoodRescaling", code: 1)
-        Given(mockDatabase, .transaction(willReturn: transaction))
-        Given(transaction, .query(.any(NSFetchRequest<MoodImpl>.self), willThrow: failure))
+        fakeDatabase.transactionToReturn = transaction
+        transaction.stubQuery(for: MoodImpl.self, throwing: failure)
         XCTAssertThrowsError(try MoodUtilImpl().scaleMoods()) { error in
             XCTAssertEqual(error as NSError, failure)
         }
-        Verify(transaction, .never, .commit())
+        XCTAssertEqual(transaction.commitCallCount, 0)
     }
 
     func testCommitFailureStopsAfterTwoRetriesAndPreservesFirstError() {
         let transaction = emptyTransaction()
         let first = NSError(domain: "MoodRescaling", code: 1)
         let subsequent = NSError(domain: "MoodRescaling", code: 2)
-        Given(transaction, .commit(willThrow: first, subsequent, subsequent))
+        transaction.commitOutcomes = [first, subsequent, subsequent]
         XCTAssertThrowsError(try MoodUtilImpl().scaleMoods()) { error in
             XCTAssertEqual(error as NSError, first)
         }
-        Verify(transaction, .exactly(3), .commit())
+        XCTAssertEqual(transaction.commitCallCount, 3)
     }
 
     func testSuccessfulRetryDoesNotCommitAgain() throws {
         let transaction = emptyTransaction()
-        Given(transaction, .commit(willProduce: { stub in
-            stub.throw(NSError(domain: "MoodRescaling", code: 1))
-            stub.return(Void())
-        }))
+        transaction.commitOutcomes = [NSError(domain: "MoodRescaling", code: 1), nil]
         try MoodUtilImpl().scaleMoods()
-        Verify(transaction, .exactly(2), .commit())
+        XCTAssertEqual(transaction.commitCallCount, 2)
     }
 }
 

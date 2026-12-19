@@ -306,13 +306,13 @@ final class MoodHistoryDayTests: UnitTest {
 		XCTAssertEqual(fakeCalendarUtil.styledStringCalls.filter { $0 == stored }.count, 2)
 		XCTAssertFalse(otherEditor.isViewLoaded)
 
-		let transaction = TransactionMock()
-		Given(mockDatabase, .transaction(willReturn: transaction))
-		Given(transaction, .pull(savedObject: .any, willReturn: existing))
-		Given(mockDatabase, .pull(savedObject: .any, willReturn: existing))
+		let transaction = FakeTransaction()
+		fakeDatabase.transactionToReturn = transaction
+		transaction.objectToReturnFromPull = existing
+		fakeDatabase.objectToReturnFromPull = existing
 		otherEditor.perform(NSSelectorFromString("saveButtonPressed:"), with: self)
 		XCTAssertEqual(existing.originalTimestamp, stored)
-		Verify(transaction, .once, .commit())
+		XCTAssertEqual(transaction.commitCallCount, 1)
 	}
 
 	func testSavingBackfilledEditorPersistsItsInitialTimestampWithFullPrecision() throws {
@@ -320,10 +320,10 @@ final class MoodHistoryDayTests: UnitTest {
 		fakeSettings.maxMood = 10
 		let initial = date(2024, 3, 10, 13).addingTimeInterval(0.125)
 		let created = try storedMood(date(2020, 1, 1))
-		let transaction = TransactionMock()
-		Given(mockDatabase, .transaction(willReturn: transaction))
-		Given(transaction, .new(.any, willReturn: created))
-		Given(mockDatabase, .pull(savedObject: .any, willReturn: created))
+		let transaction = FakeTransaction()
+		fakeDatabase.transactionToReturn = transaction
+		transaction.objectToReturnFromNew = created
+		fakeDatabase.objectToReturnFromPull = created
 		let editor = EditMoodTableViewControllerImpl(style: .grouped)
 		editor.initialTimestamp = initial
 
@@ -333,7 +333,7 @@ final class MoodHistoryDayTests: UnitTest {
 		XCTAssertEqual(created.minRating, 0)
 		XCTAssertEqual(created.maxRating, 10)
 		XCTAssertEqual(created.getSource(), .introspective)
-		Verify(transaction, .once, .commit())
+		XCTAssertEqual(transaction.commitCallCount, 1)
 		Verify(mockUiUtil, .once, .popFrom(.any, animated: .value(false)))
 		XCTAssertFalse(editor.isViewLoaded)
 	}

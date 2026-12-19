@@ -46,7 +46,7 @@ final class InjectionProviderConcurrencyTests: UnitTest {
 
 	func testProviderReplacementConfiguresMocksBeforeRetiredObjectsResolveDependencies() {
 		var resolvedDuringRetirement: Database?
-		var retiring: RetiringDatabaseProvider? = RetiringDatabaseProvider(database: mockDatabase) {
+		var retiring: RetiringDatabaseProvider? = RetiringDatabaseProvider(database: fakeDatabase) {
 			resolvedDuringRetirement = injected(Database.self)
 		}
 		DependencyInjector.register([retiring!])
@@ -54,7 +54,7 @@ final class InjectionProviderConcurrencyTests: UnitTest {
 
 		registerTypesWithDependencyInjection()
 
-		XCTAssertTrue((resolvedDuringRetirement as? DatabaseMock) === mockDatabase)
+		XCTAssertTrue((resolvedDuringRetirement as? FakeDatabase) === fakeDatabase)
 	}
 
 	private final class RetiringDatabaseProvider: InjectionProvider {
@@ -94,7 +94,7 @@ final class ImporterHydrationTests: UnitTest {
 			XCTAssertFalse(importer.isCancelled)
 			XCTAssertFalse(importer.isPaused)
 		}
-		Verify(mockDatabase, .never, .transaction())
+		XCTAssertEqual(fakeDatabase.transactionCallCount, 0)
 		XCTAssertEqual(injectionProvider.requestCount(for: Database.self), 0)
 	}
 
@@ -104,7 +104,7 @@ final class ImporterHydrationTests: UnitTest {
 		context.automaticallyMergesChangesFromParent = true
 		// Allow construction on the writing side; the replacement deliberately
 		// has no transaction stub, reproducing the delayed-merge failure.
-		Given(mockDatabase, .transaction(willReturn: TransactionMock()))
+		fakeDatabase.transactionToReturn = FakeTransaction()
 		let merged = expectation(description: "All importer records merged on the main context")
 		let names = Set(entityNames)
 		var observed = false
@@ -126,7 +126,7 @@ final class ImporterHydrationTests: UnitTest {
 		if let error = saveError { throw error }
 		registerTypesWithDependencyInjection()
 		wait(for: [merged], timeout: 5)
-		Verify(mockDatabase, .never, .transaction())
+		XCTAssertEqual(fakeDatabase.transactionCallCount, 0)
 		XCTAssertEqual(injectionProvider.requestCount(for: Database.self), 0)
 	}
 
