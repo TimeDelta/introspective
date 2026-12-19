@@ -34,7 +34,7 @@ class UnitTest: Test {
 	var mockSettings: SettingsMock!
 
 	var mockAsyncUtil: AsyncUtilMock!
-	var mockCalendarUtil: CalendarUtilMock!
+	var fakeCalendarUtil: FakeCalendarUtil!
 	var mockExporterUtil: ExporterUtilMock!
 	var mockMoodUiUtil: MoodUiUtilMock!
 	var mockNotificationUtil: NotificationUtilMock!
@@ -116,8 +116,8 @@ class UnitTest: Test {
 		mockAsyncUtil = AsyncUtilMock()
 		injectionProvider.register(mockAsyncUtil, as: AsyncUtil.self)
 
-		mockCalendarUtil = CalendarUtilMock()
-		injectionProvider.register(mockCalendarUtil, as: CalendarUtil.self)
+		fakeCalendarUtil = FakeCalendarUtil()
+		injectionProvider.register(fakeCalendarUtil, as: CalendarUtil.self)
 
 		mockExporterUtil = ExporterUtilMock()
 		injectionProvider.register(mockExporterUtil, as: ExporterUtil.self)

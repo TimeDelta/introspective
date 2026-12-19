@@ -27,7 +27,7 @@ final class SexualActivityTableviewCellUnitTests: UnitTest {
 	final override func setUp() {
 		super.setUp()
 
-		Given(mockCalendarUtil, .string(for: .value(timestamp), dateStyle: .any, timeStyle: .any, willReturn: timestampText))
+		fakeCalendarUtil.stubStyledString(timestampText, for: timestamp)
 
 		valueLabel = UILabel()
 		timestampLabel = UILabel()

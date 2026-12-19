@@ -170,7 +170,7 @@ final class ImportDataTableViewControllerUnitTests: UnitTest {
 		// given
 		let dateString = "this shouldn't be in alert title"
 		Given(importer, .lastImport(getter: nil))
-		Given(mockCalendarUtil, .string(for: .any, dateStyle: .any, timeStyle: .any, willReturn: dateString))
+		fakeCalendarUtil.stubStyledString(dateString)
 
 		// when
 		controller.tableView(tableView, didSelectRowAt: IndexPath(row: 0, section: 0))
@@ -187,7 +187,7 @@ final class ImportDataTableViewControllerUnitTests: UnitTest {
 
 	func testGivenPreviouslyImportedAndResetLastImportDateChosen_tableViewDidSelectRow_resetsLastImportDate() throws {
 		// given
-		Given(mockCalendarUtil, .string(for: .any, dateStyle: .any, timeStyle: .any, willReturn: ""))
+		fakeCalendarUtil.stubStyledString("")
 		controller.tableView(tableView, didSelectRowAt: IndexPath(row: 0, section: 0))
 		let alertCaptor = ArgumentCaptor<UIViewController>()
 		Verify(mockUiUtil, .present(.any, .capturing(alertCaptor), animated: .any, completion: .any))
@@ -318,7 +318,7 @@ final class ImportDataTableViewControllerUnitTests: UnitTest {
 			if holdImportOpen { gate.wait() }
 		}))
 		Given(importer, .lastImport(getter: Date()))
-		Given(mockCalendarUtil, .string(for: .any, dateStyle: .any, timeStyle: .any, willReturn: ""))
+		fakeCalendarUtil.stubStyledString("")
 		Given(mockUiUtil, .documentPicker(docTypes: .any, in: .any, willReturn: UIDocumentPickerViewController(documentTypes: [], in: .import)))
 		let argumentCaptor = ArgumentCaptor<UIViewController>()
 

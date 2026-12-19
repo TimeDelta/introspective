@@ -33,8 +33,8 @@ final class AfterDateAttributeRestrictionUnitTests: UnitTest {
 	func test_description_containsAfter() {
 		// given
 		let date = Date()
-		Given(mockCalendarUtil, .end(of: .value(.day), in: .value(date), willReturn: date))
-		Given(mockCalendarUtil, .string(for: .any(Date.self), inFormat: .any(String.self), willReturn: ""))
+		fakeCalendarUtil.stubEnd(of: .day, in: date, returning: date)
+		fakeCalendarUtil.stubFormattedString("")
 		restriction.date = date
 
 		// when
@@ -48,8 +48,8 @@ final class AfterDateAttributeRestrictionUnitTests: UnitTest {
 		// given
 		let expectedDateString = "this should be in the description"
 		let date = Date()
-		Given(mockCalendarUtil, .end(of: .value(.day), in: .value(date), willReturn: date))
-		Given(mockCalendarUtil, .string(for: .value(date), inFormat: .any(String.self), willReturn: expectedDateString))
+		fakeCalendarUtil.stubEnd(of: .day, in: date, returning: date)
+		fakeCalendarUtil.stubFormattedString(expectedDateString, for: date)
 		restriction.date = date
 
 		// when
@@ -72,7 +72,7 @@ final class AfterDateAttributeRestrictionUnitTests: UnitTest {
 	func testGivenDateAttribute_valueOf_returnsCorrectDate() {
 		// given
 		let expectedDate = oldDate()
-		Given(mockCalendarUtil, .end(of: .value(.day), in: .value(expectedDate), willReturn: expectedDate))
+		fakeCalendarUtil.stubEnd(of: .day, in: expectedDate, returning: expectedDate)
 		restriction.date = expectedDate
 
 		// when
@@ -103,7 +103,7 @@ final class AfterDateAttributeRestrictionUnitTests: UnitTest {
 	func testGivenDateAttributeAndValidValue_setAttributeTo_setsDateToCorrectValue() {
 		// given
 		let expectedDate = oldDate()
-		Given(mockCalendarUtil, .end(of: .value(.day), in: .value(expectedDate), willReturn: expectedDate))
+		fakeCalendarUtil.stubEnd(of: .day, in: expectedDate, returning: expectedDate)
 
 		// when
 		try! restriction.set(attribute: Me.dateAttribute, to: expectedDate)
@@ -130,7 +130,7 @@ final class AfterDateAttributeRestrictionUnitTests: UnitTest {
 		// given
 		let fakeSample = FakeSample()
 		let restrictionDate = oldDate()
-		Given(mockCalendarUtil, .end(of: .value(.day), in: .value(restrictionDate), willReturn: restrictionDate))
+		fakeCalendarUtil.stubEnd(of: .day, in: restrictionDate, returning: restrictionDate)
 		restriction.date = restrictionDate
 		fakeSample.stubValue(Date(), for: Me.restrictedAttribute)
 
@@ -145,7 +145,7 @@ final class AfterDateAttributeRestrictionUnitTests: UnitTest {
 		// given
 		let fakeSample = FakeSample()
 		let restrictionDate = Date()
-		Given(mockCalendarUtil, .end(of: .value(.day), in: .value(restrictionDate), willReturn: restrictionDate))
+		fakeCalendarUtil.stubEnd(of: .day, in: restrictionDate, returning: restrictionDate)
 		restriction.date = restrictionDate
 		fakeSample.stubValue(oldDate(), for: Me.restrictedAttribute)
 
@@ -161,7 +161,7 @@ final class AfterDateAttributeRestrictionUnitTests: UnitTest {
 		let fakeSample = FakeSample()
 		let restrictionDate = Date(year: 2018, month: 1, day: 1, hour: 3, minute: 2, second: 1)
 		let endOfRestrictionDate = Date(year: 2018, month: 1, day: 1, hour: 23, minute: 59, second: 59)
-		Given(mockCalendarUtil, .end(of: .value(.day), in: .value(restrictionDate), willReturn: endOfRestrictionDate))
+		fakeCalendarUtil.stubEnd(of: .day, in: restrictionDate, returning: endOfRestrictionDate)
 		restriction.date = restrictionDate
 		let sampleDate = Date(year: 2018, month: 1, day: 1, hour: 4, minute: 2, second: 1)
 		fakeSample.stubValue(sampleDate, for: Me.restrictedAttribute)
@@ -188,7 +188,7 @@ final class AfterDateAttributeRestrictionUnitTests: UnitTest {
 
 	func test_copy_returnsCopy() {
 		// given
-		Given(mockCalendarUtil, .string(for: .any, inFormat: .any, willReturn: "abc"))
+		fakeCalendarUtil.stubFormattedString("abc")
 
 		// when
 		let copy = restriction.copy()

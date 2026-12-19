@@ -33,7 +33,7 @@ final class BeforeDateAndTimeAttributeRestrictionUnitTests: UnitTest {
 	func test_description_containsAfter() {
 		// given
 		restriction.date = Date()
-		Given(mockCalendarUtil, .string(for: .any(Date.self), inFormat: .any(String.self), willReturn: ""))
+		fakeCalendarUtil.stubFormattedString("")
 
 		// when
 		let description = restriction.description
@@ -47,7 +47,7 @@ final class BeforeDateAndTimeAttributeRestrictionUnitTests: UnitTest {
 		let expectedDateString = "this should be in the description"
 		let date = Date()
 		restriction.date = date
-		Given(mockCalendarUtil, .string(for: .value(date), inFormat: .any(String.self), willReturn: expectedDateString))
+		fakeCalendarUtil.stubFormattedString(expectedDateString, for: date)
 
 		// when
 		let description = restriction.description
@@ -193,7 +193,7 @@ final class BeforeDateAndTimeAttributeRestrictionUnitTests: UnitTest {
 
 	func test_copy_returnsCopy() {
 		// given
-		Given(mockCalendarUtil, .string(for: .any, inFormat: .any, willReturn: "abc"))
+		fakeCalendarUtil.stubFormattedString("abc")
 
 		// when
 		let copy = restriction.copy()

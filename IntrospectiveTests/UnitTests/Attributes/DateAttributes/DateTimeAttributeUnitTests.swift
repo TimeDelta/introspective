@@ -107,7 +107,7 @@ final class DateTimeAttributeUnitTests: UnitTest {
 		useRequiredAttribute()
 		let date = Date()
 		let expectedValue = "expected value"
-		Given(mockCalendarUtil, .string(for: .value(date), inFormat: .any(String.self), willReturn: expectedValue))
+		fakeCalendarUtil.stubFormattedString(expectedValue, for: date)
 
 		// when
 		let displayableString = try attribute.convertToDisplayableString(from: date)

@@ -549,7 +549,7 @@ final class SelectDateViewControllerUnitTests: UnitTest {
 		controller.acceptButtonPressed(self)
 
 		// then
-		Verify(mockCalendarUtil, .never, .start(of: .any, in: .value(initialDate)))
+		XCTAssertFalse(fakeCalendarUtil.startCalls.contains { $0.date == initialDate })
 		let userInfoCaptor = ArgumentCaptor<UserInfo?>()
 		Verify(mockUiUtil, .post(name: .value(controller.notificationToSendOnAccept), object: .matching { ($0 as? SelectDateViewControllerImpl) === self.controller }, userInfo: .capturing(userInfoCaptor)))
 		guard let userInfo = userInfoCaptor.value else {
@@ -570,7 +570,7 @@ final class SelectDateViewControllerUnitTests: UnitTest {
 		controller.acceptButtonPressed(self)
 
 		// then
-		Verify(mockCalendarUtil, .never, .start(of: .any, in: .value(lastDate)))
+		XCTAssertFalse(fakeCalendarUtil.startCalls.contains { $0.date == lastDate })
 		let userInfoCaptor = ArgumentCaptor<UserInfo?>()
 		Verify(mockUiUtil, .post(name: .value(controller.notificationToSendOnAccept), object: .matching { ($0 as? SelectDateViewControllerImpl) === self.controller }, userInfo: .capturing(userInfoCaptor)))
 		guard let userInfo = userInfoCaptor.value else {
@@ -590,7 +590,7 @@ final class SelectDateViewControllerUnitTests: UnitTest {
 		controller.acceptButtonPressed(self)
 
 		// then
-		Verify(mockCalendarUtil, .never, .start(of: .any, in: .any))
+		XCTAssertTrue(fakeCalendarUtil.startCalls.isEmpty)
 		let userInfoCaptor = ArgumentCaptor<UserInfo?>()
 		Verify(mockUiUtil, .post(name: .value(controller.notificationToSendOnAccept), object: .matching { ($0 as? SelectDateViewControllerImpl) === self.controller }, userInfo: .capturing(userInfoCaptor)))
 		guard let userInfo = userInfoCaptor.value else {
@@ -603,7 +603,7 @@ final class SelectDateViewControllerUnitTests: UnitTest {
 	func testGivenFinalDateIsSetFromDatePicker_acceptButtonPressed_limitsDateToStartOfMinute() {
 		// given
 		let startOfMinute = Date()
-		Given(mockCalendarUtil, .start(of: .value(.minute), in: .any, willReturn: startOfMinute))
+		fakeCalendarUtil.stubStart(of: .minute, returning: startOfMinute)
 		controller.initialDate = Date() - 3.days
 		controller.notificationToSendOnAccept = Notification.Name("abc")
 		controller.viewDidLoad()
@@ -625,7 +625,7 @@ final class SelectDateViewControllerUnitTests: UnitTest {
 	func testGivenDateOnlyModeAndFinalDateIsInitialDate_acceptButtonPressed_limitsDateToStartOfDay() {
 		// given
 		let startOfDay = Date()
-		Given(mockCalendarUtil, .start(of: .value(.day), in: .any, willReturn: startOfDay))
+		fakeCalendarUtil.stubStart(of: .day, returning: startOfDay)
 		controller.initialDate = Date() - 3.days
 		controller.datePickerMode = .date
 		controller.notificationToSendOnAccept = Notification.Name("abc")
@@ -647,7 +647,7 @@ final class SelectDateViewControllerUnitTests: UnitTest {
 	func testGivenDateOnlyModeAndFinalDateIsSetFromLastbutton_acceptButtonPressed_limitsDateToStartOfDay() {
 		// given
 		let startOfDay = Date()
-		Given(mockCalendarUtil, .start(of: .value(.day), in: .any, willReturn: startOfDay))
+		fakeCalendarUtil.stubStart(of: .day, returning: startOfDay)
 		controller.lastDate = Date() - 3.days
 		controller.datePickerMode = .date
 		controller.notificationToSendOnAccept = Notification.Name("abc")
@@ -670,7 +670,7 @@ final class SelectDateViewControllerUnitTests: UnitTest {
 	func testGivenDateOnlyModeAndFinalDateIsSetFromNowButton_acceptButtonPressed_limitsDateToStartOfDay() {
 		// given
 		let startOfDay = Date()
-		Given(mockCalendarUtil, .start(of: .value(.day), in: .any, willReturn: startOfDay))
+		fakeCalendarUtil.stubStart(of: .day, returning: startOfDay)
 		controller.lastDate = Date() - 3.days
 		controller.datePickerMode = .date
 		controller.notificationToSendOnAccept = Notification.Name("abc")
@@ -693,7 +693,7 @@ final class SelectDateViewControllerUnitTests: UnitTest {
 	func testGivenDateOnlyModeAndFinalDateIsSetFromDatePicker_acceptButtonPressed_limitsDateToStartOfDay() {
 		// given
 		let startOfDay = Date()
-		Given(mockCalendarUtil, .start(of: .value(.day), in: .any, willReturn: startOfDay))
+		fakeCalendarUtil.stubStart(of: .day, returning: startOfDay)
 		controller.initialDate = Date() - 3.days
 		controller.notificationToSendOnAccept = Notification.Name("abc")
 		controller.datePickerMode = .date

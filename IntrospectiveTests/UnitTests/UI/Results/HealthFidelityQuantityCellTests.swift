@@ -13,7 +13,7 @@ final class HealthFidelityQuantityCellTests: UnitTest {
 		super.setUp()
 		previousWeightUnit = Weight.unit
 		Weight.unit = .gramUnit(with: .kilo)
-		Given(mockCalendarUtil, .string(for: .any, dateStyle: .any, timeStyle: .any, willReturn: "Recorded date"))
+		fakeCalendarUtil.stubStyledString("Recorded date")
 	}
 
 	override func tearDown() {
@@ -107,8 +107,8 @@ final class HealthFidelityQuantityCellTests: UnitTest {
 
 	func testSampleAssignedBeforeOutletsRendersAfterAttachmentAndShowsIntervalEnd() {
 		let end = date.addingTimeInterval(60)
-		Given(mockCalendarUtil, .string(for: .value(date), dateStyle: .any, timeStyle: .any, willReturn: "Start"))
-		Given(mockCalendarUtil, .string(for: .value(end), dateStyle: .any, timeStyle: .any, willReturn: "End"))
+		fakeCalendarUtil.stubStyledString("Start", for: date)
+		fakeCalendarUtil.stubStyledString("End", for: end)
 		let cell = HealthKitQuantitySampleTableViewCell(style: .default, reuseIdentifier: "fidelity")
 		cell.frame = CGRect(x: 0, y: 0, width: 375, height: 44)
 		cell.sample = ActiveEnergy(12, date, end)

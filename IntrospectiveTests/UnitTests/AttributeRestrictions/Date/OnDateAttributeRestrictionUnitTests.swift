@@ -35,7 +35,7 @@ final class OnDateAttributeRestrictionUnitTests: UnitTest {
 		let expectedDateString = "this should be in the description"
 		let date = Date()
 		restriction.date = date
-		Given(mockCalendarUtil, .string(for: .value(date), inFormat: .any(String.self), willReturn: expectedDateString))
+		fakeCalendarUtil.stubFormattedString(expectedDateString, for: date)
 
 		// when
 		let description = restriction.description
@@ -57,7 +57,7 @@ final class OnDateAttributeRestrictionUnitTests: UnitTest {
 	func testGivenDateAttribute_valueOf_returnsCorrectDate() {
 		// given
 		let expectedDate = oldDate()
-		Given(mockCalendarUtil, .start(of: .value(.day), in: .value(expectedDate), willReturn: expectedDate))
+		fakeCalendarUtil.stubStart(of: .day, in: expectedDate, returning: expectedDate)
 		restriction.date = expectedDate
 
 		// when
@@ -88,7 +88,7 @@ final class OnDateAttributeRestrictionUnitTests: UnitTest {
 	func testGivenDateAttributeAndValidValue_setAttributeTo_setsDateToCorrectValue() {
 		// given
 		let expectedDate = oldDate()
-		Given(mockCalendarUtil, .start(of: .value(.day), in: .value(expectedDate), willReturn: expectedDate))
+		fakeCalendarUtil.stubStart(of: .day, in: expectedDate, returning: expectedDate)
 
 		// when
 		try! restriction.set(attribute: Me.dateAttribute, to: expectedDate)
@@ -118,8 +118,8 @@ final class OnDateAttributeRestrictionUnitTests: UnitTest {
 		restriction.date = restrictionDate
 		let sampleDate = oldDate()
 		fakeSample.stubValue(sampleDate, for: Me.restrictedAttribute)
-		Given(mockCalendarUtil, .date(.value(restrictionDate), occursOnSame: .value(.day), as: .value(sampleDate), willReturn: false))
-		Given(mockCalendarUtil, .date(.value(sampleDate), occursOnSame: .value(.day), as: .value(restrictionDate), willReturn: false))
+		fakeCalendarUtil.stubSameComponent(false, for: restrictionDate, .day, as: sampleDate)
+		fakeCalendarUtil.stubSameComponent(false, for: sampleDate, .day, as: restrictionDate)
 
 		// when
 		let samplePasses = try! restriction.samplePasses(fakeSample)
@@ -135,8 +135,8 @@ final class OnDateAttributeRestrictionUnitTests: UnitTest {
 		restriction.date = restrictionDate
 		let sampleDate = Date()
 		fakeSample.stubValue(sampleDate, for: Me.restrictedAttribute)
-		Given(mockCalendarUtil, .date(.value(restrictionDate), occursOnSame: .value(.day), as: .value(sampleDate), willReturn: false))
-		Given(mockCalendarUtil, .date(.value(sampleDate), occursOnSame: .value(.day), as: .value(restrictionDate), willReturn: false))
+		fakeCalendarUtil.stubSameComponent(false, for: restrictionDate, .day, as: sampleDate)
+		fakeCalendarUtil.stubSameComponent(false, for: sampleDate, .day, as: restrictionDate)
 
 		// when
 		let samplePasses = try! restriction.samplePasses(fakeSample)
@@ -152,8 +152,8 @@ final class OnDateAttributeRestrictionUnitTests: UnitTest {
 		restriction.date = restrictionDate
 		let sampleDate = Date(year: 2018, month: 1, day: 1, hour: 2, minute: 2, second: 1)
 		fakeSample.stubValue(sampleDate, for: Me.restrictedAttribute)
-		Given(mockCalendarUtil, .date(.value(restrictionDate), occursOnSame: .value(.day), as: .value(sampleDate), willReturn: true))
-		Given(mockCalendarUtil, .date(.value(sampleDate), occursOnSame: .value(.day), as: .value(restrictionDate), willReturn: true))
+		fakeCalendarUtil.stubSameComponent(true, for: restrictionDate, .day, as: sampleDate)
+		fakeCalendarUtil.stubSameComponent(true, for: sampleDate, .day, as: restrictionDate)
 
 		// when
 		let samplePasses = try! restriction.samplePasses(fakeSample)
@@ -177,7 +177,7 @@ final class OnDateAttributeRestrictionUnitTests: UnitTest {
 
 	func test_copy_returnsCopy() {
 		// given
-		Given(mockCalendarUtil, .string(for: .any, inFormat: .any, willReturn: "abc"))
+		fakeCalendarUtil.stubFormattedString("abc")
 
 		// when
 		let copy = restriction.copy()
