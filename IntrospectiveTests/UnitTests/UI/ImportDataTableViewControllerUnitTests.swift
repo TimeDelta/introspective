@@ -38,10 +38,10 @@ final class ImportDataTableViewControllerUnitTests: UnitTest {
 		importGate = DispatchSemaphore(value: 0)
 		let work = backgroundWork!
 		let queue = DispatchQueue(label: "ImportDataControllerTests.workers")
-		Perform(mockAsyncUtil, .run(qos: .any, code: .any, perform: { _, code in
+		fakeAsyncUtil.onRun = { code in
 			work.enter()
 			queue.async { defer { work.leave() }; code() }
-		}))
+		}
 
 		importer = ATrackerActivityImporterMock()
 		Given(importer, .percentComplete(willReturn: 0.5))
@@ -63,7 +63,7 @@ final class ImportDataTableViewControllerUnitTests: UnitTest {
 		NotificationCenter.default.removeObserver(controller!)
 		// Invocation logs hold closures and presented alerts, which retain their
 		// controller even after the background work has completed.
-		mockAsyncUtil.resetMock()
+		fakeAsyncUtil.reset()
 		mockUiUtil.resetMock()
 		controller = nil; importer = nil
 		super.tearDown()

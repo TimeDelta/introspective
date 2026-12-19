@@ -33,7 +33,7 @@ class UnitTest: Test {
 
 	var mockSettings: SettingsMock!
 
-	var mockAsyncUtil: AsyncUtilMock!
+	var fakeAsyncUtil: FakeAsyncUtil!
 	var fakeCalendarUtil: FakeCalendarUtil!
 	var mockExporterUtil: ExporterUtilMock!
 	var mockMoodUiUtil: MoodUiUtilMock!
@@ -44,7 +44,7 @@ class UnitTest: Test {
 	var mockStringUtil: StringUtilMock!
 	var mockTextNormalizationUtil: TextNormalizationUtilMock!
 	var mockUiUtil: UiUtilMock!
-	var mockUserDefaultsUtil: UserDefaultsUtilMock!
+	var fakeUserDefaultsUtil: FakeUserDefaultsUtil!
 
 	var mockSampleFactory: SampleFactoryMock!
 	var mockQueryFactory: QueryFactoryMock!
@@ -113,8 +113,8 @@ class UnitTest: Test {
 	// MARK: - Helper Functions
 
 	private final func setUpUtilMocks() {
-		mockAsyncUtil = AsyncUtilMock()
-		injectionProvider.register(mockAsyncUtil, as: AsyncUtil.self)
+		fakeAsyncUtil = FakeAsyncUtil()
+		injectionProvider.register(fakeAsyncUtil, as: AsyncUtil.self)
 
 		fakeCalendarUtil = FakeCalendarUtil()
 		injectionProvider.register(fakeCalendarUtil, as: CalendarUtil.self)
@@ -146,8 +146,8 @@ class UnitTest: Test {
 		mockUiUtil = UiUtilMock()
 		injectionProvider.register(mockUiUtil, as: UiUtil.self)
 
-		mockUserDefaultsUtil = UserDefaultsUtilMock()
-		injectionProvider.register(mockUserDefaultsUtil, as: UserDefaultsUtil.self)
+		fakeUserDefaultsUtil = FakeUserDefaultsUtil()
+		injectionProvider.register(fakeUserDefaultsUtil, as: UserDefaultsUtil.self)
 	}
 
 	private final func setUpDAOMocks() {
