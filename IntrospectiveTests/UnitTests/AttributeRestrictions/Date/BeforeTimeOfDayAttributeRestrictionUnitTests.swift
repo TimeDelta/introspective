@@ -115,11 +115,11 @@ final class BeforeTimeOfDayAttributeRestrictionUnitTests: UnitTest {
 
 	func testGivenSampleWithNonDateValueForGivenAttribute_samplePasses_throwsTypeMismatchError() {
 		// given
-		let mockSample = SampleMock()
-		Given(mockSample, .value(of: .value(Me.restrictedAttribute), willReturn: 1 as Any))
+		let fakeSample = FakeSample()
+		fakeSample.stubValue(1 as Any, for: Me.restrictedAttribute)
 
 		// when
-		XCTAssertThrowsError(try restriction.samplePasses(mockSample)) { error in
+		XCTAssertThrowsError(try restriction.samplePasses(fakeSample)) { error in
 			// then
 			XCTAssert(error is TypeMismatchError)
 		}
@@ -127,16 +127,16 @@ final class BeforeTimeOfDayAttributeRestrictionUnitTests: UnitTest {
 
 	func testGivenSampleWithDateForGivenAttributeThatIsBeforeSpecifiedTimeOfDay_samplePasses_returnsTrue() {
 		// given
-		let mockSample = SampleMock()
+		let fakeSample = FakeSample()
 		var timeOfDay = TimeOfDay()
 		timeOfDay.hour = 1
 		timeOfDay.minute = 0
 		restriction.timeOfDay = timeOfDay
 		let date = Calendar.autoupdatingCurrent.date(bySetting: .hour, value: 0, of: Date())!
-		Given(mockSample, .value(of: .value(Me.restrictedAttribute), willReturn: date))
+		fakeSample.stubValue(date, for: Me.restrictedAttribute)
 
 		// when
-		let samplePasses = try! restriction.samplePasses(mockSample)
+		let samplePasses = try! restriction.samplePasses(fakeSample)
 
 		// then
 		XCTAssert(samplePasses)
@@ -144,16 +144,16 @@ final class BeforeTimeOfDayAttributeRestrictionUnitTests: UnitTest {
 
 	func testGivenSampleWithDateForGivenAttributeThatIsAfterSpecifiedTimeOfDay_samplePasses_returnsFalse() {
 		// given
-		let mockSample = SampleMock()
+		let fakeSample = FakeSample()
 		var timeOfDay = TimeOfDay()
 		timeOfDay.hour = 0
 		timeOfDay.minute = 0
 		restriction.timeOfDay = timeOfDay
 		let date = Calendar.autoupdatingCurrent.date(bySetting: .hour, value: 1, of: Date())!
-		Given(mockSample, .value(of: .value(Me.restrictedAttribute), willReturn: date))
+		fakeSample.stubValue(date, for: Me.restrictedAttribute)
 
 		// when
-		let samplePasses = try! restriction.samplePasses(mockSample)
+		let samplePasses = try! restriction.samplePasses(fakeSample)
 
 		// then
 		XCTAssertFalse(samplePasses)

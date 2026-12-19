@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		400F617247A956AFC5C875263280952B /* FakeSample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10DC6D915A9D7FD37983B64D2360C580 /* FakeSample.swift */; };
 		82EAB2E558D34AAAD53F9FA7 /* CSVLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = C928D2FDC166AAB1EF26F8EE /* CSVLibrary */; };
 		D50E98A7EBB1FFE7EF0F80C0 /* NotificationBannerLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = 2A51E03584E49A02B8926135 /* NotificationBannerLibrary */; };
 		866902793D1BEB3DEBDCE5C3 /* Presentr in Frameworks */ = {isa = PBXBuildFile; productRef = 5BC7E4F4426B1A1CAF626A93 /* Presentr */; };
@@ -802,6 +803,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		10DC6D915A9D7FD37983B64D2360C580 /* FakeSample.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeSample.swift; sourceTree = "<group>"; };
 		001B77F7312785413AB74ACB9E4810E7 /* MoodInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoodInfo.swift; sourceTree = "<group>"; };
 		00608A534BB89482446BED92AB511B74 /* BodyMassIndexUnitTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BodyMassIndexUnitTests.swift; sourceTree = "<group>"; };
 		00BD5E3ED4A28E33F704B8FC /* MoodCheckInWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MoodCheckInWidget.swift; sourceTree = "<group>"; };
@@ -1563,6 +1565,14 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		831442100D02E5C73D7C6815CF73EF16 /* Fakes */ = {
+			isa = PBXGroup;
+			children = (
+				10DC6D915A9D7FD37983B64D2360C580 /* FakeSample.swift */,
+			);
+			path = Fakes;
+			sourceTree = "<group>";
+		};
 		0063F8D952A263F63EF745DA7E6FEA20 /* Results */ = {
 			isa = PBXGroup;
 			children = (
@@ -2246,6 +2256,7 @@
 		58BD37EC80F79459E495ADD5F7FE3129 /* IntrospectiveTests */ = {
 			isa = PBXGroup;
 			children = (
+				831442100D02E5C73D7C6815CF73EF16 /* Fakes */,
 				57033BFC792A48CE3167009872EA2265 /* AttributeRestrictionsMocks.swift */,
 				95E2AE276C824843DCAF8A24CB852DDD /* AttributesMocks.swift */,
 				F4B28EA7A6CD2B887509DDA60E480C76 /* BooleanAlgebraMocks.swift */,
@@ -3891,6 +3902,7 @@
 				8101C5AB9EA3299D4CF48060766700F6 /* ActivityDataTestUtil.swift in Sources */,
 				0F1C21D04A02E914425EAF43F226FF3E /* XYGraphDataGeneratorUnitTests.swift in Sources */,
 				A0ACDA46E85F2ECEFBDA115171002AEF /* MoodMock.swift in Sources */,
+				400F617247A956AFC5C875263280952B /* FakeSample.swift in Sources */,
 				8FEBB0D5C0FC85B31EE7F25186953020 /* ArrayMatchers.swift in Sources */,
 				8D27DCB1CF20F0701AEADD7DA225BBBB /* SelectSampleGroupInformationViewControllerMock.swift in Sources */,
 				249B9FA65A51BC6CD7D22C5A034C70A2 /* ActivityHasTagAttributeRestrictionFunctionalTests.swift in Sources */,

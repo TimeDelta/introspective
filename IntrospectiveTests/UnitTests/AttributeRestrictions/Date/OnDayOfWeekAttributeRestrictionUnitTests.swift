@@ -100,11 +100,11 @@ final class OnDayOfWeekAttributeRestrictionUnitTests: UnitTest {
 
 	func testGivenSampleWithWrongValueTypeForGivenAttribute_samplePasses_throwsTypeMismatchError() {
 		// given
-		let mockSample = SampleMock()
-		Given(mockSample, .value(of: .value(Me.restrictedAttribute), willReturn: 1 as Any))
+		let fakeSample = FakeSample()
+		fakeSample.stubValue(1 as Any, for: Me.restrictedAttribute)
 
 		// when
-		XCTAssertThrowsError(try restriction.samplePasses(mockSample)) { error in
+		XCTAssertThrowsError(try restriction.samplePasses(fakeSample)) { error in
 			// then
 			XCTAssert(error is TypeMismatchError)
 		}
@@ -112,15 +112,15 @@ final class OnDayOfWeekAttributeRestrictionUnitTests: UnitTest {
 
 	func testGivenSampleWithDateThatIsNotOnOneOfTheSpecifiedDaysOfTheWeek_samplePasses_returnsFalse() {
 		// given
-		let mockSample = SampleMock()
+		let fakeSample = FakeSample()
 		let restrictionDaysOfWeek = Set<DayOfWeek>([DayOfWeek.Friday])
 		restriction.daysOfWeek = restrictionDaysOfWeek
 		let sampleDate = Date()
-		Given(mockSample, .value(of: .value(Me.restrictedAttribute), willReturn: sampleDate))
+		fakeSample.stubValue(sampleDate, for: Me.restrictedAttribute)
 		Given(mockCalendarUtil, .date(.value(sampleDate), isOnOneOf: .value(restrictionDaysOfWeek), willReturn: false))
 
 		// when
-		let samplePasses = try! restriction.samplePasses(mockSample)
+		let samplePasses = try! restriction.samplePasses(fakeSample)
 
 		// then
 		XCTAssertFalse(samplePasses)
@@ -128,15 +128,15 @@ final class OnDayOfWeekAttributeRestrictionUnitTests: UnitTest {
 
 	func testGivenSampleWithDateThatIsOnOneOfTheSpecifiedDaysOfTheWeek_samplePasses_returnsTrue() {
 		// given
-		let mockSample = SampleMock()
+		let fakeSample = FakeSample()
 		let restrictionDaysOfWeek = Set<DayOfWeek>([DayOfWeek.Friday])
 		restriction.daysOfWeek = restrictionDaysOfWeek
 		let sampleDate = Date()
-		Given(mockSample, .value(of: .value(Me.restrictedAttribute), willReturn: sampleDate))
+		fakeSample.stubValue(sampleDate, for: Me.restrictedAttribute)
 		Given(mockCalendarUtil, .date(.value(sampleDate), isOnOneOf: .value(restrictionDaysOfWeek), willReturn: true))
 
 		// when
-		let samplePasses = try! restriction.samplePasses(mockSample)
+		let samplePasses = try! restriction.samplePasses(fakeSample)
 
 		// then
 		XCTAssert(samplePasses)

@@ -116,11 +116,11 @@ final class AfterDateAttributeRestrictionUnitTests: UnitTest {
 
 	func testGivenSampleWithNonDateValueForGivenAttribute_samplePasses_throwsTypeMismatchError() {
 		// given
-		let mockSample = SampleMock()
-		Given(mockSample, .value(of: .value(Me.restrictedAttribute), willReturn: 1 as Any))
+		let fakeSample = FakeSample()
+		fakeSample.stubValue(1 as Any, for: Me.restrictedAttribute)
 
 		// when
-		XCTAssertThrowsError(try restriction.samplePasses(mockSample)) { error in
+		XCTAssertThrowsError(try restriction.samplePasses(fakeSample)) { error in
 			// then
 			XCTAssert(error is TypeMismatchError)
 		}
@@ -128,14 +128,14 @@ final class AfterDateAttributeRestrictionUnitTests: UnitTest {
 
 	func testGivenSampleWithDateForGivenAttributeThatIsAfterSpecifiedDate_samplePasses_returnsTrue() {
 		// given
-		let mockSample = SampleMock()
+		let fakeSample = FakeSample()
 		let restrictionDate = oldDate()
 		Given(mockCalendarUtil, .end(of: .value(.day), in: .value(restrictionDate), willReturn: restrictionDate))
 		restriction.date = restrictionDate
-		Given(mockSample, .value(of: .value(Me.restrictedAttribute), willReturn: Date()))
+		fakeSample.stubValue(Date(), for: Me.restrictedAttribute)
 
 		// when
-		let samplePasses = try! restriction.samplePasses(mockSample)
+		let samplePasses = try! restriction.samplePasses(fakeSample)
 
 		// then
 		XCTAssert(samplePasses)
@@ -143,14 +143,14 @@ final class AfterDateAttributeRestrictionUnitTests: UnitTest {
 
 	func testGivenSampleWithDateForGivenAttributeThatIsBeforeSpecifiedDate_samplePasses_returnsFalse() {
 		// given
-		let mockSample = SampleMock()
+		let fakeSample = FakeSample()
 		let restrictionDate = Date()
 		Given(mockCalendarUtil, .end(of: .value(.day), in: .value(restrictionDate), willReturn: restrictionDate))
 		restriction.date = restrictionDate
-		Given(mockSample, .value(of: .value(Me.restrictedAttribute), willReturn: oldDate()))
+		fakeSample.stubValue(oldDate(), for: Me.restrictedAttribute)
 
 		// when
-		let samplePasses = try! restriction.samplePasses(mockSample)
+		let samplePasses = try! restriction.samplePasses(fakeSample)
 
 		// then
 		XCTAssertFalse(samplePasses)
@@ -158,16 +158,16 @@ final class AfterDateAttributeRestrictionUnitTests: UnitTest {
 
 	func testGivenSampleWithDateForGivenAttributeThatIsOnSameDayAsSpecifiedDate_samplePasses_returnsFalse() {
 		// given
-		let mockSample = SampleMock()
+		let fakeSample = FakeSample()
 		let restrictionDate = Date(year: 2018, month: 1, day: 1, hour: 3, minute: 2, second: 1)
 		let endOfRestrictionDate = Date(year: 2018, month: 1, day: 1, hour: 23, minute: 59, second: 59)
 		Given(mockCalendarUtil, .end(of: .value(.day), in: .value(restrictionDate), willReturn: endOfRestrictionDate))
 		restriction.date = restrictionDate
 		let sampleDate = Date(year: 2018, month: 1, day: 1, hour: 4, minute: 2, second: 1)
-		Given(mockSample, .value(of: .value(Me.restrictedAttribute), willReturn: sampleDate))
+		fakeSample.stubValue(sampleDate, for: Me.restrictedAttribute)
 
 		// when
-		let samplePasses = try! restriction.samplePasses(mockSample)
+		let samplePasses = try! restriction.samplePasses(fakeSample)
 
 		// then
 		XCTAssertFalse(samplePasses)

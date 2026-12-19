@@ -8,7 +8,6 @@
 
 import XCTest
 import Hamcrest
-import SwiftyMocky
 @testable import Introspective
 @testable import AttributeRestrictions
 @testable import Attributes
@@ -103,11 +102,11 @@ final class LessThanOrEqualToFrequencyAttributeRestrictionUnitTests: UnitTest {
 
 	func testGivenSampleWithIncorrectValueTypeForGivenAttribute_samplePasses_throwsTypeMismatchError() {
 		// given
-		let mockSample = SampleMock()
-		Given(mockSample, .value(of: .value(Me.restrictedAttribute), willReturn: Date()))
+		let fakeSample = FakeSample()
+		fakeSample.stubValue(Date(), for: Me.restrictedAttribute)
 
 		// when
-		XCTAssertThrowsError(try restriction.samplePasses(mockSample)) { error in
+		XCTAssertThrowsError(try restriction.samplePasses(fakeSample)) { error in
 			// then
 			XCTAssert(error is TypeMismatchError)
 		}
@@ -117,16 +116,13 @@ final class LessThanOrEqualToFrequencyAttributeRestrictionUnitTests: UnitTest {
 
 	func testGivenSampleWithValueLessThanRestrictionValue_samplePasses_returnsTrue() {
 		// given
-		let mockSample = SampleMock()
+		let fakeSample = FakeSample()
 		let restrictionValue = Frequency(15, .day)!
 		restriction.value = restrictionValue
-		Given(
-			mockSample,
-			.value(of: .value(Me.restrictedAttribute),
-			willReturn: Frequency(restrictionValue.timesPerTimeUnit - 1, restrictionValue.timeUnit)!))
+		fakeSample.stubValue(Frequency(restrictionValue.timesPerTimeUnit - 1, restrictionValue.timeUnit)!, for: Me.restrictedAttribute)
 
 		// when
-		let samplePasses = try! restriction.samplePasses(mockSample)
+		let samplePasses = try! restriction.samplePasses(fakeSample)
 
 		// then
 		XCTAssertTrue(samplePasses)
@@ -134,13 +130,13 @@ final class LessThanOrEqualToFrequencyAttributeRestrictionUnitTests: UnitTest {
 
 	func testGivenSampleWithValueEqualToRestrictionValue_samplePasses_returnsTrue() {
 		// given
-		let mockSample = SampleMock()
+		let fakeSample = FakeSample()
 		let restrictionValue = Frequency(15, .day)!
 		restriction.value = restrictionValue
-		Given(mockSample, .value(of: .value(Me.restrictedAttribute), willReturn: restrictionValue))
+		fakeSample.stubValue(restrictionValue, for: Me.restrictedAttribute)
 
 		// when
-		let samplePasses = try! restriction.samplePasses(mockSample)
+		let samplePasses = try! restriction.samplePasses(fakeSample)
 
 		// then
 		XCTAssertTrue(samplePasses)
@@ -148,16 +144,13 @@ final class LessThanOrEqualToFrequencyAttributeRestrictionUnitTests: UnitTest {
 
 	func testGivenSampleWithValueGreaterThanRestrictionValue_samplePasses_returnsFalse() {
 		// given
-		let mockSample = SampleMock()
+		let fakeSample = FakeSample()
 		let restrictionValue = Frequency(15, .day)!
 		restriction.value = restrictionValue
-		Given(
-			mockSample,
-			.value(of: .value(Me.restrictedAttribute),
-			willReturn: Frequency(restrictionValue.timesPerTimeUnit + 1, restrictionValue.timeUnit)!))
+		fakeSample.stubValue(Frequency(restrictionValue.timesPerTimeUnit + 1, restrictionValue.timeUnit)!, for: Me.restrictedAttribute)
 
 		// when
-		let samplePasses = try! restriction.samplePasses(mockSample)
+		let samplePasses = try! restriction.samplePasses(fakeSample)
 
 		// then
 		XCTAssertFalse(samplePasses)

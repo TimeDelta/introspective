@@ -101,11 +101,11 @@ final class OnDateAttributeRestrictionUnitTests: UnitTest {
 
 	func testGivenSampleWithNonDateValueForGivenAttribute_samplePasses_throwsTypeMismatchError() {
 		// given
-		let mockSample = SampleMock()
-		Given(mockSample, .value(of: .value(Me.restrictedAttribute), willReturn: 1 as Any))
+		let fakeSample = FakeSample()
+		fakeSample.stubValue(1 as Any, for: Me.restrictedAttribute)
 
 		// when
-		XCTAssertThrowsError(try restriction.samplePasses(mockSample)) { error in
+		XCTAssertThrowsError(try restriction.samplePasses(fakeSample)) { error in
 			// then
 			XCTAssert(error is TypeMismatchError)
 		}
@@ -113,16 +113,16 @@ final class OnDateAttributeRestrictionUnitTests: UnitTest {
 
 	func testGivenSampleWithDateForGivenAttributeThatIsOnADayBeforeSpecifiedDate_samplePasses_returnsFalse() {
 		// given
-		let mockSample = SampleMock()
+		let fakeSample = FakeSample()
 		let restrictionDate = Date()
 		restriction.date = restrictionDate
 		let sampleDate = oldDate()
-		Given(mockSample, .value(of: .value(Me.restrictedAttribute), willReturn: sampleDate))
+		fakeSample.stubValue(sampleDate, for: Me.restrictedAttribute)
 		Given(mockCalendarUtil, .date(.value(restrictionDate), occursOnSame: .value(.day), as: .value(sampleDate), willReturn: false))
 		Given(mockCalendarUtil, .date(.value(sampleDate), occursOnSame: .value(.day), as: .value(restrictionDate), willReturn: false))
 
 		// when
-		let samplePasses = try! restriction.samplePasses(mockSample)
+		let samplePasses = try! restriction.samplePasses(fakeSample)
 
 		// then
 		XCTAssertFalse(samplePasses)
@@ -130,16 +130,16 @@ final class OnDateAttributeRestrictionUnitTests: UnitTest {
 
 	func testGivenSampleWithDateForGivenAttributeThatIsOnADayAfterSpecifiedDate_samplePasses_returnsFalse() {
 		// given
-		let mockSample = SampleMock()
+		let fakeSample = FakeSample()
 		let restrictionDate = oldDate()
 		restriction.date = restrictionDate
 		let sampleDate = Date()
-		Given(mockSample, .value(of: .value(Me.restrictedAttribute), willReturn: sampleDate))
+		fakeSample.stubValue(sampleDate, for: Me.restrictedAttribute)
 		Given(mockCalendarUtil, .date(.value(restrictionDate), occursOnSame: .value(.day), as: .value(sampleDate), willReturn: false))
 		Given(mockCalendarUtil, .date(.value(sampleDate), occursOnSame: .value(.day), as: .value(restrictionDate), willReturn: false))
 
 		// when
-		let samplePasses = try! restriction.samplePasses(mockSample)
+		let samplePasses = try! restriction.samplePasses(fakeSample)
 
 		// then
 		XCTAssertFalse(samplePasses)
@@ -147,16 +147,16 @@ final class OnDateAttributeRestrictionUnitTests: UnitTest {
 
 	func testGivenSampleWithDateForGivenAttributeThatIsOnSameDayAsSpecifiedDate_samplePasses_returnsTrue() {
 		// given
-		let mockSample = SampleMock()
+		let fakeSample = FakeSample()
 		let restrictionDate = Date(year: 2018, month: 1, day: 1, hour: 3, minute: 2, second: 1)
 		restriction.date = restrictionDate
 		let sampleDate = Date(year: 2018, month: 1, day: 1, hour: 2, minute: 2, second: 1)
-		Given(mockSample, .value(of: .value(Me.restrictedAttribute), willReturn: sampleDate))
+		fakeSample.stubValue(sampleDate, for: Me.restrictedAttribute)
 		Given(mockCalendarUtil, .date(.value(restrictionDate), occursOnSame: .value(.day), as: .value(sampleDate), willReturn: true))
 		Given(mockCalendarUtil, .date(.value(sampleDate), occursOnSame: .value(.day), as: .value(restrictionDate), willReturn: true))
 
 		// when
-		let samplePasses = try! restriction.samplePasses(mockSample)
+		let samplePasses = try! restriction.samplePasses(fakeSample)
 
 		// then
 		XCTAssert(samplePasses)
