@@ -197,7 +197,7 @@ final class MedicationFunctionalTests: FunctionalTest {
 		let timeZoneOnSet = TimeZone(abbreviation: "PST")!
 		let timeZoneOnAccess = TimeZone(abbreviation: "EST")!
 		let calendarUtil = CalendarUtilImpl()
-		Given(injectionProvider, .get(.value(CalendarUtil.self), willReturn: calendarUtil))
+		injectionProvider.register(calendarUtil, as: CalendarUtil.self)
 		calendarUtil.setTimeZone(timeZoneOnSet)
 
 		injected(Settings.self).setConvertTimeZones(true)
@@ -310,7 +310,7 @@ final class MedicationFunctionalTests: FunctionalTest {
 		let timeZoneOnSet = TimeZone(abbreviation: "PST")!
 		let timeZoneOnAccess = TimeZone(abbreviation: "EST")!
 		let calendarUtil = CalendarUtilImpl()
-		Given(injectionProvider, .get(.value(CalendarUtil.self), willReturn: calendarUtil))
+		injectionProvider.register(calendarUtil, as: CalendarUtil.self)
 		calendarUtil.setTimeZone(timeZoneOnSet)
 
 		injected(Settings.self).setConvertTimeZones(true)

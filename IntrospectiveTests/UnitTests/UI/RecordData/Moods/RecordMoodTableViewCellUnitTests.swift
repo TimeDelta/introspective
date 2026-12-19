@@ -128,9 +128,9 @@ final class ContinuousRatingCellRenderingTests: UnitTest {
 		uiUtil = ContinuousRatingUiUtilSpy()
 		Matcher.default.register(FatigueUiUtil.Protocol.self) { _, _ in true }
 		Matcher.default.register(PainUiUtil.Protocol.self) { _, _ in true }
-		Given(injectionProvider, .get(.value(MoodUiUtil.self), willReturn: uiUtil))
-		Given(injectionProvider, .get(.value(FatigueUiUtil.self), willReturn: uiUtil))
-		Given(injectionProvider, .get(.value(PainUiUtil.self), willReturn: uiUtil))
+		injectionProvider.register(uiUtil, as: MoodUiUtil.self)
+		injectionProvider.register(uiUtil, as: FatigueUiUtil.self)
+		injectionProvider.register(uiUtil, as: PainUiUtil.self)
 		for kind in RatingKind.allCases { setRange(for: kind, min: 2, max: 10) }
 	}
 
@@ -199,9 +199,9 @@ final class ContinuousRatingCellRenderingTests: UnitTest {
 		XCTAssertEqual(uiUtil.colorMinimums, [min], file: file, line: line)
 		XCTAssertEqual(uiUtil.colorMaximums, [max], file: file, line: line)
 		switch kind {
-		case .mood: Verify(injectionProvider, .exactly(1), .get(.value(MoodUiUtil.self)), file: file, line: line)
-		case .fatigue: Verify(injectionProvider, .exactly(1), .get(.value(FatigueUiUtil.self)), file: file, line: line)
-		case .pain: Verify(injectionProvider, .exactly(1), .get(.value(PainUiUtil.self)), file: file, line: line)
+		case .mood: XCTAssertEqual(injectionProvider.requestCount(for: MoodUiUtil.self), 1, file: file, line: line)
+		case .fatigue: XCTAssertEqual(injectionProvider.requestCount(for: FatigueUiUtil.self), 1, file: file, line: line)
+		case .pain: XCTAssertEqual(injectionProvider.requestCount(for: PainUiUtil.self), 1, file: file, line: line)
 		}
 	}
 
@@ -210,7 +210,7 @@ final class ContinuousRatingCellRenderingTests: UnitTest {
 		uiUtil.colorRatings = []
 		uiUtil.colorMinimums = []
 		uiUtil.colorMaximums = []
-		injectionProvider.resetMock(.invocation)
+		injectionProvider.clearRequests()
 	}
 
 	private func setRange(for kind: RatingKind, min: Double, max: Double) {

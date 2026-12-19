@@ -63,7 +63,7 @@ final class ActivityFunctionalTests: FunctionalTest {
 		let activity = try transaction.new(Activity.self)
 
 		let calendarUtil = CalendarUtilImpl()
-		Given(injectionProvider, .get(.value(CalendarUtil.self), willReturn: calendarUtil))
+		injectionProvider.register(calendarUtil, as: CalendarUtil.self)
 		let expectedInterval: DateComponents = 3.hours
 
 		let startTimeZone = TimeZone(abbreviation: "PST")!
@@ -297,7 +297,7 @@ final class ActivityFunctionalTests: FunctionalTest {
 		let timeZoneOnSet = TimeZone(abbreviation: "PST")!
 		let timeZoneOnAccess = TimeZone(abbreviation: "EST")!
 		let calendarUtil = CalendarUtilImpl()
-		Given(injectionProvider, .get(.value(CalendarUtil.self), willReturn: calendarUtil))
+		injectionProvider.register(calendarUtil, as: CalendarUtil.self)
 		calendarUtil.setTimeZone(timeZoneOnSet)
 
 		injected(Settings.self).setConvertTimeZones(true)
@@ -348,7 +348,7 @@ final class ActivityFunctionalTests: FunctionalTest {
 		let timeZoneOnSet = TimeZone(abbreviation: "PST")!
 		let timeZoneOnAccess = TimeZone(abbreviation: "EST")!
 		let calendarUtil = CalendarUtilImpl()
-		Given(injectionProvider, .get(.value(CalendarUtil.self), willReturn: calendarUtil))
+		injectionProvider.register(calendarUtil, as: CalendarUtil.self)
 		calendarUtil.setTimeZone(timeZoneOnSet)
 
 		injected(Settings.self).setConvertTimeZones(true)
@@ -446,7 +446,7 @@ final class ActivityFunctionalTests: FunctionalTest {
 		let timeZoneOnSet = TimeZone(abbreviation: "PST")!
 		let timeZoneOnAccess = TimeZone(abbreviation: "EST")!
 		let calendarUtil = CalendarUtilImpl()
-		Given(injectionProvider, .get(.value(CalendarUtil.self), willReturn: calendarUtil))
+		injectionProvider.register(calendarUtil, as: CalendarUtil.self)
 		calendarUtil.setTimeZone(timeZoneOnSet)
 
 		injected(Settings.self).setConvertTimeZones(true)
@@ -474,7 +474,7 @@ final class ActivityFunctionalTests: FunctionalTest {
 		let timeZoneOnSet = TimeZone(abbreviation: "PST")!
 		let timeZoneOnAccess = TimeZone(abbreviation: "EST")!
 		let calendarUtil = CalendarUtilImpl()
-		Given(injectionProvider, .get(.value(CalendarUtil.self), willReturn: calendarUtil))
+		injectionProvider.register(calendarUtil, as: CalendarUtil.self)
 		calendarUtil.setTimeZone(timeZoneOnSet)
 
 		injected(Settings.self).setConvertTimeZones(true)

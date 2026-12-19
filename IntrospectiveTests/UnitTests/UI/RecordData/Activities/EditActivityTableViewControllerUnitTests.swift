@@ -41,7 +41,7 @@ class EditActivityTableViewControllerUnitTests: UnitTest {
 		controller = (storyboard.instantiateViewController(withIdentifier: "editActivity") as! EditActivityTableViewControllerImpl)
 
 		mockActivityDao = ActivityDAOMock()
-		Given(injectionProvider, .get(.value(ActivityDAO.self), willReturn: mockActivityDao))
+		injectionProvider.register(mockActivityDao, as: ActivityDAO.self)
 		Given(mockActivityDao, .getMostRecentActivityEndDate(willReturn: nil))
 	}
 
