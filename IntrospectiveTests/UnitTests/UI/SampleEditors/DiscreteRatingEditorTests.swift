@@ -402,14 +402,14 @@ final class DiscreteRatingEditorTests: UnitTest {
 	private func setSettingsRange(_ kind: EditorRatingKind, minimum: Double, maximum: Double) {
 		switch kind {
 		case .mood:
-			Given(mockSettings, .minMood(getter: minimum))
-			Given(mockSettings, .maxMood(getter: maximum))
+			fakeSettings.minMood = minimum
+			fakeSettings.maxMood = maximum
 		case .fatigue:
-			Given(mockSettings, .minFatigue(getter: minimum))
-			Given(mockSettings, .maxFatigue(getter: maximum))
+			fakeSettings.minFatigue = minimum
+			fakeSettings.maxFatigue = maximum
 		case .pain:
-			Given(mockSettings, .minPain(getter: minimum))
-			Given(mockSettings, .maxPain(getter: maximum))
+			fakeSettings.minPain = minimum
+			fakeSettings.maxPain = maximum
 		}
 	}
 

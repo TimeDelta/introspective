@@ -23,7 +23,7 @@ final class UnifiedDayHealthAuthorizationTests: UnitTest {
 		injectionProvider.register(health as HealthKitUtil, as: HealthKitUtil.self)
 		injectionProvider.register(CalendarUtilImpl(), as: CalendarUtil.self)
 		injectionProvider.register(CoreDataSampleUtilImpl(), as: CoreDataSampleUtil.self)
-		Given(mockSettings, .convertTimeZones(getter: false))
+		fakeSettings.convertTimeZones = false
 		Given(mockDatabase, .query(.any(NSFetchRequest<Activity>.self), willReturn: []))
 		activityContext = NSManagedObjectContext(concurrencyType: .mainQueueConcurrencyType)
 		activityContext.persistentStoreCoordinator = NSPersistentStoreCoordinator(managedObjectModel: ObjectModelContainer.objectModel)

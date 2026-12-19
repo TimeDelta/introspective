@@ -37,8 +37,8 @@ class RecordDiscreteMoodTableViewCellUnitTests: UnitTest {
 		mockMood = MoodMock()
 		Given(mockSampleFactory, .mood(using: .any, willReturn: mockMood))
 
-		Given(mockSettings, .minMood(getter: 0.0))
-		Given(mockSettings, .maxMood(getter: 7.0))
+		fakeSettings.minMood = 0.0
+		fakeSettings.maxMood = 7.0
 
 		scrollView = UIScrollView()
 		moodContentView = UIView()
@@ -397,14 +397,14 @@ final class DiscreteRatingCellRenderingTests: UnitTest {
 	private func setRange(_ kind: DiscreteRatingKind, min: Double, max: Double) {
 		switch kind {
 		case .mood:
-			Given(mockSettings, .minMood(getter: min))
-			Given(mockSettings, .maxMood(getter: max))
+			fakeSettings.minMood = min
+			fakeSettings.maxMood = max
 		case .fatigue:
-			Given(mockSettings, .minFatigue(getter: min))
-			Given(mockSettings, .maxFatigue(getter: max))
+			fakeSettings.minFatigue = min
+			fakeSettings.maxFatigue = max
 		case .pain:
-			Given(mockSettings, .minPain(getter: min))
-			Given(mockSettings, .maxPain(getter: max))
+			fakeSettings.minPain = min
+			fakeSettings.maxPain = max
 		}
 	}
 

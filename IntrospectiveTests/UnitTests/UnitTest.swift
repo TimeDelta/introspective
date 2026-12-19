@@ -31,7 +31,7 @@ class UnitTest: Test {
 
 	var mockDatabase: DatabaseMock!
 
-	var mockSettings: SettingsMock!
+	var fakeSettings: FakeSettings!
 
 	var fakeAsyncUtil: FakeAsyncUtil!
 	var fakeCalendarUtil: FakeCalendarUtil!
@@ -82,8 +82,8 @@ class UnitTest: Test {
 		mockDatabase = DatabaseMock()
 		injectionProvider.register(mockDatabase, as: Database.self)
 
-		mockSettings = SettingsMock()
-		injectionProvider.register(mockSettings, as: Settings.self)
+		fakeSettings = FakeSettings()
+		injectionProvider.register(fakeSettings, as: Settings.self)
 
 		mockSampleFactory = SampleFactoryMock()
 		injectionProvider.register(mockSampleFactory, as: SampleFactory.self)
