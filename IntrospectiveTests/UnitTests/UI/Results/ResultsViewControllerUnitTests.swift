@@ -1271,7 +1271,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 	// MARK: - Helper Functions
 
 	private func bulkDeletionMoods(notes: [String]) throws -> [MoodImpl] {
-		Given(injectionProvider, .get(.value(CoreDataSampleUtil.self), willReturn: BulkDeletionDateUtil()))
+		injectionProvider.register(BulkDeletionDateUtil(), as: CoreDataSampleUtil.self)
 		let entity = try XCTUnwrap(ObjectModelContainer.objectModel.entitiesByName[MoodImpl.entityName])
 		return notes.enumerated().map { index, note in
 			let mood = MoodImpl(entity: entity, insertInto: nil)

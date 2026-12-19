@@ -17,10 +17,10 @@ final class TimelineBehaviorTests: UnitTest {
         super.setUp()
         factory = TimelineTestFetchers()
         work = DispatchGroup()
-        Given(injectionProvider, .get(.value(CalendarUtil.self), willReturn: CalendarUtilImpl()))
-        Given(injectionProvider, .get(.value(MoodUiUtil.self), willReturn: MoodUiUtilImpl()))
+        injectionProvider.register(CalendarUtilImpl(), as: CalendarUtil.self)
+        injectionProvider.register(MoodUiUtilImpl(), as: MoodUiUtil.self)
         Matcher.default.register(FatigueUiUtil.Protocol.self) { _, _ in true }
-        Given(injectionProvider, .get(.value(FatigueUiUtil.self), willReturn: FatigueUiUtilImpl()))
+        injectionProvider.register(FatigueUiUtilImpl(), as: FatigueUiUtil.self)
         Given(mockUserDefaultsUtil, .bool(forKey: .any, willReturn: false))
         Given(mockUserDefaultsUtil, .bool(forKey: .value(.moodEnabledOnTimeline), willReturn: true))
         Given(mockUiUtil, .setBackButton(for: .any, title: .any, action: .any, willReturn: UIBarButtonItem()))

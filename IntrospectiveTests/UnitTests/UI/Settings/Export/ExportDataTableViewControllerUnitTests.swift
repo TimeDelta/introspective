@@ -36,7 +36,7 @@ final class ExportDataTableViewControllerUnitTests: UnitTest {
 		Given(exporter, .percentComplete(willReturn: 0.5))
 		Given(exporter, .dataTypePluralName(getter: dataType))
 		Given(exporter, .isCancelled(getter: false))
-		Given(injectionProvider, .get(.value(ActivityExporter.self), willReturn: exporter))
+		injectionProvider.register(exporter, as: ActivityExporter.self)
 
 		let storyboard = UIStoryboard(name: "Settings", bundle: nil)
 		controller = (storyboard.instantiateViewController(withIdentifier: "exportData") as! ExportDataTableViewController)

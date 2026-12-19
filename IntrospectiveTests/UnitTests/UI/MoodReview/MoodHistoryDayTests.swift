@@ -278,8 +278,7 @@ final class MoodHistoryDayTests: UnitTest {
 		Given(mockCalendarUtil, .string(for: .any, dateStyle: .any, timeStyle: .any, willReturn: "Timestamp"))
 		let initial = date(2024, 3, 10, 13).addingTimeInterval(0.125)
 		let stored = date(2024, 3, 10, 15).addingTimeInterval(0.875)
-		Given(injectionProvider, .get(.value(CoreDataSampleUtil.self),
-			willReturn: MoodHistoryDisplayTimeShift()))
+		injectionProvider.register(MoodHistoryDisplayTimeShift(), as: CoreDataSampleUtil.self)
 		let existing = try storedMood(stored)
 		XCTAssertEqual(existing.originalTimestamp, stored)
 		XCTAssertNotEqual(existing.date, stored)

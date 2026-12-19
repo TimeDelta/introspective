@@ -31,7 +31,7 @@ final class ActivityDefinitionFunctionalTests: FunctionalTest {
 	}
 
 	func testActivityEditorConfiguresNameNotificationsBeforeLoadingTheNameCell() {
-		Given(injectionProvider, .get(.value(UiUtil.self), willReturn: UiUtilImpl()))
+		injectionProvider.register(UiUtilImpl(), as: UiUtil.self)
 		let storyboard = UIStoryboard(name: "RecordData", bundle: nil)
 		let editor = storyboard.instantiateViewController(withIdentifier: "editActivityDefinition") as! EditActivityDefinitionTableViewController
 		editor.loadViewIfNeeded()
@@ -41,7 +41,7 @@ final class ActivityDefinitionFunctionalTests: FunctionalTest {
 	}
 
 	func testNameEditingPublishesTheFinalValueBeforeSaveCanRun() {
-		Given(injectionProvider, .get(.value(UiUtil.self), willReturn: UiUtilImpl()))
+		injectionProvider.register(UiUtilImpl(), as: UiUtil.self)
 		let cell = ActivityDefinitionNameTableViewCell(style: .default, reuseIdentifier: nil)
 		cell.nameLabel = UILabel(); cell.nameTextField = UITextField()
 		let changed = Notification.Name("NameEdited-" + UUID().uuidString)

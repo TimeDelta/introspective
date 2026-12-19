@@ -79,7 +79,7 @@ final class QueryViewControllerUnitTests: UnitTest {
 
 	private func assertRestoresRegisteredSampleType(_ sampleType: Sample.Type) throws {
 		let factory = QueryFactoryImpl()
-		Given(injectionProvider, .get(.value(QueryFactory.self), willReturn: factory))
+		injectionProvider.register(factory, as: QueryFactory.self)
 		let query = try factory.queryFor(sampleType)
 		query.mostRecentEntryOnly = true
 		controller.initialQuery = query
@@ -2174,7 +2174,7 @@ final class QueryEditorContainmentTests: UnitTest {
 
 	override func setUp() {
 		super.setUp()
-		Given(injectionProvider, .get(.value(UiUtil.self), willReturn: UiUtilImpl()))
+		injectionProvider.register(UiUtilImpl(), as: UiUtil.self)
 		Given(mockSampleFactory, .allTypes(willReturn: [Activity.self]))
 	}
 

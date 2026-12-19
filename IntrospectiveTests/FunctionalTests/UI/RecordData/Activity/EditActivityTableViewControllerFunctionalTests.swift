@@ -212,7 +212,7 @@ class EditActivityTableViewControllerFunctionalTests: FunctionalTest {
 
 	func testStoryboardClearEndButtonClearsCellAndControllerWithoutMedicationActions() throws {
 		// Exercise the real storyboard/control/notification path in process.
-		Given(injectionProvider, .get(.value(UiUtil.self), willReturn: UiUtilImpl()))
+		injectionProvider.register(UiUtilImpl(), as: UiUtil.self)
 		controller.endDate = Date()
 		let cell = try XCTUnwrap(controller.tableView(tableView, cellForRowAt: Class.endIndex) as? ActivityEndDateTableViewCellImpl)
 		let actions = cell.clearButton.allTargets.flatMap {

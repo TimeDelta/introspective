@@ -80,31 +80,31 @@ class UnitTest: Test {
 
 	private func setMocks() {
 		mockDatabase = DatabaseMock()
-		Given(injectionProvider, .get(.value(Database.self), willReturn: mockDatabase))
+		injectionProvider.register(mockDatabase, as: Database.self)
 
 		mockSettings = SettingsMock()
-		Given(injectionProvider, .get(.value(Settings.self), willReturn: mockSettings))
+		injectionProvider.register(mockSettings, as: Settings.self)
 
 		mockSampleFactory = SampleFactoryMock()
-		Given(injectionProvider, .get(.value(SampleFactory.self), willReturn: mockSampleFactory))
+		injectionProvider.register(mockSampleFactory, as: SampleFactory.self)
 
 		mockQueryFactory = QueryFactoryMock()
-		Given(injectionProvider, .get(.value(QueryFactory.self), willReturn: mockQueryFactory))
+		injectionProvider.register(mockQueryFactory, as: QueryFactory.self)
 
 		mockImporterFactory = ImporterFactoryMock()
-		Given(injectionProvider, .get(.value(ImporterFactory.self), willReturn: mockImporterFactory))
+		injectionProvider.register(mockImporterFactory, as: ImporterFactory.self)
 
 		mockCoachMarkFactory = CoachMarkFactoryMock()
-		Given(injectionProvider, .get(.value(CoachMarkFactory.self), willReturn: mockCoachMarkFactory))
+		injectionProvider.register(mockCoachMarkFactory, as: CoachMarkFactory.self)
 
 		mockSampleGrouperFactory = SampleGrouperFactoryMock()
-		Given(injectionProvider, .get(.value(SampleGrouperFactory.self), willReturn: mockSampleGrouperFactory))
+		injectionProvider.register(mockSampleGrouperFactory, as: SampleGrouperFactory.self)
 
 		mockAttributeRestrictionFactory = AttributeRestrictionFactoryMock()
-		Given(injectionProvider, .get(.value(AttributeRestrictionFactory.self), willReturn: mockAttributeRestrictionFactory))
+		injectionProvider.register(mockAttributeRestrictionFactory, as: AttributeRestrictionFactory.self)
 
 		mockSampleGroupInformationFactory = SampleGroupInformationFactoryMock()
-		Given(injectionProvider, .get(.value(SampleGroupInformationFactory.self), willReturn: mockSampleGroupInformationFactory))
+		injectionProvider.register(mockSampleGroupInformationFactory, as: SampleGroupInformationFactory.self)
 
 		setUpUtilMocks()
 		setUpDAOMocks()
@@ -114,50 +114,50 @@ class UnitTest: Test {
 
 	private final func setUpUtilMocks() {
 		mockAsyncUtil = AsyncUtilMock()
-		Given(injectionProvider, .get(.value(AsyncUtil.self), willReturn: mockAsyncUtil))
+		injectionProvider.register(mockAsyncUtil, as: AsyncUtil.self)
 
 		mockCalendarUtil = CalendarUtilMock()
-		Given(injectionProvider, .get(.value(CalendarUtil.self), willReturn: mockCalendarUtil))
+		injectionProvider.register(mockCalendarUtil, as: CalendarUtil.self)
 
 		mockExporterUtil = ExporterUtilMock()
-		Given(injectionProvider, .get(.value(ExporterUtil.self), willReturn: mockExporterUtil))
+		injectionProvider.register(mockExporterUtil, as: ExporterUtil.self)
 
 		mockMoodUiUtil = MoodUiUtilMock()
-		Given(injectionProvider, .get(.value(MoodUiUtil.self), willReturn: mockMoodUiUtil))
+		injectionProvider.register(mockMoodUiUtil, as: MoodUiUtil.self)
 
 		mockNotificationUtil = NotificationUtilMock()
-		Given(injectionProvider, .get(.value(NotificationUtil.self), willReturn: mockNotificationUtil))
+		injectionProvider.register(mockNotificationUtil, as: NotificationUtil.self)
 
 		mockNumericSampleUtil = NumericSampleUtilMock()
-		Given(injectionProvider, .get(.value(NumericSampleUtil.self), willReturn: mockNumericSampleUtil))
+		injectionProvider.register(mockNumericSampleUtil, as: NumericSampleUtil.self)
 
 		mockSampleUtil = SampleUtilMock()
-		Given(injectionProvider, .get(.value(SampleUtil.self), willReturn: mockSampleUtil))
+		injectionProvider.register(mockSampleUtil, as: SampleUtil.self)
 
 		mockSearchUtil = SearchUtilMock()
-		Given(injectionProvider, .get(.value(SearchUtil.self), willReturn: mockSearchUtil))
+		injectionProvider.register(mockSearchUtil, as: SearchUtil.self)
 
 		mockStringUtil = StringUtilMock()
-		Given(injectionProvider, .get(.value(StringUtil.self), willReturn: mockStringUtil))
+		injectionProvider.register(mockStringUtil, as: StringUtil.self)
 
 		mockTextNormalizationUtil = TextNormalizationUtilMock()
-		Given(injectionProvider, .get(.value(TextNormalizationUtil.self), willReturn: mockTextNormalizationUtil))
+		injectionProvider.register(mockTextNormalizationUtil, as: TextNormalizationUtil.self)
 
 		mockUiUtil = UiUtilMock()
-		Given(injectionProvider, .get(.value(UiUtil.self), willReturn: mockUiUtil))
+		injectionProvider.register(mockUiUtil, as: UiUtil.self)
 
 		mockUserDefaultsUtil = UserDefaultsUtilMock()
-		Given(injectionProvider, .get(.value(UserDefaultsUtil.self), willReturn: mockUserDefaultsUtil))
+		injectionProvider.register(mockUserDefaultsUtil, as: UserDefaultsUtil.self)
 	}
 
 	private final func setUpDAOMocks() {
 		mockActivityDAO = ActivityDAOMock()
-		Given(injectionProvider, .get(.value(ActivityDAO.self), willReturn: mockActivityDAO))
+		injectionProvider.register(mockActivityDAO, as: ActivityDAO.self)
 		mockMedicationDAO = MedicationDAOMock()
-		Given(injectionProvider, .get(.value(MedicationDAO.self), willReturn: mockMedicationDAO))
+		injectionProvider.register(mockMedicationDAO, as: MedicationDAO.self)
 		mockMoodDAO = MoodDAOMock()
-		Given(injectionProvider, .get(.value(MoodDAO.self), willReturn: mockMoodDAO))
+		injectionProvider.register(mockMoodDAO, as: MoodDAO.self)
 		mockTagDAO = TagDAOMock()
-		Given(injectionProvider, .get(.value(TagDAO.self), willReturn: mockTagDAO))
+		injectionProvider.register(mockTagDAO, as: TagDAO.self)
 	}
 }

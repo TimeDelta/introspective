@@ -106,9 +106,9 @@ final class DiscreteRatingCellRenderingTests: UnitTest {
 		uiUtil = DiscreteRatingUiUtilSpy()
 		Matcher.default.register(FatigueUiUtil.Protocol.self) { _, _ in true }
 		Matcher.default.register(PainUiUtil.Protocol.self) { _, _ in true }
-		Given(injectionProvider, .get(.value(MoodUiUtil.self), willReturn: uiUtil))
-		Given(injectionProvider, .get(.value(FatigueUiUtil.self), willReturn: uiUtil))
-		Given(injectionProvider, .get(.value(PainUiUtil.self), willReturn: uiUtil))
+		injectionProvider.register(uiUtil, as: MoodUiUtil.self)
+		injectionProvider.register(uiUtil, as: FatigueUiUtil.self)
+		injectionProvider.register(uiUtil, as: PainUiUtil.self)
 		for kind in DiscreteRatingKind.allCases { setRange(kind, min: 0, max: 7) }
 	}
 

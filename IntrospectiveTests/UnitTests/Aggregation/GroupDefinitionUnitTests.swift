@@ -26,7 +26,7 @@ class GroupDefinitionUnitTests: UnitTest {
 		super.setUp()
 		definition = GroupDefinitionImpl(sampleType)
 		parser = BooleanExpressionParserMock()
-		Given(injectionProvider, .get(.value(BooleanExpressionParser.self), willReturn: parser))
+		injectionProvider.register(parser, as: BooleanExpressionParser.self)
 	}
 
 	// MARK: - description

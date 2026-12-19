@@ -20,9 +20,9 @@ final class UnifiedDayHealthAuthorizationTests: UnitTest {
 	override func setUp() {
 		super.setUp()
 		health = UnifiedDayHealthReadProbe()
-		Given(injectionProvider, .get(.value(HealthKitUtil.self), willReturn: health as HealthKitUtil))
-		Given(injectionProvider, .get(.value(CalendarUtil.self), willReturn: CalendarUtilImpl()))
-		Given(injectionProvider, .get(.value(CoreDataSampleUtil.self), willReturn: CoreDataSampleUtilImpl()))
+		injectionProvider.register(health as HealthKitUtil, as: HealthKitUtil.self)
+		injectionProvider.register(CalendarUtilImpl(), as: CalendarUtil.self)
+		injectionProvider.register(CoreDataSampleUtilImpl(), as: CoreDataSampleUtil.self)
 		Given(mockSettings, .convertTimeZones(getter: false))
 		Given(mockDatabase, .query(.any(NSFetchRequest<Activity>.self), willReturn: []))
 		activityContext = NSManagedObjectContext(concurrencyType: .mainQueueConcurrencyType)

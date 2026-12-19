@@ -27,12 +27,11 @@ import SwiftyMocky
 @testable import Settings
 @testable import UIExtensions
 
-final class GeneratedMockConcurrencyTests: UnitTest {
-	func testConcurrentDependencyCallsAndPropertyReadsKeepEveryInvocation() {
-		Matcher.default.register(String.Type.self) { $0 == $1 }
-		let provider = InjectionProviderMock()
-		Given(provider, .types(getter: [String.self]))
-		Given(provider, .get(.any, willReturn: "value"))
+final class InjectionProviderConcurrencyTests: UnitTest {
+	func testConcurrentDependencyCallsAndPropertyReadsKeepEveryRequest() {
+		let provider = FakeInjectionProvider()
+		provider.types = [String.self]
+		provider.register("value", as: String.self)
 		DispatchQueue.concurrentPerform(iterations: 1000) { _ in
 			do {
 				let value = try provider.get(String.self)
@@ -42,7 +41,7 @@ final class GeneratedMockConcurrencyTests: UnitTest {
 			}
 			XCTAssertEqual(provider.types.count, 1)
 		}
-		Verify(provider, .exactly(1000), .get(.value(String.self)))
+		XCTAssertEqual(provider.requestCount(for: String.self), 1000)
 	}
 
 	func testProviderReplacementConfiguresMocksBeforeRetiredObjectsResolveDependencies() {
@@ -96,7 +95,7 @@ final class ImporterHydrationTests: UnitTest {
 			XCTAssertFalse(importer.isPaused)
 		}
 		Verify(mockDatabase, .never, .transaction())
-		Verify(injectionProvider, .never, .get(.value(Database.self)))
+		XCTAssertEqual(injectionProvider.requestCount(for: Database.self), 0)
 	}
 
 	func testQueuedImporterMergeDoesNotResolveAReplacementDatabase() throws {
@@ -128,7 +127,7 @@ final class ImporterHydrationTests: UnitTest {
 		registerTypesWithDependencyInjection()
 		wait(for: [merged], timeout: 5)
 		Verify(mockDatabase, .never, .transaction())
-		Verify(injectionProvider, .never, .get(.value(Database.self)))
+		XCTAssertEqual(injectionProvider.requestCount(for: Database.self), 0)
 	}
 
 	private func makeStore() throws -> NSPersistentContainer {
@@ -162,7 +161,7 @@ final class ManagedObjectLifecycleTests: UnitTest {
 		let context = NSManagedObjectContext(concurrencyType: queue)
 		context.persistentStoreCoordinator = coordinator
 		var references = [WeakManagedObject]()
-		injectionProvider.resetMock(.invocation)
+		injectionProvider.clearRequests()
 		context.performAndWait {
 			autoreleasepool {
 				for name in entityNames {
@@ -174,7 +173,7 @@ final class ManagedObjectLifecycleTests: UnitTest {
 		}
 		XCTAssertEqual(references.count, 4, file: file, line: line)
 		XCTAssertTrue(references.allSatisfy { $0.value == nil }, "Reset objects should be released", file: file, line: line)
-		Verify(injectionProvider, .never, .get(.value(Database.self)))
+		XCTAssertEqual(injectionProvider.requestCount(for: Database.self), 0)
 	}
 
 	private final class WeakManagedObject {
@@ -220,8 +219,8 @@ final class MoodEditorCellBehaviorTests: UnitTest {
 		Given(mockSettings, .maxPain(getter: 10))
 		Matcher.default.register(FatigueUiUtil.Protocol.self) { _, _ in true }
 		Matcher.default.register(PainUiUtil.Protocol.self) { _, _ in true }
-		Given(injectionProvider, .get(.value(FatigueUiUtil.self), willReturn: FatigueUiUtilImpl()))
-		Given(injectionProvider, .get(.value(PainUiUtil.self), willReturn: PainUiUtilImpl()))
+		injectionProvider.register(FatigueUiUtilImpl(), as: FatigueUiUtil.self)
+		injectionProvider.register(PainUiUtilImpl(), as: PainUiUtil.self)
 	}
 
 	func testMoodSliderMapsTheEntireNonzeroMinimumScaleInBothDirections() {
@@ -544,7 +543,7 @@ final class GrouperEditorContainmentTests: UnitTest {
 
 class Test: XCTestCase {
 
-	public final var injectionProvider: InjectionProviderMock!
+	public final var injectionProvider: FakeInjectionProvider!
 
 	override func record(_ issue: XCTIssue) {
 		// Preserve the original failure and include the caller of a missing mock,
@@ -560,7 +559,7 @@ class Test: XCTestCase {
 	}
 
 	final func registerTypesWithDependencyInjection() {
-		injectionProvider = InjectionProviderMock()
+		injectionProvider = FakeInjectionProvider()
 		var types: [Any.Type] = []
 		types.append(contentsOf: AttributeRestrictionsInjectionProvider().types)
 		types.append(contentsOf: BooleanAlgebraInjectionProvider().types)
@@ -575,7 +574,7 @@ class Test: XCTestCase {
 		types.append(contentsOf: SampleGroupInformationInjectionProvider().types)
 		types.append(contentsOf: SettingsInjectionProvider().types)
 
-		Given(injectionProvider, .types(getter: types))
+		injectionProvider.types = types
 		// Replacing a provider can release managed objects that resolve Database
 		// during cleanup. Publish the new provider only after its mocks are ready.
 		configureInjectionProvider()

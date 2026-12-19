@@ -32,7 +32,7 @@ final class MedicationDoseTableViewCellFunctionalTests: FunctionalTest {
 		super.setUp()
 
 		let mockCalendarUtil = CalendarUtilMock()
-		Given(injectionProvider, .get(.value(CalendarUtil.self), willReturn: mockCalendarUtil))
+		injectionProvider.register(mockCalendarUtil, as: CalendarUtil.self)
 		Given(mockCalendarUtil, .string(for: .value(timestamp), dateStyle: .any, timeStyle: .any, willReturn: timestampText))
 		Given(mockCalendarUtil, .currentTimeZone(willReturn: TimeZone.autoupdatingCurrent))
 		Given(mockCalendarUtil, .convert(.value(timestamp), from: .any, to: .any, willReturn: timestamp))

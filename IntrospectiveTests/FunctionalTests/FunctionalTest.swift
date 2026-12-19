@@ -51,7 +51,7 @@ class FunctionalTest: Test {
 		Globals.testing = true
 
 		database = FunctionalTestDatabase(ObjectModelContainer.objectModel)
-		Given(injectionProvider, .get(.value(Database.self), willReturn: database))
+		injectionProvider.register(database, as: Database.self)
 
 		let transaction = database.transaction()
 		settings = try! transaction.new(SettingsImpl.self)
@@ -59,7 +59,7 @@ class FunctionalTest: Test {
 		// must pull from main database context or context will go out of scope and get deleted,
 		// causing CoreData to be unable to fulfill a fault
 		settings = try! database.pull(savedObject: settings)
-		Given(injectionProvider, .get(.value(Settings.self), willReturn: settings))
+		injectionProvider.register(settings, as: Settings.self)
 
 		attributeRestrictionFactory = AttributeRestrictionFactoryImpl()
 		queryFactory = QueryFactoryImpl()
@@ -69,39 +69,39 @@ class FunctionalTest: Test {
 		sampleGrouperFactory = SampleGrouperFactoryImpl()
 		importerFactory = ImporterFactoryImpl()
 
-		Given(injectionProvider, .get(.value(AttributeRestrictionFactory.self), willReturn: attributeRestrictionFactory))
-		Given(injectionProvider, .get(.value(SampleGroupInformationFactory.self), willReturn: sampleGroupInformationFactory))
-		Given(injectionProvider, .get(.value(ImporterFactory.self), willReturn: importerFactory))
-		Given(injectionProvider, .get(.value(QueryFactory.self), willReturn: queryFactory))
-		Given(injectionProvider, .get(.value(SampleFactory.self), willReturn: sampleFactory))
-		Given(injectionProvider, .get(.value(SampleGrouperFactory.self), willReturn: sampleGrouperFactory))
-		Given(injectionProvider, .get(.value(SubQueryMatcherFactory.self), willReturn: subQueryMatcherFactory))
+		injectionProvider.register(attributeRestrictionFactory, as: AttributeRestrictionFactory.self)
+		injectionProvider.register(sampleGroupInformationFactory, as: SampleGroupInformationFactory.self)
+		injectionProvider.register(importerFactory, as: ImporterFactory.self)
+		injectionProvider.register(queryFactory, as: QueryFactory.self)
+		injectionProvider.register(sampleFactory, as: SampleFactory.self)
+		injectionProvider.register(sampleGrouperFactory, as: SampleGrouperFactory.self)
+		injectionProvider.register(subQueryMatcherFactory, as: SubQueryMatcherFactory.self)
 
 		ioUtil = IOUtilMock()
-		Given(injectionProvider, .get(.value(IOUtil.self), willReturn: ioUtil))
+		injectionProvider.register(ioUtil, as: IOUtil.self)
 
 		uiUtil = UiUtilMock()
-		Given(injectionProvider, .get(.value(UiUtil.self), willReturn: uiUtil))
+		injectionProvider.register(uiUtil, as: UiUtil.self)
 
 		exporterUtil = ExporterUtilMock()
-		Given(injectionProvider, .get(.value(ExporterUtil.self), willReturn: exporterUtil))
+		injectionProvider.register(exporterUtil, as: ExporterUtil.self)
 
-		Given(injectionProvider, .get(.value(AsyncUtil.self), willReturn: AsyncUtilImpl()))
-		Given(injectionProvider, .get(.value(CalendarUtil.self), willReturn: CalendarUtilImpl()))
-		Given(injectionProvider, .get(.value(CoreDataSampleUtil.self), willReturn: CoreDataSampleUtilImpl()))
-		Given(injectionProvider, .get(.value(HealthKitUtil.self), willReturn: HealthKitUtilImpl()))
-		Given(injectionProvider, .get(.value(MoodUiUtil.self), willReturn: MoodUiUtilImpl()))
-		Given(injectionProvider, .get(.value(MoodUtil.self), willReturn: MoodUtilImpl()))
-		Given(injectionProvider, .get(.value(NotificationUtil.self), willReturn: NotificationUtilImpl()))
-		Given(injectionProvider, .get(.value(NumericSampleUtil.self), willReturn: NumericSampleUtilImpl()))
-		Given(injectionProvider, .get(.value(SampleUtil.self), willReturn: SampleUtilImpl()))
-		Given(injectionProvider, .get(.value(SearchUtil.self), willReturn: SearchUtilImpl()))
-		Given(injectionProvider, .get(.value(StringUtil.self), willReturn: StringUtilImpl()))
-		Given(injectionProvider, .get(.value(TextNormalizationUtil.self), willReturn: TextNormalizationUtilImpl()))
-		Given(injectionProvider, .get(.value(UserDefaultsUtil.self), willReturn: UserDefaultsUtilImpl()))
+		injectionProvider.register(AsyncUtilImpl(), as: AsyncUtil.self)
+		injectionProvider.register(CalendarUtilImpl(), as: CalendarUtil.self)
+		injectionProvider.register(CoreDataSampleUtilImpl(), as: CoreDataSampleUtil.self)
+		injectionProvider.register(HealthKitUtilImpl(), as: HealthKitUtil.self)
+		injectionProvider.register(MoodUiUtilImpl(), as: MoodUiUtil.self)
+		injectionProvider.register(MoodUtilImpl(), as: MoodUtil.self)
+		injectionProvider.register(NotificationUtilImpl(), as: NotificationUtil.self)
+		injectionProvider.register(NumericSampleUtilImpl(), as: NumericSampleUtil.self)
+		injectionProvider.register(SampleUtilImpl(), as: SampleUtil.self)
+		injectionProvider.register(SearchUtilImpl(), as: SearchUtil.self)
+		injectionProvider.register(StringUtilImpl(), as: StringUtil.self)
+		injectionProvider.register(TextNormalizationUtilImpl(), as: TextNormalizationUtil.self)
+		injectionProvider.register(UserDefaultsUtilImpl(), as: UserDefaultsUtil.self)
 
-		Given(injectionProvider, .get(.value(ActivityDAO.self), willReturn: ActivityDAOImpl()))
-		Given(injectionProvider, .get(.value(MedicationDAO.self), willReturn: MedicationDAOImpl()))
+		injectionProvider.register(ActivityDAOImpl(), as: ActivityDAO.self)
+		injectionProvider.register(MedicationDAOImpl(), as: MedicationDAO.self)
 
 		HamcrestReportFunction = {message, file, line in XCTFail(message, file: file, line: line)}
 	}
