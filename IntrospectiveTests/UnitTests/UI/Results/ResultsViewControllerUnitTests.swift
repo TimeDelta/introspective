@@ -43,7 +43,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		controller.actionsButton = actionsButton
 		// Resolve the asynchronous setup before testing loaded rows and actions.
 		// Keep production's loading guard; these tests exercise the ready state.
-		Perform(mockAsyncUtil, .run(qos: .any, code: .any, perform: { _, code in code() }))
+		fakeAsyncUtil.onRun = { code in code() }
 
 		Given(mockUiUtil, .setBackButton(for: .any, title: .any, action: .any, willReturn: UIBarButtonItem()))
 
@@ -65,7 +65,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		}
 		// Invocation records retain callbacks and controller arguments. Release
 		// them before replacing the dependencies used by this test's UI.
-		mockAsyncUtil.resetMock()
+		fakeAsyncUtil.reset()
 		mockUiUtil.resetMock()
 		controller = nil
 		super.tearDown()
@@ -79,7 +79,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 			subject.samples = SampleCreatorTestUtil.createSamplesWithoutDateAttribute(
 				withValues: [1], for: IntegerAttribute(id: 0, name: "value"))
 			releasedController = subject
-			mockAsyncUtil.resetMock()
+			fakeAsyncUtil.reset()
 			mockUiUtil.resetMock()
 		}
 
@@ -87,11 +87,10 @@ final class ResultsViewControllerUnitTests: UnitTest {
 	}
 
 	func testQueuedInitialLoadingAfterBackDoesNotReadClearedSamples() {
-		Perform(mockAsyncUtil, .run(qos: .any, code: .any, perform: { _, _ in }))
+		fakeAsyncUtil.onRun = { _ in }
 		controller.samples = SampleCreatorTestUtil.createSamples(withDates: [Date()])
-		let loadCaptor = ArgumentCaptor<() -> Void>()
-		Verify(mockAsyncUtil, .run(qos: .any, code: .capturing(loadCaptor)))
-		guard let load = loadCaptor.value else { XCTFail("No initial loading callback"); return }
+		let loadJob = fakeAsyncUtil.submittedJobs.last
+		guard let load = loadJob else { XCTFail("No initial loading callback"); return }
 		controller.viewDidLoad()
 		let backActionCaptor = ArgumentCaptor<Selector>()
 		Verify(mockUiUtil, .setBackButton(for: .any, title: .any, action: .capturing(backActionCaptor)))
@@ -104,11 +103,10 @@ final class ResultsViewControllerUnitTests: UnitTest {
 	}
 
 	func testQueuedInitialLoadingIgnoresAnEmptyReplacement() {
-		Perform(mockAsyncUtil, .run(qos: .any, code: .any, perform: { _, _ in }))
+		fakeAsyncUtil.onRun = { _ in }
 		controller.samples = SampleCreatorTestUtil.createSamples(withDates: [Date()])
-		let loadCaptor = ArgumentCaptor<() -> Void>()
-		Verify(mockAsyncUtil, .run(qos: .any, code: .capturing(loadCaptor)))
-		guard let load = loadCaptor.value else { XCTFail("No initial loading callback"); return }
+		let loadJob = fakeAsyncUtil.submittedJobs.last
+		guard let load = loadJob else { XCTFail("No initial loading callback"); return }
 
 		controller.samples = []
 		load()
@@ -134,9 +132,8 @@ final class ResultsViewControllerUnitTests: UnitTest {
 
 		// when
 		controller.samples = copyArray(samples)
-		let didSetCaptor = ArgumentCaptor<() -> Void>()
-		Verify(mockAsyncUtil, .run(qos: .any, code: .capturing(didSetCaptor)))
-		guard let didSet = didSetCaptor.value else {
+		let didSetJob = fakeAsyncUtil.submittedJobs.last
+		guard let didSet = didSetJob else {
 			XCTFail("No async code for didSet")
 			return
 		}
@@ -161,9 +158,8 @@ final class ResultsViewControllerUnitTests: UnitTest {
 
 		// when
 		controller.samples = copyArray(samples)
-		let didSetCaptor = ArgumentCaptor<() -> Void>()
-		Verify(mockAsyncUtil, .run(qos: .any, code: .capturing(didSetCaptor)))
-		guard let didSet = didSetCaptor.value else {
+		let didSetJob = fakeAsyncUtil.submittedJobs.last
+		guard let didSet = didSetJob else {
 			XCTFail("No async code for didSet")
 			return
 		}
@@ -184,7 +180,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 
 	func testViewOpenedBeforeResultsFinishKeepsActionsDisabledUntilPublication() throws {
 		var job: (() -> Void)?
-		Perform(mockAsyncUtil, .run(qos: .any, code: .any, perform: { _, code in job = code }))
+		fakeAsyncUtil.onRun = { code in job = code }
 		controller.samples = SampleCreatorTestUtil.createSamplesWithoutDateAttribute(withValues: [1], for: IntegerAttribute(id: 0, name: "value"))
 		controller.viewDidLoad()
 		XCTAssertFalse(actionsButton.isEnabled)
@@ -209,7 +205,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		let samples = SampleCreatorTestUtil.createSamplesWithoutDateAttribute(withValues: [3, 1, 2], for: attribute)
 		controller.samples = samples
 		var jobs = [() -> Void]()
-		Perform(mockAsyncUtil, .run(qos: .any, code: .any, perform: { _, code in jobs.append(code) }))
+		fakeAsyncUtil.onRun = { code in jobs.append(code) }
 		controller.sortResults(by: attribute, order: .orderedAscending)
 		controller.sortResults(by: attribute, order: .orderedDescending)
 		XCTAssertEqual(jobs.count, 2)
@@ -224,7 +220,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		let attribute = IntegerAttribute(id: 0, name: "value")
 		controller.samples = SampleCreatorTestUtil.createSamplesWithoutDateAttribute(withValues: [3, 1, 2], for: attribute)
 		var job: (() -> Void)?
-		Perform(mockAsyncUtil, .run(qos: .any, code: .any, perform: { _, code in job = code }))
+		fakeAsyncUtil.onRun = { code in job = code }
 		controller.sortResults(by: attribute, order: .orderedAscending)
 		controller.cancelSorting()
 		try XCTUnwrap(job)()
@@ -236,7 +232,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		let attribute = IntegerAttribute(id: 0, name: "value")
 		controller.samples = SampleCreatorTestUtil.createSamplesWithoutDateAttribute(withValues: [3, 1, 2], for: attribute)
 		var jobs = [() -> Void]()
-		Perform(mockAsyncUtil, .run(qos: .any, code: .any, perform: { _, code in jobs.append(code) }))
+		fakeAsyncUtil.onRun = { code in jobs.append(code) }
 		controller.sortResults(by: attribute, order: .orderedAscending)
 		controller.samples = SampleCreatorTestUtil.createSamplesWithoutDateAttribute(withValues: [8, 7], for: attribute)
 		XCTAssertEqual(jobs.count, 2)
@@ -255,7 +251,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		Given(visible, .value(of: .any, willReturn: visibleValue))
 		controller.samples = [hidden, visible]
 		var job: (() -> Void)?
-		Perform(mockAsyncUtil, .run(qos: .any, code: .any, perform: { _, code in job = code }))
+		fakeAsyncUtil.onRun = { code in job = code }
 		controller.sortResults(by: attribute, order: .orderedDescending)
 		controller.setSearchText("visible")
 		controller.updateSearchResults(for: UISearchController())
@@ -270,7 +266,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		let samples = SampleCreatorTestUtil.createSamplesWithoutDateAttribute(withValues: [3, 1, 2], for: attribute)
 		controller.samples = samples
 		var job: (() -> Void)?
-		Perform(mockAsyncUtil, .run(qos: .any, code: .any, perform: { _, code in job = code }))
+		fakeAsyncUtil.onRun = { code in job = code }
 		controller.sortResults(by: attribute, order: .orderedAscending)
 		controller.closeResults()
 		try XCTUnwrap(job)()
@@ -375,7 +371,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 			callback = try XCTUnwrap(captured.value)
 			subject.closeResults()
 			Verify(query, .once, .stop())
-			mockUiUtil.resetMock(); mockAsyncUtil.resetMock()
+			mockUiUtil.resetMock(); fakeAsyncUtil.reset()
 		}
 		XCTAssertNil(released)
 		// Keep the query and its captured callback alive across the assertion:
@@ -1005,9 +1001,8 @@ final class ResultsViewControllerUnitTests: UnitTest {
 			])
 
 		// then
-		let codeCaptor = ArgumentCaptor<() -> Void>()
-		Verify(mockAsyncUtil, .run(qos: .any, code: .capturing(codeCaptor)))
-		guard let code = codeCaptor.value else {
+		let codeJob = fakeAsyncUtil.submittedJobs.last
+		guard let code = codeJob else {
 			XCTFail("no async code ran")
 			return
 		}
@@ -1160,9 +1155,8 @@ final class ResultsViewControllerUnitTests: UnitTest {
 			name: ResultsViewControllerImpl.editedSample,
 			object: controller,
 			userInfo: [UserInfoKey.sample: newSample])
-		let codeCaptor = ArgumentCaptor<() -> Void>()
-		Verify(mockAsyncUtil, .run(qos: .any, code: .capturing(codeCaptor)))
-		guard let code = codeCaptor.value else {
+		let codeJob = fakeAsyncUtil.submittedJobs.last
+		guard let code = codeJob else {
 			XCTFail("no async code ran")
 			return
 		}

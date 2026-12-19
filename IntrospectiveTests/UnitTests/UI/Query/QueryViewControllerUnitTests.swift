@@ -229,7 +229,7 @@ final class QueryViewControllerUnitTests: UnitTest {
 
 	func testGivenQueryInstructionsAlreadyShown_viewDidAppear_doesNotShowInstructions() {
 		// given
-		Given(mockUserDefaultsUtil, .bool(forKey: .any, willReturn: true))
+		fakeUserDefaultsUtil.defaultBool = true
 
 		// when
 		controller.viewDidAppear(true)
@@ -240,7 +240,7 @@ final class QueryViewControllerUnitTests: UnitTest {
 
 	func testGivenQueryInstructionsNotShown_viewDidAppear_showsInstructions() {
 		// given
-		Given(mockUserDefaultsUtil, .bool(forKey: .any, willReturn: false))
+		fakeUserDefaultsUtil.defaultBool = false
 
 		// when
 		controller.viewDidAppear(true)

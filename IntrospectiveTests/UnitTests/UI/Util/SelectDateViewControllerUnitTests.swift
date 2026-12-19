@@ -227,7 +227,7 @@ final class SelectDateViewControllerUnitTests: UnitTest {
 
 	func testGivenInstructionsPreviouslyShown_viewDidAppear_doesNotShowInstructions() {
 		// given
-		Given(mockUserDefaultsUtil, .bool(forKey: .value(.selectDateViewInstructionsShown), willReturn: true))
+		fakeUserDefaultsUtil.stubBool(true, forKey: .selectDateViewInstructionsShown)
 
 		// when
 		controller.viewDidAppear(true)
@@ -238,7 +238,7 @@ final class SelectDateViewControllerUnitTests: UnitTest {
 
 	func testGivenInstructionsNotPreviouslyShown_viewDidAppear_showsInstructions() {
 		// given
-		Given(mockUserDefaultsUtil, .bool(forKey: .value(.selectDateViewInstructionsShown), willReturn: false))
+		fakeUserDefaultsUtil.stubBool(false, forKey: .selectDateViewInstructionsShown)
 
 		// when
 		controller.viewDidAppear(true)
@@ -251,7 +251,7 @@ final class SelectDateViewControllerUnitTests: UnitTest {
 
 	func testGivenInstructionsCurrentlyShowing_viewDidAppear_immediatelyStopsInstructions() {
 		// given
-		Given(mockUserDefaultsUtil, .bool(forKey: .value(.selectDateViewInstructionsShown), willReturn: false))
+		fakeUserDefaultsUtil.stubBool(false, forKey: .selectDateViewInstructionsShown)
 
 		// when
 		controller.viewWillDisappear(true)

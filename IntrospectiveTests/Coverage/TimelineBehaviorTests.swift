@@ -21,20 +21,20 @@ final class TimelineBehaviorTests: UnitTest {
         injectionProvider.register(MoodUiUtilImpl(), as: MoodUiUtil.self)
         Matcher.default.register(FatigueUiUtil.Protocol.self) { _, _ in true }
         injectionProvider.register(FatigueUiUtilImpl(), as: FatigueUiUtil.self)
-        Given(mockUserDefaultsUtil, .bool(forKey: .any, willReturn: false))
-        Given(mockUserDefaultsUtil, .bool(forKey: .value(.moodEnabledOnTimeline), willReturn: true))
+        fakeUserDefaultsUtil.defaultBool = false
+        fakeUserDefaultsUtil.stubBool(true, forKey: .moodEnabledOnTimeline)
         Given(mockUiUtil, .setBackButton(for: .any, title: .any, action: .any, willReturn: UIBarButtonItem()))
         DependencyInjector.register([TimelineFetcherProvider(factory)])
         let workers = work!
         let queue = DispatchQueue(label: "timeline coverage workers", attributes: .concurrent,
                                   autoreleaseFrequency: .workItem)
-        Perform(mockAsyncUtil, .run(qos: .any, code: .any, perform: { _, code in
+        fakeAsyncUtil.onRun = { code in
             workers.enter()
             queue.async {
                 autoreleasepool { code() }
                 workers.leave()
             }
-        }))
+        }
     }
 
     override func tearDown() {
@@ -44,7 +44,7 @@ final class TimelineBehaviorTests: UnitTest {
             controller.tableView.dataSource = nil
             controller.tableView.delegate = nil
         }
-        mockAsyncUtil.resetMock()
+        fakeAsyncUtil.reset()
         mockUiUtil.resetMock()
         controller = nil
         factory = nil
@@ -103,7 +103,7 @@ final class TimelineBehaviorTests: UnitTest {
         let catalogType: Sample.Type = HealthQuantity<HealthQuantityBodyFatPercentageDefinition>.self
         let expandedTypes: [Sample.Type] = [catalogType, Workout.self, Weight.self, MoodImpl.self, Steps.self]
         Given(mockSampleFactory, .allTypes(willReturn: expandedTypes))
-        Given(mockUserDefaultsUtil, .bool(forKey: .value(.weightEnabledOnTimeline), willReturn: true))
+        fakeUserDefaultsUtil.stubBool(true, forKey: .weightEnabledOnTimeline)
         let controller = open()
         finishFetch()
 
@@ -149,7 +149,7 @@ final class TimelineBehaviorTests: UnitTest {
     }
 
     func testDisabledSourcesAreNotFetched() {
-        Given(mockUserDefaultsUtil, .bool(forKey: .value(.moodEnabledOnTimeline), willReturn: false))
+        fakeUserDefaultsUtil.stubBool(false, forKey: .moodEnabledOnTimeline)
         let controller = open()
         finishFetch()
         XCTAssertEqual(factory.moods.calls.count, 0)
@@ -212,7 +212,7 @@ final class TimelineBehaviorTests: UnitTest {
     }
 
     func testOneFailedSourceDoesNotDiscardHealthySourceEvents() {
-        Given(mockUserDefaultsUtil, .bool(forKey: .value(.fatigueEnabledOnTimeline), willReturn: true))
+        fakeUserDefaultsUtil.stubBool(true, forKey: .fatigueEnabledOnTimeline)
         factory.moods.handler = { _, _ in throw GenericError("moods unavailable") }
         let healthy = fatigue(base)
         factory.fatigue.handler = { _, _ in [healthy] }
@@ -223,7 +223,7 @@ final class TimelineBehaviorTests: UnitTest {
     }
 
     func testConcurrentSourcesKeepAllEventsAndSortTheirCombinedResults() {
-        Given(mockUserDefaultsUtil, .bool(forKey: .value(.fatigueEnabledOnTimeline), willReturn: true))
+        fakeUserDefaultsUtil.stubBool(true, forKey: .fatigueEnabledOnTimeline)
         let moods = (0..<100).map { mood(base.addingTimeInterval(Double($0 * 2))) }
         let fatigue = (0..<100).map { self.fatigue(base.addingTimeInterval(Double($0 * 2 + 1))) }
         let rendezvous = DispatchGroup()
@@ -270,7 +270,7 @@ final class TimelineBehaviorTests: UnitTest {
 
     func testSupersededQueuedFetchIsSkippedAndNewRequestKeepsItsDateSnapshot() {
         var jobs = [() -> Void]()
-        Perform(mockAsyncUtil, .run(qos: .any, code: .any, perform: { _, code in jobs.append(code) }))
+        fakeAsyncUtil.onRun = { code in jobs.append(code) }
         let subject = open(from: base, to: base.addingTimeInterval(600))
         subject.nextDateRangeButtonPressed(self)
         let requestedMin = subject.minDate, requestedMax = subject.maxDate
@@ -300,7 +300,7 @@ final class TimelineBehaviorTests: UnitTest {
         let subject = open(from: oldDate, to: oldDate.addingTimeInterval(600))
         wait(for: [oldStarted], timeout: 5)
         // Run the replacement synchronously while the previous source remains blocked.
-        Perform(mockAsyncUtil, .run(qos: .any, code: .any, perform: { _, code in code() }))
+        fakeAsyncUtil.onRun = { code in code() }
         subject.nextDateRangeButtonPressed(self)
         let published = expectation(description: "Replacement published")
         DispatchQueue.main.async { published.fulfill() }
@@ -313,7 +313,7 @@ final class TimelineBehaviorTests: UnitTest {
 
     func testPersistenceRefreshDiscardsQueuedSamplesBeforeObjectsAreInvalidated() {
         var jobs = [() -> Void]()
-        Perform(mockAsyncUtil, .run(qos: .any, code: .any, perform: { _, code in jobs.append(code) }))
+        fakeAsyncUtil.onRun = { code in jobs.append(code) }
         let subject = open()
         NotificationCenter.default.post(name: NotificationName.persistenceLayerWillRefresh.toName(), object: nil)
         jobs.forEach { $0() }
@@ -324,7 +324,7 @@ final class TimelineBehaviorTests: UnitTest {
 
     func testAbandoningControllerCancelsWorkersBeforeTheyReadSources() {
         var jobs = [() -> Void]()
-        Perform(mockAsyncUtil, .run(qos: .any, code: .any, perform: { _, code in jobs.append(code) }))
+        fakeAsyncUtil.onRun = { code in jobs.append(code) }
         weak var released: TimelineTableViewControllerImpl?
         autoreleasepool {
             let subject = TimelineTableViewControllerImpl(style: .plain)
@@ -357,7 +357,7 @@ final class TimelineBehaviorTests: UnitTest {
 
     func testPoppedTimelineIgnoresFurtherRefreshNotifications() {
         var jobs = [() -> Void]()
-        Perform(mockAsyncUtil, .run(qos: .any, code: .any, perform: { _, code in jobs.append(code) }))
+        fakeAsyncUtil.onRun = { code in jobs.append(code) }
         let subject = open()
         subject.goBack()
         NotificationCenter.default.post(name: NotificationName.persistenceLayerDidRefresh.toName(), object: nil)
@@ -383,7 +383,7 @@ final class TimelineBehaviorTests: UnitTest {
     }
 
     func testQueuedTimelineRefreshesDoNotRetainAnAbandonedController() {
-        Perform(mockAsyncUtil, .run(qos: .any, code: .any, perform: { _, code in code() }))
+        fakeAsyncUtil.onRun = { code in code() }
         weak var released: TimelineTableViewControllerImpl?
         autoreleasepool {
             let subject = TimelineTableViewControllerImpl(style: .plain)
@@ -393,15 +393,15 @@ final class TimelineBehaviorTests: UnitTest {
             released = subject
             subject.loadViewIfNeeded()
             NotificationCenter.default.removeObserver(subject)
-            mockAsyncUtil.resetMock()
+            fakeAsyncUtil.reset()
             mockUiUtil.resetMock()
         }
         XCTAssertNil(released, "Main-queue refreshes must not retain a closed timeline")
     }
 
     func testModernSleepStagesAppearWithTheirRecordedBoundariesAndStageSpecificDescriptions() {
-        Given(mockUserDefaultsUtil, .bool(forKey: .value(.moodEnabledOnTimeline), willReturn: false))
-        Given(mockUserDefaultsUtil, .bool(forKey: .value(.sleepEnabledOnTimeline), willReturn: true))
+        fakeUserDefaultsUtil.stubBool(false, forKey: .moodEnabledOnTimeline)
+        fakeUserDefaultsUtil.stubBool(true, forKey: .sleepEnabledOnTimeline)
         let states: [Sleep.State] = [.asleepCore, .asleepDeep, .asleepREM]
         let samples = states.enumerated().map { index, state in
             Sleep(state, startDate: base.addingTimeInterval(Double(index * 60)),
@@ -426,8 +426,8 @@ final class TimelineBehaviorTests: UnitTest {
     }
 
     func testUnspecifiedSleepRetainsItsExistingOnsetAndWakeDescriptions() {
-        Given(mockUserDefaultsUtil, .bool(forKey: .value(.moodEnabledOnTimeline), willReturn: false))
-        Given(mockUserDefaultsUtil, .bool(forKey: .value(.sleepEnabledOnTimeline), willReturn: true))
+        fakeUserDefaultsUtil.stubBool(false, forKey: .moodEnabledOnTimeline)
+        fakeUserDefaultsUtil.stubBool(true, forKey: .sleepEnabledOnTimeline)
         factory.sleep.handler = { _, _ in [Sleep(.asleep, startDate: self.base, endDate: self.base.addingTimeInterval(60))] }
         let subject = open()
         finishFetch()
@@ -439,8 +439,8 @@ final class TimelineBehaviorTests: UnitTest {
     }
 
     func testUnknownAndAwakeSleepIntervalsDoNotInventAsleepOrWakeEvents() {
-        Given(mockUserDefaultsUtil, .bool(forKey: .value(.moodEnabledOnTimeline), willReturn: false))
-        Given(mockUserDefaultsUtil, .bool(forKey: .value(.sleepEnabledOnTimeline), willReturn: true))
+        fakeUserDefaultsUtil.stubBool(false, forKey: .moodEnabledOnTimeline)
+        fakeUserDefaultsUtil.stubBool(true, forKey: .sleepEnabledOnTimeline)
         factory.sleep.handler = { _, _ in
             [Sleep(.unknown(99), startDate: self.base, endDate: self.base.addingTimeInterval(60)),
              Sleep(.awake, startDate: self.base.addingTimeInterval(60), endDate: self.base.addingTimeInterval(120))]

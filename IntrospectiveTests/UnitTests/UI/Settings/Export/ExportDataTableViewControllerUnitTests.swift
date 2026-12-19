@@ -30,7 +30,7 @@ final class ExportDataTableViewControllerUnitTests: UnitTest {
 
 	final override func setUp() {
 		super.setUp()
-		Perform(mockAsyncUtil, .run(qos: .any, code: .any, perform: { _, code in code() }))
+		fakeAsyncUtil.onRun = { code in code() }
 
 		exporter = ActivityExporterMock()
 		Given(exporter, .percentComplete(willReturn: 0.5))
@@ -51,7 +51,7 @@ final class ExportDataTableViewControllerUnitTests: UnitTest {
 			}
 		}
 		ExportDataTableViewController.resetExports()
-		mockAsyncUtil.resetMock()
+		fakeAsyncUtil.reset()
 		mockUiUtil.resetMock()
 		controller = nil
 		super.tearDown()
@@ -71,13 +71,12 @@ final class ExportDataTableViewControllerUnitTests: UnitTest {
 	}
 
 	func testCancellingQueuedExportPreventsWorkFromStarting() {
-		Perform(mockAsyncUtil, .run(qos: .any, code: .any, perform: { _, _ in }))
+		fakeAsyncUtil.onRun = { _ in }
 		setUpActiveExport()
-		let worker = ArgumentCaptor<() -> Void>()
-		Verify(mockAsyncUtil, .run(qos: .any, code: .capturing(worker)))
+		let workerJob = fakeAsyncUtil.submittedJobs.last
 		setUpBackgroundTaskIdForNotification()
 		NotificationCenter.default.post(name: NotificationName.cancelBackgroundTask.toName(), object: nil)
-		guard let work = worker.value else { XCTFail("Missing queued export worker"); return }
+		guard let work = workerJob else { XCTFail("Missing queued export worker"); return }
 		work()
 		Verify(exporter, .never, .exportData())
 		XCTAssertEqual(ExportDataTableViewController.backgroundExports { $0.count }, 0)
@@ -145,7 +144,7 @@ final class ExportDataTableViewControllerUnitTests: UnitTest {
 			releasedController = subject
 			subject.tableView(subject.tableView, didSelectRowAt: IndexPath(row: 0, section: 0))
 			// Mock invocation records own the worker and presentation arguments.
-			mockAsyncUtil.resetMock()
+			fakeAsyncUtil.reset()
 			mockUiUtil.resetMock()
 		}
 		XCTAssertNil(releasedController, "Queued table refreshes must not keep a closed export screen alive")
