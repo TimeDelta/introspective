@@ -39,7 +39,7 @@ class UnitTest: Test {
 	var mockMoodUiUtil: MoodUiUtilMock!
 	var mockNotificationUtil: NotificationUtilMock!
 	var mockNumericSampleUtil: NumericSampleUtilMock!
-	var mockSampleUtil: SampleUtilMock!
+	var fakeSampleUtil: FakeSampleUtil!
 	var mockSearchUtil: SearchUtilMock!
 	var mockStringUtil: StringUtilMock!
 	var mockTextNormalizationUtil: TextNormalizationUtilMock!
@@ -131,8 +131,8 @@ class UnitTest: Test {
 		mockNumericSampleUtil = NumericSampleUtilMock()
 		injectionProvider.register(mockNumericSampleUtil, as: NumericSampleUtil.self)
 
-		mockSampleUtil = SampleUtilMock()
-		injectionProvider.register(mockSampleUtil, as: SampleUtil.self)
+		fakeSampleUtil = FakeSampleUtil()
+		injectionProvider.register(fakeSampleUtil, as: SampleUtil.self)
 
 		mockSearchUtil = SearchUtilMock()
 		injectionProvider.register(mockSearchUtil, as: SearchUtil.self)

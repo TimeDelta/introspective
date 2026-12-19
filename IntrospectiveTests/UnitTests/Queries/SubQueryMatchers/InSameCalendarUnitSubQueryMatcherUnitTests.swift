@@ -31,12 +31,8 @@ final class InSameCalendarUnitSubQueryMatcherUnitTests: UnitTest {
 		let subQuerySamples = [Sample]()
 		let timeUnit: Calendar.Component = .day
 		matcher.timeUnit = timeUnit
-		Given(mockSampleUtil,
-			.aggregate(samples: .value(subQuerySamples), by: .value(timeUnit), for: .value(CommonSampleAttributes.startDate),
-			willReturn: [Date: [Sample]]()))
-		Given(mockSampleUtil,
-			.aggregate(samples: .value(subQuerySamples), by: .value(timeUnit), for: .value(CommonSampleAttributes.endDate),
-			willReturn: [Date: [Sample]]()))
+		fakeSampleUtil.stubAggregate(samples: subQuerySamples, by: timeUnit, for: CommonSampleAttributes.startDate, returning: [Date: [Sample]]())
+		fakeSampleUtil.stubAggregate(samples: subQuerySamples, by: timeUnit, for: CommonSampleAttributes.endDate, returning: [Date: [Sample]]())
 
 		// when
 		let matchingSamples = try matcher.getSamples(from: querySamples, matching: subQuerySamples)
@@ -51,8 +47,8 @@ final class InSameCalendarUnitSubQueryMatcherUnitTests: UnitTest {
 		let subQuerySamples = SampleCreatorTestUtil.createSamples(count: 2)
 		let timeUnit: Calendar.Component = .day
 		matcher.timeUnit = timeUnit
-		Given(mockSampleUtil, .aggregate(samples: .value(subQuerySamples), by: .value(timeUnit), for: .value(CommonSampleAttributes.startDate), willReturn: [Date: [Sample]]()))
-		Given(mockSampleUtil, .aggregate(samples: .value(subQuerySamples), by: .value(timeUnit), for: .value(CommonSampleAttributes.endDate), willReturn: [Date: [Sample]]()))
+		fakeSampleUtil.stubAggregate(samples: subQuerySamples, by: timeUnit, for: CommonSampleAttributes.startDate, returning: [Date: [Sample]]())
+		fakeSampleUtil.stubAggregate(samples: subQuerySamples, by: timeUnit, for: CommonSampleAttributes.endDate, returning: [Date: [Sample]]())
 
 		// when
 		let matchingSamples = try matcher.getSamples(from: querySamples, matching: subQuerySamples)
@@ -67,8 +63,8 @@ final class InSameCalendarUnitSubQueryMatcherUnitTests: UnitTest {
 		let subQuerySamples = [Sample]()
 		let timeUnit: Calendar.Component = .day
 		matcher.timeUnit = timeUnit
-		Given(mockSampleUtil, .aggregate(samples: .value(subQuerySamples), by: .value(timeUnit), for: .value(CommonSampleAttributes.startDate), willReturn: [Date: [Sample]]()))
-		Given(mockSampleUtil, .aggregate(samples: .value(subQuerySamples), by: .value(timeUnit), for: .value(CommonSampleAttributes.endDate), willReturn: [Date: [Sample]]()))
+		fakeSampleUtil.stubAggregate(samples: subQuerySamples, by: timeUnit, for: CommonSampleAttributes.startDate, returning: [Date: [Sample]]())
+		fakeSampleUtil.stubAggregate(samples: subQuerySamples, by: timeUnit, for: CommonSampleAttributes.endDate, returning: [Date: [Sample]]())
 		fakeCalendarUtil.stubStart(of: timeUnit, returning: Date())
 
 		// when
@@ -87,8 +83,8 @@ final class InSameCalendarUnitSubQueryMatcherUnitTests: UnitTest {
 		let subQuerySamples: [Sample] = [SampleCreatorTestUtil.createSample(startDate: subQuerySampleDate)]
 		let timeUnit: Calendar.Component = .day
 		matcher.timeUnit = timeUnit
-		Given(mockSampleUtil, .aggregate(samples: .value(subQuerySamples), by: .value(timeUnit), for: .value(CommonSampleAttributes.startDate), willReturn: [subQuerySampleDate: subQuerySamples]))
-		Given(mockSampleUtil, .aggregate(samples: .value(subQuerySamples), by: .value(timeUnit), for: .value(CommonSampleAttributes.endDate), willReturn: [Date: [Sample]]()))
+		fakeSampleUtil.stubAggregate(samples: subQuerySamples, by: timeUnit, for: CommonSampleAttributes.startDate, returning: [subQuerySampleDate: subQuerySamples])
+		fakeSampleUtil.stubAggregate(samples: subQuerySamples, by: timeUnit, for: CommonSampleAttributes.endDate, returning: [Date: [Sample]]())
 		fakeCalendarUtil.stubStart(of: timeUnit, in: querySampleDate1, returning: subQuerySampleDate)
 		fakeCalendarUtil.stubStart(of: timeUnit, in: querySampleDate2, returning: querySampleDate2)
 
@@ -114,8 +110,8 @@ final class InSameCalendarUnitSubQueryMatcherUnitTests: UnitTest {
 		let subQuerySamples: [Sample] = SampleCreatorTestUtil.createSamples(withDates: [subQuerySampleDate1, subQuerySampleDate2])
 		let timeUnit: Calendar.Component = .day
 		matcher.timeUnit = timeUnit
-		Given(mockSampleUtil, .aggregate(samples: .value(subQuerySamples), by: .value(timeUnit), for: .value(CommonSampleAttributes.startDate), willReturn: [subQuerySampleDate1: subQuerySamples]))
-		Given(mockSampleUtil, .aggregate(samples: .value(subQuerySamples), by: .value(timeUnit), for: .value(CommonSampleAttributes.endDate), willReturn: [Date: [Sample]]()))
+		fakeSampleUtil.stubAggregate(samples: subQuerySamples, by: timeUnit, for: CommonSampleAttributes.startDate, returning: [subQuerySampleDate1: subQuerySamples])
+		fakeSampleUtil.stubAggregate(samples: subQuerySamples, by: timeUnit, for: CommonSampleAttributes.endDate, returning: [Date: [Sample]]())
 		fakeCalendarUtil.stubStart(of: timeUnit, in: querySampleDate1, returning: subQuerySampleDate1)
 		fakeCalendarUtil.stubStart(of: timeUnit, in: querySampleDate2, returning: querySampleDate2)
 
@@ -142,9 +138,9 @@ final class InSameCalendarUnitSubQueryMatcherUnitTests: UnitTest {
 		let timeUnit: Calendar.Component = .day
 		matcher.timeUnit = timeUnit
 		matcher.mostRecentOnly = true
-		Given(mockSampleUtil, .sort(samples: .value(subQuerySamples), by: .value(.start), in: .value(.orderedDescending), willReturn: subQuerySamples))
-		Given(mockSampleUtil, .aggregate(samples: .value([subQuerySamples[0]]), by: .value(timeUnit), for: .value(CommonSampleAttributes.startDate), willReturn: [subQuerySampleDate1: [subQuerySamples[0]]]))
-		Given(mockSampleUtil, .aggregate(samples: .value([subQuerySamples[0]]), by: .value(timeUnit), for: .value(CommonSampleAttributes.endDate), willReturn: [Date: [Sample]]()))
+		fakeSampleUtil.stubSort(by: .start, in: .orderedDescending, returning: subQuerySamples)
+		fakeSampleUtil.stubAggregate(samples: [subQuerySamples[0]], by: timeUnit, for: CommonSampleAttributes.startDate, returning: [subQuerySampleDate1: [subQuerySamples[0]]])
+		fakeSampleUtil.stubAggregate(samples: [subQuerySamples[0]], by: timeUnit, for: CommonSampleAttributes.endDate, returning: [Date: [Sample]]())
 		fakeCalendarUtil.stubStart(of: timeUnit, in: querySampleDate1, returning: subQuerySampleDate1)
 		fakeCalendarUtil.stubStart(of: timeUnit, in: querySampleDate2, returning: querySampleDate2)
 
