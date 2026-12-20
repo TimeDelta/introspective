@@ -39,4 +39,9 @@ final class FakeMedicationDoseEditorViewController: UIViewController, Medication
 	}
 	private var storedUserInfoKey: (UserInfoKey)?
 	private(set) var userInfoKeySetValues = [UserInfoKey]()
+
+	var indexPath: IndexPath? {
+		didSet { indexPathSetValues.append(indexPath) }
+	}
+	private(set) var indexPathSetValues = [(IndexPath)?]()
 }
