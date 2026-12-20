@@ -39,4 +39,9 @@ final class FakeEditMoodTableViewController: UITableViewController, EditMoodTabl
 		didSet { initialTimestampSetValues.append(initialTimestamp) }
 	}
 	private(set) var initialTimestampSetValues = [(Date)?]()
+
+	var indexPath: IndexPath? {
+		didSet { indexPathSetValues.append(indexPath) }
+	}
+	private(set) var indexPathSetValues = [(IndexPath)?]()
 }
