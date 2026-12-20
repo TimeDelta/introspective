@@ -20,12 +20,12 @@ class GroupDefinitionUnitTests: UnitTest {
 	private final let sampleType = HeartRate.self
 
 	private final var definition: GroupDefinitionImpl!
-	private final var parser: BooleanExpressionParserMock!
+	private final var parser: FakeBooleanExpressionParser!
 
 	override func setUp() {
 		super.setUp()
 		definition = GroupDefinitionImpl(sampleType)
-		parser = BooleanExpressionParserMock()
+		parser = FakeBooleanExpressionParser()
 		injectionProvider.register(parser, as: BooleanExpressionParser.self)
 	}
 
@@ -403,9 +403,9 @@ class GroupDefinitionUnitTests: UnitTest {
 
 	private final func makeExpressionPartsUnparsable(_ parts: [BooleanExpressionPart]? = nil) {
 		if let parts = parts {
-			Given(parser, .parse(.value(parts), willThrow: GenericError("")))
+			parser.stubParse(.failure(GenericError("")), when: { self.booleanExpressionPartListsMatch($0, parts) })
 		} else {
-			Given(parser, .parse(.any, willThrow: GenericError("")))
+			parser.stubParse(.failure(GenericError("")))
 		}
 	}
 
@@ -414,9 +414,9 @@ class GroupDefinitionUnitTests: UnitTest {
 		_ expression: BooleanExpression)
 	{
 		if let parts = parts {
-			Given(parser, .parse(.value(parts), willReturn: expression))
+			parser.stubParse(.success(expression), when: { self.booleanExpressionPartListsMatch($0, parts) })
 		} else {
-			Given(parser, .parse(.any, willReturn: expression))
+			parser.stubParse(.success(expression))
 		}
 	}
 }

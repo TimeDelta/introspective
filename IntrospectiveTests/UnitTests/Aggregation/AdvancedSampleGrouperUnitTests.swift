@@ -37,11 +37,11 @@ class AdvancedSampleGrouperUnitTests: UnitTest {
 	func testGivenGroupDefinitions_description_includesDescriptionOfEachGroupDefinition() {
 		// given
 		let definitionName1 = "abc"
-		let groupDefinition1 = GroupDefinitionMock()
-		Given(groupDefinition1, .name(getter: definitionName1))
+		let groupDefinition1 = FakeGroupDefinition()
+		groupDefinition1.name = definitionName1
 		let definitionName2 = "fdshauijk"
-		let groupDefinition2 = GroupDefinitionMock()
-		Given(groupDefinition2, .name(getter: definitionName2))
+		let groupDefinition2 = FakeGroupDefinition()
+		groupDefinition2.name = definitionName2
 		grouper.groupDefinitions = [groupDefinition1, groupDefinition2]
 
 		// when
@@ -69,10 +69,10 @@ class AdvancedSampleGrouperUnitTests: UnitTest {
 		let sample = SampleCreatorTestUtil.createSample()
 		let groupDefinition1Name = "fdsjk"
 		let groupDefinition1 = mockGroupDefinition(withName: groupDefinition1Name)
-		Given(groupDefinition1, .sampleBelongsInGroup(.value(sample), willReturn: true))
+		groupDefinition1.stubSampleBelongsInGroup(true, for: sample)
 		let groupDefinition2Name = "gtq"
 		let groupDefinition2 = mockGroupDefinition(withName: groupDefinition2Name)
-		Given(groupDefinition2, .sampleBelongsInGroup(.value(sample), willReturn: true))
+		groupDefinition2.stubSampleBelongsInGroup(true, for: sample)
 		grouper.groupDefinitions = [groupDefinition1, groupDefinition2]
 
 		// when
@@ -88,7 +88,7 @@ class AdvancedSampleGrouperUnitTests: UnitTest {
 		let sample = SampleCreatorTestUtil.createSample()
 		let groupDefinitionName = "fdsjk"
 		let groupDefinition = mockGroupDefinition(withName: groupDefinitionName)
-		Given(groupDefinition, .sampleBelongsInGroup(.value(sample), willReturn: false))
+		groupDefinition.stubSampleBelongsInGroup(false, for: sample)
 
 		// when
 		let groups = try grouper.group(samples: [sample])
@@ -103,7 +103,7 @@ class AdvancedSampleGrouperUnitTests: UnitTest {
 		let groupDefinitionName = "fdsjk"
 		let groupDefinition = mockGroupDefinition(withName: groupDefinitionName)
 		for sample in samples {
-			Given(groupDefinition, .sampleBelongsInGroup(.value(sample), willReturn: true))
+			groupDefinition.stubSampleBelongsInGroup(true, for: sample)
 		}
 		grouper.groupDefinitions = [groupDefinition]
 
@@ -381,7 +381,7 @@ class AdvancedSampleGrouperUnitTests: UnitTest {
 	func testGivenSameGroupDefinitions_equalTo_returnsTrue() {
 		// given
 		let groupDefinition = mockGroupDefinition()
-		Given(groupDefinition, .equalTo(.value(groupDefinition), willReturn: true))
+		groupDefinition.stubEqualTo(true, when: { ($0 as AnyObject) === (groupDefinition as AnyObject) })
 		grouper.groupDefinitions = [groupDefinition]
 		let other = AdvancedSampleGrouper()
 		other.groupDefinitions = grouper.groupDefinitions
@@ -396,7 +396,7 @@ class AdvancedSampleGrouperUnitTests: UnitTest {
 	func testGivenDifferentGroupDefinitions_equalTo_returnsFalse() {
 		// given
 		let groupDefinition = mockGroupDefinition()
-		Given(groupDefinition, .equalTo(.any, willReturn: false))
+		groupDefinition.stubEqualTo(false)
 		grouper.groupDefinitions = [groupDefinition]
 		let other = AdvancedSampleGrouper()
 		other.groupDefinitions = [groupDefinition]
@@ -422,13 +422,13 @@ class AdvancedSampleGrouperUnitTests: UnitTest {
 		withName name: String = "",
 		isValid: Bool = true,
 		withCopy copy: GroupDefinition? = nil)
-	-> GroupDefinitionMock {
-		let definition = GroupDefinitionMock()
-		Given(definition, .name(getter: name))
-		Given(definition, .isValid(willReturn: isValid))
-		Given(definition, .description(getter: ""))
+	-> FakeGroupDefinition {
+		let definition = FakeGroupDefinition()
+		definition.name = name
+		definition.isValidAnswer = isValid
+		definition.description = ""
 		if let copy = copy {
-			Given(definition, .copy(willReturn: copy))
+			definition.copyToReturn = copy
 		}
 		return definition
 	}

@@ -19,7 +19,7 @@ final class ActivityHasTagAttributeRestrictionFunctionalTests: FunctionalTest {
 
 	final override func setUp() {
 		super.setUp()
-		restriction = ActivityHasTagAttributeRestriction(restrictedAttribute: AttributeMock())
+		restriction = ActivityHasTagAttributeRestriction(restrictedAttribute: FakeAttribute())
 	}
 
 	// MARK: - predicate()

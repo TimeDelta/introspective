@@ -89,7 +89,7 @@ final class ActiveExportTableViewCellUnitTests: UnitTest {
 		// given
 		let exporter = setUpMockExporter()
 		cell.exporter = exporter
-		Given(exporter, .equalTo(.any, willReturn: true))
+		exporter.equalToAnswer = { _ in true }
 
 		// when
 		cell.prepareForReuse()
@@ -247,10 +247,10 @@ final class ActiveExportTableViewCellUnitTests: UnitTest {
 
 	// MARK: - Helper Functions
 
-	private final func setUpMockExporter(percentComplete: Double = 0) -> ExporterMock {
-		let exporter = ExporterMock()
-		Given(exporter, .percentComplete(willReturn: percentComplete))
-		Given(exporter, .dataTypePluralName(getter: "this is the exporter data type"))
+	private final func setUpMockExporter(percentComplete: Double = 0) -> FakeExporter {
+		let exporter = FakeExporter()
+		exporter.percentCompleteToReturn = percentComplete
+		exporter.dataTypePluralName = "this is the exporter data type"
 		return exporter
 	}
 }

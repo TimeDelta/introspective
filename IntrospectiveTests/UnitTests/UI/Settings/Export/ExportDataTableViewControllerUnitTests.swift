@@ -24,7 +24,7 @@ final class ExportDataTableViewControllerUnitTests: UnitTest {
 
 	private final var controller: ExportDataTableViewController!
 	private final var tableView: UITableView { return controller.tableView }
-	private final var exporter: ActivityExporterMock!
+	private final var exporter: FakeActivityExporter!
 
 	private final let dataType = "this is the name of the data type for the exporter"
 
@@ -32,10 +32,10 @@ final class ExportDataTableViewControllerUnitTests: UnitTest {
 		super.setUp()
 		fakeAsyncUtil.onRun = { code in code() }
 
-		exporter = ActivityExporterMock()
-		Given(exporter, .percentComplete(willReturn: 0.5))
-		Given(exporter, .dataTypePluralName(getter: dataType))
-		Given(exporter, .isCancelled(getter: false))
+		exporter = FakeActivityExporter()
+		exporter.percentCompleteToReturn = 0.5
+		exporter.dataTypePluralName = dataType
+		exporter.isCancelled = false
 		injectionProvider.register(exporter, as: ActivityExporter.self)
 
 		let storyboard = UIStoryboard(name: "Settings", bundle: nil)
@@ -58,7 +58,7 @@ final class ExportDataTableViewControllerUnitTests: UnitTest {
 	}
 
 	func testCompletedExportsKeepDistinctShareKeysWithoutRunningExecutions() {
-		Given(exporter, .isPaused(getter: false))
+		exporter.stubIsPaused(false)
 		setUpActiveExport()
 		let first = ExportDataTableViewController.backgroundExports { Set($0.keys) }
 		XCTAssertEqual(first.count, 1)
@@ -78,7 +78,7 @@ final class ExportDataTableViewControllerUnitTests: UnitTest {
 		NotificationCenter.default.post(name: NotificationName.cancelBackgroundTask.toName(), object: nil)
 		guard let work = workerJob else { XCTFail("Missing queued export worker"); return }
 		work()
-		Verify(exporter, .never, .exportData())
+		XCTAssertEqual(exporter.exportDataCallCount, 0)
 		XCTAssertEqual(ExportDataTableViewController.backgroundExports { $0.count }, 0)
 		XCTAssertEqual(ExportDataTableViewController.runningExportCount, 0)
 	}
@@ -137,7 +137,7 @@ final class ExportDataTableViewControllerUnitTests: UnitTest {
 	// MARK: - numberOfSections
 
 	func testQueuedRefreshesDoNotRetainTheExportController() {
-		Given(exporter, .isPaused(getter: false))
+		exporter.stubIsPaused(false)
 		weak var releasedController: ExportDataTableViewController?
 		autoreleasepool {
 			let subject = ExportDataTableViewController(style: .grouped)
@@ -160,7 +160,7 @@ final class ExportDataTableViewControllerUnitTests: UnitTest {
 
 	func testGivenActiveExports_numberOfSections_returns2() throws {
 		// given
-		Given(exporter, .isPaused(getter: false))
+		exporter.stubIsPaused(false)
 		setUpActiveExport()
 
 		// when
@@ -190,7 +190,7 @@ final class ExportDataTableViewControllerUnitTests: UnitTest {
 
 	func testGivenActiveExportsSectionWithOneActiveExport_tableViewNumberOfRowsInSection_returns1() throws {
 		// given
-		Given(exporter, .isPaused(getter: false))
+		exporter.stubIsPaused(false)
 		setUpActiveExport()
 
 		// when
@@ -204,7 +204,7 @@ final class ExportDataTableViewControllerUnitTests: UnitTest {
 
 	func testGivenActiveExportSection_tableViewCellForRowAt_stopsObservingPresentViewNotificationsForAssociatedExporter() throws {
 		// given
-		Given(exporter, .isPaused(getter: false))
+		exporter.stubIsPaused(false)
 		setUpActiveExport()
 
 		// when
@@ -261,16 +261,16 @@ final class ExportDataTableViewControllerUnitTests: UnitTest {
 
 	func testGivenExportNotStarted_tableViewDidSelectRow_startsExport() throws {
 		// when
-		Given(exporter, .isPaused(getter: false))
+		exporter.stubIsPaused(false)
 		setUpActiveExport()
 
 		// then
-		Verify(exporter, .exportData())
+		XCTAssertGreaterThan(exporter.exportDataCallCount, 0)
 	}
 
 	func testGivenActiveExportCompletes_tableViewDidSelectRow_sendsSuccessfulExportNotificationToUser() throws {
 		// when
-		Given(exporter, .isPaused(getter: false))
+		exporter.stubIsPaused(false)
 		setUpActiveExport()
 
 		// then
@@ -291,8 +291,8 @@ final class ExportDataTableViewControllerUnitTests: UnitTest {
 		let errorTitle = "displayable error title"
 		let errorDescription = "displayable error description"
 		let error = GenericDisplayableError(title: errorTitle, description: errorDescription)
-		Given(exporter, .exportData(willThrow: error))
-		Given(exporter, .isPaused(getter: false))
+		exporter.exportDataError = error
+		exporter.stubIsPaused(false)
 
 		// when
 		setUpActiveExport()
@@ -320,7 +320,7 @@ final class ExportDataTableViewControllerUnitTests: UnitTest {
 
 	func testGivenMatchingActiveExportExists_extendTime_resumesThatExport() throws {
 		// given
-		Given(exporter, .isPaused(getter: false, true))
+		exporter.stubIsPaused(false, true)
 		setUpActiveExport()
 		setUpBackgroundTaskIdForNotification()
 
@@ -329,14 +329,14 @@ final class ExportDataTableViewControllerUnitTests: UnitTest {
 		NotificationCenter.default.post(name: extendTime, object: nil, userInfo: nil)
 
 		// then
-		Verify(exporter, .once, .resume())
+		XCTAssertEqual(exporter.resumeCallCount, 1)
 	}
 
 	// MARK: - cancelBackgroundExport
 
 	func testGivenValidNotificationMetadata_cancelBackgroundExport_cancelsExport() throws {
 		// given
-		Given(exporter, .isPaused(getter: false))
+		exporter.stubIsPaused(false)
 		setUpActiveExport()
 		setUpBackgroundTaskIdForNotification()
 
@@ -345,7 +345,7 @@ final class ExportDataTableViewControllerUnitTests: UnitTest {
 		NotificationCenter.default.post(name: cancelBackgroundTask, object: nil, userInfo: nil)
 
 		// then
-		Verify(exporter, .cancel())
+		XCTAssertGreaterThan(exporter.cancelCallCount, 0)
 	}
 
 	// MARK: - Helper Functions

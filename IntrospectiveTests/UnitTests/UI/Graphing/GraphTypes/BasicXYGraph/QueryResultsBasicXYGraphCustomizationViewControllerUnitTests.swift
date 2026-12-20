@@ -89,7 +89,7 @@ final class QueryResultsBasicXYGraphCustomizationViewControllerUnitTests: UnitTe
 
 		let seriesGrouper = mockSampleGrouper(debugDescription: "series")
 		let seriesGrouperCopy = mockSampleGrouper(debugDescription: "series copy")
-		Given(seriesGrouper, .copy(willReturn: seriesGrouperCopy))
+		seriesGrouper.copyToReturn = seriesGrouperCopy
 		setSeriesGrouper(seriesGrouper)
 
 		let pointGrouper = mockSampleGrouper(debugDescription: "point")
@@ -160,7 +160,7 @@ final class QueryResultsBasicXYGraphCustomizationViewControllerUnitTests: UnitTe
 		let pointGrouper = mockSampleGrouper()
 		setPointGrouper(pointGrouper)
 		let pointGrouperCopy = mockSampleGrouper()
-		Given(pointGrouper, .copy(willReturn: pointGrouperCopy))
+		pointGrouper.copyToReturn = pointGrouperCopy
 
 		let presentedController = mockGroupingChooserTableViewController()
 
@@ -623,7 +623,7 @@ final class QueryResultsBasicXYGraphCustomizationViewControllerUnitTests: UnitTe
 		controller.viewDidLoad()
 		setRandomSamples()
 		let pointGrouper = mockSampleGrouper(debugDescription: "point")
-		Given(pointGrouper, .copy(willReturn: pointGrouper))
+		pointGrouper.copyToReturn = pointGrouper
 		setPointGrouper(pointGrouper)
 		setXAxis(TextAttribute(id: 0, name: "a"))
 
@@ -641,7 +641,7 @@ final class QueryResultsBasicXYGraphCustomizationViewControllerUnitTests: UnitTe
 		controller.viewDidLoad()
 		setRandomSamples()
 		let pointGrouper = mockSampleGrouper(debugDescription: "point")
-		Given(pointGrouper, .copy(willReturn: pointGrouper))
+		pointGrouper.copyToReturn = pointGrouper
 		setPointGrouper(pointGrouper)
 		let yAxis = [AverageInformation(TextAttribute(id: 0, name: "a"))]
 		setYAxis(yAxis)
@@ -893,10 +893,10 @@ final class QueryResultsBasicXYGraphCustomizationViewControllerUnitTests: UnitTe
 		controller.samples = samples
 	}
 
-	private final func mockSampleGrouper(debugDescription: String = "sample grouper") -> SampleGrouperMock {
-		let grouper = SampleGrouperMock(attributes: [])
-		Given(grouper, .debugDescription(getter: debugDescription))
-		Given(grouper, .equalTo(.any(SampleGrouper.self), willReturn: false))
+	private final func mockSampleGrouper(debugDescription: String = "sample grouper") -> FakeSampleGrouper {
+		let grouper = FakeSampleGrouper(attributes: [])
+		grouper.description = debugDescription
+		grouper.stubEqualTo(false)
 		return grouper
 	}
 

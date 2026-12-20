@@ -47,10 +47,10 @@ final class ResultsViewControllerUnitTests: UnitTest {
 
 		fakeUiUtil.backButtonToReturn = UIBarButtonItem()
 
-		let mockInformation = SampleGroupInformationMock()
-		Given(mockInformation, .name(getter: ""))
-		Given(mockInformation, .description(getter: "mock " + UUID().uuidString))
-		Given(mockInformation, .compute(forSamples: .any, willReturn: ""))
+		let mockInformation = FakeSampleGroupInformation()
+		mockInformation.name = ""
+		mockInformation.description = "mock " + UUID().uuidString
+		mockInformation.stubCompute("")
 		fakeSampleGroupInformationFactory.informationToReturn = mockInformation
 	}
 
@@ -115,11 +115,11 @@ final class ResultsViewControllerUnitTests: UnitTest {
 	}
 
 	func testRecomputingInformationBeforeSamplesArriveKeepsTheLoadingState() {
-		let information = SampleGroupInformationMock()
+		let information = FakeSampleGroupInformation()
 		controller.information = [information]
 		controller.recomputeInformation()
 		XCTAssertEqual(controller.tableView(tableView, numberOfRowsInSection: 0), 1)
-		Verify(information, .never, .compute(forSamples: .any))
+		XCTAssertTrue(information.computeCalls.isEmpty)
 	}
 
 	// MARK: - samplesDidSet()
@@ -247,8 +247,8 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		let visible = searchableCoreDataSampleMock(matches: true)
 		let attribute = IntegerAttribute(id: 0, name: "value")
 		let hiddenValue: Int = 1, visibleValue: Int = 2
-		Given(hidden, .value(of: .any, willReturn: hiddenValue))
-		Given(visible, .value(of: .any, willReturn: visibleValue))
+		hidden.stubValue(hiddenValue)
+		visible.stubValue(visibleValue)
 		controller.samples = [hidden, visible]
 		var job: (() -> Void)?
 		fakeAsyncUtil.onRun = { code in job = code }
@@ -258,7 +258,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		try XCTUnwrap(job)()
 		XCTAssertEqual(controller.samples.count, 2)
 		XCTAssertEqual(controller.tableView(tableView, numberOfRowsInSection: 1), 1)
-		Verify(visible, .matchesSearchString(.value("visible")))
+		XCTAssertTrue(visible.searchedStrings.contains("visible"))
 	}
 
 	func testClosingResultsInvalidatesQueuedSortAndLateSampleAssignment() throws {
@@ -274,7 +274,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		XCTAssertNil(controller.samples)
 	}
 
-	private func configureRefreshes(_ queries: [QueryMock], for subject: ResultsViewControllerImpl? = nil) {
+	private func configureRefreshes(_ queries: [FakeQuery], for subject: ResultsViewControllerImpl? = nil) {
 		let owner: ResultsViewControllerImpl = subject ?? controller
 		owner.query = MoodQueryImpl()
 		fakeQueryFactory.sampleTypeForResult = .success(MoodImpl.self)
@@ -284,11 +284,11 @@ final class ResultsViewControllerUnitTests: UnitTest {
 	}
 
 	func testOutOfOrderRefreshesPublishOnlyTheLatestQueryResults() throws {
-		let first = QueryMock(), second = QueryMock()
+		let first = FakeQuery(), second = FakeQuery()
 		configureRefreshes([first, second])
 		var callbacks = [(QueryResult?, Error?) -> Void]()
 		for query in [first, second] {
-			Perform(query, .runQuery(callback: .any, perform: { callbacks.append($0) }))
+			query.onRunQuery = { callbacks.append($0) }
 		}
 		controller.refreshQuery(); controller.refreshQuery()
 		XCTAssertEqual(callbacks.count, 2)
@@ -300,28 +300,28 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		callbacks[0](SampleQueryResult(old), nil)
 		callbacks[0](nil, GenericError("Superseded refresh failed"))
 		XCTAssertTrue((controller.samples.first as AnyObject?) === latest.first)
-		Verify(first, .once, .stop())
-		Verify(second, .once, .runQuery(callback: .any))
+		XCTAssertEqual(first.stopCallCount, 1)
+		XCTAssertEqual(second.runQueryCallbacks.count, 1)
 	}
 
 	func testClosingResultsStopsRefreshAndIgnoresItsLateCallback() throws {
-		let query = QueryMock()
+		let query = FakeQuery()
 		configureRefreshes([query])
 		var callback: ((QueryResult?, Error?) -> Void)?
-		Perform(query, .runQuery(callback: .any, perform: { callback = $0 }))
+		query.onRunQuery = { callback = $0 }
 		controller.refreshQuery()
 		controller.closeResults()
 		let samples = SampleCreatorTestUtil.createSamplesWithoutDateAttribute(withValues: [1], for: IntegerAttribute(id: 0, name: "value"))
 		try XCTUnwrap(callback)(SampleQueryResult(samples), nil)
 		XCTAssertNil(controller.samples)
-		Verify(query, .once, .stop())
+		XCTAssertEqual(query.stopCallCount, 1)
 	}
 
 	func testExternalSampleReplacementInvalidatesPendingRefresh() throws {
-		let query = QueryMock()
+		let query = FakeQuery()
 		configureRefreshes([query])
 		var callback: ((QueryResult?, Error?) -> Void)?
-		Perform(query, .runQuery(callback: .any, perform: { callback = $0 }))
+		query.onRunQuery = { callback = $0 }
 		controller.refreshQuery()
 		let attribute = IntegerAttribute(id: 0, name: "value")
 		let old = SampleCreatorTestUtil.createSamplesWithoutDateAttribute(withValues: [1], for: attribute)
@@ -329,19 +329,19 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		controller.samples = latest
 		try XCTUnwrap(callback)(SampleQueryResult(old), nil)
 		XCTAssertTrue((controller.samples.first as AnyObject?) === latest.first)
-		Verify(query, .once, .stop())
+		XCTAssertEqual(query.stopCallCount, 1)
 	}
 
 	func testBackgroundRefreshPublishesInformationOnMain() throws {
-		let query = QueryMock()
+		let query = FakeQuery()
 		configureRefreshes([query])
 		var callback: ((QueryResult?, Error?) -> Void)?
-		Perform(query, .runQuery(callback: .any, perform: { callback = $0 }))
+		query.onRunQuery = { callback = $0 }
 		controller.refreshQuery()
 		let completion = try XCTUnwrap(callback)
 		let information = mockInformation(count: 1)[0]
-		Given(information, .name(getter: "Main queue probe"))
-		Perform(information, .compute(forSamples: .any, perform: { _ in XCTAssertTrue(Thread.isMainThread) }))
+		information.name = "Main queue probe"
+		information.onCompute = { _ in XCTAssertTrue(Thread.isMainThread) }
 		controller.information = [information]
 		let samples = SampleCreatorTestUtil.createSamplesWithoutDateAttribute(withValues: [1], for: IntegerAttribute(id: 0, name: "value"))
 		let published = expectation(description: "Main queue published background completion")
@@ -351,11 +351,11 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		}
 		wait(for: [published], timeout: 2)
 		XCTAssertTrue((controller.samples.first as AnyObject?) === samples.first)
-		Verify(information, .compute(forSamples: .any))
+		XCTAssertFalse(information.computeCalls.isEmpty)
 	}
 
 	func testQueuedRefreshDoesNotRetainClosedResultsController() throws {
-		let query = QueryMock()
+		let query = FakeQuery()
 		var callback: ((QueryResult?, Error?) -> Void)?
 		weak var released: ResultsViewControllerImpl?
 		// Storyboard/UIKit temporaries must be created and released within the
@@ -366,11 +366,9 @@ final class ResultsViewControllerUnitTests: UnitTest {
 			released = subject
 			configureRefreshes([query], for: subject)
 			subject.refreshQuery()
-			let captured = ArgumentCaptor<(QueryResult?, Error?) -> Void>()
-			Verify(query, .runQuery(callback: .capturing(captured)))
-			callback = try XCTUnwrap(captured.value)
+			callback = try XCTUnwrap(query.runQueryCallbacks.last)
 			subject.closeResults()
-			Verify(query, .once, .stop())
+			XCTAssertEqual(query.stopCallCount, 1)
 			fakeUiUtil.reset(); fakeAsyncUtil.reset()
 		}
 		XCTAssertNil(released)
@@ -566,7 +564,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		let expectedMood = moodMock()
 		let samples = [moodMock(), expectedMood]
 		for sample in samples {
-			Given(sample, .attributes(getter: [TextAttribute(id: 0, name: "")]))
+			sample.attributes = [TextAttribute(id: 0, name: "")]
 		}
 		fakeSampleUtil.stubGetOnly(returning: samples)
 		controller.samples = samples
@@ -595,7 +593,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		let informationIndex = 1
 		let information = setInformation(count: informationIndex + 1)
 		let attribute = HeartRate.heartRate
-		Given(information[informationIndex], .attribute(getter: attribute))
+		information[informationIndex].attribute = attribute
 		let presentedController = mockSelectSampleGroupInformationViewController()
 
 		// when
@@ -614,7 +612,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		let informationIndex = 1
 		let information = setInformation(count: informationIndex + 1)
 		let attribute = HeartRate.heartRate
-		Given(information[informationIndex], .attribute(getter: attribute))
+		information[informationIndex].attribute = attribute
 		let presentedController = mockSelectSampleGroupInformationViewController()
 
 		// when
@@ -651,10 +649,10 @@ final class ResultsViewControllerUnitTests: UnitTest {
 	func testGivenSection1WithDeletableSampleAtSpecifiedRow_tableViewCanEditRowAt_returnsTrue() {
 		// given
 		let sample = coreDataSampleMock()
-		Given(CoreDataSampleMock.self, .attributes(getter: [HeartRate.heartRate]))
-		Given(sample, .attributes(getter: [HeartRate.heartRate]))
+		FakeCoreDataSample.attributes = [HeartRate.heartRate]
+		sample.attributes = [HeartRate.heartRate]
 		fakeSampleUtil.stubGetOnly(returning: [sample])
-		Given(sample, .attributedName(getter: ""))
+		sample.attributedName = ""
 		controller.samples = [sample]
 		controller.viewDidLoad()
 
@@ -897,7 +895,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 
 		// then
 		for info in information {
-			Verify(info, .compute(forSamples: .any))
+			XCTAssertFalse(info.computeCalls.isEmpty)
 		}
 	}
 
@@ -908,7 +906,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 
 		let searchText = "fhiewopq nhfuiopew q"
 		let sampleToDelete = searchableCoreDataSampleMock()
-		Given(sampleToDelete, .matchesSearchString(.value(searchText), willReturn: true))
+		sampleToDelete.matchesSearchStringAnswer = { $0 == searchText }
 		let otherSample1 = searchableCoreDataSampleMock(matches: false)
 		let otherSample2 = searchableCoreDataSampleMock(matches: false)
 		let samples = [
@@ -1007,7 +1005,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 			return
 		}
 		code()
-		Verify(newInformation, .compute(forSamples: .any))
+		XCTAssertFalse(newInformation.computeCalls.isEmpty)
 	}
 
 	// MARK: - editedSample()
@@ -1017,8 +1015,8 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		let visible = moodMock()
 		let replacement = moodMock()
 		for mood in [hidden, visible, replacement] {
-			Given(mood, .equalTo(.any(Sample.self), willReturn: true))
-			Given(mood, .matchesSearchString(.any, willReturn: mood !== hidden))
+			mood.stubEqualTo(true)
+			mood.matchesSearchStringAnswer = { _ in mood !== hidden }
 		}
 		controller.setSearchText("visible")
 		controller.samples = [hidden, visible]
@@ -1039,8 +1037,8 @@ final class ResultsViewControllerUnitTests: UnitTest {
 	func testNearbyActionUsesTheVisibleFilteredSamplesDates() {
 		let hidden = searchableCoreDataSampleMock(matches: false)
 		let visible = searchableCoreDataSampleMock(matches: true)
-		Given(hidden, .dates(willReturn: [:]))
-		Given(visible, .dates(willReturn: [.start: Date(timeIntervalSince1970: 1_700_000_000)]))
+		hidden.datesToReturn = [:]
+		visible.datesToReturn = [.start: Date(timeIntervalSince1970: 1_700_000_000)]
 		controller.setSearchText("visible")
 		controller.samples = [hidden, visible]
 		controller.viewDidLoad()
@@ -1051,16 +1049,16 @@ final class ResultsViewControllerUnitTests: UnitTest {
 
 		XCTAssertEqual(configuration?.actions.count, 2)
 		assertCalls(fakeUiUtil.contextualActionCalls.filter { call in call.style == .normal && call.title == "🔍 Nearby" })
-		Verify(hidden, .never, .dates())
-		Verify(visible, .once, .dates())
+		XCTAssertEqual(hidden.datesCallCount, 0)
+		XCTAssertEqual(visible.datesCallCount, 1)
 	}
 
-	private func openNearbyChooser() throws -> (SelectDurationViewControllerImpl, QueryMock, Date, Date) {
+	private func openNearbyChooser() throws -> (SelectDurationViewControllerImpl, FakeQuery, Date, Date) {
 		let earlier = Date(timeIntervalSince1970: 1_700_000_000)
 		let later = earlier.addingTimeInterval(10_000)
 		controller.samples = SampleCreatorTestUtil.createSamples(withDates: [earlier, later])
 		let chooser = SelectDurationViewControllerImpl()
-		let query = QueryMock()
+		let query = FakeQuery()
 		let destination = FakeResultsViewController()
 		fakeSampleFactory.allTypesToReturn = [MoodImpl.self]
 		fakeQueryFactory.stubQuery(for: None, returning: query)
@@ -1090,10 +1088,10 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		let (chooser, query, _, _) = try openNearbyChooser()
 		let name = ResultsViewControllerImpl.choseSearchNearbyDuration
 		NotificationCenter.default.post(name: name, object: SelectDurationViewControllerImpl())
-		Verify(query, .never, .runQuery(callback: .any))
+		XCTAssertTrue(query.runQueryCallbacks.isEmpty)
 		NotificationCenter.default.post(name: name, object: chooser)
 		NotificationCenter.default.post(name: name, object: chooser)
-		Verify(query, .once, .runQuery(callback: .any))
+		XCTAssertEqual(query.runQueryCallbacks.count, 1)
 	}
 
 	func testNearbyActionRetainsItsOwnDatesWhenOtherRowActionsAreBuilt() throws {
@@ -1112,8 +1110,8 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		let samples = [moodMock(), moodMock()]
 		let newSample = moodMock()
 		for sample in samples {
-			Given(sample, .equalTo(.any(Sample.self), willReturn: true))
-			Given(sample, .attributes(getter: [TextAttribute(id: 0, name: "")]))
+			sample.stubEqualTo(true)
+			sample.attributes = [TextAttribute(id: 0, name: "")]
 		}
 		fakeSampleUtil.stubGetOnly(returning: samples)
 		controller.samples = samples
@@ -1139,8 +1137,8 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		let samples = [moodMock(), moodMock()]
 		let newSample = moodMock()
 		for sample in samples {
-			Given(sample, .equalTo(.any(Sample.self), willReturn: true))
-			Given(sample, .attributes(getter: [TextAttribute(id: 0, name: "")]))
+			sample.stubEqualTo(true)
+			sample.attributes = [TextAttribute(id: 0, name: "")]
 		}
 		fakeSampleUtil.stubGetOnly(returning: samples)
 		controller.samples = samples
@@ -1166,7 +1164,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 
 		// then
 		for info in information {
-			Verify(info, .compute(forSamples: .any))
+			XCTAssertFalse(info.computeCalls.isEmpty)
 		}
 	}
 
@@ -1175,7 +1173,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 	func testGivenSamplesAreDeletable_presentActions_includesActionToDeleteSamples() {
 		// given
 		let mood = moodMock()
-		Given(mood, .attributes(getter: [TextAttribute(id: 0, name: "")]))
+		mood.attributes = [TextAttribute(id: 0, name: "")]
 		fakeSampleUtil.stubGetOnly(returning: [mood])
 		controller.samples = [mood]
 		controller.viewDidLoad()
@@ -1291,14 +1289,14 @@ final class ResultsViewControllerUnitTests: UnitTest {
 	}
 
 	@discardableResult
-	private final func setInformation(count: Int) -> [SampleGroupInformationMock] {
+	private final func setInformation(count: Int) -> [FakeSampleGroupInformation] {
 		let information = mockInformation(count: count)
 		setInformation(information)
 		return information
 	}
 
 	@discardableResult
-	private final func setInformation(withValues values: [String]) -> [SampleGroupInformationMock] {
+	private final func setInformation(withValues values: [String]) -> [FakeSampleGroupInformation] {
 		let information = mockInformation(computedValues: values)
 		setInformation(information)
 		return information
@@ -1309,7 +1307,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		controller.recomputeInformation()
 	}
 
-	private final func mockInformation(count: Int = 1) -> [SampleGroupInformationMock] {
+	private final func mockInformation(count: Int = 1) -> [FakeSampleGroupInformation] {
 		var computedValues = [String]()
 		for _ in 0 ..< count {
 			computedValues.append("")
@@ -1317,60 +1315,57 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		return mockInformation(computedValues: computedValues)
 	}
 
-	private final func mockInformation(computedValues: [String]) -> [SampleGroupInformationMock] {
-		let applicableTypes = [SampleGroupInformationMock.self]
+	private final func mockInformation(computedValues: [String]) -> [FakeSampleGroupInformation] {
+		let applicableTypes = [FakeSampleGroupInformation.self]
 		fakeSampleGroupInformationFactory.applicableInformationTypesToReturn = applicableTypes
-		var information = [SampleGroupInformationMock]()
+		var information = [FakeSampleGroupInformation]()
 		for value in computedValues {
-			let mock = SampleGroupInformationMock()
-			Given(mock, .compute(forSamples: .any, willReturn: value))
-			Given(mock, .description(getter: value))
-			Given(mock, .attribute(getter: AttributeMock()))
+			let mock = FakeSampleGroupInformation()
+			mock.stubCompute(value)
+			mock.description = value
+			mock.attribute = FakeAttribute()
 			information.append(mock)
 		}
 		return information
 	}
 
-	private final func coreDataSampleMock() -> CoreDataSampleMock {
-		let mock = CoreDataSampleMock()
-		Given(mock, .equalTo(Parameter<Sample>.matching { [weak mock] in ($0 as AnyObject) === mock }, willReturn: true))
-		Given(mock, .equalTo(Parameter<Sample>.matching { [weak mock] in ($0 as AnyObject) !== mock }, willReturn: false))
-		Given(mock, .attributedName(getter: ""))
-		Given(mock, .debugDescription(getter: "mock " + UUID().uuidString))
+	private final func coreDataSampleMock() -> FakeCoreDataSample {
+		let mock = FakeCoreDataSample()
+		mock.stubEqualTo(true, when: { [weak mock] in ($0 as AnyObject) === mock })
+		mock.stubEqualTo(false, when: { [weak mock] in ($0 as AnyObject) !== mock })
+		mock.attributedName = ""
+		mock.description = "mock " + UUID().uuidString
 		// Equal timestamps preserve fixture order; sorting is covered separately.
-		Given(mock, .dates(willReturn: [.start: Date(timeIntervalSince1970: 1_700_000_000)]))
-		Given(mock, .attributes(getter: [TextAttribute(id: 0, name: "")]))
+		mock.datesToReturn = [.start: Date(timeIntervalSince1970: 1_700_000_000)]
+		mock.attributes = [TextAttribute(id: 0, name: "")]
 		return mock
 	}
 
-	private final func searchableCoreDataSampleMock(matches: Bool? = nil) -> SearchableCoreDataSampleMock {
-		let mock = SearchableCoreDataSampleMock()
-		Given(mock, .attributedName(getter: ""))
+	private final func searchableCoreDataSampleMock(matches: Bool? = nil) -> FakeSearchableCoreDataSample {
+		let mock = FakeSearchableCoreDataSample()
+		mock.attributedName = ""
 		let uuid = UUID()
 		mock.description = "mock " + uuid.uuidString
-		Given(mock, .debugDescription(getter: "mock " + uuid.uuidString))
-		Given(mock, .dates(willReturn: [.start: Date()]))
+		mock.datesToReturn = [.start: Date()]
 		if let matches = matches {
-			Given(mock, .matchesSearchString(.any, willReturn: matches))
+			mock.matchesSearchStringAnswer = { _ in matches }
 		}
-		Given(mock, .attributes(getter: [TextAttribute(id: 0, name: "")]))
-		Given(SearchableCoreDataSampleMock.self, .name(getter: "searchable sample"))
+		mock.attributes = [TextAttribute(id: 0, name: "")]
+		FakeSearchableCoreDataSample.name = "searchable sample"
 		return mock
 	}
 
-	private final func moodMock() -> MoodMock {
-		let mock = MoodMock()
-		Given(mock, .attributedName(getter: ""))
-		Given(mock, .attributes(getter: []))
-		Given(mock, .attributes(getter: [TextAttribute(id: 0, name: "")]))
-		Given(mock, .rating(getter: 0))
-		Given(mock, .minRating(getter: 0))
-		Given(mock, .maxRating(getter: 0))
-		Given(mock, .date(getter: Date()))
+	private final func moodMock() -> FakeMood {
+		let mock = FakeMood()
+		mock.attributedName = ""
+		mock.attributes = [TextAttribute(id: 0, name: "")]
+		mock.rating = 0
+		mock.minRating = 0
+		mock.maxRating = 0
+		mock.date = Date()
 		let uuid = UUID()
 		mock.description = "mock " + uuid.uuidString
-		Given(mock, .debugDescription(getter: "mock " + uuid.uuidString))
-		Given(MoodMock.self, .name(getter: "mood"))
+		FakeMood.name = "mood"
 		return mock
 	}
 

@@ -19,7 +19,7 @@ final class ActivityDoesNotHaveTagAttributeRestrictionFunctionalTests: Functiona
 
 	final override func setUp() {
 		super.setUp()
-		restriction = ActivityDoesNotHaveTagAttributeRestriction(restrictedAttribute: AttributeMock())
+		restriction = ActivityDoesNotHaveTagAttributeRestriction(restrictedAttribute: FakeAttribute())
 	}
 
 	// MARK: - predicate()

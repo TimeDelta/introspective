@@ -19,7 +19,7 @@ final class ActivityHasOneOfTagAttributeRestrictionFunctionalTests: FunctionalTe
 
 	final override func setUp() {
 		super.setUp()
-		restriction = ActivityHasOneOfTagAttributeRestriction(restrictedAttribute: AttributeMock())
+		restriction = ActivityHasOneOfTagAttributeRestriction(restrictedAttribute: FakeAttribute())
 	}
 
 	// MARK: - predicate()

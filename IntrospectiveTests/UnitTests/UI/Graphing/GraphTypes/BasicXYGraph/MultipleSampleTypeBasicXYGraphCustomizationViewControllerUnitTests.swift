@@ -154,7 +154,7 @@ final class MultipleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: 
 		// given
 		let grouper = mockSampleGrouper(debugDescription: "initial")
 		let expectedGrouper = mockSampleGrouper(debugDescription: "expected")
-		Given(grouper, .copy(willReturn: expectedGrouper))
+		grouper.copyToReturn = expectedGrouper
 		setSeriesGroupers(x: grouper)
 		let presentedController = mockChooseGroupersForXYGraphViewController()
 
@@ -169,7 +169,7 @@ final class MultipleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: 
 		// given
 		let grouper = mockSampleGrouper(debugDescription: "initial")
 		let expectedGrouper = mockSampleGrouper(debugDescription: "expected")
-		Given(grouper, .copy(willReturn: expectedGrouper))
+		grouper.copyToReturn = expectedGrouper
 		setSeriesGroupers(y: grouper)
 		let presentedController = mockChooseGroupersForXYGraphViewController()
 
@@ -244,7 +244,7 @@ final class MultipleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: 
 		// given
 		let grouper = mockSampleGrouper(debugDescription: "initial")
 		let expectedGrouper = mockSampleGrouper(debugDescription: "expected")
-		Given(grouper, .copy(willReturn: expectedGrouper))
+		grouper.copyToReturn = expectedGrouper
 		setPointGroupers(x: grouper)
 		let presentedController = mockChooseGroupersForXYGraphViewController()
 
@@ -259,7 +259,7 @@ final class MultipleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: 
 		// given
 		let grouper = mockSampleGrouper(debugDescription: "initial")
 		let expectedGrouper = mockSampleGrouper(debugDescription: "expected")
-		Given(grouper, .copy(willReturn: expectedGrouper))
+		grouper.copyToReturn = expectedGrouper
 		setPointGroupers(y: grouper)
 		let presentedController = mockChooseGroupersForXYGraphViewController()
 
@@ -302,7 +302,7 @@ final class MultipleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: 
 
 	func test_clearXAxisQueryButtonPressed_setsXAxisQueryToNil() {
 		// given
-		setXAxisQuery(HeartRateQueryMock())
+		setXAxisQuery(FakeHeartRateQuery())
 
 		// when
 		controller.clearXAxisQueryButtonPressed(self)
@@ -421,7 +421,7 @@ final class MultipleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: 
 
 	func test_clearYAxisQueryButtonPressed_setsXAxisQueryToNil() {
 		// given
-		setXAxisQuery(HeartRateQueryMock())
+		setXAxisQuery(FakeHeartRateQuery())
 
 		// when
 		controller.clearYAxisQueryButtonPressed(self)
@@ -515,10 +515,10 @@ final class MultipleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: 
 		// given
 		mockXYChartViewController()
 		let xAxisSampleType = HeartRate.self
-		let query = HeartRateQueryMock()
+		let query = FakeHeartRateQuery()
 		fakeQueryFactory.stubQuery(for: xAxisSampleType, returning: query)
 		setXSampleType(xAxisSampleType)
-		setYAxisQuery(HeartRateQueryMock())
+		setYAxisQuery(FakeHeartRateQuery())
 
 		// when
 		controller.showMeTheGraphButtonPressed(self)
@@ -531,10 +531,10 @@ final class MultipleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: 
 		// given
 		mockXYChartViewController()
 		let yAxisSampleType = HeartRate.self
-		let query = HeartRateQueryMock()
+		let query = FakeHeartRateQuery()
 		fakeQueryFactory.stubQuery(for: yAxisSampleType, returning: query)
 		setYSampleType(yAxisSampleType)
-		setXAxisQuery(HeartRateQueryMock())
+		setXAxisQuery(FakeHeartRateQuery())
 
 		// when
 		controller.showMeTheGraphButtonPressed(self)
@@ -563,8 +563,8 @@ final class MultipleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: 
 		let presentedController = mockXYChartViewController()
 		let expectedChartType: AAChartType = .spline
 		controller.chartType = expectedChartType
-		setXAxisQuery(HeartRateQueryMock())
-		setYAxisQuery(HeartRateQueryMock())
+		setXAxisQuery(FakeHeartRateQuery())
+		setYAxisQuery(FakeHeartRateQuery())
 
 		// when
 		controller.showMeTheGraphButtonPressed(self)
@@ -733,9 +733,9 @@ final class MultipleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: 
 			userInfo: [UserInfoKey.information: information])
 	}
 
-	private final func mockSampleGrouper(debugDescription: String = "sample grouper") -> SampleGrouperMock {
-		let grouper = SampleGrouperMock(attributes: [])
-		Given(grouper, .debugDescription(getter: debugDescription))
+	private final func mockSampleGrouper(debugDescription: String = "sample grouper") -> FakeSampleGrouper {
+		let grouper = FakeSampleGrouper(attributes: [])
+		grouper.description = debugDescription
 		return grouper
 	}
 
