@@ -467,9 +467,8 @@ final class ChooseGroupersForXYGraphViewControllerUnitTests: UnitTest {
 		controller.saveButtonPressed(self)
 
 		// then
-		let userInfoCaptor = ArgumentCaptor<[UserInfoKey: Any]?>()
-		Verify(mockNotificationUtil, .post(.value(.groupersEdited), object: .any, userInfo: .capturing(userInfoCaptor), qos: .any))
-		guard let userInfo = userInfoCaptor.value else {
+		let userInfoCaptor = fakeNotificationUtil.posts(named: .groupersEdited).last.map { $0.userInfo }
+		guard let userInfo = userInfoCaptor else {
 			XCTFail("No UserInfo")
 			return
 		}
@@ -488,9 +487,8 @@ final class ChooseGroupersForXYGraphViewControllerUnitTests: UnitTest {
 		controller.saveButtonPressed(self)
 
 		// then
-		let userInfoCaptor = ArgumentCaptor<[UserInfoKey: Any]?>()
-		Verify(mockNotificationUtil, .post(.value(.groupersEdited), object: .any, userInfo: .capturing(userInfoCaptor), qos: .any))
-		guard let userInfo = userInfoCaptor.value else {
+		let userInfoCaptor = fakeNotificationUtil.posts(named: .groupersEdited).last.map { $0.userInfo }
+		guard let userInfo = userInfoCaptor else {
 			XCTFail("No UserInfo")
 			return
 		}
@@ -509,9 +507,8 @@ final class ChooseGroupersForXYGraphViewControllerUnitTests: UnitTest {
 		controller.saveButtonPressed(self)
 
 		// then
-		let userInfoCaptor = ArgumentCaptor<[UserInfoKey: Any]?>()
-		Verify(mockNotificationUtil, .post(.value(.groupersEdited), object: .any, userInfo: .capturing(userInfoCaptor), qos: .any))
-		guard let userInfo = userInfoCaptor.value else {
+		let userInfoCaptor = fakeNotificationUtil.posts(named: .groupersEdited).last.map { $0.userInfo }
+		guard let userInfo = userInfoCaptor else {
 			XCTFail("No UserInfo")
 			return
 		}

@@ -47,7 +47,7 @@ class SingleSampleTypeXYGraphDataGeneratorUnitTests: UnitTest {
 				(yValues[1], yAttributes[1]),
 			]),
 		]
-		Given(mockStringUtil, .isNumber(.any, willReturn: true))
+		fakeStringUtil.stubIsNumber(true)
 
 		// when
 		let graphData = try generator.generateData(samples: samples)
@@ -108,7 +108,7 @@ class SingleSampleTypeXYGraphDataGeneratorUnitTests: UnitTest {
 				(yValues[1], yAttributes[1]),
 			]),
 		]
-		Given(mockStringUtil, .isNumber(.any, willReturn: true))
+		fakeStringUtil.stubIsNumber(true)
 		let seriesGroups = [
 			(groupNames[0], [samples[0], samples[1]]),
 			(groupNames[1], [samples[1], samples[2]]),

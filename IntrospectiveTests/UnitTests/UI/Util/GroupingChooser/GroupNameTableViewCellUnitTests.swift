@@ -62,11 +62,8 @@ class GroupNameTableViewCellUnitTests: UnitTest {
 		cell.nameChanged(textField)
 
 		// then
-		let userInfoCaptor = ArgumentCaptor<[UserInfoKey: Any]?>()
-		Verify(
-			mockNotificationUtil,
-			.post(.value(.groupNameEdited), object: .any, userInfo: .capturing(userInfoCaptor), qos: .any))
-		guard let userInfo = userInfoCaptor.value else {
+		let userInfoCaptor = fakeNotificationUtil.posts(named: .groupNameEdited).last.map { $0.userInfo }
+		guard let userInfo = userInfoCaptor else {
 			XCTFail("No user info")
 			return
 		}
