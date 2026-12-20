@@ -80,7 +80,8 @@ final class XYGraphDataGeneratorUnitTests: UnitTest {
 
 	func testsGivenOnlySomeDates_areAllDates_returnsFalse() {
 		// given
-		fakeCalendarUtil.stubParsedDate(Date())
+		fakeCalendarUtil.stubParsedDate(Date(), from: "date")
+		fakeCalendarUtil.stubParsedDate(nil, from: "not a date")
 
 		// when
 		let areAllDates = generator.areAllDates(["date", "not a date", "date"])
