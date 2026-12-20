@@ -206,6 +206,7 @@ final class MoodHistoryDayTests: UnitTest {
 			.lowercased().contains("refresh") == true)
 		XCTAssertFalse(controller.refreshControl?.isRefreshing ?? true)
 
+		fakeMoodDAO.getMoodsError = nil
 		fakeMoodDAO.moodsToReturn = [existing]
 		controller.refreshControl?.sendActions(for: .valueChanged)
 		XCTAssertEqual(notes(), ["Previously visible"])

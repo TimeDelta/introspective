@@ -61,6 +61,20 @@ func assertCalls<Call>(
 	return matchingCalls
 }
 
+/// Marks optional types so that `unwrappedType(of:)` can see through them.
+private protocol OptionalTypeMarker {
+	static var wrappedType: Any.Type { get }
+}
+
+extension Optional: OptionalTypeMarker {
+	fileprivate static var wrappedType: Any.Type { Wrapped.self }
+}
+
+/// The type itself, or the wrapped type for an optional, the way a mock infers `Type` from `Type?` answers.
+func unwrappedType(of type: Any.Type) -> Any.Type {
+	(type as? OptionalTypeMarker.Type)?.wrappedType ?? type
+}
+
 /// True when both are the same object, or both are nil.
 func isSameObject(_ first: Any?, _ second: Any?) -> Bool {
 	switch (first, second) {
@@ -188,7 +202,7 @@ final class FakeUiUtil: UiUtil {
 	var hasTopNotchToReturn = false
 	var backButtonToReturn: UIBarButtonItem?
 	var documentPickerToReturn: UIDocumentPickerViewController?
-	private var valueAnswers = [(key: UserInfoKey?, answers: StubAnswers<Any?>)]()
+	private var valueAnswers = [(key: UserInfoKey?, valueType: Any.Type, answers: StubAnswers<Any?>)]()
 	private var controllerAnswers = [(name: String, storyboardName: String?, answers: StubAnswers<UIViewController>)]()
 	private var tableViewCellAnswers = [(identifier: String?, answers: StubAnswers<UITableViewCell>)]()
 	private var alertAnswers = StubAnswers<UIAlertController>()
@@ -266,10 +280,12 @@ final class FakeUiUtil: UiUtil {
 	// MARK: - Stubbing
 
 	/// Makes `value(for:from:keyIsOptional:)` give these answers in order for `key`, or for any key when nil.
-	func stubValue(_ answers: Any?..., for key: UserInfoKey?) {
+	/// Like the generated mock, a stub answers only when the code asks for the stub's own type, so stubs for
+	/// one key but different types do not replace each other. Pass `nil as Type?` to answer nil for `Type`.
+	func stubValue<Value>(_ answers: Value..., for key: UserInfoKey?) {
 		var stubAnswers = StubAnswers<Any?>()
-		stubAnswers.set(answers)
-		valueAnswers.append((key: key, answers: stubAnswers))
+		stubAnswers.set(answers.map { $0 as Any? })
+		valueAnswers.append((key: key, valueType: unwrappedType(of: Value.self), answers: stubAnswers))
 	}
 
 	/// Makes `controller(named:from:as:)` give these controllers in order. A nil storyboard name matches any storyboard.
@@ -340,9 +356,19 @@ final class FakeUiUtil: UiUtil {
 
 	func value<Type>(for key: UserInfoKey, from notification: Notification, keyIsOptional: Bool) -> Type? {
 		valueCalls.append(ValueCall(key: key, notification: notification, keyIsOptional: keyIsOptional))
-		for index in valueAnswers.indices.reversed() where valueAnswers[index].key == nil || valueAnswers[index].key == key {
+		let matchingKey = valueAnswers.indices.reversed().filter { valueAnswers[$0].key == nil || valueAnswers[$0].key == key }
+		let matchingType = matchingKey.filter { valueAnswers[$0].valueType == Type.self }
+		for index in matchingType {
 			if let answer = valueAnswers[index].answers.next() {
-				return answer as? Type
+				return answer.flatMap { $0 as? Type }
+			}
+		}
+		// A stub of a more specific type, such as a concrete class for a protocol, still answers when it fits.
+		for index in matchingKey where !matchingType.contains(index) {
+			var answers = valueAnswers[index].answers
+			if let answer = answers.next(), let value = answer as? Type {
+				valueAnswers[index].answers = answers
+				return value
 			}
 		}
 		return realUiUtil.value(for: key, from: notification, keyIsOptional: keyIsOptional)
