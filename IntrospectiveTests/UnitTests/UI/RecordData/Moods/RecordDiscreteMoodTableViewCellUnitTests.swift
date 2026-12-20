@@ -35,7 +35,7 @@ class RecordDiscreteMoodTableViewCellUnitTests: UnitTest {
 		fakeDatabase.transactionToReturn = mockTransaction
 
 		mockMood = MoodMock()
-		Given(mockSampleFactory, .mood(using: .any, willReturn: mockMood))
+		fakeSampleFactory.moodToReturn = mockMood
 
 		fakeSettings.minMood = 0.0
 		fakeSettings.maxMood = 7.0
@@ -304,7 +304,7 @@ final class DiscreteRatingCellRenderingTests: UnitTest {
 		let transaction = FakeTransaction()
 		let mood = MoodMock()
 		fakeDatabase.transactionToReturn = transaction
-		Given(mockSampleFactory, .mood(using: .any, willReturn: mood))
+		fakeSampleFactory.moodToReturn = mood
 		Given(mockUiUtil, .value(for: .value(.text), from: .any, keyIsOptional: .any, willReturn: "Saved note"))
 		let controls = makeCell(.mood)
 		defer { controls.observationCenter.removeObserver(controls.cell) }

@@ -50,7 +50,7 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 		showGraphButton = UIButton()
 		clearQueryButton = UIButton()
 
-		Given(mockSampleFactory, .allTypes(willReturn: sampleTypes))
+		fakeSampleFactory.allTypesToReturn = sampleTypes
 
 		let storyboard = UIStoryboard(name: "BasicXYGraph", bundle: nil)
 		controller = (storyboard.instantiateViewController(withIdentifier: "singleSampleTypeSetup") as! SingleSampleTypeBasicXYGraphCustomizationViewController)

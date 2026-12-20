@@ -28,7 +28,7 @@ class EditActivityTableViewControllerUnitTests: UnitTest {
 		return controller.navigationItem.rightBarButtonItem!
 	}
 
-	private final var mockActivityDao: ActivityDAOMock!
+	private final var fakeActivityDao: FakeActivityDAO!
 
 	private final var controller: EditActivityTableViewControllerImpl!
 
@@ -40,9 +40,9 @@ class EditActivityTableViewControllerUnitTests: UnitTest {
 		let storyboard = UIStoryboard(name: "RecordData", bundle: nil)
 		controller = (storyboard.instantiateViewController(withIdentifier: "editActivity") as! EditActivityTableViewControllerImpl)
 
-		mockActivityDao = ActivityDAOMock()
-		injectionProvider.register(mockActivityDao, as: ActivityDAO.self)
-		Given(mockActivityDao, .getMostRecentActivityEndDate(willReturn: nil))
+		fakeActivityDao = FakeActivityDAO()
+		injectionProvider.register(fakeActivityDao, as: ActivityDAO.self)
+		fakeActivityDao.mostRecentActivityEndDate = nil
 	}
 
 	// MARK: - numberOfSections()

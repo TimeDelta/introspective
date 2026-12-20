@@ -50,7 +50,7 @@ final class ImportDataTableViewControllerUnitTests: UnitTest {
 		Given(importer, .sourceName(getter: importerSourceName))
 		Given(importer, .isPaused(getter: false))
 		Given(importer, .isCancelled(getter: false))
-		Given(mockImporterFactory, .aTrackerActivityImporter(willReturn: importer))
+		fakeImporterFactory.aTrackerActivityImporterToReturn = importer
 
 		let storyboard = UIStoryboard(name: "Main", bundle: nil)
 		controller = (storyboard.instantiateViewController(withIdentifier: "importData") as! ImportDataTableViewController)

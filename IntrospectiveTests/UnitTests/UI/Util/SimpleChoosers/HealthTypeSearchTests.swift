@@ -14,7 +14,7 @@ final class HealthTypeSearchTests: UnitTest {
 	}
 
 	private func chooser(selected: Sample.Type? = nil) -> ChooseSampleTypeViewControllerImpl {
-		Given(mockSampleFactory, .allTypes(willReturn: types))
+		fakeSampleFactory.allTypesToReturn = types
 		let storyboard = UIStoryboard(name: "Util", bundle: Bundle(for: ChooseSampleTypeViewControllerImpl.self))
 		let controller = storyboard.instantiateViewController(withIdentifier: "chooseSampleType") as! ChooseSampleTypeViewControllerImpl
 		controller.selectedSampleType = selected
@@ -71,12 +71,12 @@ final class HealthTypeSearchTests: UnitTest {
 	func testChooserCapturesFactoryTypesOnceAndKeepsWheelIndexesEvenIfTheFactoryLaterChanges() {
 		let controller = chooser(selected: MoodImpl.self)
 		XCTAssertEqual(controller.sampleTypePicker.selectedRow(inComponent: 0), 2)
-		Given(mockSampleFactory, .allTypes(willReturn: [Weight.self]))
+		fakeSampleFactory.allTypesToReturn = [Weight.self]
 		XCTAssertEqual(controller.pickerView(controller.sampleTypePicker, numberOfRowsInComponent: 0), 3)
 		XCTAssertEqual(controller.pickerView(controller.sampleTypePicker, titleForRow: 0, forComponent: 0), Steps.name.localizedCapitalized)
 		controller.pickerView(controller.sampleTypePicker, didSelectRow: 1, inComponent: 0)
 		XCTAssertTrue(controller.selectedSampleType.map { $0 == HeartRate.self } ?? false)
-		Verify(mockSampleFactory, .once, .allTypes())
+		XCTAssertEqual(fakeSampleFactory.allTypesCallCount, 1)
 	}
 
 	func testSelectingAFilteredResultUpdatesTheOriginalWheelAndAcceptsTheSameTypeExactlyOnce() throws {
@@ -98,7 +98,7 @@ final class HealthTypeSearchTests: UnitTest {
 		controller.userPressedAccept(self)
 		XCTAssertEqual(accepted.count, 1)
 		XCTAssertTrue(accepted.first.map { $0 == HeartRate.self } ?? false)
-		Verify(mockSampleFactory, .once, .allTypes())
+		XCTAssertEqual(fakeSampleFactory.allTypesCallCount, 1)
 	}
 
 	func testCancellingSearchPreservesTheOriginalTypeAndWheelSelection() throws {
@@ -125,7 +125,7 @@ final class HealthTypeSearchTests: UnitTest {
 		search.applySearch("")
 		XCTAssertNil(search.tableView.backgroundView)
 
-		Given(mockSampleFactory, .allTypes(willReturn: []))
+		fakeSampleFactory.allTypesToReturn = []
 		let storyboard = UIStoryboard(name: "Util", bundle: Bundle(for: ChooseSampleTypeViewControllerImpl.self))
 		let empty = storyboard.instantiateViewController(withIdentifier: "chooseSampleType") as! ChooseSampleTypeViewControllerImpl
 		empty.notificationToSendOnAccept = .sampleTypeEdited

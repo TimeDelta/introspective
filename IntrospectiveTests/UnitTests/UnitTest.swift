@@ -43,18 +43,15 @@ class UnitTest: Test {
 	var mockUiUtil: UiUtilMock!
 	var fakeUserDefaultsUtil: FakeUserDefaultsUtil!
 
-	var mockSampleFactory: SampleFactoryMock!
+	var fakeSampleFactory: FakeSampleFactory!
 	var mockQueryFactory: QueryFactoryMock!
-	var mockImporterFactory: ImporterFactoryMock!
-	var mockCoachMarkFactory: CoachMarkFactoryMock!
-	var mockSampleGrouperFactory: SampleGrouperFactoryMock!
-	var mockAttributeRestrictionFactory: AttributeRestrictionFactoryMock!
-	var mockSampleGroupInformationFactory: SampleGroupInformationFactoryMock!
+	var fakeImporterFactory: FakeImporterFactory!
+	var fakeCoachMarkFactory: FakeCoachMarkFactory!
+	var fakeSampleGrouperFactory: FakeSampleGrouperFactory!
+	var fakeAttributeRestrictionFactory: FakeAttributeRestrictionFactory!
+	var fakeSampleGroupInformationFactory: FakeSampleGroupInformationFactory!
 
-	var mockActivityDAO: ActivityDAOMock!
-	var mockMedicationDAO: MedicationDAOMock!
-	var mockMoodDAO: MoodDAOMock!
-	var mockTagDAO: TagDAOMock!
+	var fakeMoodDAO: FakeMoodDAO!
 
 	override func configureInjectionProvider() {
 		setMocks()
@@ -82,26 +79,26 @@ class UnitTest: Test {
 		fakeSettings = FakeSettings()
 		injectionProvider.register(fakeSettings, as: Settings.self)
 
-		mockSampleFactory = SampleFactoryMock()
-		injectionProvider.register(mockSampleFactory, as: SampleFactory.self)
+		fakeSampleFactory = FakeSampleFactory()
+		injectionProvider.register(fakeSampleFactory, as: SampleFactory.self)
 
 		mockQueryFactory = QueryFactoryMock()
 		injectionProvider.register(mockQueryFactory, as: QueryFactory.self)
 
-		mockImporterFactory = ImporterFactoryMock()
-		injectionProvider.register(mockImporterFactory, as: ImporterFactory.self)
+		fakeImporterFactory = FakeImporterFactory()
+		injectionProvider.register(fakeImporterFactory, as: ImporterFactory.self)
 
-		mockCoachMarkFactory = CoachMarkFactoryMock()
-		injectionProvider.register(mockCoachMarkFactory, as: CoachMarkFactory.self)
+		fakeCoachMarkFactory = FakeCoachMarkFactory()
+		injectionProvider.register(fakeCoachMarkFactory, as: CoachMarkFactory.self)
 
-		mockSampleGrouperFactory = SampleGrouperFactoryMock()
-		injectionProvider.register(mockSampleGrouperFactory, as: SampleGrouperFactory.self)
+		fakeSampleGrouperFactory = FakeSampleGrouperFactory()
+		injectionProvider.register(fakeSampleGrouperFactory, as: SampleGrouperFactory.self)
 
-		mockAttributeRestrictionFactory = AttributeRestrictionFactoryMock()
-		injectionProvider.register(mockAttributeRestrictionFactory, as: AttributeRestrictionFactory.self)
+		fakeAttributeRestrictionFactory = FakeAttributeRestrictionFactory()
+		injectionProvider.register(fakeAttributeRestrictionFactory, as: AttributeRestrictionFactory.self)
 
-		mockSampleGroupInformationFactory = SampleGroupInformationFactoryMock()
-		injectionProvider.register(mockSampleGroupInformationFactory, as: SampleGroupInformationFactory.self)
+		fakeSampleGroupInformationFactory = FakeSampleGroupInformationFactory()
+		injectionProvider.register(fakeSampleGroupInformationFactory, as: SampleGroupInformationFactory.self)
 
 		setUpUtilMocks()
 		setUpDAOMocks()
@@ -145,13 +142,10 @@ class UnitTest: Test {
 	}
 
 	private final func setUpDAOMocks() {
-		mockActivityDAO = ActivityDAOMock()
-		injectionProvider.register(mockActivityDAO, as: ActivityDAO.self)
-		mockMedicationDAO = MedicationDAOMock()
-		injectionProvider.register(mockMedicationDAO, as: MedicationDAO.self)
-		mockMoodDAO = MoodDAOMock()
-		injectionProvider.register(mockMoodDAO, as: MoodDAO.self)
-		mockTagDAO = TagDAOMock()
-		injectionProvider.register(mockTagDAO, as: TagDAO.self)
+		injectionProvider.register(ActivityDAOImpl(), as: ActivityDAO.self)
+		injectionProvider.register(MedicationDAOImpl(), as: MedicationDAO.self)
+		fakeMoodDAO = FakeMoodDAO()
+		injectionProvider.register(fakeMoodDAO, as: MoodDAO.self)
+		injectionProvider.register(TagDAOImpl(), as: TagDAO.self)
 	}
 }

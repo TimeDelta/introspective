@@ -51,7 +51,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		Given(mockInformation, .name(getter: ""))
 		Given(mockInformation, .description(getter: "mock " + UUID().uuidString))
 		Given(mockInformation, .compute(forSamples: .any, willReturn: ""))
-		Given(mockSampleGroupInformationFactory, .initInformation(.any, .any, willReturn: mockInformation))
+		fakeSampleGroupInformationFactory.informationToReturn = mockInformation
 	}
 
 	final override func tearDown() {
@@ -1062,7 +1062,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		let chooser = SelectDurationViewControllerImpl()
 		let query = QueryMock()
 		let destination = ResultsViewControllerMock()
-		Given(mockSampleFactory, .allTypes(willReturn: [MoodImpl.self]))
+		fakeSampleFactory.allTypesToReturn = [MoodImpl.self]
 		Given(mockQueryFactory, .queryFor(.any, willReturn: query))
 		Given(mockUiUtil, .controller(named: .value("durationChooser"), from: .value("Util"), as: .value(UIViewController.self), willReturn: chooser))
 		Given(mockUiUtil, .controller(named: .value("results"), from: .any(UIStoryboard.self), as: .value(UIViewController.self), willReturn: destination))
@@ -1319,7 +1319,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 
 	private final func mockInformation(computedValues: [String]) -> [SampleGroupInformationMock] {
 		let applicableTypes = [SampleGroupInformationMock.self]
-		Given(mockSampleGroupInformationFactory, .getApplicableInformationTypes(forAttribute: .any, willReturn: applicableTypes))
+		fakeSampleGroupInformationFactory.applicableInformationTypesToReturn = applicableTypes
 		var information = [SampleGroupInformationMock]()
 		for value in computedValues {
 			let mock = SampleGroupInformationMock()
