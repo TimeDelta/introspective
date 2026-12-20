@@ -4446,6 +4446,7 @@
 				CODE_SIGN_ENTITLEMENTS = SiriIntents/SiriIntents.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = M4DG35ZPLD;
 				INFOPLIST_FILE = SiriIntents/Info.plist;
 				INTENTS_CODEGEN_LANGUAGE = Swift;
@@ -4472,6 +4473,7 @@
 				CODE_SIGN_ENTITLEMENTS = DiscreteMoodWidget/DiscreteMoodWidget.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = M4DG35ZPLD;
 				INFOPLIST_FILE = DiscreteMoodWidget/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
@@ -4558,6 +4560,7 @@
 				CODE_SIGN_ENTITLEMENTS = DiscreteMoodWidget/DiscreteMoodWidget.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = M4DG35ZPLD;
 				INFOPLIST_FILE = DiscreteMoodWidget/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
@@ -4603,6 +4606,7 @@
 				CODE_SIGN_ENTITLEMENTS = SiriIntents/SiriIntents.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = M4DG35ZPLD;
 				INFOPLIST_FILE = SiriIntents/Info.plist;
 				INTENTS_CODEGEN_LANGUAGE = Swift;
