@@ -10,7 +10,6 @@ import Foundation
 
 import Common
 
-// sourcery: AutoMockable
 public protocol Attribute {
 	/// An unchanging value that can be used to differentiate this attribute from the other attributes for a given sample type in the persistence layer
 	var id: Int16 { get }

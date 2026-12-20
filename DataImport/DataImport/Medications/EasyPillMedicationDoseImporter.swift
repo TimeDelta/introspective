@@ -14,7 +14,6 @@ import DependencyInjection
 import Persistence
 import Samples
 
-// sourcery: AutoMockable
 public protocol EasyPillMedicationDoseImporter: MedicationImporter {}
 
 public final class EasyPillMedicationDoseImporterImpl: NSManagedObject, EasyPillMedicationDoseImporter, CoreDataObject {

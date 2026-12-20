@@ -7,7 +7,6 @@
 //
 
 import XCTest
-import SwiftyMocky
 import UIKit
 @testable import Introspective
 @testable import Common
@@ -125,8 +124,6 @@ final class ContinuousRatingCellRenderingTests: UnitTest {
 	override func setUp() {
 		super.setUp()
 		uiUtil = ContinuousRatingUiUtilSpy()
-		Matcher.default.register(FatigueUiUtil.Protocol.self) { _, _ in true }
-		Matcher.default.register(PainUiUtil.Protocol.self) { _, _ in true }
 		injectionProvider.register(uiUtil, as: MoodUiUtil.self)
 		injectionProvider.register(uiUtil, as: FatigueUiUtil.self)
 		injectionProvider.register(uiUtil, as: PainUiUtil.self)

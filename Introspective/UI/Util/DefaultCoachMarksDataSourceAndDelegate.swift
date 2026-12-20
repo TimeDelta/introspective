@@ -13,7 +13,6 @@ import Common
 import DependencyInjection
 import UIExtensions
 
-// sourcery: AutoMockable
 public protocol CoachMarksDataSourceAndDelegate: CoachMarksControllerDataSource, CoachMarksControllerDelegate {}
 
 public final class DefaultCoachMarksDataSourceAndDelegate: CoachMarksDataSourceAndDelegate {

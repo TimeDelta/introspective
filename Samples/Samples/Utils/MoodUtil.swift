@@ -15,7 +15,6 @@ import DependencyInjection
 import Persistence
 import Settings
 
-// sourcery: AutoMockable
 public protocol MoodUtil {
 	func scaleMoods() throws
 	func scaleMood(_ mood: inout Mood)

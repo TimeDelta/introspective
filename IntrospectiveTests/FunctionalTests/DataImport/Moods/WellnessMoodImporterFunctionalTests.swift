@@ -8,7 +8,6 @@
 
 import XCTest
 import CoreData
-import SwiftyMocky
 import CSV
 @testable import Introspective
 @testable import Common

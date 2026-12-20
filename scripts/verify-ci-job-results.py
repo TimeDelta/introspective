@@ -5,7 +5,7 @@ import sys
 
 
 def validate(suite, validation, ui_build, ui_tests):
-    if suite not in {'', 'all', 'ui', 'focused', 'legacy', 'mocks'}:
+    if suite not in {'', 'all', 'ui', 'focused', 'legacy'}:
         raise ValueError(f'Unknown CI suite: {suite!r}')
     needs_ui = suite in {'', 'all', 'ui'}
     jobs = (

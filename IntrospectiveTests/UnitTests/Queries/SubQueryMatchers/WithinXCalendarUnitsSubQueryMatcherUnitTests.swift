@@ -7,7 +7,6 @@
 //
 
 import XCTest
-import SwiftyMocky
 import SwiftDate
 import Common
 import DependencyInjection

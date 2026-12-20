@@ -3,7 +3,6 @@ import UIKit
 import CoreData
 import HealthKit
 import CalendarKit
-import SwiftyMocky
 @testable import Introspective
 @testable import Common
 @testable import DependencyInjection

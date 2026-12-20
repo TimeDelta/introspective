@@ -9,7 +9,6 @@
 import UIKit
 import XCTest
 import HealthKit
-import SwiftyMocky
 @testable import Introspective
 @testable import AttributeRestrictions
 @testable import Attributes

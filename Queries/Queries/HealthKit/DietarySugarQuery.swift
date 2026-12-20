@@ -11,7 +11,6 @@ import HealthKit
 
 import Samples
 
-// sourcery: AutoMockable
 public protocol DietarySugarQuery: Query {}
 
 public final class DietarySugarQueryImpl: HealthKitQuery<DietarySugar>, DietarySugarQuery {

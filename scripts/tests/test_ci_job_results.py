@@ -33,7 +33,7 @@ class RequiredCIJobs(unittest.TestCase):
             VALIDATE('ui', 'success', 'success', 'success')
 
     def test_non_ui_suites_require_validation_and_only_deliberately_skip_ui(self):
-        for suite in ('focused', 'legacy', 'mocks'):
+        for suite in ('focused', 'legacy'):
             VALIDATE(suite, 'success', 'skipped', 'skipped')
             for state in ('failure', 'cancelled', 'skipped', ''):
                 with self.subTest(suite=suite, state=state), self.assertRaises(ValueError):
@@ -44,7 +44,7 @@ class RequiredCIJobs(unittest.TestCase):
                 VALIDATE(suite, 'success', 'skipped', 'success')
 
     def test_no_suite_can_report_success_when_all_jobs_are_skipped(self):
-        for suite in ('', 'all', 'ui', 'focused', 'legacy', 'mocks'):
+        for suite in ('', 'all', 'ui', 'focused', 'legacy'):
             with self.subTest(suite=suite), self.assertRaises(ValueError):
                 VALIDATE(suite, 'skipped', 'skipped', 'skipped')
 
@@ -55,7 +55,6 @@ class RequiredCIJobs(unittest.TestCase):
             'ui': ('skipped', 'success', 'success'),
             'legacy': ('success', 'skipped', 'skipped'),
             'focused': ('success', 'skipped', 'skipped'),
-            'mocks': ('success', 'skipped', 'skipped'),
         }
         states = ('success', 'failure', 'cancelled', 'skipped', '')
         for suite, accepted in valid.items():

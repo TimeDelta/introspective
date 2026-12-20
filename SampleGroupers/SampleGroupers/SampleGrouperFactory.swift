@@ -12,7 +12,6 @@ import Attributes
 import Common
 import Samples
 
-// sourcery: AutoMockable
 public protocol SampleGrouperFactory {
 	func typesFor(sampleType: Sample.Type) -> [SampleGrouper.Type]
 	func typesFor(attributes: [Attribute]) -> [SampleGrouper.Type]

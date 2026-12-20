@@ -13,7 +13,7 @@ Thanks for helping. This file covers the steps that most changes need. The
 ## Making a change
 - Branch from `master` and keep each pull request to one change.
 - Add or update tests for the behavior you change. The README's [Tests](README.md#tests) section explains the unit, functional and UI test types.
-- If you change a protocol marked `// sourcery: AutoMockable`, regenerate mocks with `rake mock`.
+- If you add a method to a protocol that tests inject, add it to that protocol's fake in `IntrospectiveTests/Fakes`.
 - Keep health data on the device. Don't add networking, analytics or third-party SDKs that send data off the device without discussing it in an issue first.
 
 ## Pull requests

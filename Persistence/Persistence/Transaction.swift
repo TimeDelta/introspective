@@ -13,7 +13,6 @@ import os
 import Common
 import DependencyInjection
 
-// sourcery: AutoMockable
 public protocol Transaction {
 	func childTransaction() -> Transaction
 	/// Save all changes done in this transaction.

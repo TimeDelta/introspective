@@ -6,7 +6,7 @@ on:
       suite:
         description: Test suite (legacy diagnoses the original unit and functional target)
         type: choice
-        options: [all, focused, legacy, ui, mocks]
+        options: [all, focused, legacy, ui]
         default: all
       runner:
         description: macOS runner (Intel avoids current ARM capacity constraints)
@@ -37,7 +37,7 @@ concurrency:
 
 jobs:
   validation:
-    name: ${{ matrix.kind == 'release' && 'Release compilation' || matrix.kind == 'legacy' && 'Legacy unit and functional tests' || matrix.kind == 'mocks' && 'Legacy mocking SDK check' || 'Simulator tests' }}
+    name: ${{ matrix.kind == 'release' && 'Release compilation' || matrix.kind == 'legacy' && 'Legacy unit and functional tests' || 'Simulator tests' }}
     if: inputs.suite != 'ui'
     runs-on: ${{ inputs.runner || 'macos-15-intel' }}
     # The restored legacy suite includes thousands of tests after a cold build.
@@ -47,7 +47,6 @@ jobs:
       matrix:
         include: >-
           ${{ inputs.suite == 'legacy' && fromJSON('[{"kind":"legacy"}]') ||
-              inputs.suite == 'mocks' && fromJSON('[{"kind":"mocks"}]') ||
               inputs.suite == 'focused' && fromJSON('[{"kind":"tests"},{"kind":"release"}]') ||
               fromJSON('[{"kind":"tests"},{"kind":"legacy"},{"kind":"release"}]') }}
     env:
@@ -122,15 +121,8 @@ jobs:
         if: matrix.kind != 'release'
         run: python3 -m unittest discover -s scripts/tests -v
 
-      - name: Type-check legacy mocking against the selected SDK
-        if: matrix.kind == 'legacy' || matrix.kind == 'mocks'
-        shell: bash
-        run: |
-          set -euo pipefail
-          ./scripts/run-ci-command.sh ci-output/mock-typecheck.log python3 scripts/typecheck-legacy-mocking.py
-
       - name: Prepare native test target and start simulator
-        if: matrix.kind != 'release' && matrix.kind != 'mocks'
+        if: matrix.kind != 'release'
         shell: bash
         run: |
           set -euo pipefail
@@ -138,7 +130,7 @@ jobs:
           xcrun simctl list devices available --json > ci-output/simulators.json
           simulator_id=$(python3 -c 'import json; d=json.load(open("ci-output/simulators.json")); print(next(v["udid"] for k,vs in d["devices"].items() if "iOS" in k for v in vs if v["isAvailable"] and "iPhone" in v["name"]))')
           echo "CI_SIMULATOR_ID=$simulator_id" >> "$GITHUB_ENV"
-          # Start cold-boot data migration while mocks and sources compile.
+          # Start cold-boot data migration while sources compile.
           # Legacy still restarts after the build; that bounded warm restart
           # must not also perform the simulator's first-ever migration.
           state=$(xcrun simctl list devices available --json | python3 -c 'import json,sys; d=json.load(sys.stdin); print(next(v["state"] for vs in d["devices"].values() for v in vs if v["udid"]==sys.argv[1]))' "$simulator_id")
@@ -146,29 +138,12 @@ jobs:
             xcrun simctl boot "$simulator_id"
           fi
 
-      - name: Regenerate original test mocks with pinned Sourcery
-        if: matrix.kind == 'legacy'
-        shell: bash
-        run: |
-          set -euo pipefail
-          # The pinned Sourcery release that the SwiftyMocky template was written for.
-          sourcery_dir="$RUNNER_TEMP/sourcery-2.3.0"
-          mkdir -p "$sourcery_dir"
-          curl --fail --silent --show-error --location --retry 3 \
-            --output "$sourcery_dir/sourcery.zip" \
-            https://github.com/krzysztofzablocki/Sourcery/releases/download/2.3.0/sourcery-2.3.0.zip
-          echo "4dfd413f34ff6b095025da9cad14404f1e6f9a5607dd47a94d29a8c40c9d3b91  $sourcery_dir/sourcery.zip" | shasum -a 256 --check
-          unzip -q -o "$sourcery_dir/sourcery.zip" bin/sourcery bin/ejs.js -d "$sourcery_dir"
-          export SOURCERY="$sourcery_dir/bin/sourcery"
-          ./scripts/run-ci-command.sh ci-output/mock-generation.log python3 scripts/generate-legacy-mocks.py --cache-path "$CI_DERIVED_DATA/sourcery-cache"
-
       - name: Preserve timestamps for unchanged cached build inputs
-        if: matrix.kind != 'mocks'
         shell: bash
         run: python3 scripts/ci-source-mtimes.py restore --manifest "$CI_DERIVED_DATA/ci-source-mtimes.json"
 
       - name: Build simulator tests
-        if: matrix.kind != 'release' && matrix.kind != 'mocks'
+        if: matrix.kind != 'release'
         id: test-build
         shell: bash
         run: |
@@ -212,7 +187,7 @@ jobs:
           xcrun simctl install "$CI_SIMULATOR_ID" "$test_host" > ci-output/legacy-test-host-install.log 2>&1
 
       - name: Run selected test suite without rebuilding
-        if: matrix.kind != 'release' && matrix.kind != 'mocks'
+        if: matrix.kind != 'release'
         # Legacy execution normally takes a few minutes, separate from compilation.
         timeout-minutes: ${{ matrix.kind == 'legacy' && 20 || 120 }}
         shell: bash
@@ -248,7 +223,7 @@ jobs:
           fi
 
       - name: Collect test summaries
-        if: always() && matrix.kind != 'release' && matrix.kind != 'mocks'
+        if: always() && matrix.kind != 'release'
         shell: bash
         run: |
           if [ -d ci-output/MoodTests.xcresult ]; then
@@ -256,7 +231,7 @@ jobs:
           fi
 
       - name: Report measured coverage and test-writing priorities
-        if: always() && matrix.kind != 'release' && matrix.kind != 'mocks'
+        if: always() && matrix.kind != 'release'
         shell: bash
         run: |
           if [ -d ci-output/MoodTests.xcresult ]; then

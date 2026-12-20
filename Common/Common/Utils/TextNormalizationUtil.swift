@@ -8,7 +8,6 @@
 
 import Foundation
 
-// sourcery: AutoMockable
 public protocol TextNormalizationUtil {
 	func expandContractions(_ text: String) -> String
 	func normalizeNumbers(_ text: String) -> String

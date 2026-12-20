@@ -1,6 +1,5 @@
 import XCTest
 import UIKit
-import SwiftyMocky
 @testable import Introspective
 @testable import Common
 @testable import Settings

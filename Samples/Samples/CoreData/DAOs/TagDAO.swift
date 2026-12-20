@@ -13,7 +13,6 @@ import Common
 import DependencyInjection
 import Persistence
 
-// sourcery: AutoMockable
 public protocol TagDAO {
 	func getTag(named name: String, using transaction: Transaction?) throws -> Tag?
 	func getOrCreateTag(named name: String) throws -> Tag

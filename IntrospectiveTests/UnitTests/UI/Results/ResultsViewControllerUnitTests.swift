@@ -9,7 +9,6 @@
 import UIKit
 import XCTest
 import CoreData
-import SwiftyMocky
 import Hamcrest
 import SwiftDate
 import Presentr

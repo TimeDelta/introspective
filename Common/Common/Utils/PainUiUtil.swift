@@ -11,7 +11,6 @@ import UIKit
 
 import DependencyInjection
 
-// sourcery: AutoMockable
 public protocol PainUiUtil {
 	func valueToString(_ value: Double) -> String
 	func colorForPain(rating: Double, minRating: Double, maxRating: Double) -> UIColor

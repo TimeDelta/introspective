@@ -204,7 +204,7 @@ The hook asks before committing when it thinks tests are missing. In clients wit
 
 
 ## Dependencies
-Dependencies come from Swift Package Manager through the local package in [Dependencies](./Dependencies/Package.swift), which the workspace includes. Xcode resolves it when you open `Introspective.xcworkspace`. Remote packages are pinned to exact versions. Presentr, WSTagsField, SwiftyMocky and SwiftHamcrest are copied into `Dependencies/Vendor` with their licenses, because they have no usable Swift package or carry changes for this app.
+Dependencies come from Swift Package Manager through the local package in [Dependencies](./Dependencies/Package.swift), which the workspace includes. Xcode resolves it when you open `Introspective.xcworkspace`. Remote packages are pinned to exact versions. Presentr, WSTagsField and SwiftHamcrest are copied into `Dependencies/Vendor` with their licenses, because they have no usable Swift package or carry changes for this app.
 
 
 ## Build Targets
@@ -279,9 +279,8 @@ Any time you need to run a FunctionalTest class that requires Health App integra
 All FunctionalTest classes should now run properly on the target simulator.
 
 
-### Mocks
-This project uses [SwiftyMocky](https://github.com/MakeAWishFoundation/SwiftyMocky) for mocking. This is why you will sometimes find `//sourcery: AutoMockable` on some protocols. As part of the build process, `rake mock` is ran in a Run Script Build Phase. Running `rake mock` in the root project directory will search for and regenerate any mockable protocols (marked with the previously mentioned comment) and any custom mocks that are in the [CustomMocks directory](IntrospectiveTests/CustomMocks) as defined by the [Rakefile](./Rakefile) and the [SwiftyMocky config generation script](scripts/gen-swifty-mocky-config-files.sh).
-
+### Fakes
+Tests use hand-written fakes instead of generated mocks. They are in [IntrospectiveTests/Fakes](IntrospectiveTests/Fakes), and the view controller and table view cell fakes are in [IntrospectiveTests/CustomMocks](IntrospectiveTests/CustomMocks). [UnitTest](IntrospectiveTests/UnitTests/UnitTest.swift) registers a fake for every injected service. A fake returns what a test stubs and records the calls that tests check. Most fakes fall back to the real implementation when a test stubs nothing. Check recorded calls with `assertCalls`, and keep arguments such as alert handlers with `CapturedValues`. When you add a method to a protocol that tests inject, add it to that protocol's fake.
 
 ## Future Plans
 Currently, this project uses a public [Trello board](https://trello.com/b/jmYSr5bx/introspective), though this may be migrated to something else in the future. Feel free to take a look.

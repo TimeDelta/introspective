@@ -14,7 +14,6 @@ import os
 import Common
 import DependencyInjection
 
-// sourcery: AutoMockable
 public protocol Database {
 	/// - Note: `Transaction` objects are only needed for modifications to the database.
 	func transaction() -> Transaction

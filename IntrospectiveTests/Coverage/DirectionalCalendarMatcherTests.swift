@@ -1,5 +1,4 @@
 import XCTest
-import SwiftyMocky
 import CoreData
 @testable import Attributes
 @testable import Common
@@ -41,8 +40,7 @@ final class DirectionalCalendarMatcherUnitTests: UnitTest {
     func testWrongAttributeTypesAndUnknownAttributesAreRejected() {
         let after = WithinXCalendarUnitsAfterSubQueryMatcher()
         let before = WithinXCalendarUnitsBeforeSubQueryMatcher()
-        // SwiftyMocky's Optional literal conformances cannot infer Any? from a
-        // bare literal. Keep concrete types even when intentionally invalid.
+        // Keep concrete types so that each value is clearly the wrong type for its attribute.
         let invalidAmount: String = "5"
         let invalidUnit: String = "day"
         let invalidFlag: Int = 1

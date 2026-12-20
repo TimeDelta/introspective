@@ -13,7 +13,6 @@ import Attributes
 import Common
 import DependencyInjection
 
-// sourcery: AutoMockable
 public protocol SampleUtil {
 	func getOnly(samples: [Sample], from startDate: Date?, to endDate: Date?) -> [Sample]
 	func getOnly<SampleType: Sample>(samples: [SampleType], from startDate: Date?, to endDate: Date?) -> [SampleType]

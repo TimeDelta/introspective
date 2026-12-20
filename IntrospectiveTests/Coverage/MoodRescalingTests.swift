@@ -1,6 +1,5 @@
 import XCTest
 import CoreData
-import SwiftyMocky
 @testable import Persistence
 @testable import Samples
 @testable import Settings

@@ -8,7 +8,6 @@
 
 import Foundation
 
-// sourcery: AutoMockable
 public protocol NotificationUtil {
 	/// Creates a notification with a given name and sender and posts it to the notification center.
 	/// - Parameter name: The name of the notification.

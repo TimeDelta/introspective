@@ -11,7 +11,6 @@ import UIKit
 
 import DependencyInjection
 
-// sourcery: AutoMockable
 public protocol MoodUiUtil {
 	func valueToString(_ value: Double) -> String
 	func colorForMood(rating: Double, minRating: Double, maxRating: Double) -> UIColor

@@ -11,7 +11,6 @@ import HealthKit
 
 import Samples
 
-// sourcery: AutoMockable
 public protocol SexualActivityQuery: Query {}
 
 public final class SexualActivityQueryImpl: HealthKitQuery<SexualActivity>, SexualActivityQuery {

@@ -15,7 +15,6 @@ import DependencyInjection
 import Persistence
 import Settings
 
-// sourcery: AutoMockable
 public protocol MoodDAO {
 	func getMoods(from minDate: Date?, to maxDate: Date?) throws -> [Mood]
 	func createMood(timestamp: Date, rating: Double, min: Double?, max: Double?, note: String?) throws -> Mood

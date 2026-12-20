@@ -15,7 +15,6 @@ import DependencyInjection
 import Persistence
 import Samples
 
-// sourcery: AutoMockable
 public protocol ATrackerActivityImporter: ActivityImporter {}
 
 public final class ATrackerActivityImporterImpl: NSManagedObject, ATrackerActivityImporter, CoreDataObject {

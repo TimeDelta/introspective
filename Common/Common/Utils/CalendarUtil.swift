@@ -11,7 +11,6 @@ import SwiftDate
 
 public let defaultDateFormat = "MMMM d yyyy 'at' H:mm:ss"
 
-// sourcery: AutoMockable
 public protocol CalendarUtil {
 	func convert(_ date: Date, from fromTimeZone: TimeZone, to toTimeZone: TimeZone) -> Date
 	/// Set all components of the specified date less than the specified component to the minimum value for that component.

@@ -20,7 +20,6 @@ public enum BooleanExpressionType {
 	case not
 }
 
-// sourcery: AutoMockable
 public protocol BooleanExpressionParser {
 	func parse(_ parts: [BooleanExpressionPart]) throws -> BooleanExpression
 }

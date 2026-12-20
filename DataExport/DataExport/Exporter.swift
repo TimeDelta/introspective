@@ -8,7 +8,6 @@
 
 import Foundation
 
-// sourcery: AutoMockable
 public protocol Exporter {
 	var dataTypePluralName: String { get }
 	var isPaused: Bool { get }

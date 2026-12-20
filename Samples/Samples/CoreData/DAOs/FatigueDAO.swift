@@ -15,7 +15,6 @@ import DependencyInjection
 import Persistence
 import Settings
 
-// sourcery: AutoMockable
 public protocol FatigueDAO {
 	func getFatigueRecords(from minDate: Date?, to maxDate: Date?) throws -> [Fatigue]
 	func createFatigue(timestamp: Date, rating: Double, min: Double?, max: Double?, note: String?) throws -> Fatigue

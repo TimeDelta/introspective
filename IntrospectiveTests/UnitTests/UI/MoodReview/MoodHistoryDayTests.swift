@@ -1,7 +1,6 @@
 import XCTest
 import UIKit
 import CoreData
-import SwiftyMocky
 import Presentr
 @testable import Introspective
 @testable import Common

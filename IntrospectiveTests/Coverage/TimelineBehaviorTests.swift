@@ -1,6 +1,5 @@
 import XCTest
 import UIKit
-import SwiftyMocky
 import SampleFetchers
 @testable import Introspective
 @testable import Common
@@ -19,7 +18,6 @@ final class TimelineBehaviorTests: UnitTest {
         work = DispatchGroup()
         injectionProvider.register(CalendarUtilImpl(), as: CalendarUtil.self)
         injectionProvider.register(MoodUiUtilImpl(), as: MoodUiUtil.self)
-        Matcher.default.register(FatigueUiUtil.Protocol.self) { _, _ in true }
         injectionProvider.register(FatigueUiUtilImpl(), as: FatigueUiUtil.self)
         fakeUserDefaultsUtil.defaultBool = false
         fakeUserDefaultsUtil.stubBool(true, forKey: .moodEnabledOnTimeline)

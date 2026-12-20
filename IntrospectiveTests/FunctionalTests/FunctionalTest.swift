@@ -8,7 +8,6 @@
 
 import XCTest
 import UIKit
-import SwiftyMocky
 import Hamcrest
 import CoreData
 @testable import Introspective

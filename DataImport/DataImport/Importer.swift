@@ -8,7 +8,6 @@
 
 import Foundation
 
-// sourcery: AutoMockable
 public protocol Importer {
 	var dataTypePluralName: String { get }
 	var sourceName: String { get }

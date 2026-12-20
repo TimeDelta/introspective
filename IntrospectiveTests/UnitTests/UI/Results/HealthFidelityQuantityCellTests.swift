@@ -1,7 +1,6 @@
 import XCTest
 import UIKit
 import HealthKit
-import SwiftyMocky
 @testable import Introspective
 @testable import Samples
 

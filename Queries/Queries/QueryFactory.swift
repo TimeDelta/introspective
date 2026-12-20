@@ -14,7 +14,6 @@ import Common
 import DependencyInjection
 import Samples
 
-// sourcery: AutoMockable
 public protocol QueryFactory {
 	func activityQuery() -> ActivityQuery
 	func activityQuery(_ parts: [BooleanExpressionPart]) throws -> ActivityQuery

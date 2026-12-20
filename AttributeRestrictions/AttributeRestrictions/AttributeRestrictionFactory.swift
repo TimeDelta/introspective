@@ -12,7 +12,6 @@ import Attributes
 import Common
 import Samples
 
-// sourcery: AutoMockable
 public protocol AttributeRestrictionFactory {
 	func typesFor(_ attribute: Attribute) -> [AttributeRestriction.Type]
 	func initialize(type: AttributeRestriction.Type, forAttribute attribute: Attribute) -> AttributeRestriction

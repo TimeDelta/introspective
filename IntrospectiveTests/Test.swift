@@ -9,7 +9,6 @@
 import XCTest
 import UIKit
 import CoreData
-import SwiftyMocky
 @testable import Introspective
 @testable import AttributeRestrictions
 @testable import Attributes
@@ -217,8 +216,6 @@ final class MoodEditorCellBehaviorTests: UnitTest {
 		fakeSettings.maxFatigue = 10
 		fakeSettings.minPain = 1
 		fakeSettings.maxPain = 10
-		Matcher.default.register(FatigueUiUtil.Protocol.self) { _, _ in true }
-		Matcher.default.register(PainUiUtil.Protocol.self) { _, _ in true }
 		injectionProvider.register(FatigueUiUtilImpl(), as: FatigueUiUtil.self)
 		injectionProvider.register(PainUiUtilImpl(), as: PainUiUtil.self)
 	}
@@ -508,8 +505,6 @@ final class TextAttributeEditorFocusTests: UnitTest {
 
 final class GrouperEditorContainmentTests: UnitTest {
 	func testGrouperEditorOwnsItsChooserAndLaysOutTheSaveControl() {
-		Matcher.default.register(AttributedChooserViewController.Type.self) { $0 == $1 }
-		Matcher.default.register(AttributeViewController.Type.self) { $0 == $1 }
 		let storyboard = UIStoryboard(name: "AttributeList", bundle: nil)
 		let chooser = storyboard.instantiateViewController(withIdentifier: "attributedChooserViewController") as! AttributedChooserViewController
 		let first = storyboard.instantiateViewController(withIdentifier: "attributeView") as! AttributeViewController
@@ -552,7 +547,6 @@ class Test: XCTestCase {
 
 	override func setUp() {
 		super.setUp()
-		registerMatchers()
 		registerTypesWithDependencyInjection()
 	}
 
@@ -581,127 +575,7 @@ class Test: XCTestCase {
 
 	func configureInjectionProvider() {}
 
-	final func registerMatchers() {
-		Matcher.default.register(ActivityDAO.Protocol.self) { _,_ in true }
-		Matcher.default.register(ActivityExporter.Protocol.self) { _,_ in true }
-		Matcher.default.register(Any.self) { self.anyMatcher($0, $1) }
-		Matcher.default.register(AnySample.self) { $0.equalTo($1) }
-		Matcher.default.register(Array<Attribute>.self) { $0.elementsEqual($1, by: { $0.equalTo($1) }) }
-		Matcher.default.register(Array<SampleGroupInformation>.self) { $0.elementsEqual($1, by: { $0.equalTo($1) }) }
-		Matcher.default.register(AsyncUtil.Protocol.self) { _,_ in true }
-		Matcher.default.register(Attribute.self) { $0.equalTo($1) }
-		Matcher.default.register(AttributeRestriction.self) { $0.equalTo($1) }
-		Matcher.default.register(AttributeRestriction.Type.self) { $0 == $1 }
-		Matcher.default.register(AttributeRestrictionFactory.Protocol.self) { _,_ in true }
-		Matcher.default.register(BooleanExpressionParser.Protocol.self) { _,_ in true }
-		Matcher.default.register(BooleanExpressionPart.self) { self.booleanExpressionPartsMatch($0, $1) }
-		Matcher.default.register(CalendarUtil.Protocol.self) { _,_ in true }
-		Matcher.default.register(CoachMarkFactory.Protocol.self) { _,_ in true }
-		Matcher.default.register(CoreDataSampleUtil.Protocol.self) { _,_ in true }
-		Matcher.default.register(Database.Protocol.self) { _,_ in true }
-		Matcher.default.register(DayOfWeek.self)
-		Matcher.default.register(Exportable.Type.self) { $0 == $1 }
-		Matcher.default.register(ExporterUtil.Protocol.self) { _,_ in true }
-		Matcher.default.register(SampleGroupInformation.self) { $0.equalTo($1) }
-		Matcher.default.register(SampleGroupInformationFactory.Protocol.self) { _,_ in true }
-		Matcher.default.register(GroupDefinition.self) {
-			if let first = $0 as? FakeGroupDefinition, let second = $1 as? FakeGroupDefinition {
-				return first === second
-			}
-			return $0.equalTo($1)
-		}
-		Matcher.default.register(HealthKitUtil.Protocol.self) { _,_ in true }
-		Matcher.default.register(HeartRate.Type.self) { _,_ in true }
-		Matcher.default.register(ImporterFactory.Protocol.self) { _,_ in true }
-		Matcher.default.register(IOUtil.Protocol.self) { _,_ in true }
-		Matcher.default.register(MedicationDAO.Protocol.self) { _,_ in true }
-		Matcher.default.register(MedicationExporter.Protocol.self) { _,_ in true }
-		Matcher.default.register(MoodDAO.Protocol.self) { _,_ in true }
-		Matcher.default.register(MoodExporter.Protocol.self) { _,_ in true }
-		Matcher.default.register(MoodUiUtil.Protocol.self) { _,_ in true }
-		Matcher.default.register(MoodUtil.Protocol.self) { _,_ in true }
-		Matcher.default.register(NotificationUtil.Protocol.self) { _,_ in true }
-		Matcher.default.register(NumericSampleUtil.Protocol.self) { _,_ in true }
-		Matcher.default.register(Optional<Any>.self) { self.anyMatcher($0, $1) }
-		Matcher.default.register(Optional<Array<Attribute>>.self) {
-			self.optionalEqualTo($0, $1, { $0.elementsEqual($1, by: { $0.equalTo($1) }) })
-		}
-		Matcher.default.register(Optional<Array<SampleGroupInformation>>.self) {
-			self.optionalEqualTo($0, $1, { $0.elementsEqual($1, by: { $0.equalTo($1) }) })
-		}
-		Matcher.default.register(Optional<Attribute>.self) { self.optionalEqualTo($0, $1, { $0.equalTo($1) }) }
-		Matcher.default.register(Optional<SampleGroupInformation>.self) { self.optionalEqualTo($0, $1, { $0.equalTo($1) }) }
-		Matcher.default.register(Optional<Query>.self) { self.optionalEqualTo($0, $1, { $0.equalTo($1) }) }
-		Matcher.default.register(Optional<SampleGrouper>.self) { self.optionalEqualTo($0, $1, { $0.equalTo($1) }) }
-		Matcher.default.register(QueryFactory.Protocol.self) { _,_ in true }
-		Matcher.default.register(Sample.self) { $0.equalTo($1) }
-		Matcher.default.register(Sample.Type.self) { $0.name == $1.name }
-		Matcher.default.register(SampleFactory.Protocol.self) { _,_ in true }
-		Matcher.default.register(SampleGrouperFactory.Protocol.self) { _,_ in true }
-		Matcher.default.register(SampleUtil.Protocol.self) { _,_ in true }
-		Matcher.default.register(SearchUtil.Protocol.self) { _,_ in true }
-		Matcher.default.register(Settings.Protocol.self) { _,_ in true }
-		Matcher.default.register(StringUtil.Protocol.self) { _,_ in true }
-		Matcher.default.register(SubQueryMatcherFactory.Protocol.self) { _,_ in true }
-		Matcher.default.register(TextNormalizationUtil.Protocol.self) { _,_ in true }
-		Matcher.default.register(UITableViewCell.Type.self)
-		Matcher.default.register(UiUtil.Protocol.self) { _,_ in true }
-		Matcher.default.register(UIViewController.Type.self)
-		Matcher.default.register(UserDefaultsUtil.Protocol.self) { _,_ in true }
-	}
-
 	// MARK: - Helper Functions
-
-	private final func anyMatcher(_ one: Any?, _ two: Any?) -> Bool {
-		if type(of: one) != type(of: two) && (isOptional(one) == isOptional(two)) {
-			return false
-		}
-		if (one == nil && two == nil) { return true }
-		if let attribute1 = one as? Attribute, let attribute2 = two as? Attribute {
-			return attribute1.equalTo(attribute2)
-		}
-		if let _ = one as? FakeATrackerActivityImporter, let _ = two as? FakeATrackerActivityImporter {
-			// no way to mock equalTo function when other value is also a mock because the
-			// Given statement would recursively call this code:
-			// Given(importer, .equalTo(.value(other), willReturn: true))
-			//                          ^^^^^^^^^^^^^
-			// when this ran, it would go to check if the passed other value matches the
-			// one from the Given statement, which would call this code, ending in infinite
-			// recursion. Also, pointer comparison is not good enough because of copy
-			// constructor.
-			return true
-		}
-		if let _ = one as? FakeActivityExporter, let _ = two as? FakeActivityExporter {
-			// no way to mock equalTo function when other value is also a mock because the
-			// Given statement would recursively call this code:
-			// Given(exporter, .equalTo(.value(other), willReturn: true))
-			//                          ^^^^^^^^^^^^^
-			// when this ran, it would go to check if the passed other value matches the
-			// one from the Given statement, which would call this code, ending in infinite
-			// recursion. Also, pointer comparison is not good enough because of copy
-			// constructor.
-			return true
-		}
-		if let importer1 = one as? Importer, let importer2 = two as? Importer {
-			return importer1.equalTo(importer2)
-		}
-		if let exporter1 = one as? Exporter, let exporter2 = two as? Exporter {
-			return exporter1.equalTo(exporter2)
-		}
-		if let view1 = one as? UIView, let view2 = two as? UIView {
-			return view1 == view2
-		}
-		if let viewController1 = one as? UIViewController, let viewController2 = two as? UIViewController {
-			return viewController1 == viewController2
-		}
-		if let cell1 = one as? UITableViewCell, let cell2 = two as? UITableViewCell {
-			return cell1 == cell2
-		}
-		if let str1 = one as? String, let str2 = two as? String {
-			return str1 == str2
-		}
-		fatalError("Missing equality test for Any Matcher")
-	}
 
 	final func booleanExpressionPartListsMatch(_ first: [BooleanExpressionPart], _ second: [BooleanExpressionPart]) -> Bool {
 		first.count == second.count && zip(first, second).allSatisfy { booleanExpressionPartsMatch($0, $1) }
@@ -720,9 +594,4 @@ class Test: XCTestCase {
 		return expression1.equalTo(expression2)
 	}
 
-	private final func optionalEqualTo<Type>(_ first: Type?, _ second: Type?, _ areEqual: (Type, Type) -> Bool) -> Bool {
-		guard let first = first else { return second == nil }
-		guard let second = second else { return false }
-		return areEqual(first, second)
-	}
 }

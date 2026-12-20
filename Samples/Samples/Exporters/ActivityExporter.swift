@@ -10,7 +10,6 @@ import CSV
 import Common
 import DataExport
 
-// sourcery: AutoMockable
 public protocol ActivityExporter: Exporter {}
 
 public final class ActivityExporterImpl: RecordCSVExporter<Activity>, ActivityExporter {

@@ -8,7 +8,6 @@
 
 import Foundation
 
-// sourcery: AutoMockable
 public protocol SearchUtil {
 	/// - Precondition: input array is sorted in ascending order.
 	func binarySearch<T: Comparable>(for targetItem: T, in items: [T]) -> Int?

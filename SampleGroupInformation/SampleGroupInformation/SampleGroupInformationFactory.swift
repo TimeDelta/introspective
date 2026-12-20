@@ -11,7 +11,6 @@ import Foundation
 import Attributes
 import Common
 
-// sourcery: AutoMockable
 public protocol SampleGroupInformationFactory {
 	/// - Returns: Guaranteed not to return an empty array.
 	func getApplicableInformationTypes(forAttribute attribute: Attribute) -> [SampleGroupInformation.Type]
