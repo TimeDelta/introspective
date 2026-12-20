@@ -2036,15 +2036,15 @@ final class QueryViewControllerUnitTests: UnitTest {
 	// MARK: Mocks
 
 	@discardableResult
-	private final func mockResultsViewController() -> ResultsViewControllerMock {
-		let controller = ResultsViewControllerMock()
+	private final func mockResultsViewController() -> FakeResultsViewController {
+		let controller = FakeResultsViewController()
 		fakeUiUtil.stubController(controller, named: "results", from: "Results")
 		return controller
 	}
 
 	@discardableResult
-	private final func mockChooseSampleTypeViewController() -> ChooseSampleTypeViewControllerMock {
-		let controller = ChooseSampleTypeViewControllerMock()
+	private final func mockChooseSampleTypeViewController() -> FakeChooseSampleTypeViewController {
+		let controller = FakeChooseSampleTypeViewController()
 		fakeUiUtil.stubController(controller, named: "chooseSampleType", from: "Util")
 		return controller
 	}

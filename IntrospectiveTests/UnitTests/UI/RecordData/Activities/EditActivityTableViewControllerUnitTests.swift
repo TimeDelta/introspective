@@ -116,7 +116,7 @@ class EditActivityTableViewControllerUnitTests: UnitTest {
 		// given
 		let index = Class.endIndex
 		controller.endDate = nil
-		mockTableViewCell(ActivityEndDateTableViewCellMock())
+		mockTableViewCell(FakeActivityEndDateTableViewCell())
 
 		// when
 		let cell = controller.tableView(tableView, cellForRowAt: index)
@@ -134,7 +134,7 @@ class EditActivityTableViewControllerUnitTests: UnitTest {
 		let index = Class.endIndex
 		let expectedEndDate = Date()
 		controller.endDate = expectedEndDate
-		mockTableViewCell(ActivityEndDateTableViewCellMock())
+		mockTableViewCell(FakeActivityEndDateTableViewCell())
 
 		// when
 		let cell = controller.tableView(tableView, cellForRowAt: index)
@@ -180,7 +180,7 @@ class EditActivityTableViewControllerUnitTests: UnitTest {
 		// given
 		let index = Class.noteIndex
 		controller.autoFocusNote = true
-		mockTableViewCell(ActivityNoteTableViewCellMock())
+		mockTableViewCell(FakeActivityNoteTableViewCell())
 
 		// when
 		let cell = controller.tableView(tableView, cellForRowAt: index)
@@ -197,7 +197,7 @@ class EditActivityTableViewControllerUnitTests: UnitTest {
 		// given
 		let index = Class.noteIndex
 		controller.autoFocusNote = false
-		mockTableViewCell(ActivityNoteTableViewCellMock())
+		mockTableViewCell(FakeActivityNoteTableViewCell())
 
 		// when
 		let cell = controller.tableView(tableView, cellForRowAt: index)
@@ -214,7 +214,7 @@ class EditActivityTableViewControllerUnitTests: UnitTest {
 		// given
 		let index = Class.noteIndex
 		controller.note = nil
-		mockTableViewCell(ActivityNoteTableViewCellMock())
+		mockTableViewCell(FakeActivityNoteTableViewCell())
 
 		// when
 		let cell = controller.tableView(tableView, cellForRowAt: index)
@@ -232,7 +232,7 @@ class EditActivityTableViewControllerUnitTests: UnitTest {
 		let index = Class.noteIndex
 		let expectedNote = "gneiruoq"
 		controller.note = expectedNote
-		mockTableViewCell(ActivityNoteTableViewCellMock())
+		mockTableViewCell(FakeActivityNoteTableViewCell())
 
 		// when
 		let cell = controller.tableView(tableView, cellForRowAt: index)
@@ -250,7 +250,7 @@ class EditActivityTableViewControllerUnitTests: UnitTest {
 		let index = Class.tagsIndex
 		let expectedTags = Set(["1", "2"])
 		controller.tagNames = expectedTags
-		mockTableViewCell(ActivityTagsTableViewCellMock())
+		mockTableViewCell(FakeActivityTagsTableViewCell())
 
 		// when
 		let cell = controller.tableView(tableView, cellForRowAt: index)
@@ -567,15 +567,15 @@ class EditActivityTableViewControllerUnitTests: UnitTest {
 	}
 
 	@discardableResult
-	private final func mockSelectDateViewController() -> SelectDateViewControllerMock {
-		let controller = SelectDateViewControllerMock()
+	private final func mockSelectDateViewController() -> FakeSelectDateViewController {
+		let controller = FakeSelectDateViewController()
 		fakeUiUtil.stubController(controller, named: "datePicker", from: "Util")
 		return controller
 	}
 
 	@discardableResult
-	private final func mockSelectDurationViewController() -> SelectDurationViewControllerMock {
-		let controller = SelectDurationViewControllerMock()
+	private final func mockSelectDurationViewController() -> FakeSelectDurationViewController {
+		let controller = FakeSelectDurationViewController()
 		fakeUiUtil.stubController(controller, named: "durationChooser", from: "Util")
 		return controller
 	}

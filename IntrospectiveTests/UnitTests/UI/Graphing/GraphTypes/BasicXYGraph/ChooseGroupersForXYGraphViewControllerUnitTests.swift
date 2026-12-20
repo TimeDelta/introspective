@@ -812,28 +812,28 @@ final class ChooseGroupersForXYGraphViewControllerUnitTests: UnitTest {
 
 	@discardableResult
 	private final func mockChooseSampleGrouperTypeViewController() -> ChooseSampleGrouperTypeViewController {
-		let controller = ChooseSampleGrouperTypeViewControllerMock()
+		let controller = FakeChooseSampleGrouperTypeViewController()
 		fakeUiUtil.stubController(controller, named: "chooseSampleGrouperType", from: "Util")
 		return controller
 	}
 
 	@discardableResult
 	private final func mockChooseTextViewController() -> ChooseTextViewController {
-		let controller = ChooseTextViewControllerMock()
+		let controller = FakeChooseTextViewController()
 		fakeUiUtil.stubController(controller, named: "chooseText", from: "Util")
 		return controller
 	}
 
 	@discardableResult
 	private final func mockGroupingChooserTableViewController() -> GroupingChooserTableViewController {
-		let controller = GroupingChooserTableViewControllerMock()
+		let controller = FakeGroupingChooserTableViewController()
 		fakeUiUtil.stubController(controller, named: "chooseGrouper", from: "Util")
 		return controller
 	}
 
 	@discardableResult
 	private final func mockEditGrouperViewController() -> EditGrouperViewController {
-		let controller = EditGrouperViewControllerMock()
+		let controller = FakeEditGrouperViewController()
 		fakeUiUtil.stubController(controller, named: "editGrouper", from: "Util")
 		return controller
 	}
