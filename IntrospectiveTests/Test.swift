@@ -514,10 +514,8 @@ final class GrouperEditorContainmentTests: UnitTest {
 		let chooser = storyboard.instantiateViewController(withIdentifier: "attributedChooserViewController") as! AttributedChooserViewController
 		let first = storyboard.instantiateViewController(withIdentifier: "attributeView") as! AttributeViewController
 		let second = storyboard.instantiateViewController(withIdentifier: "attributeView") as! AttributeViewController
-		Given(mockUiUtil, .controller(named: .value("attributedChooserViewController"),
-			from: .value("AttributeList"), as: .value(AttributedChooserViewController.self), willReturn: chooser))
-		Given(mockUiUtil, .controller(named: .value("attributeView"),
-			from: .value("AttributeList"), as: .value(AttributeViewController.self), willReturn: first, second))
+		fakeUiUtil.stubController(chooser, named: "attributedChooserViewController", from: "AttributeList")
+		fakeUiUtil.stubController(first, second, named: "attributeView", from: "AttributeList")
 		let editor = EditGrouperViewControllerImpl()
 		let grouper = SameTimeUnitSampleGrouper(attributes: [CommonSampleAttributes.startDate], .weekOfYear)
 		editor.currentGrouper = grouper

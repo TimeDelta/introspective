@@ -46,7 +46,7 @@ final class MedicationDosesTableViewControllerFunctionalTests: FunctionalTest {
 
 	final override func tearDown() {
 		detachTableController(controller)
-		uiUtil.resetMock()
+		uiUtil.reset()
 		controller = nil
 		previousDateRangeButton = nil
 		dateRangeButton = nil
@@ -123,11 +123,11 @@ final class MedicationDosesTableViewControllerFunctionalTests: FunctionalTest {
 
 		// when
 		let actions = controller.tableView(tableView, editActionsForRowAt: indexPath)
-		let deleteHandlerCaptor = ArgumentCaptor<((UITableViewRowAction, IndexPath) -> Void)>()
-		Verify(uiUtil, .tableViewRowAction(style: .any, title: .any, handler: .capturing(deleteHandlerCaptor)))
+		let deleteHandlerCaptor = CapturedValues<((UITableViewRowAction, IndexPath) -> Void)>()
+		deleteHandlerCaptor.record(assertCalls(uiUtil.tableViewRowActionCalls).map { $0.handler })
 		deleteHandlerCaptor.value!(actions![0], indexPath)
-		let noHandlerCaptor = ArgumentCaptor<((UIAlertAction) -> Void)?>()
-		Verify(uiUtil, .alertAction(title: .value("No"), style: .any, handler: .capturing(noHandlerCaptor)))
+		let noHandlerCaptor = CapturedValues<((UIAlertAction) -> Void)?>()
+		noHandlerCaptor.record(assertCalls(uiUtil.alertActionCalls.filter { call in call.title == "No" }).map { $0.handler })
 
 		// then
 		if let _ = noHandlerCaptor.value as? ((UIAlertAction) -> Void) {
@@ -149,11 +149,11 @@ final class MedicationDosesTableViewControllerFunctionalTests: FunctionalTest {
 
 		// when
 		let actions = controller.tableView(tableView, editActionsForRowAt: indexPath)
-		let deleteHandlerCaptor = ArgumentCaptor<((UITableViewRowAction, IndexPath) -> Void)>()
-		Verify(uiUtil, .tableViewRowAction(style: .any, title: .any, handler: .capturing(deleteHandlerCaptor)))
+		let deleteHandlerCaptor = CapturedValues<((UITableViewRowAction, IndexPath) -> Void)>()
+		deleteHandlerCaptor.record(assertCalls(uiUtil.tableViewRowActionCalls).map { $0.handler })
 		deleteHandlerCaptor.value!(actions![0], indexPath)
-		let yesHandlerCaptor = ArgumentCaptor<((UIAlertAction) -> Void)?>()
-		Verify(uiUtil, .alertAction(title: .value("Yes"), style: .any, handler: .capturing(yesHandlerCaptor)))
+		let yesHandlerCaptor = CapturedValues<((UIAlertAction) -> Void)?>()
+		yesHandlerCaptor.record(assertCalls(uiUtil.alertActionCalls.filter { call in call.title == "Yes" }).map { $0.handler })
 		guard yesHandlerCaptor.allValues.count > 0 else {
 			XCTFail("You forgot to use UiUtil to create the alert action")
 			return
@@ -195,11 +195,11 @@ final class MedicationDosesTableViewControllerFunctionalTests: FunctionalTest {
 
 		// when
 		let actions = controller.tableView(tableView, editActionsForRowAt: indexPath)
-		let deleteHandlerCaptor = ArgumentCaptor<((UITableViewRowAction, IndexPath) -> Void)>()
-		Verify(uiUtil, .tableViewRowAction(style: .any, title: .any, handler: .capturing(deleteHandlerCaptor)))
+		let deleteHandlerCaptor = CapturedValues<((UITableViewRowAction, IndexPath) -> Void)>()
+		deleteHandlerCaptor.record(assertCalls(uiUtil.tableViewRowActionCalls).map { $0.handler })
 		deleteHandlerCaptor.value!(actions![0], indexPath)
-		let yesHandlerCaptor = ArgumentCaptor<((UIAlertAction) -> Void)?>()
-		Verify(uiUtil, .alertAction(title: .value("Yes"), style: .any, handler: .capturing(yesHandlerCaptor)))
+		let yesHandlerCaptor = CapturedValues<((UIAlertAction) -> Void)?>()
+		yesHandlerCaptor.record(assertCalls(uiUtil.alertActionCalls.filter { call in call.title == "Yes" }).map { $0.handler })
 		guard yesHandlerCaptor.allValues.count > 0 else {
 			XCTFail("You forgot to use UiUtil to create the alert action")
 			return
@@ -541,7 +541,7 @@ final class MedicationDosesTableViewControllerFunctionalTests: FunctionalTest {
 //		dose2 = try injected(Database.self).pull(savedObject: dose2)
 //
 //		// when
-//		Given(uiUtil, .value(for: .value(.dose), from: .any, keyIsOptional: .any, willReturn: dose2))
+//		uiUtil.stubValue(dose2, for: .dose)
 //		NotificationCenter.default.post(
 //			name: MedicationDosesTableViewController.medicationDoseEdited,
 //			object: nil,
@@ -577,7 +577,7 @@ final class MedicationDosesTableViewControllerFunctionalTests: FunctionalTest {
 //		dose2 = try injected(Database.self).pull(savedObject: dose2)
 //
 //		// when
-//		Given(uiUtil, .value(for: .value(.dose), from: .any, keyIsOptional: .any, willReturn: dose2))
+//		uiUtil.stubValue(dose2, for: .dose)
 //		NotificationCenter.default.post(
 //			name: MedicationDosesTableViewController.medicationDoseEdited,
 //			object: nil,
@@ -936,8 +936,8 @@ final class MedicationDosesTableViewControllerFunctionalTests: FunctionalTest {
 	// MARK: - Helper Functions
 
 	func setDateRange(from: Date? = nil, to: Date? = nil) {
-		Given(uiUtil, .value(for: .value(.fromDate), from: .any, keyIsOptional: .any, willReturn: from))
-		Given(uiUtil, .value(for: .value(.toDate), from: .any, keyIsOptional: .any, willReturn: to))
+		uiUtil.stubValue(from, for: .fromDate)
+		uiUtil.stubValue(to, for: .toDate)
 		NotificationCenter.default.post(
 			name: MedicationDosesTableViewController.dateRangeSet,
 			object: nil,
@@ -957,9 +957,9 @@ final class MedicationDosesTableViewControllerFunctionalTests: FunctionalTest {
 	}
 
 	func mockDeleteActionRequirements() {
-		Given(uiUtil, .alert(title: .any, message: .any, preferredStyle: .any, willReturn: UIAlertController()))
-		Given(uiUtil, .alertAction(title: .any, style: .any, handler: .any, willReturn: UIAlertAction()))
-		Given(uiUtil, .tableViewRowAction(style: .any, title: .any, handler: .any, willReturn: UITableViewRowAction()))
+		uiUtil.stubAlert(UIAlertController())
+		uiUtil.stubAlertAction(UIAlertAction())
+		uiUtil.stubTableViewRowAction(UITableViewRowAction())
 	}
 
 	func dateString(_ date: Date, dateStyle: DateFormatter.Style, timeStyle: DateFormatter.Style) -> String {
@@ -975,22 +975,14 @@ final class MedicationDosesTableViewControllerFunctionalTests: FunctionalTest {
 	@discardableResult
 	func mockDateRangeViewController() -> DateRangeViewControllerMock {
 		let controller = DateRangeViewControllerMock()
-		Given(uiUtil, .controller(
-			named: .value("dateRangeChooser"),
-			from: .value("Util"),
-			as: .value(UIViewController.self),
-			willReturn: controller))
+		uiUtil.stubController(controller, named: "dateRangeChooser", from: "Util")
 		return controller
 	}
 
 	@discardableResult
 	func mockMedicationDoseEditorViewController() -> MedicationDoseEditorViewControllerMock {
 		let controller = MedicationDoseEditorViewControllerMock()
-		Given(uiUtil, .controller(
-			named: .value("medicationDoseEditor"),
-			from: .any(UIStoryboard.self),
-			as: .value(UIViewController.self),
-			willReturn: controller))
+		uiUtil.stubController(controller, named: "medicationDoseEditor")
 		return controller
 	}
 }

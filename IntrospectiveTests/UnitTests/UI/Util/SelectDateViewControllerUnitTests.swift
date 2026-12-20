@@ -307,8 +307,8 @@ final class SelectDateViewControllerUnitTests: UnitTest {
 			datePicker.setDate(originalDate, animated: false)
 
 			controller.longPressDecrementByThirty()
-			let actionSheetCaptor = ArgumentCaptor<UIViewController>()
-			Verify(mockUiUtil, .present(.value(controller), .capturing(actionSheetCaptor), animated: .any, completion: .any))
+			let actionSheetCaptor = CapturedValues<UIViewController>()
+			actionSheetCaptor.record(assertCalls(fakeUiUtil.presentCalls.filter { call in isSameObject(call.presentingController, controller) }).map { $0.controllerBeingPresented })
 			guard let actionSheet = actionSheetCaptor.value as? UIAlertController else {
 				XCTFail("No action sheet presented")
 				return
@@ -328,8 +328,8 @@ final class SelectDateViewControllerUnitTests: UnitTest {
 		datePicker.setDate(originalDate, animated: false)
 
 		controller.longPressDecrementByThirty()
-		let actionSheetCaptor = ArgumentCaptor<UIViewController>()
-		Verify(mockUiUtil, .present(.value(controller), .capturing(actionSheetCaptor), animated: .any, completion: .any))
+		let actionSheetCaptor = CapturedValues<UIViewController>()
+		actionSheetCaptor.record(assertCalls(fakeUiUtil.presentCalls.filter { call in isSameObject(call.presentingController, controller) }).map { $0.controllerBeingPresented })
 		guard let actionSheet = actionSheetCaptor.value as? UIAlertController else {
 			XCTFail("No action sheet presented")
 			return
@@ -363,8 +363,8 @@ final class SelectDateViewControllerUnitTests: UnitTest {
 			datePicker.setDate(originalDate, animated: false)
 
 			controller.longPressDecrementByFifteen()
-			let actionSheetCaptor = ArgumentCaptor<UIViewController>()
-			Verify(mockUiUtil, .present(.value(controller), .capturing(actionSheetCaptor), animated: .any, completion: .any))
+			let actionSheetCaptor = CapturedValues<UIViewController>()
+			actionSheetCaptor.record(assertCalls(fakeUiUtil.presentCalls.filter { call in isSameObject(call.presentingController, controller) }).map { $0.controllerBeingPresented })
 			guard let actionSheet = actionSheetCaptor.value as? UIAlertController else {
 				XCTFail("No action sheet presented")
 				return
@@ -384,8 +384,8 @@ final class SelectDateViewControllerUnitTests: UnitTest {
 		datePicker.setDate(originalDate, animated: false)
 
 		controller.longPressDecrementByFifteen()
-		let actionSheetCaptor = ArgumentCaptor<UIViewController>()
-		Verify(mockUiUtil, .present(.value(controller), .capturing(actionSheetCaptor), animated: .any, completion: .any))
+		let actionSheetCaptor = CapturedValues<UIViewController>()
+		actionSheetCaptor.record(assertCalls(fakeUiUtil.presentCalls.filter { call in isSameObject(call.presentingController, controller) }).map { $0.controllerBeingPresented })
 		guard let actionSheet = actionSheetCaptor.value as? UIAlertController else {
 			XCTFail("No action sheet presented")
 			return
@@ -419,8 +419,8 @@ final class SelectDateViewControllerUnitTests: UnitTest {
 			datePicker.setDate(originalDate, animated: false)
 
 			controller.longPressIncrementByFifteen()
-			let actionSheetCaptor = ArgumentCaptor<UIViewController>()
-			Verify(mockUiUtil, .present(.value(controller), .capturing(actionSheetCaptor), animated: .any, completion: .any))
+			let actionSheetCaptor = CapturedValues<UIViewController>()
+			actionSheetCaptor.record(assertCalls(fakeUiUtil.presentCalls.filter { call in isSameObject(call.presentingController, controller) }).map { $0.controllerBeingPresented })
 			guard let actionSheet = actionSheetCaptor.value as? UIAlertController else {
 				XCTFail("No action sheet presented")
 				return
@@ -440,8 +440,8 @@ final class SelectDateViewControllerUnitTests: UnitTest {
 		datePicker.setDate(originalDate, animated: false)
 
 		controller.longPressIncrementByFifteen()
-		let actionSheetCaptor = ArgumentCaptor<UIViewController>()
-		Verify(mockUiUtil, .present(.value(controller), .capturing(actionSheetCaptor), animated: .any, completion: .any))
+		let actionSheetCaptor = CapturedValues<UIViewController>()
+		actionSheetCaptor.record(assertCalls(fakeUiUtil.presentCalls.filter { call in isSameObject(call.presentingController, controller) }).map { $0.controllerBeingPresented })
 		guard let actionSheet = actionSheetCaptor.value as? UIAlertController else {
 			XCTFail("No action sheet presented")
 			return
@@ -475,8 +475,8 @@ final class SelectDateViewControllerUnitTests: UnitTest {
 			datePicker.setDate(originalDate, animated: false)
 
 			controller.longPressIncrementByThirty()
-			let actionSheetCaptor = ArgumentCaptor<UIViewController>()
-			Verify(mockUiUtil, .present(.value(controller), .capturing(actionSheetCaptor), animated: .any, completion: .any))
+			let actionSheetCaptor = CapturedValues<UIViewController>()
+			actionSheetCaptor.record(assertCalls(fakeUiUtil.presentCalls.filter { call in isSameObject(call.presentingController, controller) }).map { $0.controllerBeingPresented })
 			guard let actionSheet = actionSheetCaptor.value as? UIAlertController else {
 				XCTFail("No action sheet presented")
 				return
@@ -496,8 +496,8 @@ final class SelectDateViewControllerUnitTests: UnitTest {
 		datePicker.setDate(originalDate, animated: false)
 
 		controller.longPressIncrementByThirty()
-		let actionSheetCaptor = ArgumentCaptor<UIViewController>()
-		Verify(mockUiUtil, .present(.value(controller), .capturing(actionSheetCaptor), animated: .any, completion: .any))
+		let actionSheetCaptor = CapturedValues<UIViewController>()
+		actionSheetCaptor.record(assertCalls(fakeUiUtil.presentCalls.filter { call in isSameObject(call.presentingController, controller) }).map { $0.controllerBeingPresented })
 		guard let actionSheet = actionSheetCaptor.value as? UIAlertController else {
 			XCTFail("No action sheet presented")
 			return
@@ -550,8 +550,8 @@ final class SelectDateViewControllerUnitTests: UnitTest {
 
 		// then
 		XCTAssertFalse(fakeCalendarUtil.startCalls.contains { $0.date == initialDate })
-		let userInfoCaptor = ArgumentCaptor<UserInfo?>()
-		Verify(mockUiUtil, .post(name: .value(controller.notificationToSendOnAccept), object: .matching { ($0 as? SelectDateViewControllerImpl) === self.controller }, userInfo: .capturing(userInfoCaptor)))
+		let userInfoCaptor = CapturedValues<UserInfo?>()
+		userInfoCaptor.record(assertCalls(fakeUiUtil.postCalls.filter { call in call.hasName(controller.notificationToSendOnAccept) && ({ ($0 as? SelectDateViewControllerImpl) === self.controller })(call.object) }).map { $0.userInfo })
 		guard let userInfo = userInfoCaptor.value else {
 			XCTFail("No User Info")
 			return
@@ -571,8 +571,8 @@ final class SelectDateViewControllerUnitTests: UnitTest {
 
 		// then
 		XCTAssertFalse(fakeCalendarUtil.startCalls.contains { $0.date == lastDate })
-		let userInfoCaptor = ArgumentCaptor<UserInfo?>()
-		Verify(mockUiUtil, .post(name: .value(controller.notificationToSendOnAccept), object: .matching { ($0 as? SelectDateViewControllerImpl) === self.controller }, userInfo: .capturing(userInfoCaptor)))
+		let userInfoCaptor = CapturedValues<UserInfo?>()
+		userInfoCaptor.record(assertCalls(fakeUiUtil.postCalls.filter { call in call.hasName(controller.notificationToSendOnAccept) && ({ ($0 as? SelectDateViewControllerImpl) === self.controller })(call.object) }).map { $0.userInfo })
 		guard let userInfo = userInfoCaptor.value else {
 			XCTFail("No User Info")
 			return
@@ -591,8 +591,8 @@ final class SelectDateViewControllerUnitTests: UnitTest {
 
 		// then
 		XCTAssertTrue(fakeCalendarUtil.startCalls.isEmpty)
-		let userInfoCaptor = ArgumentCaptor<UserInfo?>()
-		Verify(mockUiUtil, .post(name: .value(controller.notificationToSendOnAccept), object: .matching { ($0 as? SelectDateViewControllerImpl) === self.controller }, userInfo: .capturing(userInfoCaptor)))
+		let userInfoCaptor = CapturedValues<UserInfo?>()
+		userInfoCaptor.record(assertCalls(fakeUiUtil.postCalls.filter { call in call.hasName(controller.notificationToSendOnAccept) && ({ ($0 as? SelectDateViewControllerImpl) === self.controller })(call.object) }).map { $0.userInfo })
 		guard let userInfo = userInfoCaptor.value else {
 			XCTFail("No User Info")
 			return
@@ -613,8 +613,8 @@ final class SelectDateViewControllerUnitTests: UnitTest {
 		controller.acceptButtonPressed(self)
 
 		// then
-		let userInfoCaptor = ArgumentCaptor<UserInfo?>()
-		Verify(mockUiUtil, .post(name: .value(controller.notificationToSendOnAccept), object: .matching { ($0 as? SelectDateViewControllerImpl) === self.controller }, userInfo: .capturing(userInfoCaptor)))
+		let userInfoCaptor = CapturedValues<UserInfo?>()
+		userInfoCaptor.record(assertCalls(fakeUiUtil.postCalls.filter { call in call.hasName(controller.notificationToSendOnAccept) && ({ ($0 as? SelectDateViewControllerImpl) === self.controller })(call.object) }).map { $0.userInfo })
 		guard let userInfo = userInfoCaptor.value else {
 			XCTFail("No User Info")
 			return
@@ -635,8 +635,8 @@ final class SelectDateViewControllerUnitTests: UnitTest {
 		controller.acceptButtonPressed(self)
 
 		// then
-		let userInfoCaptor = ArgumentCaptor<UserInfo?>()
-		Verify(mockUiUtil, .post(name: .value(controller.notificationToSendOnAccept), object: .matching { ($0 as? SelectDateViewControllerImpl) === self.controller }, userInfo: .capturing(userInfoCaptor)))
+		let userInfoCaptor = CapturedValues<UserInfo?>()
+		userInfoCaptor.record(assertCalls(fakeUiUtil.postCalls.filter { call in call.hasName(controller.notificationToSendOnAccept) && ({ ($0 as? SelectDateViewControllerImpl) === self.controller })(call.object) }).map { $0.userInfo })
 		guard let userInfo = userInfoCaptor.value else {
 			XCTFail("No User Info")
 			return
@@ -658,8 +658,8 @@ final class SelectDateViewControllerUnitTests: UnitTest {
 		controller.acceptButtonPressed(self)
 
 		// then
-		let userInfoCaptor = ArgumentCaptor<UserInfo?>()
-		Verify(mockUiUtil, .post(name: .value(controller.notificationToSendOnAccept), object: .matching { ($0 as? SelectDateViewControllerImpl) === self.controller }, userInfo: .capturing(userInfoCaptor)))
+		let userInfoCaptor = CapturedValues<UserInfo?>()
+		userInfoCaptor.record(assertCalls(fakeUiUtil.postCalls.filter { call in call.hasName(controller.notificationToSendOnAccept) && ({ ($0 as? SelectDateViewControllerImpl) === self.controller })(call.object) }).map { $0.userInfo })
 		guard let userInfo = userInfoCaptor.value else {
 			XCTFail("No User Info")
 			return
@@ -681,8 +681,8 @@ final class SelectDateViewControllerUnitTests: UnitTest {
 		controller.acceptButtonPressed(self)
 
 		// then
-		let userInfoCaptor = ArgumentCaptor<UserInfo?>()
-		Verify(mockUiUtil, .post(name: .value(controller.notificationToSendOnAccept), object: .matching { ($0 as? SelectDateViewControllerImpl) === self.controller }, userInfo: .capturing(userInfoCaptor)))
+		let userInfoCaptor = CapturedValues<UserInfo?>()
+		userInfoCaptor.record(assertCalls(fakeUiUtil.postCalls.filter { call in call.hasName(controller.notificationToSendOnAccept) && ({ ($0 as? SelectDateViewControllerImpl) === self.controller })(call.object) }).map { $0.userInfo })
 		guard let userInfo = userInfoCaptor.value else {
 			XCTFail("No User Info")
 			return
@@ -704,8 +704,8 @@ final class SelectDateViewControllerUnitTests: UnitTest {
 		controller.acceptButtonPressed(self)
 
 		// then
-		let userInfoCaptor = ArgumentCaptor<UserInfo?>()
-		Verify(mockUiUtil, .post(name: .value(controller.notificationToSendOnAccept), object: .matching { ($0 as? SelectDateViewControllerImpl) === self.controller }, userInfo: .capturing(userInfoCaptor)))
+		let userInfoCaptor = CapturedValues<UserInfo?>()
+		userInfoCaptor.record(assertCalls(fakeUiUtil.postCalls.filter { call in call.hasName(controller.notificationToSendOnAccept) && ({ ($0 as? SelectDateViewControllerImpl) === self.controller })(call.object) }).map { $0.userInfo })
 		guard let userInfo = userInfoCaptor.value else {
 			XCTFail("No User Info")
 			return

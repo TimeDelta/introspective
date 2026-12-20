@@ -30,7 +30,7 @@ class EditActivityTableViewControllerFunctionalTests: FunctionalTest {
 	final override func setUp() {
 		super.setUp()
 
-		Given(uiUtil, .customPresenter(width: .any, height: .any, center: .any, willReturn: Presentr(presentationType: .alert)))
+		uiUtil.customPresenterToReturn = Presentr(presentationType: .alert)
 
 		let storyboard = UIStoryboard(name: "RecordData", bundle: nil)
 		controller = (storyboard.instantiateViewController(withIdentifier: "editActivity") as! EditActivityTableViewControllerImpl)
@@ -41,7 +41,7 @@ class EditActivityTableViewControllerFunctionalTests: FunctionalTest {
 
 	final override func tearDown() {
 		detachTableController(controller)
-		uiUtil.resetMock()
+		uiUtil.reset()
 		controller = nil
 		super.tearDown()
 	}
@@ -173,7 +173,7 @@ class EditActivityTableViewControllerFunctionalTests: FunctionalTest {
 		let definition = ActivityDataTestUtil.createActivityDefinition(name: "fjhruei")
 		let newDefinition = ActivityDataTestUtil.createActivityDefinition(name: "jiormieq")
 		controller.definition = definition
-		Given(uiUtil, .value(for: .value(.activityDefinition), from: .any, keyIsOptional: .any, willReturn: newDefinition))
+		uiUtil.stubValue(newDefinition, for: .activityDefinition)
 
 		// when
 		NotificationCenter.default.post(
@@ -194,7 +194,7 @@ class EditActivityTableViewControllerFunctionalTests: FunctionalTest {
 		let originalDate = Date()
 		let newDate = originalDate + 1.days
 		controller.startDate = originalDate
-		Given(uiUtil, .value(for: .value(.date), from: .any, keyIsOptional: .any, willReturn: newDate))
+		uiUtil.stubValue(newDate, for: .date)
 
 		// when
 		 NotificationCenter.default.post(
@@ -232,7 +232,7 @@ class EditActivityTableViewControllerFunctionalTests: FunctionalTest {
 		let originalDate = Date()
 		let newDate = originalDate + 1.days
 		controller.endDate = originalDate
-		Given(uiUtil, .value(for: .value(.date), from: .any, keyIsOptional: .any, willReturn: newDate))
+		uiUtil.stubValue(newDate, for: .date)
 
 		// when
 		 NotificationCenter.default.post(
@@ -253,7 +253,7 @@ class EditActivityTableViewControllerFunctionalTests: FunctionalTest {
 		let startDate = Date()
 		let duration = TimeDuration(1.days)
 		controller.startDate = startDate
-		Given(uiUtil, .value(for: .value(.duration), from: .any, keyIsOptional: .any, willReturn: duration))
+		uiUtil.stubValue(duration, for: .duration)
 
 		// when
 		NotificationCenter.default.post(
@@ -274,7 +274,7 @@ class EditActivityTableViewControllerFunctionalTests: FunctionalTest {
 		let originalNote = "fejrwio"
 		let newNote = originalNote + "other stuff"
 		controller.note = originalNote
-		Given(uiUtil, .value(for: .value(.text), from: .any, keyIsOptional: .any, willReturn: newNote))
+		uiUtil.stubValue(newNote, for: .text)
 
 		// when
 		NotificationCenter.default.post(
@@ -295,7 +295,7 @@ class EditActivityTableViewControllerFunctionalTests: FunctionalTest {
 		let originalTags = Set(["1", "2"])
 		let newTags = Set(["3"])
 		controller.tagNames = originalTags
-		Given(uiUtil, .value(for: .value(.tagNames), from: .any, keyIsOptional: .any, willReturn: newTags))
+		uiUtil.stubValue(newTags, for: .tagNames)
 
 		// when
 		NotificationCenter.default.post(
@@ -347,11 +347,7 @@ class EditActivityTableViewControllerFunctionalTests: FunctionalTest {
 	@discardableResult
 	private final func mockChooseActivityDefinitionViewController() -> ChooseActivityDefinitionViewControllerMock {
 		let controller = ChooseActivityDefinitionViewControllerMock()
-		Given(uiUtil, .controller(
-			named: .value("chooseActivityDefinition"),
-			from: .value("Util"),
-			as: .value(UIViewController.self),
-			willReturn: controller))
+		uiUtil.stubController(controller, named: "chooseActivityDefinition", from: "Util")
 		return controller
 	}
 }

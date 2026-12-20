@@ -64,7 +64,7 @@ final class ImportDataTableViewControllerUnitTests: UnitTest {
 		// Invocation logs hold closures and presented alerts, which retain their
 		// controller even after the background work has completed.
 		fakeAsyncUtil.reset()
-		mockUiUtil.resetMock()
+		fakeUiUtil.reset()
 		controller = nil; importer = nil
 		super.tearDown()
 	}
@@ -137,7 +137,7 @@ final class ImportDataTableViewControllerUnitTests: UnitTest {
 		let _ = controller.tableView(tableView, cellForRowAt: IndexPath(row: 0, section: activeImportsSection))
 
 		// then
-		Verify(mockUiUtil, .stopObserving(.value(controller), name: .value(.presentView), object: .value(importer)))
+		assertCalls(fakeUiUtil.stopObservingCalls.filter { call in isSameObject(call.observer, controller) && call.name == .presentView && isSameObject(call.object, importer) })
 	}
 
 	// MARK: - sectionTitle
@@ -176,8 +176,8 @@ final class ImportDataTableViewControllerUnitTests: UnitTest {
 		controller.tableView(tableView, didSelectRowAt: IndexPath(row: 0, section: 0))
 
 		// then
-		let alertCaptor = ArgumentCaptor<UIViewController>()
-		Verify(mockUiUtil, .present(.any, .capturing(alertCaptor), animated: .any, completion: .any))
+		let alertCaptor = CapturedValues<UIViewController>()
+		alertCaptor.record(assertCalls(fakeUiUtil.presentCalls).map { $0.controllerBeingPresented })
 		guard let alert = alertCaptor.value as? UIAlertController else {
 			XCTFail("Unable to get alert controller")
 			return
@@ -189,8 +189,8 @@ final class ImportDataTableViewControllerUnitTests: UnitTest {
 		// given
 		fakeCalendarUtil.stubStyledString("")
 		controller.tableView(tableView, didSelectRowAt: IndexPath(row: 0, section: 0))
-		let alertCaptor = ArgumentCaptor<UIViewController>()
-		Verify(mockUiUtil, .present(.any, .capturing(alertCaptor), animated: .any, completion: .any))
+		let alertCaptor = CapturedValues<UIViewController>()
+		alertCaptor.record(assertCalls(fakeUiUtil.presentCalls).map { $0.controllerBeingPresented })
 		guard let alert = alertCaptor.value as? UIAlertController else {
 			XCTFail("Unable to get alert controller")
 			return
@@ -223,14 +223,8 @@ final class ImportDataTableViewControllerUnitTests: UnitTest {
 
 		// then
 		let expectedId = "FinishedImport"
-		let contentCaptor = ArgumentCaptor<UNMutableNotificationContent>()
-		Verify(
-			mockUiUtil,
-			.sendUserNotification(
-				withContent: .capturing(contentCaptor),
-				id: .value(expectedId),
-				repeats: .value(false),
-				interval: .value(1)))
+		let contentCaptor = CapturedValues<UNMutableNotificationContent>()
+		contentCaptor.record(assertCalls(fakeUiUtil.sendUserNotificationCalls.filter { call in call.id == expectedId && call.repeats == false && call.interval == 1 }).map { $0.content })
 		if let content = contentCaptor.value {
 			assertThat(content.title, containsString("Finished importing"))
 			assertThat(content.body, containsString(importerSourceName))
@@ -254,14 +248,8 @@ final class ImportDataTableViewControllerUnitTests: UnitTest {
 
 		// then
 		let expectedId = "ImportErrorOccurred"
-		let contentCaptor = ArgumentCaptor<UNMutableNotificationContent>()
-		Verify(
-			mockUiUtil,
-			.sendUserNotification(
-				withContent: .capturing(contentCaptor),
-				id: .value(expectedId),
-				repeats: .value(false),
-				interval: .value(1)))
+		let contentCaptor = CapturedValues<UNMutableNotificationContent>()
+		contentCaptor.record(assertCalls(fakeUiUtil.sendUserNotificationCalls.filter { call in call.id == expectedId && call.repeats == false && call.interval == 1 }).map { $0.content })
 		// if not done this way, test can be flaky
 		let expectedCategoryId = UserNotificationDelegate.generalError.identifier
 		if let content = contentCaptor.allValues.first(where: { $0.categoryIdentifier == expectedCategoryId }) {
@@ -319,12 +307,12 @@ final class ImportDataTableViewControllerUnitTests: UnitTest {
 		}))
 		Given(importer, .lastImport(getter: Date()))
 		fakeCalendarUtil.stubStyledString("")
-		Given(mockUiUtil, .documentPicker(docTypes: .any, in: .any, willReturn: UIDocumentPickerViewController(documentTypes: [], in: .import)))
-		let argumentCaptor = ArgumentCaptor<UIViewController>()
+		fakeUiUtil.documentPickerToReturn = UIDocumentPickerViewController(documentTypes: [], in: .import)
+		let argumentCaptor = CapturedValues<UIViewController>()
 
 		controller.tableView(tableView, didSelectRowAt: IndexPath(row: row, section: section))
 
-		Verify(mockUiUtil, .present(.any, .capturing(argumentCaptor), animated: .any, completion: .any))
+		argumentCaptor.record(assertCalls(fakeUiUtil.presentCalls).map { $0.controllerBeingPresented })
 		guard let actionSheet = argumentCaptor.value as? UIAlertController else {
 			XCTFail("Unable to get alert controller")
 			return
@@ -332,7 +320,7 @@ final class ImportDataTableViewControllerUnitTests: UnitTest {
 		try actionSheet.tapButton(withTitle: "Import")
 
 		// wait for the next alert controller to be presented
-		Verify(mockUiUtil, .present(.any, .capturing(argumentCaptor), animated: .any, completion: .any))
+		argumentCaptor.record(assertCalls(fakeUiUtil.presentCalls).map { $0.controllerBeingPresented })
 		guard let alert = argumentCaptor.value as? UIAlertController, alert !== actionSheet else {
 			XCTFail("Unable to get alert controller")
 			return
@@ -340,7 +328,7 @@ final class ImportDataTableViewControllerUnitTests: UnitTest {
 		try alert.tapButton(withTitle: "Yes")
 
 		// wait for the document picker to be presented
-		Verify(mockUiUtil, .present(.any, .capturing(argumentCaptor), animated: .any, completion: .any))
+		argumentCaptor.record(assertCalls(fakeUiUtil.presentCalls).map { $0.controllerBeingPresented })
 		guard let documentPicker = argumentCaptor.value as? UIDocumentPickerViewController else {
 			XCTFail("Unable to get document picker")
 			return
@@ -355,6 +343,6 @@ final class ImportDataTableViewControllerUnitTests: UnitTest {
 			return
 		}
 		let taskIdString = String(backgroundTaskId.rawValue)
-		Given(mockUiUtil, .value(for: .value(.backgroundTaskId), from: .any, keyIsOptional: .any, willReturn: taskIdString))
+		fakeUiUtil.stubValue(taskIdString, for: .backgroundTaskId)
 	}
 }

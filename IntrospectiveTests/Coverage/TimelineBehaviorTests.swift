@@ -23,7 +23,7 @@ final class TimelineBehaviorTests: UnitTest {
         injectionProvider.register(FatigueUiUtilImpl(), as: FatigueUiUtil.self)
         fakeUserDefaultsUtil.defaultBool = false
         fakeUserDefaultsUtil.stubBool(true, forKey: .moodEnabledOnTimeline)
-        Given(mockUiUtil, .setBackButton(for: .any, title: .any, action: .any, willReturn: UIBarButtonItem()))
+        fakeUiUtil.backButtonToReturn = UIBarButtonItem()
         DependencyInjector.register([TimelineFetcherProvider(factory)])
         let workers = work!
         let queue = DispatchQueue(label: "timeline coverage workers", attributes: .concurrent,
@@ -45,7 +45,7 @@ final class TimelineBehaviorTests: UnitTest {
             controller.tableView.delegate = nil
         }
         fakeAsyncUtil.reset()
-        mockUiUtil.resetMock()
+        fakeUiUtil.reset()
         controller = nil
         factory = nil
         super.tearDown()
@@ -93,8 +93,7 @@ final class TimelineBehaviorTests: UnitTest {
 
     private func dataTypeChooser(for controller: TimelineTableViewControllerImpl) -> MultiSelectAttributeValueViewController {
         let chooser = MultiSelectAttributeValueViewController()
-        Given(mockUiUtil, .controller(named: .value("multiSelectAttribute"), from: .value("AttributeList"),
-                                     as: .any, willReturn: chooser))
+        fakeUiUtil.stubController(chooser, named: "multiSelectAttribute", from: "AttributeList")
         controller.chooseDataTypesButtonPressed(self)
         return chooser
     }
@@ -129,7 +128,7 @@ final class TimelineBehaviorTests: UnitTest {
     func testStaleUnsupportedTimelineSelectionsAreDiscardedWhileSupportedSourcesStillFetch() {
         let catalogType: Sample.Type = HealthQuantity<HealthQuantityBodyFatPercentageDefinition>.self
         let enabled = [catalogType.name, MoodImpl.name, Workout.name, "Unknown data type"]
-        Given(mockUiUtil, .value(for: .value(.attributeValue), from: .any, keyIsOptional: .any, willReturn: enabled))
+        fakeUiUtil.stubValue(enabled, for: .attributeValue)
         let controller = open()
         finishFetch()
 
@@ -333,7 +332,7 @@ final class TimelineBehaviorTests: UnitTest {
             subject.nextDateRangeButton = UIBarButtonItem()
             released = subject
             subject.loadViewIfNeeded()
-            mockUiUtil.resetMock()
+            fakeUiUtil.reset()
         }
         XCTAssertNil(released)
         jobs.forEach { $0() }
@@ -394,7 +393,7 @@ final class TimelineBehaviorTests: UnitTest {
             subject.loadViewIfNeeded()
             NotificationCenter.default.removeObserver(subject)
             fakeAsyncUtil.reset()
-            mockUiUtil.resetMock()
+            fakeUiUtil.reset()
         }
         XCTAssertNil(released, "Main-queue refreshes must not retain a closed timeline")
     }

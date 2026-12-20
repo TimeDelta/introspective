@@ -33,7 +33,7 @@ final class ChooseActivityDefinitionViewControllerFunctionalTests: FunctionalTes
 		if let controller = controller { NotificationCenter.default.removeObserver(controller) }
 		picker.dataSource = nil
 		picker.delegate = nil
-		uiUtil.resetMock()
+		uiUtil.reset()
 		controller = nil
 		picker = nil
 		super.tearDown()

@@ -1329,12 +1329,12 @@ final class QueryViewControllerUnitTests: UnitTest {
 			(sampleTypeInfo: SampleTypeInfo(section2Type), parts: copyArray(section2Parts)),
 		]
 		controller.queries = copyArray(initialState)
-		Given(mockUiUtil, .tableViewRowAction(style: .any, title: .any, handler: .any, willReturn: UITableViewRowAction()))
+		fakeUiUtil.stubTableViewRowAction(UITableViewRowAction())
 
 		// when
 		let actions = controller.tableView(tableView, editActionsForRowAt: indexPath)
-		let handlerCaptor = ArgumentCaptor<(UITableViewRowAction, IndexPath) -> Void>()
-		Verify(mockUiUtil, .tableViewRowAction(style: .value(.destructive), title: .any, handler: .capturing(handlerCaptor)))
+		let handlerCaptor = CapturedValues<(UITableViewRowAction, IndexPath) -> Void>()
+		handlerCaptor.record(assertCalls(fakeUiUtil.tableViewRowActionCalls.filter { call in call.style == .destructive }).map { $0.handler })
 		guard let handler = handlerCaptor.value else {
 			XCTFail("handler was nil")
 			return
@@ -1373,12 +1373,12 @@ final class QueryViewControllerUnitTests: UnitTest {
 		]
 		controller.queries = copyArray(initialState)
 		let expectedRestriction = mockDefaultAttributeRestrictionFor(section1Type)
-		Given(mockUiUtil, .tableViewRowAction(style: .any, title: .any, handler: .any, willReturn: UITableViewRowAction()))
+		fakeUiUtil.stubTableViewRowAction(UITableViewRowAction())
 
 		// when
 		let actions = controller.tableView(tableView, editActionsForRowAt: indexPath)
-		let handlerCaptor = ArgumentCaptor<(UITableViewRowAction, IndexPath) -> Void>()
-		Verify(mockUiUtil, .tableViewRowAction(style: .value(.destructive), title: .any, handler: .capturing(handlerCaptor)))
+		let handlerCaptor = CapturedValues<(UITableViewRowAction, IndexPath) -> Void>()
+		handlerCaptor.record(assertCalls(fakeUiUtil.tableViewRowActionCalls.filter { call in call.style == .destructive }).map { $0.handler })
 		guard let handler = handlerCaptor.value else {
 			XCTFail("handler was nil")
 			return
@@ -1405,12 +1405,12 @@ final class QueryViewControllerUnitTests: UnitTest {
 		]
 		controller.finishedButton.isEnabled = false
 		setValidation(true)
-		Given(mockUiUtil, .tableViewRowAction(style: .any, title: .any, handler: .any, willReturn: UITableViewRowAction()))
+		fakeUiUtil.stubTableViewRowAction(UITableViewRowAction())
 
 		// when
 		let actions = controller.tableView(tableView, editActionsForRowAt: indexPath)
-		let handlerCaptor = ArgumentCaptor<(UITableViewRowAction, IndexPath) -> Void>()
-		Verify(mockUiUtil, .tableViewRowAction(style: .value(.destructive), title: .any, handler: .capturing(handlerCaptor)))
+		let handlerCaptor = CapturedValues<(UITableViewRowAction, IndexPath) -> Void>()
+		handlerCaptor.record(assertCalls(fakeUiUtil.tableViewRowActionCalls.filter { call in call.style == .destructive }).map { $0.handler })
 		guard let handler = handlerCaptor.value else {
 			XCTFail("handler was nil")
 			return
@@ -1430,12 +1430,12 @@ final class QueryViewControllerUnitTests: UnitTest {
 		]
 		controller.finishedButton.isEnabled = true
 		setValidation(false)
-		Given(mockUiUtil, .tableViewRowAction(style: .any, title: .any, handler: .any, willReturn: UITableViewRowAction()))
+		fakeUiUtil.stubTableViewRowAction(UITableViewRowAction())
 
 		// when
 		let actions = controller.tableView(tableView, editActionsForRowAt: indexPath)
-		let handlerCaptor = ArgumentCaptor<(UITableViewRowAction, IndexPath) -> Void>()
-		Verify(mockUiUtil, .tableViewRowAction(style: .value(.destructive), title: .any, handler: .capturing(handlerCaptor)))
+		let handlerCaptor = CapturedValues<(UITableViewRowAction, IndexPath) -> Void>()
+		handlerCaptor.record(assertCalls(fakeUiUtil.tableViewRowActionCalls.filter { call in call.style == .destructive }).map { $0.handler })
 		guard let handler = handlerCaptor.value else {
 			XCTFail("handler was nil")
 			return
@@ -1457,12 +1457,12 @@ final class QueryViewControllerUnitTests: UnitTest {
 			(sampleTypeInfo: SampleTypeInfo(), parts: copyArray(sectionParts)),
 		]
 		controller.queries = copyArray(initialState)
-		Given(mockUiUtil, .tableViewRowAction(style: .any, title: .any, handler: .any, willReturn: UITableViewRowAction()))
+		fakeUiUtil.stubTableViewRowAction(UITableViewRowAction())
 
 		// when
 		let actions = controller.tableView(tableView, editActionsForRowAt: indexPath)
-		let handlerCaptor = ArgumentCaptor<(UITableViewRowAction, IndexPath) -> Void>()
-		Verify(mockUiUtil, .tableViewRowAction(style: .value(.destructive), title: .any, handler: .capturing(handlerCaptor)))
+		let handlerCaptor = CapturedValues<(UITableViewRowAction, IndexPath) -> Void>()
+		handlerCaptor.record(assertCalls(fakeUiUtil.tableViewRowActionCalls.filter { call in call.style == .destructive }).map { $0.handler })
 		guard let handler = handlerCaptor.value else {
 			XCTFail("handler was nil")
 			return
@@ -1487,14 +1487,14 @@ final class QueryViewControllerUnitTests: UnitTest {
 				(type: .or, expression: nil),
 			] as [BooleanExpressionPart]),
 		]
-		Given(mockUiUtil, .tableViewRowAction(style: .any, title: .any, handler: .any, willReturn: UITableViewRowAction()))
+		fakeUiUtil.stubTableViewRowAction(UITableViewRowAction())
 		controller.finishedButton.isEnabled = false
 		setValidation(true)
 
 		// when
 		let actions = controller.tableView(tableView, editActionsForRowAt: indexPath)
-		let handlerCaptor = ArgumentCaptor<(UITableViewRowAction, IndexPath) -> Void>()
-		Verify(mockUiUtil, .tableViewRowAction(style: .value(.destructive), title: .any, handler: .capturing(handlerCaptor)))
+		let handlerCaptor = CapturedValues<(UITableViewRowAction, IndexPath) -> Void>()
+		handlerCaptor.record(assertCalls(fakeUiUtil.tableViewRowActionCalls.filter { call in call.style == .destructive }).map { $0.handler })
 		guard let handler = handlerCaptor.value else {
 			XCTFail("handler was nil")
 			return
@@ -1514,14 +1514,14 @@ final class QueryViewControllerUnitTests: UnitTest {
 				(type: .or, expression: nil),
 			] as [BooleanExpressionPart]),
 		]
-		Given(mockUiUtil, .tableViewRowAction(style: .any, title: .any, handler: .any, willReturn: UITableViewRowAction()))
+		fakeUiUtil.stubTableViewRowAction(UITableViewRowAction())
 		controller.finishedButton.isEnabled = true
 		setValidation(false)
 
 		// when
 		let actions = controller.tableView(tableView, editActionsForRowAt: indexPath)
-		let handlerCaptor = ArgumentCaptor<(UITableViewRowAction, IndexPath) -> Void>()
-		Verify(mockUiUtil, .tableViewRowAction(style: .value(.destructive), title: .any, handler: .capturing(handlerCaptor)))
+		let handlerCaptor = CapturedValues<(UITableViewRowAction, IndexPath) -> Void>()
+		handlerCaptor.record(assertCalls(fakeUiUtil.tableViewRowActionCalls.filter { call in call.style == .destructive }).map { $0.handler })
 		guard let handler = handlerCaptor.value else {
 			XCTFail("handler was nil")
 			return
@@ -1580,7 +1580,7 @@ final class QueryViewControllerUnitTests: UnitTest {
 	func testGivenNonAttributeRestrictionPartAtSelectedRow_tableViewDidSelectRowAt_showsExpressionPartTypesActionSheet() {
 		// given
 		let alert = UIAlertController(title: "", message: nil, preferredStyle: .actionSheet)
-		Given(mockUiUtil, .alert(title: .any, message: .any, preferredStyle: .any, willReturn: alert))
+		fakeUiUtil.stubAlert(alert)
 		controller.queries = [
 			(sampleTypeInfo: SampleTypeInfo(), parts: [(type: .or, expression: nil)] as [BooleanExpressionPart]),
 		]
@@ -1597,13 +1597,13 @@ final class QueryViewControllerUnitTests: UnitTest {
 			hasTitle("Not"),
 			hasTitle("Condition Group Start"),
 			hasTitle("Condition Group End")))
-		Verify(mockUiUtil, .present(.value(controller), .value(alert), animated: .any, completion: .any))
+		assertCalls(fakeUiUtil.presentCalls.filter { call in isSameObject(call.presentingController, controller) && isSameObject(call.controllerBeingPresented, alert) })
 	}
 
 	func testGivenUserChoosesAttributeRestrictionOnPresentedActionSheet_tableViewDidSelectRowAt_changesSelectedRowToAttributeRestriction() {
 		// given
 		let alert = UIAlertController(title: "", message: nil, preferredStyle: .actionSheet)
-		Given(mockUiUtil, .alert(title: .any, message: .any, preferredStyle: .any, willReturn: alert))
+		fakeUiUtil.stubAlert(alert)
 		let sampleType: Sample.Type = MedicationDose.self
 		controller.queries = [
 			(sampleTypeInfo: SampleTypeInfo(sampleType), parts: [
@@ -1615,15 +1615,8 @@ final class QueryViewControllerUnitTests: UnitTest {
 
 		// when
 		controller.tableView(tableView, didSelectRowAt: IndexPath(row: 1, section: 0))
-		let handlerCaptor = ArgumentCaptor<((UIAlertAction) -> Void)?>()
-		Verify(
-			mockUiUtil,
-			.alertAction(
-				title: .value("Attribute Restriction"),
-				style: .any,
-				handler: .capturing(handlerCaptor)
-			)
-		)
+		let handlerCaptor = CapturedValues<((UIAlertAction) -> Void)?>()
+		handlerCaptor.record(assertCalls(fakeUiUtil.alertActionCalls.filter { call in call.title == "Attribute Restriction" }).map { $0.handler })
 		guard let handler = handlerCaptor.value as? (UIAlertAction) -> Void else {
 			XCTFail("handler was nil")
 			return
@@ -1644,7 +1637,7 @@ final class QueryViewControllerUnitTests: UnitTest {
 	func testGivenUserChoosesOrOnPresentedActionSheet_tableViewDidSelectRowAt_changesSelectedRowToOr() {
 		// given
 		let alert = UIAlertController(title: "", message: nil, preferredStyle: .actionSheet)
-		Given(mockUiUtil, .alert(title: .any, message: .any, preferredStyle: .any, willReturn: alert))
+		fakeUiUtil.stubAlert(alert)
 		controller.queries = [
 			(sampleTypeInfo: SampleTypeInfo(), parts: [
 				(type: .and, expression: nil),
@@ -1654,8 +1647,8 @@ final class QueryViewControllerUnitTests: UnitTest {
 
 		// when
 		controller.tableView(tableView, didSelectRowAt: IndexPath(row: 1, section: 0))
-		let handlerCaptor = ArgumentCaptor<((UIAlertAction) -> Void)?>()
-		Verify(mockUiUtil, .alertAction(title: "Or", style: .any, handler: .capturing(handlerCaptor)))
+		let handlerCaptor = CapturedValues<((UIAlertAction) -> Void)?>()
+		handlerCaptor.record(assertCalls(fakeUiUtil.alertActionCalls.filter { call in call.title == "Or" }).map { $0.handler })
 		guard let handler = handlerCaptor.value as? (UIAlertAction) -> Void else {
 			XCTFail("handler was nil")
 			return
@@ -1672,7 +1665,7 @@ final class QueryViewControllerUnitTests: UnitTest {
 	func testGivenUserChoosesAndOnPresentedActionSheet_tableViewDidSelectRowAt_changesSelectedRowToAnd() {
 		// given
 		let alert = UIAlertController(title: "", message: nil, preferredStyle: .actionSheet)
-		Given(mockUiUtil, .alert(title: .any, message: .any, preferredStyle: .any, willReturn: alert))
+		fakeUiUtil.stubAlert(alert)
 		controller.queries = [
 			(sampleTypeInfo: SampleTypeInfo(), parts: [
 				(type: .or, expression: nil),
@@ -1682,8 +1675,8 @@ final class QueryViewControllerUnitTests: UnitTest {
 
 		// when
 		controller.tableView(tableView, didSelectRowAt: IndexPath(row: 1, section: 0))
-		let handlerCaptor = ArgumentCaptor<((UIAlertAction) -> Void)?>()
-		Verify(mockUiUtil, .alertAction(title: "And", style: .any, handler: .capturing(handlerCaptor)))
+		let handlerCaptor = CapturedValues<((UIAlertAction) -> Void)?>()
+		handlerCaptor.record(assertCalls(fakeUiUtil.alertActionCalls.filter { call in call.title == "And" }).map { $0.handler })
 		guard let handler = handlerCaptor.value as? (UIAlertAction) -> Void else {
 			XCTFail("handler was nil")
 			return
@@ -1700,7 +1693,7 @@ final class QueryViewControllerUnitTests: UnitTest {
 	func testGivenUserChoosesGroupStartOnPresentedActionSheet_tableViewDidSelectRowAt_changesSelectedRowToGroupStart() {
 		// given
 		let alert = UIAlertController(title: "", message: nil, preferredStyle: .actionSheet)
-		Given(mockUiUtil, .alert(title: .any, message: .any, preferredStyle: .any, willReturn: alert))
+		fakeUiUtil.stubAlert(alert)
 		controller.queries = [
 			(sampleTypeInfo: SampleTypeInfo(), parts: [
 				(type: .and, expression: nil),
@@ -1710,8 +1703,8 @@ final class QueryViewControllerUnitTests: UnitTest {
 
 		// when
 		controller.tableView(tableView, didSelectRowAt: IndexPath(row: 1, section: 0))
-		let handlerCaptor = ArgumentCaptor<((UIAlertAction) -> Void)?>()
-		Verify(mockUiUtil, .alertAction(title: "Condition Group Start", style: .any, handler: .capturing(handlerCaptor)))
+		let handlerCaptor = CapturedValues<((UIAlertAction) -> Void)?>()
+		handlerCaptor.record(assertCalls(fakeUiUtil.alertActionCalls.filter { call in call.title == "Condition Group Start" }).map { $0.handler })
 		guard let handler = handlerCaptor.value as? (UIAlertAction) -> Void else {
 			XCTFail("handler was nil")
 			return
@@ -1728,7 +1721,7 @@ final class QueryViewControllerUnitTests: UnitTest {
 	func testGivenUserChoosesGroupEndOnPresentedActionSheet_tableViewDidSelectRowAt_changesSelectedRowToGroupEnd() {
 		// given
 		let alert = UIAlertController(title: "", message: nil, preferredStyle: .actionSheet)
-		Given(mockUiUtil, .alert(title: .any, message: .any, preferredStyle: .any, willReturn: alert))
+		fakeUiUtil.stubAlert(alert)
 		controller.queries = [
 			(sampleTypeInfo: SampleTypeInfo(), parts: [
 				(type: .and, expression: nil),
@@ -1738,8 +1731,8 @@ final class QueryViewControllerUnitTests: UnitTest {
 
 		// when
 		controller.tableView(tableView, didSelectRowAt: IndexPath(row: 1, section: 0))
-		let handlerCaptor = ArgumentCaptor<((UIAlertAction) -> Void)?>()
-		Verify(mockUiUtil, .alertAction(title: "Condition Group End", style: .any, handler: .capturing(handlerCaptor)))
+		let handlerCaptor = CapturedValues<((UIAlertAction) -> Void)?>()
+		handlerCaptor.record(assertCalls(fakeUiUtil.alertActionCalls.filter { call in call.title == "Condition Group End" }).map { $0.handler })
 		guard let handler = handlerCaptor.value as? (UIAlertAction) -> Void else {
 			XCTFail("handler was nil")
 			return
@@ -1756,7 +1749,7 @@ final class QueryViewControllerUnitTests: UnitTest {
 	func testGivenUserChoosesOptionThatInvalidatesQuery_tableViewDidSelectRowAt_disablesFinishedButton() {
 		// given
 		let alert = UIAlertController(title: "", message: nil, preferredStyle: .actionSheet)
-		Given(mockUiUtil, .alert(title: .any, message: .any, preferredStyle: .any, willReturn: alert))
+		fakeUiUtil.stubAlert(alert)
 		controller.queries = [
 			(sampleTypeInfo: SampleTypeInfo(), parts: [(type: .and, expression: nil)] as [BooleanExpressionPart])
 		]
@@ -1766,8 +1759,8 @@ final class QueryViewControllerUnitTests: UnitTest {
 
 		// when
 		controller.tableView(tableView, didSelectRowAt: IndexPath(row: 1, section: 0))
-		let handlerCaptor = ArgumentCaptor<((UIAlertAction) -> Void)?>()
-		Verify(mockUiUtil, .alertAction(title: "Or", style: .any, handler: .capturing(handlerCaptor)))
+		let handlerCaptor = CapturedValues<((UIAlertAction) -> Void)?>()
+		handlerCaptor.record(assertCalls(fakeUiUtil.alertActionCalls.filter { call in call.title == "Or" }).map { $0.handler })
 		guard let handler = handlerCaptor.value as? (UIAlertAction) -> Void else {
 			XCTFail("handler was nil")
 			return
@@ -1781,7 +1774,7 @@ final class QueryViewControllerUnitTests: UnitTest {
 	func testGivenUserChoosesOptionThatValidatesQuery_tableViewDidSelectRowAt_enablesFinishedButton() {
 		// given
 		let alert = UIAlertController(title: "", message: nil, preferredStyle: .actionSheet)
-		Given(mockUiUtil, .alert(title: .any, message: .any, preferredStyle: .any, willReturn: alert))
+		fakeUiUtil.stubAlert(alert)
 		controller.queries = [
 			(sampleTypeInfo: SampleTypeInfo(), parts: [(type: .and, expression: nil)] as [BooleanExpressionPart])
 		]
@@ -1791,8 +1784,8 @@ final class QueryViewControllerUnitTests: UnitTest {
 
 		// when
 		controller.tableView(tableView, didSelectRowAt: IndexPath(row: 1, section: 0))
-		let handlerCaptor = ArgumentCaptor<((UIAlertAction) -> Void)?>()
-		Verify(mockUiUtil, .alertAction(title: "Or", style: .any, handler: .capturing(handlerCaptor)))
+		let handlerCaptor = CapturedValues<((UIAlertAction) -> Void)?>()
+		handlerCaptor.record(assertCalls(fakeUiUtil.alertActionCalls.filter { call in call.title == "Or" }).map { $0.handler })
 		guard let handler = handlerCaptor.value as? (UIAlertAction) -> Void else {
 			XCTFail("handler was nil")
 			return
@@ -2045,22 +2038,14 @@ final class QueryViewControllerUnitTests: UnitTest {
 	@discardableResult
 	private final func mockResultsViewController() -> ResultsViewControllerMock {
 		let controller = ResultsViewControllerMock()
-		Given(mockUiUtil, .controller(
-			named: .value("results"),
-			from: .value("Results"),
-			as: .value(UIViewController.self),
-			willReturn: controller))
+		fakeUiUtil.stubController(controller, named: "results", from: "Results")
 		return controller
 	}
 
 	@discardableResult
 	private final func mockChooseSampleTypeViewController() -> ChooseSampleTypeViewControllerMock {
 		let controller = ChooseSampleTypeViewControllerMock()
-		Given(mockUiUtil, .controller(
-			named: .value("chooseSampleType"),
-			from: .value("Util"),
-			as: .value(UIViewController.self),
-			willReturn: controller))
+		fakeUiUtil.stubController(controller, named: "chooseSampleType", from: "Util")
 		return controller
 	}
 
@@ -2100,13 +2085,7 @@ final class QueryViewControllerUnitTests: UnitTest {
 	}
 
 	private final func mockAlertAction(withTitle title: String?) {
-		Given(
-			mockUiUtil,
-			.alertAction(
-				title: .value(title),
-				style: .any,
-				handler: .any,
-				willReturn: UIAlertAction(title: title, style: .default, handler: nil)))
+		fakeUiUtil.stubAlertAction(UIAlertAction(title: title, style: .default, handler: nil), title: title)
 	}
 
 	// MARK: Matchers

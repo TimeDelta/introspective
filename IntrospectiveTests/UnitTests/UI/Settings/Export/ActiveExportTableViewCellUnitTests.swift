@@ -47,7 +47,7 @@ final class ActiveExportTableViewCellUnitTests: UnitTest {
 		toolbar.isHidden = true
 		cell.exporter = setUpMockExporter(percentComplete: 1)
 		XCTAssertFalse(toolbar.isHidden)
-		Verify(mockUiUtil, .setButton(.value(cancelButton), enabled: .value(false), hidden: .value(false)))
+		assertCalls(fakeUiUtil.setButtonCalls.filter { call in isSameObject(call.button, cancelButton) && call.enabled == false && call.hidden == false })
 	}
 
 	// MARK: - didSetExporter
@@ -95,7 +95,7 @@ final class ActiveExportTableViewCellUnitTests: UnitTest {
 		cell.prepareForReuse()
 
 		// then
-		Verify(mockUiUtil, .stopObserving(.value(cell), name: .value(.backgroundExportFinished), object: .value(exporter)))
+		assertCalls(fakeUiUtil.stopObservingCalls.filter { call in isSameObject(call.observer, cell) && call.name == .backgroundExportFinished && isSameObject(call.object, exporter) })
 	}
 
 	func testGivenToolbarNotHidden_prepareForReuse_hidesToolbar() {
@@ -117,7 +117,7 @@ final class ActiveExportTableViewCellUnitTests: UnitTest {
 		cell.prepareForReuse()
 
 		// then
-		Verify(mockUiUtil, .setButton(.value(cancelButton), enabled: .value(true), hidden: .value(false)))
+		assertCalls(fakeUiUtil.setButtonCalls.filter { call in isSameObject(call.button, cancelButton) && call.enabled == true && call.hidden == false })
 	}
 
 	// MARK: - cancelExport
@@ -130,7 +130,7 @@ final class ActiveExportTableViewCellUnitTests: UnitTest {
 		cell.cancelExport(cancelButton)
 
 		// then
-		Verify(mockUiUtil, .setButton(.value(cancelButton), enabled: .value(false), hidden: .value(false)))
+		assertCalls(fakeUiUtil.setButtonCalls.filter { call in isSameObject(call.button, cancelButton) && call.enabled == false && call.hidden == false })
 	}
 
 	func testGivenExporterSet_cancelExport_sendsPresentCancelExportPromptNotification() {
@@ -141,8 +141,8 @@ final class ActiveExportTableViewCellUnitTests: UnitTest {
 		cell.cancelExport(cancelButton)
 
 		// then
-		let userInfoCaptor = ArgumentCaptor<UserInfo?>()
-		Verify(mockUiUtil, .post(name: .value(.presentView), object: .any, userInfo: .capturing(userInfoCaptor)))
+		let userInfoCaptor = CapturedValues<UserInfo?>()
+		userInfoCaptor.record(assertCalls(fakeUiUtil.postCalls.filter { call in call.hasName(.presentView) }).map { $0.userInfo })
 		guard let userInfo = userInfoCaptor.value as? UserInfo else {
 			XCTFail("No User Info")
 			return
@@ -154,8 +154,8 @@ final class ActiveExportTableViewCellUnitTests: UnitTest {
 		// given
 		cell.exporter = setUpMockExporter()
 		cell.cancelExport(cancelButton)
-		var userInfoCaptor = ArgumentCaptor<UserInfo?>()
-		Verify(mockUiUtil, .post(name: .value(.presentView), object: .any, userInfo: .capturing(userInfoCaptor)))
+		var userInfoCaptor = CapturedValues<UserInfo?>()
+		userInfoCaptor.record(assertCalls(fakeUiUtil.postCalls.filter { call in call.hasName(.presentView) }).map { $0.userInfo })
 		guard let promptUserInfo = userInfoCaptor.value as? UserInfo else {
 			XCTFail("No User Info")
 			return
@@ -169,8 +169,8 @@ final class ActiveExportTableViewCellUnitTests: UnitTest {
 		try prompt.tapButton(withTitle: "Yes")
 
 		// then
-		userInfoCaptor = ArgumentCaptor<UserInfo?>()
-		Verify(mockUiUtil, .post(name: .value(.cancelBackgroundTask), object: .any, userInfo: .capturing(userInfoCaptor)))
+		userInfoCaptor = CapturedValues<UserInfo?>()
+		userInfoCaptor.record(assertCalls(fakeUiUtil.postCalls.filter { call in call.hasName(.cancelBackgroundTask) }).map { $0.userInfo })
 		guard let userInfo = userInfoCaptor.value as? UserInfo else {
 			XCTFail("No User Info")
 			return
@@ -182,8 +182,8 @@ final class ActiveExportTableViewCellUnitTests: UnitTest {
 		// given
 		cell.exporter = setUpMockExporter()
 		cell.cancelExport(cancelButton)
-		let userInfoCaptor = ArgumentCaptor<UserInfo?>()
-		Verify(mockUiUtil, .post(name: .value(.presentView), object: .any, userInfo: .capturing(userInfoCaptor)))
+		let userInfoCaptor = CapturedValues<UserInfo?>()
+		userInfoCaptor.record(assertCalls(fakeUiUtil.postCalls.filter { call in call.hasName(.presentView) }).map { $0.userInfo })
 		guard let promptUserInfo = userInfoCaptor.value as? UserInfo else {
 			XCTFail("No User Info")
 			return
@@ -197,7 +197,7 @@ final class ActiveExportTableViewCellUnitTests: UnitTest {
 		try prompt.tapButton(withTitle: "No")
 
 		// then
-		Verify(mockUiUtil, .setButton(.value(cancelButton), enabled: .value(true), hidden: .value(false)))
+		assertCalls(fakeUiUtil.setButtonCalls.filter { call in isSameObject(call.button, cancelButton) && call.enabled == true && call.hidden == false })
 	}
 
 	// MARK: - share
@@ -207,8 +207,8 @@ final class ActiveExportTableViewCellUnitTests: UnitTest {
 		cell.share(self)
 
 		// then
-		let userInfoCaptor = ArgumentCaptor<UserInfo?>()
-		Verify(mockUiUtil, .post(name: .value(.shareExportFile), object: .any, userInfo: .capturing(userInfoCaptor)))
+		let userInfoCaptor = CapturedValues<UserInfo?>()
+		userInfoCaptor.record(assertCalls(fakeUiUtil.postCalls.filter { call in call.hasName(.shareExportFile) }).map { $0.userInfo })
 		guard let userInfo = userInfoCaptor.value as? UserInfo else {
 			XCTFail("No User Info")
 			return
@@ -228,7 +228,7 @@ final class ActiveExportTableViewCellUnitTests: UnitTest {
 		NotificationCenter.default.post(name: name, object: exporter, userInfo: nil)
 
 		// then
-		Verify(mockUiUtil, .setButton(.value(cancelButton), enabled: .value(false), hidden: .value(false)))
+		assertCalls(fakeUiUtil.setButtonCalls.filter { call in isSameObject(call.button, cancelButton) && call.enabled == false && call.hidden == false })
 	}
 
 	func testGivenExporterSet_exportFinished_unhidesToolbar() {

@@ -441,7 +441,7 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 		controller.clearQueryButtonPressed(clearQueryButton as Any)
 
 		// then
-		Verify(mockUiUtil, .setButton(.value(clearQueryButton), enabled: .value(false), hidden: .value(true)))
+		assertCalls(fakeUiUtil.setButtonCalls.filter { call in isSameObject(call.button, clearQueryButton) && call.enabled == false && call.hidden == true })
 	}
 
 	func testGivenQuerySetToNonNilValue_querySet_setsCorrectTitleForQueryButton() {
@@ -457,7 +457,7 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 		setQuery(QueryMock())
 
 		// then
-		Verify(mockUiUtil, .setButton(.value(clearQueryButton), enabled: .value(true), hidden: .value(false)))
+		assertCalls(fakeUiUtil.setButtonCalls.filter { call in isSameObject(call.button, clearQueryButton) && call.enabled == true && call.hidden == false })
 	}
 
 	func test_querySet_setsQueryButtonAccessibilityValueToQueryButtonTitle() {
@@ -572,7 +572,7 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 		setSeriesGrouper(mockSampleGrouper())
 
 		// then
-		Verify(mockUiUtil, .setButton(.value(clearSeriesGrouperButton), enabled: .value(true), hidden: .value(false)))
+		assertCalls(fakeUiUtil.setButtonCalls.filter { call in isSameObject(call.button, clearSeriesGrouperButton) && call.enabled == true && call.hidden == false })
 	}
 
 	func testGivenSeriesGrouperSetToNonNilValue_seriesGrouperSet_setsCorrectTitleForChooseSeriesGrouperButton() {
@@ -592,7 +592,7 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 		controller.clearSeriesGroupingButtonPressed(clearSeriesGrouperButton as Any)
 
 		// then
-		Verify(mockUiUtil, .setButton(.value(clearSeriesGrouperButton), enabled: .value(false), hidden: .value(true)))
+		assertCalls(fakeUiUtil.setButtonCalls.filter { call in isSameObject(call.button, clearSeriesGrouperButton) && call.enabled == false && call.hidden == true })
 	}
 
 	func testGivenSeriesGrouperSetToNil_seriesGrouperSet_setsCorrectTitleForChooseSeriesGrouperButton() {
@@ -614,7 +614,7 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 		setPointGrouper(mockSampleGrouper())
 
 		// then
-		Verify(mockUiUtil, .setButton(.value(clearPointGrouperButton), enabled: .value(true), hidden: .value(false)))
+		assertCalls(fakeUiUtil.setButtonCalls.filter { call in isSameObject(call.button, clearPointGrouperButton) && call.enabled == true && call.hidden == false })
 	}
 
 	func testGivenPointGrouperSetToNonNilValue_pointGrouperSet_setsCorrectTitleForChoosePointGrouperButton() {
@@ -697,7 +697,7 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 		controller.clearPointGroupingButtonPressed(clearPointGrouperButton as Any)
 
 		// then
-		Verify(mockUiUtil, .setButton(.value(clearPointGrouperButton), enabled: .value(false), hidden: .value(true)))
+		assertCalls(fakeUiUtil.setButtonCalls.filter { call in isSameObject(call.button, clearPointGrouperButton) && call.enabled == false && call.hidden == true })
 	}
 
 	func testGivenPointGrouperSetToNil_pointGrouperSet_setsCorrectTitleForChoosePointGrouperButton() {
@@ -979,7 +979,7 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 		_ grouper: SampleGrouper,
 		_ notification: NotificationName)
 	{
-		Given(mockUiUtil, .value(for: .value(.sampleGrouper), from: .any, keyIsOptional: .any, willReturn: grouper))
+		fakeUiUtil.stubValue(grouper, for: .sampleGrouper)
 		NotificationCenter.default.post(
 			name: notification.toName(),
 			object: nil,
@@ -989,13 +989,9 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 	}
 
 	private final func setXAxis(_ attribute: Attribute) {
-		Given(mockUiUtil, .value(for: .value(.attribute), from: .any, keyIsOptional: .any, willReturn: attribute))
-		Given(
-			mockUiUtil,
-			.value(for: .value(.information), from: .any, keyIsOptional: .any, willReturn: nil as SampleGroupInformation?))
-		Given(
-			mockUiUtil,
-			.value(for: .value(.usePointGroupValue), from: .any, keyIsOptional: .any, willReturn: nil as Bool?))
+		fakeUiUtil.stubValue(attribute, for: .attribute)
+		fakeUiUtil.stubValue(nil as SampleGroupInformation?, for: .information)
+		fakeUiUtil.stubValue(nil as Bool?, for: .usePointGroupValue)
 		NotificationCenter.default.post(
 			name: NotificationName.xAxisInformationChanged.toName(),
 			object: nil,
@@ -1005,11 +1001,9 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 	}
 
 	private final func setXAxis(_ information: SampleGroupInformation) {
-		Given(mockUiUtil, .value(for: .value(.information), from: .any, keyIsOptional: .any, willReturn: information))
-		Given(mockUiUtil, .value(for: .value(.attribute), from: .any, keyIsOptional: .any, willReturn: nil as Attribute??))
-		Given(
-			mockUiUtil,
-			.value(for: .value(.usePointGroupValue), from: .any, keyIsOptional: .any, willReturn: nil as Bool?))
+		fakeUiUtil.stubValue(information, for: .information)
+		fakeUiUtil.stubValue(nil as Attribute??, for: .attribute)
+		fakeUiUtil.stubValue(nil as Bool?, for: .usePointGroupValue)
 		NotificationCenter.default.post(
 			name: NotificationName.xAxisInformationChanged.toName(),
 			object: nil,
@@ -1019,13 +1013,9 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 	}
 
 	private final func setXAxis(usePointGroupValue: Bool) {
-		Given(
-			mockUiUtil,
-			.value(for: .value(.information), from: .any, keyIsOptional: .any, willReturn: nil as SampleGroupInformation??))
-		Given(mockUiUtil, .value(for: .value(.attribute), from: .any, keyIsOptional: .any, willReturn: nil as Attribute??))
-		Given(
-			mockUiUtil,
-			.value(for: .value(.usePointGroupValue), from: .any, keyIsOptional: .any, willReturn: usePointGroupValue))
+		fakeUiUtil.stubValue(nil as SampleGroupInformation??, for: .information)
+		fakeUiUtil.stubValue(nil as Attribute??, for: .attribute)
+		fakeUiUtil.stubValue(usePointGroupValue, for: .usePointGroupValue)
 		NotificationCenter.default.post(
 			name: NotificationName.xAxisInformationChanged.toName(),
 			object: nil,
@@ -1035,10 +1025,8 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 	}
 
 	private final func setYAxis(_ attributes: [Attribute]) {
-		Given(mockUiUtil, .value(for: .value(.attributes), from: .any, keyIsOptional: .any, willReturn: attributes))
-		Given(
-			mockUiUtil,
-			.value(for: .value(.information), from: .any, keyIsOptional: .any, willReturn: nil as [SampleGroupInformation]?))
+		fakeUiUtil.stubValue(attributes, for: .attributes)
+		fakeUiUtil.stubValue(nil as [SampleGroupInformation]?, for: .information)
 		NotificationCenter.default.post(
 			name: NotificationName.yAxisInformationChanged.toName(),
 			object: nil,
@@ -1048,10 +1036,8 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 	}
 
 	private final func setYAxis(_ information: [SampleGroupInformation]) {
-		Given(
-			mockUiUtil,
-			.value(for: .value(.attributes), from: .any, keyIsOptional: .any, willReturn: nil as [Attribute]?))
-		Given(mockUiUtil, .value(for: .value(.information), from: .any, keyIsOptional: .any, willReturn: information))
+		fakeUiUtil.stubValue(nil as [Attribute]?, for: .attributes)
+		fakeUiUtil.stubValue(information, for: .information)
 		NotificationCenter.default.post(
 			name: NotificationName.yAxisInformationChanged.toName(),
 			object: nil,
@@ -1061,7 +1047,7 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 	}
 
 	private final func setQuery(_ query: Query) {
-		Given(mockUiUtil, .value(for: .value(.query), from: .any, keyIsOptional: .any, willReturn: query))
+		fakeUiUtil.stubValue(query, for: .query)
 		NotificationCenter.default.post(
 			name: NotificationName.queryChanged.toName(),
 			object: nil,
@@ -1083,66 +1069,42 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 	@discardableResult
 	private final func mockGroupingChooserTableViewController() -> GroupingChooserTableViewControllerMock {
 		let controller = GroupingChooserTableViewControllerMock()
-		Given(mockUiUtil, .controller(
-			named: .value("chooseGrouper"),
-			from: .value("Util"),
-			as: .value(UIViewController.self),
-			willReturn: controller))
+		fakeUiUtil.stubController(controller, named: "chooseGrouper", from: "Util")
 		return controller
 	}
 
 	@discardableResult
 	private final func mockXAxisSetupController() -> XAxisSetupViewControllerMock {
 		let controller = XAxisSetupViewControllerMock()
-		Given(mockUiUtil, .controller(
-			named: .value("xAxisSetup"),
-			from: .any(UIStoryboard.self),
-			as: .value(UIViewController.self),
-			willReturn: controller))
+		fakeUiUtil.stubController(controller, named: "xAxisSetup")
 		return controller
 	}
 
 	@discardableResult
 	private final func mockChooseAttributesToGraphController() -> ChooseAttributesToGraphTableViewControllerMock {
 		let controller = ChooseAttributesToGraphTableViewControllerMock()
-		Given(mockUiUtil, .controller(
-			named: .value("chooseAttributes"),
-			from: .any(UIStoryboard.self),
-			as: .value(UIViewController.self),
-			willReturn: controller))
+		fakeUiUtil.stubController(controller, named: "chooseAttributes")
 		return controller
 	}
 
 	@discardableResult
 	private final func mockChooseInformationToGraphViewController() -> ChooseInformationToGraphTableViewControllerMock {
 		let controller = ChooseInformationToGraphTableViewControllerMock()
-		Given(mockUiUtil, .controller(
-			named: .value("chooseInformation"),
-			from: .any(UIStoryboard.self),
-			as: .value(UIViewController.self),
-			willReturn: controller))
+		fakeUiUtil.stubController(controller, named: "chooseInformation")
 		return controller
 	}
 
 	@discardableResult
 	private final func mockXYChartViewController() -> BasicXYChartViewControllerMock {
 		let controller = BasicXYChartViewControllerMock()
-		Given(mockUiUtil, .controller(
-			named: .value("BasicXYChartViewController"),
-			from: .any(UIStoryboard.self),
-			as: .value(UIViewController.self),
-			willReturn: controller))
+		fakeUiUtil.stubController(controller, named: "BasicXYChartViewController")
 		return controller
 	}
 
 	@discardableResult
 	private final func mockQueryViewController() -> QueryViewControllerMock {
 		let controller = QueryViewControllerMock()
-		Given(mockUiUtil, .controller(
-			named: .value("queryView"),
-			from: .value("Query"),
-			as: .value(UIViewController.self),
-			willReturn: controller))
+		fakeUiUtil.stubController(controller, named: "queryView", from: "Query")
 		return controller
 	}
 }

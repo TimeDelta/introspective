@@ -262,7 +262,7 @@ class GroupDefinitionTableViewControllerUnitTests: UnitTest {
 		// given
 		let indexPath = IndexPath(row: 0, section: 1)
 		let alert = UIAlertController(title: "", message: nil, preferredStyle: .actionSheet)
-		Given(mockUiUtil, .alert(title: .any, message: .any, preferredStyle: .any, willReturn: alert))
+		fakeUiUtil.stubAlert(alert)
 		let expressionParts: [BooleanExpressionPart] = [
 			(type: .or, expression: nil),
 		]
@@ -279,7 +279,7 @@ class GroupDefinitionTableViewControllerUnitTests: UnitTest {
 			hasTitle("Attribute Restriction"),
 			hasTitle("Condition Group Start"),
 			hasTitle("Condition Group End")))
-		Verify(mockUiUtil, .present(.value(controller), .value(alert), animated: .any, completion: .any))
+		assertCalls(fakeUiUtil.presentCalls.filter { call in isSameObject(call.presentingController, controller) && isSameObject(call.controllerBeingPresented, alert) })
 	}
 
 	func testGivenPartTypeIsExpressionAtSelectedRow_tableViewDidSelectRowAt_setsCorrectSampleTypeOnPresentedController() {
@@ -465,12 +465,12 @@ class GroupDefinitionTableViewControllerUnitTests: UnitTest {
 		let createdDefinition = GroupDefinitionMock()
 		Given(createdDefinition, .isValid(willReturn: false))
 		fakeSampleGrouperFactory.groupDefinitionToReturn = createdDefinition
-		Given(mockUiUtil, .tableViewRowAction(style: .any, title: .any, handler: .any, willReturn: UITableViewRowAction()))
+		fakeUiUtil.stubTableViewRowAction(UITableViewRowAction())
 
 		// when
 		let actions = controller.tableView(tableView, editActionsForRowAt: indexPath)
-		let handlerCaptor = ArgumentCaptor<(UITableViewRowAction, IndexPath) -> Void>()
-		Verify(mockUiUtil, .tableViewRowAction(style: .value(.destructive), title: .any, handler: .capturing(handlerCaptor)))
+		let handlerCaptor = CapturedValues<(UITableViewRowAction, IndexPath) -> Void>()
+		handlerCaptor.record(assertCalls(fakeUiUtil.tableViewRowActionCalls.filter { call in call.style == .destructive }).map { $0.handler })
 		guard let handler = handlerCaptor.value else {
 			XCTFail("handler was nil")
 			return
@@ -527,9 +527,7 @@ class GroupDefinitionTableViewControllerUnitTests: UnitTest {
 		fakeSampleGrouperFactory.groupDefinitionToReturn = createdDefinition
 
 		// when
-		Given(
-			mockUiUtil,
-			.value(for: .value(.attributeRestriction), from: .any, keyIsOptional: .any, willReturn: newRestriction))
+		fakeUiUtil.stubValue(newRestriction, for: .attributeRestriction)
 		NotificationCenter.default.post(
 			name: NotificationName.attributeRestrictionEdited.toName(),
 			object: nil,
@@ -557,7 +555,7 @@ class GroupDefinitionTableViewControllerUnitTests: UnitTest {
 		controller.viewDidLoad()
 
 		// when
-		Given(mockUiUtil, .value(for: .value(.text), from: .any, keyIsOptional: .any, willReturn: newName))
+		fakeUiUtil.stubValue(newName, for: .text)
 		NotificationCenter.default.post(
 			name: NotificationName.groupNameEdited.toName(),
 			object: nil,
@@ -575,7 +573,7 @@ class GroupDefinitionTableViewControllerUnitTests: UnitTest {
 		controller.viewDidLoad()
 
 		// when
-		Given(mockUiUtil, .value(for: .value(.text), from: .any, keyIsOptional: .any, willReturn: newName))
+		fakeUiUtil.stubValue(newName, for: .text)
 		NotificationCenter.default.post(
 			name: NotificationName.groupNameEdited.toName(),
 			object: nil,
@@ -593,7 +591,7 @@ class GroupDefinitionTableViewControllerUnitTests: UnitTest {
 		controller.viewDidLoad()
 
 		// when
-		Given(mockUiUtil, .value(for: .value(.text), from: .any, keyIsOptional: .any, willReturn: newName))
+		fakeUiUtil.stubValue(newName, for: .text)
 		NotificationCenter.default.post(
 			name: NotificationName.groupNameEdited.toName(),
 			object: nil,
@@ -613,11 +611,7 @@ class GroupDefinitionTableViewControllerUnitTests: UnitTest {
 	@discardableResult
 	private final func mockEditAttributeRestrictionViewController() -> EditAttributeRestrictionViewControllerMock {
 		let controller = EditAttributeRestrictionViewControllerMock()
-		Given(mockUiUtil, .controller(
-			named: .value("editAttributeRestriction"),
-			from: .value("Query"),
-			as: .value(UIViewController.self),
-			willReturn: controller))
+		fakeUiUtil.stubController(controller, named: "editAttributeRestriction", from: "Query")
 		return controller
 	}
 }

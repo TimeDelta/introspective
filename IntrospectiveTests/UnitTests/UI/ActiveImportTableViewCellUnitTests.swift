@@ -83,7 +83,7 @@ final class ActiveImportTableViewCellUnitTests: UnitTest {
 		cell.prepareForReuse()
 
 		// then
-		Verify(mockUiUtil, .setButton(.value(cancelButton), enabled: .value(true), hidden: .value(false)))
+		assertCalls(fakeUiUtil.setButtonCalls.filter { call in isSameObject(call.button, cancelButton) && call.enabled == true && call.hidden == false })
 	}
 
 	// MARK: - cancelImport
@@ -96,7 +96,7 @@ final class ActiveImportTableViewCellUnitTests: UnitTest {
 		cell.cancelImport(cancelButton)
 
 		// then
-		Verify(mockUiUtil, .setButton(.value(cancelButton), enabled: .value(false), hidden: .value(false)))
+		assertCalls(fakeUiUtil.setButtonCalls.filter { call in isSameObject(call.button, cancelButton) && call.enabled == false && call.hidden == false })
 	}
 
 	func testGivenExporterSet_cancelImport_sendsPresentCancelExportPromptNotification() {
@@ -107,8 +107,8 @@ final class ActiveImportTableViewCellUnitTests: UnitTest {
 		cell.cancelImport(cancelButton)
 
 		// then
-		let userInfoCaptor = ArgumentCaptor<UserInfo?>()
-		Verify(mockUiUtil, .post(name: .value(.presentView), object: .any, userInfo: .capturing(userInfoCaptor)))
+		let userInfoCaptor = CapturedValues<UserInfo?>()
+		userInfoCaptor.record(assertCalls(fakeUiUtil.postCalls.filter { call in call.hasName(.presentView) }).map { $0.userInfo })
 		guard let userInfo = userInfoCaptor.value as? UserInfo else {
 			XCTFail("No User Info")
 			return
@@ -120,8 +120,8 @@ final class ActiveImportTableViewCellUnitTests: UnitTest {
 		// given
 		cell.importer = setUpMockImporter()
 		cell.cancelImport(cancelButton)
-		var userInfoCaptor = ArgumentCaptor<UserInfo?>()
-		Verify(mockUiUtil, .post(name: .value(.presentView), object: .any, userInfo: .capturing(userInfoCaptor)))
+		var userInfoCaptor = CapturedValues<UserInfo?>()
+		userInfoCaptor.record(assertCalls(fakeUiUtil.postCalls.filter { call in call.hasName(.presentView) }).map { $0.userInfo })
 		guard let promptUserInfo = userInfoCaptor.value as? UserInfo else {
 			XCTFail("No User Info")
 			return
@@ -135,8 +135,8 @@ final class ActiveImportTableViewCellUnitTests: UnitTest {
 		try prompt.tapButton(withTitle: "Yes")
 
 		// then
-		userInfoCaptor = ArgumentCaptor<UserInfo?>()
-		Verify(mockUiUtil, .post(name: .value(.cancelBackgroundTask), object: .any, userInfo: .capturing(userInfoCaptor)))
+		userInfoCaptor = CapturedValues<UserInfo?>()
+		userInfoCaptor.record(assertCalls(fakeUiUtil.postCalls.filter { call in call.hasName(.cancelBackgroundTask) }).map { $0.userInfo })
 		guard let userInfo = userInfoCaptor.value as? UserInfo else {
 			XCTFail("No User Info")
 			return
@@ -148,8 +148,8 @@ final class ActiveImportTableViewCellUnitTests: UnitTest {
 		// given
 		cell.importer = setUpMockImporter()
 		cell.cancelImport(cancelButton)
-		let userInfoCaptor = ArgumentCaptor<UserInfo?>()
-		Verify(mockUiUtil, .post(name: .value(.presentView), object: .any, userInfo: .capturing(userInfoCaptor)))
+		let userInfoCaptor = CapturedValues<UserInfo?>()
+		userInfoCaptor.record(assertCalls(fakeUiUtil.postCalls.filter { call in call.hasName(.presentView) }).map { $0.userInfo })
 		guard let promptUserInfo = userInfoCaptor.value as? UserInfo else {
 			XCTFail("No User Info")
 			return
@@ -163,7 +163,7 @@ final class ActiveImportTableViewCellUnitTests: UnitTest {
 		try prompt.tapButton(withTitle: "No")
 
 		// then
-		Verify(mockUiUtil, .setButton(.value(cancelButton), enabled: .value(true), hidden: .value(false)))
+		assertCalls(fakeUiUtil.setButtonCalls.filter { call in isSameObject(call.button, cancelButton) && call.enabled == true && call.hidden == false })
 	}
 
 	// MARK: - Helper Functions

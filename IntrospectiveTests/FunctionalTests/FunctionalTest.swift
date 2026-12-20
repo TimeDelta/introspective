@@ -43,7 +43,7 @@ class FunctionalTest: Test {
 	final var subQueryMatcherFactory: SubQueryMatcherFactoryImpl!
 
 	final var ioUtil: IOUtilMock!
-	final var uiUtil: UiUtilMock!
+	final var uiUtil: FakeUiUtil!
 	final var exporterUtil: ExporterUtilMock!
 
 	override func configureInjectionProvider() {
@@ -80,7 +80,7 @@ class FunctionalTest: Test {
 		ioUtil = IOUtilMock()
 		injectionProvider.register(ioUtil, as: IOUtil.self)
 
-		uiUtil = UiUtilMock()
+		uiUtil = FakeUiUtil()
 		injectionProvider.register(uiUtil, as: UiUtil.self)
 
 		exporterUtil = ExporterUtilMock()
