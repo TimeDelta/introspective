@@ -21,7 +21,7 @@ final class ImportDataTableViewControllerUnitTests: UnitTest {
 	private final var controller: ImportDataTableViewController!
 	private final var tableView: UITableView { return controller.tableView }
 	private final let url = URL(fileURLWithPath: "/")
-	private final var importer: ATrackerActivityImporterMock!
+	private final var importer: FakeATrackerActivityImporter!
 
 	private var backgroundWork: DispatchGroup!
 	private var importGate: DispatchSemaphore!
@@ -43,13 +43,13 @@ final class ImportDataTableViewControllerUnitTests: UnitTest {
 			queue.async { defer { work.leave() }; code() }
 		}
 
-		importer = ATrackerActivityImporterMock()
-		Given(importer, .percentComplete(willReturn: 0.5))
-		Given(importer, .customImportMessage(getter: nil))
-		Given(importer, .dataTypePluralName(getter: importerDataType))
-		Given(importer, .sourceName(getter: importerSourceName))
-		Given(importer, .isPaused(getter: false))
-		Given(importer, .isCancelled(getter: false))
+		importer = FakeATrackerActivityImporter()
+		importer.percentCompleteToReturn = 0.5
+		importer.customImportMessage = nil
+		importer.dataTypePluralName = importerDataType
+		importer.sourceName = importerSourceName
+		importer.stubIsPaused(false)
+		importer.isCancelled = false
 		fakeImporterFactory.aTrackerActivityImporterToReturn = importer
 
 		let storyboard = UIStoryboard(name: "Main", bundle: nil)
@@ -169,7 +169,7 @@ final class ImportDataTableViewControllerUnitTests: UnitTest {
 	func testGivenDataTypeNeverImportedFromSpecifiedSource_tableViewDidSelectRow_showsAlertWithTitleNeverImported() {
 		// given
 		let dateString = "this shouldn't be in alert title"
-		Given(importer, .lastImport(getter: nil))
+		importer.lastImport = nil
 		fakeCalendarUtil.stubStyledString(dateString)
 
 		// when
@@ -200,7 +200,7 @@ final class ImportDataTableViewControllerUnitTests: UnitTest {
 		try alert.tapButton(withTitle: "Reset Last Import Date")
 
 		// then
-		Verify(importer, .resetLastImportDate())
+		XCTAssertGreaterThan(importer.resetLastImportDateCallCount, 0)
 	}
 
 	// MARK: - runImportInBackground
@@ -210,7 +210,7 @@ final class ImportDataTableViewControllerUnitTests: UnitTest {
 		try setUpActiveImport()
 
 		// then
-		Verify(importer, .importData(from: .value(url)))
+		XCTAssertTrue(importer.importedUrls.contains(url))
 	}
 
 	func testGivenActiveImportCompletes_runImportInBackground_sendsSuccessfulImportNotificationToUser() throws {
@@ -240,7 +240,7 @@ final class ImportDataTableViewControllerUnitTests: UnitTest {
 		let errorTitle = "displayable error title"
 		let errorDescription = "displayable error description"
 		let error = GenericDisplayableError(title: errorTitle, description: errorDescription)
-		Given(importer, .importData(from: .any, willThrow: error))
+		importer.importDataError = error
 
 		// when
 		try setUpActiveImport(holdImportOpen: false)
@@ -278,7 +278,7 @@ final class ImportDataTableViewControllerUnitTests: UnitTest {
 		waitForBackgroundWork()
 
 		// then
-		Verify(importer, .once, .resume())
+		XCTAssertEqual(importer.resumeCallCount, 1)
 	}
 
 	// MARK: - cancelBackgroundImport
@@ -293,7 +293,7 @@ final class ImportDataTableViewControllerUnitTests: UnitTest {
 		NotificationCenter.default.post(name: cancelBackgroundTask, object: nil, userInfo: nil)
 
 		// then
-		Verify(importer, .cancel())
+		XCTAssertGreaterThan(importer.cancelCallCount, 0)
 	}
 
 	// MARK: - Helper Functions
@@ -301,11 +301,11 @@ final class ImportDataTableViewControllerUnitTests: UnitTest {
 	private final func setUpActiveImport(forSection section: Int = 0, row: Int = 0, holdImportOpen: Bool = true) throws {
 		let started = expectation(description: "Import entered its worker")
 		let gate = importGate!
-		Perform(importer, .importData(from: .value(url), perform: { _ in
+		importer.onImportData = { _ in
 			started.fulfill()
 			if holdImportOpen { gate.wait() }
-		}))
-		Given(importer, .lastImport(getter: Date()))
+		}
+		importer.lastImport = Date()
 		fakeCalendarUtil.stubStyledString("")
 		fakeUiUtil.documentPickerToReturn = UIDocumentPickerViewController(documentTypes: [], in: .import)
 		let argumentCaptor = CapturedValues<UIViewController>()

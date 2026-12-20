@@ -16,7 +16,7 @@ final class SampleGroupInformationTableViewCellUnitTests: UnitTest {
 	private final var cell: SampleGroupInformationTableViewCell!
 	private final var keyValueLabel: UILabel!
 
-	private final var information: SampleGroupInformationMock!
+	private final var information: FakeSampleGroupInformation!
 	private final let informationDescription = "description of information"
 	private final let value = "value of information"
 
@@ -28,8 +28,8 @@ final class SampleGroupInformationTableViewCellUnitTests: UnitTest {
 		cell = SampleGroupInformationTableViewCell()
 		cell.keyValueLabel = keyValueLabel
 
-		information = SampleGroupInformationMock()
-		Given(information, .description(getter: informationDescription))
+		information = FakeSampleGroupInformation()
+		information.description = informationDescription
 	}
 
 	// MARK: - sampleGroupInformationDidSet

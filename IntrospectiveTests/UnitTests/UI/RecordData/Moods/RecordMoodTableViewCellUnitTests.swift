@@ -23,7 +23,7 @@ final class RecordMoodTableViewCellUnitTests: UnitTest {
 	private var feedbackLabel: UILabel!
 
 	private var cell: RecordContinuousMoodTableViewCell!
-	private var mockMood: MoodMock!
+	private var mockMood: FakeMood!
 
 	override func setUp() {
 		super.setUp()
@@ -32,11 +32,11 @@ final class RecordMoodTableViewCellUnitTests: UnitTest {
 		fakeMoodUiUtil.stubValueToString("")
 		fakeMoodUiUtil.feedbackMessageToReturn = "not nil"
 
-		mockMood = MoodMock()
+		mockMood = FakeMood()
 		fakeMoodDAO.createdMoodToReturn = mockMood
 		fakeSampleFactory.moodToReturn = mockMood
-		Given(mockMood, .minRating(getter: 0))
-		Given(mockMood, .maxRating(getter: 7))
+		mockMood.minRating = 0
+		mockMood.maxRating = 7
 
 		fakeSettings.minMood = 0.0
 		fakeSettings.maxMood = 7.0

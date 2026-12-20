@@ -51,23 +51,23 @@ final class TimelineBehaviorTests: UnitTest {
         super.tearDown()
     }
 
-    private func mood(_ date: Date, rating: Double = 4, note: String? = nil) -> MoodMock {
-        let sample = MoodMock()
-        Given(sample, .date(getter: date))
-        Given(sample, .minRating(getter: 0))
-        Given(sample, .maxRating(getter: 10))
-        Given(sample, .rating(getter: rating))
-        Given(sample, .note(getter: note))
+    private func mood(_ date: Date, rating: Double = 4, note: String? = nil) -> FakeMood {
+        let sample = FakeMood()
+        sample.date = date
+        sample.minRating = 0
+        sample.maxRating = 10
+        sample.rating = rating
+        sample.note = note
         return sample
     }
 
-    private func fatigue(_ date: Date) -> TimelineFatigueMock {
-        let sample = TimelineFatigueMock()
-        Given(sample, .date(getter: date))
-        Given(sample, .minRating(getter: 0))
-        Given(sample, .maxRating(getter: 10))
-        Given(sample, .rating(getter: 4))
-        Given(sample, .note(getter: nil))
+    private func fatigue(_ date: Date) -> FakeTimelineFatigue {
+        let sample = FakeTimelineFatigue()
+        sample.date = date
+        sample.minRating = 0
+        sample.maxRating = 10
+        sample.rating = 4
+        sample.note = nil
         return sample
     }
 
@@ -498,4 +498,4 @@ private final class TimelineFetcherProvider: InjectionProvider {
 }
 
 // These scalar protocols share the same property surface; reuse the generated stub.
-private final class TimelineFatigueMock: MoodMock, Fatigue {}
+private final class FakeTimelineFatigue: FakeMood, Fatigue {}

@@ -27,7 +27,7 @@ class GroupDefinitionTableViewControllerUnitTests: UnitTest {
 	}
 	private final let sampleType = HeartRate.self
 
-	private final var groupDefinition: GroupDefinitionMock!
+	private final var groupDefinition: FakeGroupDefinition!
 
 	private final var controller: GroupDefinitionTableViewController!
 
@@ -42,11 +42,11 @@ class GroupDefinitionTableViewControllerUnitTests: UnitTest {
 		controller.addButton = addButton
 		controller.doneButton = doneButton
 
-		groupDefinition = GroupDefinitionMock()
-		Given(groupDefinition, .name(getter: "f"))
-		Given(groupDefinition, .sampleType(getter: sampleType))
-		Given(groupDefinition, .expressionParts(getter: []))
-		Given(groupDefinition, .isValid(willReturn: true))
+		groupDefinition = FakeGroupDefinition()
+		groupDefinition.name = "f"
+		groupDefinition.sampleType = sampleType
+		groupDefinition.expressionParts = []
+		groupDefinition.isValidAnswer = true
 		setGroupDefinition(groupDefinition)
 	}
 
@@ -54,7 +54,7 @@ class GroupDefinitionTableViewControllerUnitTests: UnitTest {
 
 	func testGivenValidGroupDefinition_viewDidLoad_enablesDoneButton() {
 		// given
-		Given(groupDefinition, .isValid(willReturn: true))
+		groupDefinition.isValidAnswer = true
 		doneButton.isEnabled = false
 
 		// when
@@ -66,7 +66,7 @@ class GroupDefinitionTableViewControllerUnitTests: UnitTest {
 
 	func testGivenInvalidGroupDefinition_viewDidLoad_disablesDoneButton() {
 		// given
-		Given(groupDefinition, .isValid(willReturn: false))
+		groupDefinition.isValidAnswer = false
 		doneButton.isEnabled = true
 
 		// when
@@ -108,7 +108,7 @@ class GroupDefinitionTableViewControllerUnitTests: UnitTest {
 			(type: .or, expression: nil),
 			(type: .or, expression: nil),
 		]
-		Given(groupDefinition, .expressionParts(getter: expressionParts))
+		groupDefinition.expressionParts = expressionParts
 		setGroupDefinition(groupDefinition)
 
 		// when
@@ -165,7 +165,7 @@ class GroupDefinitionTableViewControllerUnitTests: UnitTest {
 		let expressionParts: [BooleanExpressionPart] = [
 			(type: .and, expression: nil),
 		]
-		Given(groupDefinition, .expressionParts(getter: expressionParts))
+		groupDefinition.expressionParts = expressionParts
 		setGroupDefinition(groupDefinition)
 
 		// when
@@ -181,7 +181,7 @@ class GroupDefinitionTableViewControllerUnitTests: UnitTest {
 		let expressionParts: [BooleanExpressionPart] = [
 			(type: .or, expression: nil),
 		]
-		Given(groupDefinition, .expressionParts(getter: expressionParts))
+		groupDefinition.expressionParts = expressionParts
 		setGroupDefinition(groupDefinition)
 
 		// when
@@ -197,7 +197,7 @@ class GroupDefinitionTableViewControllerUnitTests: UnitTest {
 		let expressionParts: [BooleanExpressionPart] = [
 			(type: .groupStart, expression: nil),
 		]
-		Given(groupDefinition, .expressionParts(getter: expressionParts))
+		groupDefinition.expressionParts = expressionParts
 		setGroupDefinition(groupDefinition)
 
 		// when
@@ -213,7 +213,7 @@ class GroupDefinitionTableViewControllerUnitTests: UnitTest {
 		let expressionParts: [BooleanExpressionPart] = [
 			(type: .groupEnd, expression: nil),
 		]
-		Given(groupDefinition, .expressionParts(getter: expressionParts))
+		groupDefinition.expressionParts = expressionParts
 		setGroupDefinition(groupDefinition)
 
 		// when
@@ -230,7 +230,7 @@ class GroupDefinitionTableViewControllerUnitTests: UnitTest {
 		let expressionParts: [BooleanExpressionPart] = [
 			(type: .expression, expression: attributeRestriction),
 		]
-		Given(groupDefinition, .expressionParts(getter: expressionParts))
+		groupDefinition.expressionParts = expressionParts
 		setGroupDefinition(groupDefinition)
 
 		// when
@@ -266,7 +266,7 @@ class GroupDefinitionTableViewControllerUnitTests: UnitTest {
 		let expressionParts: [BooleanExpressionPart] = [
 			(type: .or, expression: nil),
 		]
-		Given(groupDefinition, .expressionParts(getter: expressionParts))
+		groupDefinition.expressionParts = expressionParts
 		setGroupDefinition(groupDefinition)
 
 		// when
@@ -289,7 +289,7 @@ class GroupDefinitionTableViewControllerUnitTests: UnitTest {
 		let expressionParts: [BooleanExpressionPart] = [
 			(type: .expression, expression: attributeRestriction),
 		]
-		Given(groupDefinition, .expressionParts(getter: expressionParts))
+		groupDefinition.expressionParts = expressionParts
 		setGroupDefinition(groupDefinition)
 		let presentedController = mockEditAttributeRestrictionViewController()
 
@@ -307,7 +307,7 @@ class GroupDefinitionTableViewControllerUnitTests: UnitTest {
 		let expressionParts: [BooleanExpressionPart] = [
 			(type: .expression, expression: attributeRestriction),
 		]
-		Given(groupDefinition, .expressionParts(getter: expressionParts))
+		groupDefinition.expressionParts = expressionParts
 		setGroupDefinition(groupDefinition)
 		let presentedController = mockEditAttributeRestrictionViewController()
 
@@ -328,10 +328,10 @@ class GroupDefinitionTableViewControllerUnitTests: UnitTest {
 			(type: .or, expression: nil),
 			(type: .and, expression: nil),
 		]
-		Given(groupDefinition, .expressionParts(getter: expressionParts))
+		groupDefinition.expressionParts = expressionParts
 		setGroupDefinition(groupDefinition)
-		let createdDefinition = GroupDefinitionMock()
-		Given(createdDefinition, .isValid(willReturn: false))
+		let createdDefinition = FakeGroupDefinition()
+		createdDefinition.isValidAnswer = false
 		fakeSampleGrouperFactory.groupDefinitionToReturn = createdDefinition
 
 		// when
@@ -352,10 +352,10 @@ class GroupDefinitionTableViewControllerUnitTests: UnitTest {
 			(type: .or, expression: nil),
 			(type: .and, expression: nil),
 		]
-		Given(groupDefinition, .expressionParts(getter: expressionParts))
+		groupDefinition.expressionParts = expressionParts
 		setGroupDefinition(groupDefinition)
-		let createdDefinition = GroupDefinitionMock()
-		Given(createdDefinition, .isValid(willReturn: false))
+		let createdDefinition = FakeGroupDefinition()
+		createdDefinition.isValidAnswer = false
 		fakeSampleGrouperFactory.groupDefinitionToReturn = createdDefinition
 
 		// when
@@ -376,10 +376,10 @@ class GroupDefinitionTableViewControllerUnitTests: UnitTest {
 			(type: .or, expression: nil),
 			(type: .and, expression: nil),
 		]
-		Given(groupDefinition, .expressionParts(getter: expressionParts))
+		groupDefinition.expressionParts = expressionParts
 		setGroupDefinition(groupDefinition)
-		let createdDefinition = GroupDefinitionMock()
-		Given(createdDefinition, .isValid(willReturn: false))
+		let createdDefinition = FakeGroupDefinition()
+		createdDefinition.isValidAnswer = false
 		fakeSampleGrouperFactory.groupDefinitionToReturn = createdDefinition
 
 		// when
@@ -402,8 +402,8 @@ class GroupDefinitionTableViewControllerUnitTests: UnitTest {
 			(type: .expression, expression: attributeRestriction),
 			(type: .or, expression: nil),
 		]
-		Given(groupDefinition, .expressionParts(getter: expressionParts))
-		Given(groupDefinition, .isValid(willReturn: true))
+		groupDefinition.expressionParts = expressionParts
+		groupDefinition.isValidAnswer = true
 		setGroupDefinition(groupDefinition)
 		doneButton.isEnabled = false
 
@@ -424,8 +424,8 @@ class GroupDefinitionTableViewControllerUnitTests: UnitTest {
 			(type: .or, expression: nil),
 			(type: .expression, expression: attributeRestriction),
 		]
-		Given(groupDefinition, .expressionParts(getter: expressionParts))
-		Given(groupDefinition, .isValid(willReturn: false))
+		groupDefinition.expressionParts = expressionParts
+		groupDefinition.isValidAnswer = false
 		setGroupDefinition(groupDefinition)
 		doneButton.isEnabled = true
 
@@ -460,10 +460,10 @@ class GroupDefinitionTableViewControllerUnitTests: UnitTest {
 			(type: .or, expression: nil),
 			(type: .and, expression: nil),
 		]
-		Given(groupDefinition, .expressionParts(getter: expressionParts))
+		groupDefinition.expressionParts = expressionParts
 		setGroupDefinition(groupDefinition)
-		let createdDefinition = GroupDefinitionMock()
-		Given(createdDefinition, .isValid(willReturn: false))
+		let createdDefinition = FakeGroupDefinition()
+		createdDefinition.isValidAnswer = false
 		fakeSampleGrouperFactory.groupDefinitionToReturn = createdDefinition
 		fakeUiUtil.stubTableViewRowAction(UITableViewRowAction())
 
@@ -518,12 +518,12 @@ class GroupDefinitionTableViewControllerUnitTests: UnitTest {
 			(type: .expression, expression: AnyAttributeRestriction(restrictedAttribute: HeartRate.heartRate)),
 			(type: .expression, expression: ExpressionStub("b")),
 		]
-		Given(groupDefinition, .expressionParts(getter: expressionParts))
+		groupDefinition.expressionParts = expressionParts
 		setGroupDefinition(groupDefinition)
 		mockEditAttributeRestrictionViewController()
 		controller.tableView(tableView, didSelectRowAt: IndexPath(row: 0, section: 1))
-		let createdDefinition = GroupDefinitionMock(sampleType)
-		Given(createdDefinition, .isValid(willReturn: false))
+		let createdDefinition = FakeGroupDefinition(sampleType)
+		createdDefinition.isValidAnswer = false
 		fakeSampleGrouperFactory.groupDefinitionToReturn = createdDefinition
 
 		// when
@@ -548,9 +548,9 @@ class GroupDefinitionTableViewControllerUnitTests: UnitTest {
 	func test_groupNameEdited_setsNewNameForGroupDefinition() {
 		// given
 		let newName = groupDefinition.name + "other stuff"
-		let createdDefinition = GroupDefinitionMock()
-		Given(createdDefinition, .isValid(willReturn: false))
-		Given(createdDefinition, .description(getter: ""))
+		let createdDefinition = FakeGroupDefinition()
+		createdDefinition.isValidAnswer = false
+		createdDefinition.description = ""
 		fakeSampleGrouperFactory.groupDefinitionToReturn = createdDefinition
 		controller.viewDidLoad()
 
@@ -568,7 +568,7 @@ class GroupDefinitionTableViewControllerUnitTests: UnitTest {
 	func testGivenDefinitionNoLongerValid_groupNameEdited_disablesDoneButton() {
 		// given
 		let newName = groupDefinition.name + "other stuff"
-		Given(groupDefinition, .isValid(willReturn: false))
+		groupDefinition.isValidAnswer = false
 		doneButton.isEnabled = true
 		controller.viewDidLoad()
 
@@ -586,7 +586,7 @@ class GroupDefinitionTableViewControllerUnitTests: UnitTest {
 	func testGivenDefinitionNowValid_groupNameEdited_enablesDoneButton() {
 		// given
 		let newName = groupDefinition.name + "other stuff"
-		Given(groupDefinition, .isValid(willReturn: true))
+		groupDefinition.isValidAnswer = true
 		doneButton.isEnabled = false
 		controller.viewDidLoad()
 

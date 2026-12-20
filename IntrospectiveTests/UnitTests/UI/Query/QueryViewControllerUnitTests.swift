@@ -31,7 +31,7 @@ final class QueryViewControllerUnitTests: UnitTest {
 	private final var finishedButton: UIBarButtonItem!
 	private final var toolbar: UIToolbar!
 
-	private final var coachMarksController: CoachMarksControllerProtocolMock!
+	private final var coachMarksController: FakeCoachMarksController!
 
 	private final let allTypes: [Sample.Type] = [HeartRate.self, MoodImpl.self]
 
@@ -40,7 +40,7 @@ final class QueryViewControllerUnitTests: UnitTest {
 	override func setUp() {
 		super.setUp()
 
-		coachMarksController = CoachMarksControllerProtocolMock()
+		coachMarksController = FakeCoachMarksController()
 		fakeCoachMarkFactory.controllerToReturn = coachMarksController
 
 		fakeSampleFactory.allTypesToReturn = allTypes
@@ -114,15 +114,15 @@ final class QueryViewControllerUnitTests: UnitTest {
 					)),
 					restriction3)),
 			restriction4)
-		let mainQuery = try HeartRateQueryMock(parts: [])
+		let mainQuery = try FakeHeartRateQuery(parts: [])
 		mainQuery.mostRecentEntryOnly = false
-		Given(mainQuery, .expression(getter: mainExpression))
-		let subQuery = try WeightQueryMock(parts: [])
+		mainQuery.expression = mainExpression
+		let subQuery = try FakeWeightQuery(parts: [])
 		subQuery.mostRecentEntryOnly = false
-		Given(subQuery, .expression(getter: subQueryRestriction))
+		subQuery.expression = subQueryRestriction
 		let matcher = SameDatesSubQueryMatcher(mostRecentOnly: false)
-		Given(mainQuery, .subQuery(getter: (matcher: matcher, query: subQuery)))
-		Given(subQuery, .subQuery(getter: nil))
+		mainQuery.subQuery = (matcher: matcher, query: subQuery)
+		subQuery.subQuery = nil
 		controller.initialQuery = mainQuery
 
 		// when
@@ -154,15 +154,15 @@ final class QueryViewControllerUnitTests: UnitTest {
 		// given
 		fakeQueryFactory.heartRateQueryResult = .success(HeartRateQueryImpl())
 		fakeQueryFactory.weightQueryResult = .success(WeightQueryImpl())
-		let mainQuery = try HeartRateQueryMock(parts: [])
+		let mainQuery = try FakeHeartRateQuery(parts: [])
 		mainQuery.mostRecentEntryOnly = false
-		Given(mainQuery, .expression(getter: nil))
-		let subQuery = try WeightQueryMock(parts: [])
+		mainQuery.expression = nil
+		let subQuery = try FakeWeightQuery(parts: [])
 		subQuery.mostRecentEntryOnly = false
-		Given(subQuery, .expression(getter: nil))
+		subQuery.expression = nil
 		let matcher = SameDatesSubQueryMatcher(mostRecentOnly: false)
-		Given(mainQuery, .subQuery(getter: (matcher: matcher, query: subQuery)))
-		Given(subQuery, .subQuery(getter: nil))
+		mainQuery.subQuery = (matcher: matcher, query: subQuery)
+		subQuery.subQuery = nil
 		controller.initialQuery = mainQuery
 
 		// when
@@ -180,9 +180,9 @@ final class QueryViewControllerUnitTests: UnitTest {
 		fakeQueryFactory.heartRateQueryResult = .success(HeartRateQueryImpl())
 		fakeQueryFactory.weightQueryResult = .success(WeightQueryImpl())
 		let restriction = LessThanDoubleAttributeRestriction(restrictedAttribute: HeartRate.heartRate)
-		let query = try HeartRateQueryMock(parts: [])
+		let query = try FakeHeartRateQuery(parts: [])
 		query.mostRecentEntryOnly = false
-		Given(query, .expression(getter: restriction))
+		query.expression = restriction
 		controller.initialQuery = query
 		controller.finishedButton.isEnabled = false
 
@@ -235,7 +235,7 @@ final class QueryViewControllerUnitTests: UnitTest {
 		controller.viewDidAppear(true)
 
 		// then
-		Verify(coachMarksController, .never, .start(in: .any))
+		XCTAssertEqual(coachMarksController.startCallCount, 0)
 	}
 
 	func testGivenQueryInstructionsNotShown_viewDidAppear_showsInstructions() {
@@ -246,7 +246,7 @@ final class QueryViewControllerUnitTests: UnitTest {
 		controller.viewDidAppear(true)
 
 		// then
-		Verify(coachMarksController, .start(in: .any))
+		XCTAssertGreaterThan(coachMarksController.startCallCount, 0)
 	}
 
 	// MARK: - viewWillDisappear()
@@ -256,7 +256,7 @@ final class QueryViewControllerUnitTests: UnitTest {
 		controller.viewWillDisappear(true)
 
 		// then
-		Verify(coachMarksController, .stop(immediately: .value(true)))
+		XCTAssertTrue(coachMarksController.stopCalls.contains(true))
 	}
 
 	// MARK: - numberOfSections()
@@ -953,8 +953,8 @@ final class QueryViewControllerUnitTests: UnitTest {
 	func testGivenMoveRestrictionToSectionForDifferentSampleTypeWithoutSameAttribute_tableViewMoveRowAt_usesDefaultRestriction() {
 		// given
 		let restrictedAttribute = HeartRate.heartRate
-		let restriction = AttributeRestrictionMock(restrictedAttribute: restrictedAttribute)
-		Given(restriction, .restrictedAttribute(getter: restrictedAttribute))
+		let restriction = FakeAttributeRestriction(restrictedAttribute: restrictedAttribute)
+		restriction.restrictedAttribute = restrictedAttribute
 		let section1Parts: [BooleanExpressionPart] = [
 			(type: .expression, expression: restriction),
 		]
@@ -988,7 +988,7 @@ final class QueryViewControllerUnitTests: UnitTest {
 		// given
 		let restrictedAttribute = HeartRate.heartRate
 		let restriction = mockAttributeRestrictionFor(restrictedAttribute: restrictedAttribute)
-		Given(restriction, .equalTo(.any(BooleanExpression.self), willReturn: false))
+		restriction.stubEqualTo(false)
 
 		let section1Type = HeartRate.self
 		let section2Type = Weight.self
@@ -1030,7 +1030,7 @@ final class QueryViewControllerUnitTests: UnitTest {
 		// given
 		let restrictedAttribute = HeartRate.heartRate
 		let restriction = mockAttributeRestrictionFor(restrictedAttribute: restrictedAttribute)
-		Given(restriction, .equalTo(.any(BooleanExpression.self), willReturn: false))
+		restriction.stubEqualTo(false)
 
 		let section1Type = HeartRate.self
 		let section2Type = Weight.self
@@ -1221,7 +1221,7 @@ final class QueryViewControllerUnitTests: UnitTest {
 		// given
 		let restrictedAttribute = Weight.weight
 		let restriction = mockAttributeRestrictionFor(restrictedAttribute: restrictedAttribute)
-		Given(restriction, .equalTo(.any(BooleanExpression.self), willReturn: false))
+		restriction.stubEqualTo(false)
 
 		let section1Type = HeartRate.self
 		let section2Type = Weight.self
@@ -1800,7 +1800,7 @@ final class QueryViewControllerUnitTests: UnitTest {
 
 	func testGivenFinishedButtonNotificationIsRunQuery_finishedButtonPressed_setsQueryOnPresentedController() {
 		// given
-		let sampleQuery = HeartRateQueryMock()
+		let sampleQuery = FakeHeartRateQuery()
 		fakeQueryFactory.heartRateQueryResult = .success(sampleQuery)
 
 		fakeSampleFactory.allTypesToReturn = [HeartRate.self, MoodImpl.self]
@@ -1818,7 +1818,7 @@ final class QueryViewControllerUnitTests: UnitTest {
 
 	func testGivenHeartRateDataTypeWithNoRestrictionsOrSubQuery_finishedButtonPressed_correctlyBuildsAndRunsQuery() {
 		// given
-		let sampleQuery = HeartRateQueryMock()
+		let sampleQuery = FakeHeartRateQuery()
 		fakeQueryFactory.heartRateQueryResult = .success(sampleQuery)
 
 		fakeSampleFactory.allTypesToReturn = [HeartRate.self, MoodImpl.self]
@@ -1831,12 +1831,12 @@ final class QueryViewControllerUnitTests: UnitTest {
 		controller.finishedButtonPressed(finishedButton)
 
 		// then
-		Verify(sampleQuery, .runQuery(callback: .any(((QueryResult?, Error?) -> ()).self)))
+		XCTAssertFalse(sampleQuery.runQueryCallbacks.isEmpty)
 	}
 
 	func testGivenHeartRateDataTypeWithOneAttributeRestrictionAndNoSubQuery_finishedButtonPressed_correctlyBuildsAndRunsQuery() {
 		// given
-		let sampleQuery = HeartRateQueryMock()
+		let sampleQuery = FakeHeartRateQuery()
 		fakeQueryFactory.heartRateQueryResult = .success(sampleQuery)
 
 		fakeSampleFactory.allTypesToReturn = [HeartRate.self, MoodImpl.self]
@@ -1855,12 +1855,12 @@ final class QueryViewControllerUnitTests: UnitTest {
 
 		// then
 		XCTAssertTrue(fakeQueryFactory.heartRateQueryParts.contains { self.booleanExpressionPartListsMatch($0, queryParts) })
-		Verify(sampleQuery, .runQuery(callback: .any(((QueryResult?, Error?) -> ()).self)))
+		XCTAssertFalse(sampleQuery.runQueryCallbacks.isEmpty)
 	}
 
 	func testGivenHeartRateDataTypeWithMultipleAttributeRestrictionsAndNoSubQuery_finishedButtonPressed_correctlyBuildsAndRunsQuery() {
 		// given
-		let sampleQuery = HeartRateQueryMock()
+		let sampleQuery = FakeHeartRateQuery()
 		fakeQueryFactory.heartRateQueryResult = .success(sampleQuery)
 
 		fakeSampleFactory.allTypesToReturn = [HeartRate.self, MoodImpl.self]
@@ -1881,15 +1881,15 @@ final class QueryViewControllerUnitTests: UnitTest {
 
 		// then
 		XCTAssertTrue(fakeQueryFactory.heartRateQueryParts.contains { self.booleanExpressionPartListsMatch($0, queryParts) })
-		Verify(sampleQuery, .runQuery(callback: .any(((QueryResult?, Error?) -> ()).self)))
+		XCTAssertFalse(sampleQuery.runQueryCallbacks.isEmpty)
 	}
 
 	func testGivenHeartRateDataTypeWithMoodSubQueryAndNoAttributeRestrictions_finishedButtonPressed_correctlyBuildsAndRunsQuery() {
 		// given
-		let sampleQuery = HeartRateQueryMock()
+		let sampleQuery = FakeHeartRateQuery()
 		fakeQueryFactory.heartRateQueryResult = .success(sampleQuery)
 
-		let subQuery = MoodQueryMock()
+		let subQuery = FakeMoodQuery()
 		fakeQueryFactory.moodQueryResult = .success(subQuery)
 
 		fakeSampleFactory.allTypesToReturn = [HeartRate.self, MoodImpl.self]
@@ -1908,20 +1908,20 @@ final class QueryViewControllerUnitTests: UnitTest {
 		// then
 		XCTAssertNotNil(sampleQuery.subQuery)
 		if let actualSubQuery = sampleQuery.subQuery {
-			XCTAssert((actualSubQuery.matcher as? SubQueryMatcherMock) === expectedMatcher)
+			XCTAssert((actualSubQuery.matcher as? FakeSubQueryMatcher) === expectedMatcher)
 			XCTAssert(actualSubQuery.query === subQuery)
 		}
 		XCTAssertTrue(fakeQueryFactory.heartRateQueryParts.contains { self.booleanExpressionPartListsMatch($0, []) })
 		XCTAssertTrue(fakeQueryFactory.moodQueryParts.contains { self.booleanExpressionPartListsMatch($0, []) })
-		Verify(sampleQuery, .runQuery(callback: .any(((QueryResult?, Error?) -> ()).self)))
+		XCTAssertFalse(sampleQuery.runQueryCallbacks.isEmpty)
 	}
 
 	func testGivenHeartRateDataTypeWithMoodSubQueryThatHasMultipleAttributeRestrictions_finishedButtonPressed_correctlyBuildsAndRunsQuery() {
 		// given
-		let sampleQuery = HeartRateQueryMock()
+		let sampleQuery = FakeHeartRateQuery()
 		fakeQueryFactory.heartRateQueryResult = .success(sampleQuery)
 
-		let subQuery = MoodQueryMock()
+		let subQuery = FakeMoodQuery()
 		fakeQueryFactory.moodQueryResult = .success(subQuery)
 
 		fakeSampleFactory.allTypesToReturn = [HeartRate.self, MoodImpl.self]
@@ -1947,20 +1947,20 @@ final class QueryViewControllerUnitTests: UnitTest {
 		// then
 		XCTAssertNotNil(sampleQuery.subQuery)
 		if let actualSubQuery = sampleQuery.subQuery {
-			XCTAssert((actualSubQuery.matcher as? SubQueryMatcherMock) === expectedMatcher)
+			XCTAssert((actualSubQuery.matcher as? FakeSubQueryMatcher) === expectedMatcher)
 			XCTAssert(actualSubQuery.query === subQuery)
 		}
 		XCTAssertTrue(fakeQueryFactory.heartRateQueryParts.contains { self.booleanExpressionPartListsMatch($0, []) })
 		XCTAssertTrue(fakeQueryFactory.moodQueryParts.contains { self.booleanExpressionPartListsMatch($0, subQueryParts) })
-		Verify(sampleQuery, .runQuery(callback: .any(((QueryResult?, Error?) -> ()).self)))
+		XCTAssertFalse(sampleQuery.runQueryCallbacks.isEmpty)
 	}
 
 	func testGivenHeartRateDataTypeWithMultipleAttributeRestrictionsAndMoodSubQueryThatHasMultipleAttributeRestrictions_finishedButtonPressed_correctlyBuildsAndRunsQuery() {
 		// given
-		let sampleQuery = HeartRateQueryMock()
+		let sampleQuery = FakeHeartRateQuery()
 		fakeQueryFactory.heartRateQueryResult = .success(sampleQuery)
 
-		let subQuery = MoodQueryMock()
+		let subQuery = FakeMoodQuery()
 		fakeQueryFactory.moodQueryResult = .success(subQuery)
 
 		fakeSampleFactory.allTypesToReturn = [HeartRate.self, MoodImpl.self]
@@ -1995,29 +1995,29 @@ final class QueryViewControllerUnitTests: UnitTest {
 		// then
 		XCTAssertNotNil(sampleQuery.subQuery)
 		if let actualSubQuery = sampleQuery.subQuery {
-			XCTAssert((actualSubQuery.matcher as? SubQueryMatcherMock) === expectedMatcher)
+			XCTAssert((actualSubQuery.matcher as? FakeSubQueryMatcher) === expectedMatcher)
 			XCTAssert(actualSubQuery.query === subQuery)
 		}
 		XCTAssertTrue(fakeQueryFactory.heartRateQueryParts.contains { self.booleanExpressionPartListsMatch($0, queryParts) })
 		XCTAssertTrue(fakeQueryFactory.moodQueryParts.contains { self.booleanExpressionPartListsMatch($0, subQueryParts) })
-		Verify(sampleQuery, .runQuery(callback: .any(((QueryResult?, Error?) -> ()).self)))
+		XCTAssertFalse(sampleQuery.runQueryCallbacks.isEmpty)
 	}
 
 	// MARK: - Helper Functions
 
 	private final func setValidation(_ passes: Bool = true) {
 		if passes {
-			fakeQueryFactory.activityQueryResult = .success(ActivityQueryMock())
-			fakeQueryFactory.bloodPressureQueryResult = .success(BloodPressureQueryMock())
-			fakeQueryFactory.bmiQueryResult = .success(BodyMassIndexQueryMock())
-			fakeQueryFactory.heartRateQueryResult = .success(HeartRateQueryMock())
-			fakeQueryFactory.leanBodyMassQueryResult = .success(LeanBodyMassQueryMock())
-			fakeQueryFactory.medicationDoseQueryResult = .success(MedicationDoseQueryMock())
-			fakeQueryFactory.moodQueryResult = .success(MoodQueryMock())
-			fakeQueryFactory.restingHeartRateQueryResult = .success(RestingHeartRateQueryMock())
-			fakeQueryFactory.sexualActivityQueryResult = .success(SexualActivityQueryMock())
-			fakeQueryFactory.sleepQueryResult = .success(SleepQueryMock())
-			fakeQueryFactory.weightQueryResult = .success(WeightQueryMock())
+			fakeQueryFactory.activityQueryResult = .success(FakeActivityQuery())
+			fakeQueryFactory.bloodPressureQueryResult = .success(FakeBloodPressureQuery())
+			fakeQueryFactory.bmiQueryResult = .success(FakeBodyMassIndexQuery())
+			fakeQueryFactory.heartRateQueryResult = .success(FakeHeartRateQuery())
+			fakeQueryFactory.leanBodyMassQueryResult = .success(FakeLeanBodyMassQuery())
+			fakeQueryFactory.medicationDoseQueryResult = .success(FakeMedicationDoseQuery())
+			fakeQueryFactory.moodQueryResult = .success(FakeMoodQuery())
+			fakeQueryFactory.restingHeartRateQueryResult = .success(FakeRestingHeartRateQuery())
+			fakeQueryFactory.sexualActivityQueryResult = .success(FakeSexualActivityQuery())
+			fakeQueryFactory.sleepQueryResult = .success(FakeSleepQuery())
+			fakeQueryFactory.weightQueryResult = .success(FakeWeightQuery())
 		} else {
 			fakeQueryFactory.activityQueryResult = .failure(GenericError("validation failed"))
 			fakeQueryFactory.bloodPressureQueryResult = .failure(GenericError("validation failed"))
@@ -2049,28 +2049,27 @@ final class QueryViewControllerUnitTests: UnitTest {
 		return controller
 	}
 
-	private final func mockSubQueryMatcher() -> SubQueryMatcherMock {
-		let mock = SubQueryMatcherMock()
-		Given(mock, .debugDescription(getter: "sub query matcher"))
-		mock.description = "sub query matcher"
-		return mock
+	private final func mockSubQueryMatcher() -> FakeSubQueryMatcher {
+		let matcher = FakeSubQueryMatcher()
+		matcher.description = "sub query matcher"
+		return matcher
 	}
 
 	private final func mockDefaultAttributeRestrictionFor(_ sampleType: Sample.Type) -> AttributeRestriction {
 		let expectedRestriction = LessThanDoubleAttributeRestriction(restrictedAttribute: sampleType.defaultIndependentAttribute)
-		fakeAttributeRestrictionFactory.stubTypes(for: sampleType.defaultIndependentAttribute, returning: [AttributeRestrictionMock.self])
+		fakeAttributeRestrictionFactory.stubTypes(for: sampleType.defaultIndependentAttribute, returning: [FakeAttributeRestriction.self])
 		fakeAttributeRestrictionFactory.stubInitialize(
-			type: AttributeRestrictionMock.self,
+			type: FakeAttributeRestriction.self,
 			forAttribute: sampleType.defaultIndependentAttribute,
 			returning: expectedRestriction)
 		return expectedRestriction
 	}
 
-	private final func mockAttributeRestrictionFor(restrictedAttribute: Attribute) -> AttributeRestrictionMock {
-		let restriction = AttributeRestrictionMock(restrictedAttribute: restrictedAttribute)
-		Given(restriction, .restrictedAttribute(getter: restrictedAttribute))
+	private final func mockAttributeRestrictionFor(restrictedAttribute: Attribute) -> FakeAttributeRestriction {
+		let restriction = FakeAttributeRestriction(restrictedAttribute: restrictedAttribute)
+		restriction.restrictedAttribute = restrictedAttribute
 		restriction.description = "restriction for \(restrictedAttribute.name)"
-		Given(restriction, .debugDescription(getter: restriction.description))
+
 		return restriction
 	}
 

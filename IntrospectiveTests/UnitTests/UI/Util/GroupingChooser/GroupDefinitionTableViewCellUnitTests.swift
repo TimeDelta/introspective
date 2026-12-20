@@ -72,10 +72,10 @@ class GroupDefinitionTableViewCellUnitTests: UnitTest {
 	private final func mockGroupDefinition(
 		withName name: String = "",
 		withDescription description: String = "")
-	-> GroupDefinitionMock {
-		let groupDefinition = GroupDefinitionMock()
-		Given(groupDefinition, .name(getter: name))
-		Given(groupDefinition, .description(getter: description))
+	-> FakeGroupDefinition {
+		let groupDefinition = FakeGroupDefinition()
+		groupDefinition.name = name
+		groupDefinition.description = description
 		return groupDefinition
 	}
 }

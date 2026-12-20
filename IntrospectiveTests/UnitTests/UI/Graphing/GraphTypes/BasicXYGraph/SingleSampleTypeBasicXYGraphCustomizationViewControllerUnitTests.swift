@@ -106,13 +106,13 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 	func testGivenSeriesGrouperAndPointGrouperSelected_chooseSeriesGroupingButtonPressed_setsCopyOfCorrectGrouperOnPresentedController() {
 		// given
 		let seriesGrouper = mockSampleGrouper(debugDescription: "series")
-		Given(seriesGrouper, .equalTo(.any(SampleGrouper.self), willReturn: false))
+		seriesGrouper.stubEqualTo(false)
 		let seriesGrouperCopy = mockSampleGrouper(debugDescription: "series copy")
-		Given(seriesGrouper, .copy(willReturn: seriesGrouperCopy))
+		seriesGrouper.copyToReturn = seriesGrouperCopy
 		setSeriesGrouper(seriesGrouper)
 
 		let pointGrouper = mockSampleGrouper(debugDescription: "point")
-		Given(pointGrouper, .equalTo(.any(SampleGrouper.self), willReturn: false))
+		pointGrouper.stubEqualTo(false)
 		setPointGrouper(pointGrouper)
 
 		let presentedController = mockGroupingChooserTableViewController()
@@ -166,14 +166,14 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 	func testGivenSeriesGrouperAndPointGrouperSelected_choosePointGroupingButtonPressed_setsCopyOfCorrectGrouperOnPresentedController() {
 		// given
 		let seriesGrouper = mockSampleGrouper()
-		Given(seriesGrouper, .equalTo(.any(SampleGrouper.self), willReturn: false))
+		seriesGrouper.stubEqualTo(false)
 		setSeriesGrouper(seriesGrouper)
 
 		let pointGrouper = mockSampleGrouper()
-		Given(pointGrouper, .equalTo(.any(SampleGrouper.self), willReturn: false))
+		pointGrouper.stubEqualTo(false)
 		setPointGrouper(pointGrouper)
 		let pointGrouperCopy = mockSampleGrouper()
-		Given(pointGrouper, .copy(willReturn: pointGrouperCopy))
+		pointGrouper.copyToReturn = pointGrouperCopy
 
 		let presentedController = mockGroupingChooserTableViewController()
 
@@ -214,7 +214,7 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 
 	func test_clearQueryButtonPressed_setsQueryToNil() {
 		// given
-		setQuery(QueryMock())
+		setQuery(FakeQuery())
 		let presentedController = mockQueryViewController()
 
 		// when
@@ -424,7 +424,7 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 
 	func testGivenQuerySetToNil_querySet_setsCorrectTitleForQueryButton() {
 		// given
-		setQuery(QueryMock())
+		setQuery(FakeQuery())
 
 		// when
 		controller.clearQueryButtonPressed(clearQueryButton as Any)
@@ -435,7 +435,7 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 
 	func testGivenQuerySetToNil_querySet_disablesAndHidesClearQueryButton() {
 		// given
-		setQuery(QueryMock())
+		setQuery(FakeQuery())
 
 		// when
 		controller.clearQueryButtonPressed(clearQueryButton as Any)
@@ -446,7 +446,7 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 
 	func testGivenQuerySetToNonNilValue_querySet_setsCorrectTitleForQueryButton() {
 		// when
-		setQuery(QueryMock())
+		setQuery(FakeQuery())
 
 		// then
 		assertThat(queryButton, hasTitle("Query chosen (click to change)"))
@@ -454,7 +454,7 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 
 	func testGivenQuerySetToNonNilValue_querySet_enablesAndShowsClearQueryButton() {
 		// when
-		setQuery(QueryMock())
+		setQuery(FakeQuery())
 
 		// then
 		assertCalls(fakeUiUtil.setButtonCalls.filter { call in isSameObject(call.button, clearQueryButton) && call.enabled == true && call.hidden == false })
@@ -462,7 +462,7 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 
 	func test_querySet_setsQueryButtonAccessibilityValueToQueryButtonTitle() {
 		// when
-		setQuery(QueryMock())
+		setQuery(FakeQuery())
 
 		// then
 		assertThat(queryButton, hasAccessibilityValue(queryButton.currentTitle))
@@ -655,8 +655,8 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 	func testGivenPointGrouperSetToNonNilValueFromNonNilValue_pointGrouperSet_doesNotClearXAxis() {
 		// given
 		let pointGrouper = mockSampleGrouper(debugDescription: "point")
-		Given(pointGrouper, .equalTo(.any(SampleGrouper.self), willReturn: false))
-		Given(pointGrouper, .copy(willReturn: pointGrouper))
+		pointGrouper.stubEqualTo(false)
+		pointGrouper.copyToReturn = pointGrouper
 		setPointGrouper(pointGrouper)
 		setXAxis(TextAttribute(id: 0, name: "a"))
 
@@ -672,8 +672,8 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 	func testGivenPointGrouperSetToNonNilValueFromNonNilValue_pointGrouperSet_doesNotClearYAxis() {
 		// given
 		let pointGrouper = mockSampleGrouper(debugDescription: "point")
-		Given(pointGrouper, .equalTo(.any(SampleGrouper.self), willReturn: false))
-		Given(pointGrouper, .copy(willReturn: pointGrouper))
+		pointGrouper.stubEqualTo(false)
+		pointGrouper.copyToReturn = pointGrouper
 		setPointGrouper(pointGrouper)
 		let yAxis = [AverageInformation(TextAttribute(id: 0, name: "a"))]
 		setYAxis(yAxis)
@@ -690,7 +690,7 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 	func testGivenPointGrouperSetToNil_pointGrouperSet_disablesAndHidesClearPointGrouperButton() {
 		// given
 		let pointGrouper = mockSampleGrouper(debugDescription: "point")
-		Given(pointGrouper, .equalTo(.any(SampleGrouper.self), willReturn: false))
+		pointGrouper.stubEqualTo(false)
 		setPointGrouper(pointGrouper)
 
 		// when
@@ -703,7 +703,7 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 	func testGivenPointGrouperSetToNil_pointGrouperSet_setsCorrectTitleForChoosePointGrouperButton() {
 		// given
 		let pointGrouper = mockSampleGrouper(debugDescription: "point")
-		Given(pointGrouper, .equalTo(.any(SampleGrouper.self), willReturn: false))
+		pointGrouper.stubEqualTo(false)
 		setPointGrouper(pointGrouper)
 
 		// when
@@ -717,7 +717,7 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 		// given
 		setXAxis(TextAttribute(id: 0, name: "a"))
 		let pointGrouper = mockSampleGrouper(debugDescription: "point")
-		Given(pointGrouper, .equalTo(.any(SampleGrouper.self), willReturn: false))
+		pointGrouper.stubEqualTo(false)
 		setPointGrouper(pointGrouper)
 
 		// when
@@ -734,7 +734,7 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 		// given
 		setYAxis([TextAttribute(id: 0, name: "a")])
 		let pointGrouper = mockSampleGrouper(debugDescription: "point")
-		Given(pointGrouper, .equalTo(.any(SampleGrouper.self), willReturn: false))
+		pointGrouper.stubEqualTo(false)
 		setPointGrouper(pointGrouper)
 
 		// when
@@ -832,7 +832,7 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 
 	func testGivenQueryNotNilAndSampleTypeSetToDifferentValue_sampleTypeSet_setsQueryToNil() {
 		// given
-		setQuery(QueryMock())
+		setQuery(FakeQuery())
 
 		// when
 		controller.pickerView(sampleTypePicker, didSelectRow: 1, inComponent: 0)
@@ -898,7 +898,7 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 
 	func testGivenQueryNotNilAndSampleTypeSetToSameValue_sampleTypeSet_doesNotSetQueryToNil() {
 		// given
-		setQuery(QueryMock())
+		setQuery(FakeQuery())
 
 		// when
 		controller.pickerView(sampleTypePicker, didSelectRow: 0, inComponent: 0)
@@ -938,7 +938,7 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 	func testGivenSeriesGrouperNotNilAndSampleTypeSetToSameValue_sampleTypeSet_doesNotSetSeriesGrouperToNil() {
 		// given
 		let grouper = mockSampleGrouper()
-		Given(grouper, .copy(willReturn: grouper))
+		grouper.copyToReturn = grouper
 		setSeriesGrouper(grouper)
 
 		// when
@@ -953,7 +953,7 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 	func testGivenPointGrouperNotNilAndSampleTypeSetToSameValue_sampleTypeSet_doesNotSetPointGrouperToNil() {
 		// given
 		let grouper = mockSampleGrouper()
-		Given(grouper, .copy(willReturn: grouper))
+		grouper.copyToReturn = grouper
 		setPointGrouper(grouper)
 
 		// when
@@ -1056,11 +1056,11 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 			])
 	}
 
-	private final func mockSampleGrouper(debugDescription: String = "sample grouper") -> SampleGrouperMock {
-		let grouper = SampleGrouperMock(attributes: [])
-		Given(grouper, .debugDescription(getter: debugDescription))
-		Given(grouper, .equalTo(.any(SampleGrouper.self), willReturn: false))
-		Given(grouper, .equalTo(Parameter<SampleGrouper>.matching { [weak grouper] in ($0 as AnyObject) === grouper }, willReturn: true))
+	private final func mockSampleGrouper(debugDescription: String = "sample grouper") -> FakeSampleGrouper {
+		let grouper = FakeSampleGrouper(attributes: [])
+		grouper.description = debugDescription
+		grouper.stubEqualTo(false)
+		grouper.stubEqualTo(true, when: { [weak grouper] in ($0 as AnyObject) === grouper })
 		return grouper
 	}
 

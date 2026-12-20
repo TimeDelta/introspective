@@ -22,7 +22,7 @@ class RecordDiscreteMoodTableViewCellUnitTests: UnitTest {
 	private var feedbackLabel: UILabel!
 
 	private var cell: RecordDiscreteMoodTableViewCell!
-	private var mockMood: MoodMock!
+	private var mockMood: FakeMood!
 	private var mockTransaction: FakeTransaction!
 
 	override func setUp() {
@@ -34,7 +34,7 @@ class RecordDiscreteMoodTableViewCellUnitTests: UnitTest {
 		mockTransaction = FakeTransaction()
 		fakeDatabase.transactionToReturn = mockTransaction
 
-		mockMood = MoodMock()
+		mockMood = FakeMood()
 		fakeSampleFactory.moodToReturn = mockMood
 
 		fakeSettings.minMood = 0.0
@@ -302,7 +302,7 @@ final class DiscreteRatingCellRenderingTests: UnitTest {
 
 	func testSavingMoodPersistsTappedRatingAndResetsWithoutRebuilding() {
 		let transaction = FakeTransaction()
-		let mood = MoodMock()
+		let mood = FakeMood()
 		fakeDatabase.transactionToReturn = transaction
 		fakeSampleFactory.moodToReturn = mood
 		fakeUiUtil.stubValue("Saved note", for: .text)
@@ -324,7 +324,7 @@ final class DiscreteRatingCellRenderingTests: UnitTest {
 		XCTAssertEqual(mood.maxRating, 7)
 		XCTAssertEqual(mood.note, "Saved note")
 		XCTAssertEqual(transaction.commitCallCount, 1)
-		Verify(mood, .exactly(1), .setSource(.value(.introspective)))
+		XCTAssertEqual(mood.sourcesSet.filter { $0 == .introspective }.count, 1)
 		XCTAssertNil(moodCell.note)
 		XCTAssertEqual(controls.noteButton.title(for: .normal), "Add Note")
 		XCTAssertEqual(controls.feedbackLabel.text, "Recorded")

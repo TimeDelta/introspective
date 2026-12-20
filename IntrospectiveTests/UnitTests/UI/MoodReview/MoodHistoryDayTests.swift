@@ -154,7 +154,7 @@ final class MoodHistoryDayTests: UnitTest {
 
 		controller.tableView(controller.tableView, didSelectRowAt: IndexPath(row: 0, section: 1))
 
-		XCTAssertTrue((editor.mood as? MoodMock) === existing)
+		XCTAssertTrue((editor.mood as? FakeMood) === existing)
 		XCTAssertNil(editor.initialTimestamp)
 		assertCalls(fakeUiUtil.pushCalls.filter { call in isSameObject(call.controller, editor) && call.animated == false }, .once)
 	}
@@ -224,7 +224,7 @@ final class MoodHistoryDayTests: UnitTest {
 		search.searchBar.text = "stay"
 		controller.updateSearchResults(for: search)
 		controller.tableView(controller.tableView, didSelectRowAt: IndexPath(row: 0, section: 1))
-		XCTAssertTrue((editor.mood as? MoodMock) === moved)
+		XCTAssertTrue((editor.mood as? FakeMood) === moved)
 		moved.date = date(2024, 3, 11)
 		renamed.note = "No longer matches"
 		let arriving = mood(date(2024, 3, 10, 12), rating: 5, note: "stay new")
@@ -339,14 +339,14 @@ final class MoodHistoryDayTests: UnitTest {
 	}
 
 	private func mood(_ date: Date, rating: Double = 5, minimum: Double = 0, maximum: Double = 10,
-		note: String? = nil) -> MoodMock {
-		let result = MoodMock()
-		Given(result, .date(getter: date))
-		Given(result, .rating(getter: rating))
-		Given(result, .minRating(getter: minimum))
-		Given(result, .maxRating(getter: maximum))
-		Given(result, .note(getter: note))
-		Given(result, .timeZone(getter: nil))
+		note: String? = nil) -> FakeMood {
+		let result = FakeMood()
+		result.date = date
+		result.rating = rating
+		result.minRating = minimum
+		result.maxRating = maximum
+		result.note = note
+		result.timeZone = nil
 		return result
 	}
 

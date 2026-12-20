@@ -338,7 +338,7 @@ final class XYGraphDataGeneratorUnitTests: UnitTest {
 		let graphData = try generator.getSeriesDataForYInformation(
 			[],
 			fromGroups: [("a", [SampleCreatorTestUtil.createSample()])],
-			groupedBy: SampleGrouperMock(attributes: []),
+			groupedBy: FakeSampleGrouper(attributes: []),
 			seriesNamePrefix: nil,
 			sortedXValuesForSeries: [],
 			allSortedXGroupValues: []
@@ -351,8 +351,8 @@ final class XYGraphDataGeneratorUnitTests: UnitTest {
 	func testGivenNoXValues_getSeriesDataForYInformation_returnsSeriesWithNoData() throws {
 		// given
 		let yInformation = mockInformation()
-		Given(yInformation, .computeGraphable(forSamples: .any, willReturn: "0"))
-		let grouper = SampleGrouperMock(attributes: [])
+		yInformation.stubComputeGraphable("0")
+		let grouper = FakeSampleGrouper(attributes: [])
 		let groups: [(Any, [Sample])] = [("", [SampleCreatorTestUtil.createSample()])]
 
 		// when
@@ -372,9 +372,9 @@ final class XYGraphDataGeneratorUnitTests: UnitTest {
 	func testGivenGroupValuesDoNotMatchUp_getSeriesDataForYInformation_returnsSeriesWithNoData() throws {
 		// given
 		let yInformation = mockInformation()
-		Given(yInformation, .computeGraphable(forSamples: .any, willReturn: "0"))
-		let grouper = SampleGrouperMock(attributes: [])
-		Given(grouper, .groupValuesAreEqual(.any, .any, willReturn: false))
+		yInformation.stubComputeGraphable("0")
+		let grouper = FakeSampleGrouper(attributes: [])
+		grouper.stubGroupValuesAreEqual(false)
 		let groups: [(Any, [Sample])] = [("no match in x", [SampleCreatorTestUtil.createSample()])]
 		let xValues: [(groupValue: Any, sampleValue: Any)] = [
 			(groupValue: "1", sampleValue: "1"),
@@ -400,9 +400,9 @@ final class XYGraphDataGeneratorUnitTests: UnitTest {
 		let xValue: Float = 0.0
 		let yValue: Float = 1.0
 		let groupValue = "group"
-		Given(yInformation, .computeGraphable(forSamples: .any, willReturn: String(yValue)))
-		let grouper = SampleGrouperMock(attributes: [])
-		Given(grouper, .groupValuesAreEqual(.any, .any, willReturn: true))
+		yInformation.stubComputeGraphable(String(yValue))
+		let grouper = FakeSampleGrouper(attributes: [])
+		grouper.stubGroupValuesAreEqual(true)
 		let groups: [(Any, [Sample])] = [(groupValue, [SampleCreatorTestUtil.createSample()])]
 		let xValues: [(groupValue: Any, sampleValue: Any)] = [
 			(groupValue: groupValue, sampleValue: xValue),
@@ -430,7 +430,7 @@ final class XYGraphDataGeneratorUnitTests: UnitTest {
 		let yValue2: Float = 2.0
 		let targetGroupValue1 = "c"
 		let targetGroupValue2 = "e"
-		Given(yInformation, .computeGraphable(forSamples: .any, willReturn: String(yValue1), String(yValue2)))
+		yInformation.stubComputeGraphable(String(yValue1), String(yValue2))
 		let grouper = SameValueSampleGrouper(sampleType: Activity.self)
 		grouper.groupByAttribute = Activity.noteAttribute
 		let groups: [(Any, [Sample])] = [
@@ -464,7 +464,7 @@ final class XYGraphDataGeneratorUnitTests: UnitTest {
 		let yInformation = mockInformation()
 		let yValue = "not a number"
 		let targetGroupValue = "b"
-		Given(yInformation, .computeGraphable(forSamples: .any, willReturn: yValue))
+		yInformation.stubComputeGraphable(yValue)
 		let grouper = SameValueSampleGrouper(sampleType: Activity.self)
 		grouper.groupByAttribute = Activity.noteAttribute
 		let groups: [(Any, [Sample])] = [
@@ -497,9 +497,9 @@ final class XYGraphDataGeneratorUnitTests: UnitTest {
 		let xValue = 0.0
 		let yValue = 1.0
 		let groupValue = "group"
-		Given(yInformation, .computeGraphable(forSamples: .any, willReturn: String(yValue)))
-		let grouper = SampleGrouperMock(attributes: [])
-		Given(grouper, .groupValuesAreEqual(.any, .any, willReturn: true))
+		yInformation.stubComputeGraphable(String(yValue))
+		let grouper = FakeSampleGrouper(attributes: [])
+		grouper.stubGroupValuesAreEqual(true)
 		let groups: [(Any, [Sample])] = [(groupValue, [SampleCreatorTestUtil.createSample()])]
 		let xValues: [(groupValue: Any, sampleValue: Any)] = [
 			(groupValue: groupValue, sampleValue: xValue),
@@ -537,7 +537,7 @@ final class XYGraphDataGeneratorUnitTests: UnitTest {
 
 	func testGivenEmptyGroupsArray_transform_returnsEmptyArray() throws {
 		// given
-		let information = SampleGroupInformationMock()
+		let information = FakeSampleGroupInformation()
 
 		// when
 		let transformedValues = try generator.transform(sampleGroups: [], information: information)
@@ -548,15 +548,15 @@ final class XYGraphDataGeneratorUnitTests: UnitTest {
 
 	func testGivenMultipleGroups_transform_returnsCorrectlyTransformedArray() throws {
 		// given
-		let information = SampleGroupInformationMock()
+		let information = FakeSampleGroupInformation()
 		let group1Samples = [SampleCreatorTestUtil.createSample()]
 		let group2Samples = [SampleCreatorTestUtil.createSample()]
 		let group1Value = "1"
 		let group2Value = "2"
 		let group1SampleValue = "1.2"
 		let group2SampleValue = "2.3"
-		Given(information, .computeGraphable(forSamples: .value(group1Samples), willReturn: group1SampleValue))
-		Given(information, .computeGraphable(forSamples: .value(group2Samples), willReturn: group2SampleValue))
+		information.stubComputeGraphable(group1SampleValue, forSamples: group1Samples)
+		information.stubComputeGraphable(group2SampleValue, forSamples: group2Samples)
 		let groups: [(Any, [Sample])] = [
 			(group1Value, group1Samples),
 			(group2Value, group2Samples),
@@ -575,7 +575,7 @@ final class XYGraphDataGeneratorUnitTests: UnitTest {
 
 	func testGivenGroupHasNoSamples_transform_usesZeroForThatGroupSampleValue() throws {
 		// given
-		let information = SampleGroupInformationMock()
+		let information = FakeSampleGroupInformation()
 		let groupValue = "fnuoj"
 		let groups: [(Any, [Sample])] = [
 			(groupValue, []),
@@ -592,7 +592,7 @@ final class XYGraphDataGeneratorUnitTests: UnitTest {
 
 	func testGivenEmptyGroupsArray_index_returnsNil() {
 		// given
-		let grouper = SampleGrouperMock(attributes: [])
+		let grouper = FakeSampleGrouper(attributes: [])
 
 		// when
 		let index = generator.index(ofValue: "", in: [], groupedBy: grouper)
@@ -608,8 +608,8 @@ final class XYGraphDataGeneratorUnitTests: UnitTest {
 			(groupValue: value + "1", sampleValue: ""),
 			(groupValue: value + "2", sampleValue: ""),
 		]
-		let grouper = SampleGrouperMock(attributes: [])
-		Given(grouper, .groupValuesAreEqual(.any, .any, willReturn: false))
+		let grouper = FakeSampleGrouper(attributes: [])
+		grouper.stubGroupValuesAreEqual(false)
 
 		// when
 		let index = generator.index(ofValue: value, in: groups, groupedBy: grouper)
@@ -626,8 +626,8 @@ final class XYGraphDataGeneratorUnitTests: UnitTest {
 			(groupValue: value, sampleValue: ""),
 			(groupValue: value + "2", sampleValue: ""),
 		]
-		let grouper = SampleGrouperMock(attributes: [])
-		Given(grouper, .groupValuesAreEqual(.any, .any, willReturn: false, true, false))
+		let grouper = FakeSampleGrouper(attributes: [])
+		grouper.stubGroupValuesAreEqual(false, true, false)
 
 		// when
 		let index = generator.index(ofValue: value, in: groups, groupedBy: grouper)
@@ -643,8 +643,8 @@ final class XYGraphDataGeneratorUnitTests: UnitTest {
 			(groupValue: value + "1", sampleValue: ""),
 			(groupValue: value + "2", sampleValue: ""),
 		]
-		let grouper = SampleGrouperMock(attributes: [])
-		Given(grouper, .groupValuesAreEqual(.any, .any, willThrow: GenericError("")))
+		let grouper = FakeSampleGrouper(attributes: [])
+		grouper.stubGroupValuesAreEqualError(GenericError(""))
 
 		// when
 		let index = generator.index(ofValue: value, in: groups, groupedBy: grouper)
@@ -729,9 +729,9 @@ final class XYGraphDataGeneratorUnitTests: UnitTest {
 
 	// MARK: Other
 
-	private final func mockInformation(description: String = "information") -> SampleGroupInformationMock {
-		let information = SampleGroupInformationMock(AttributeMock())
-		Given(information, .description(getter: description))
+	private final func mockInformation(description: String = "information") -> FakeSampleGroupInformation {
+		let information = FakeSampleGroupInformation(FakeAttribute())
+		information.description = description
 		return information
 	}
 }

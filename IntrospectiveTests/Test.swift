@@ -605,7 +605,7 @@ class Test: XCTestCase {
 		Matcher.default.register(SampleGroupInformation.self) { $0.equalTo($1) }
 		Matcher.default.register(SampleGroupInformationFactory.Protocol.self) { _,_ in true }
 		Matcher.default.register(GroupDefinition.self) {
-			if let first = $0 as? GroupDefinitionMock, let second = $1 as? GroupDefinitionMock {
+			if let first = $0 as? FakeGroupDefinition, let second = $1 as? FakeGroupDefinition {
 				return first === second
 			}
 			return $0.equalTo($1)
@@ -660,7 +660,7 @@ class Test: XCTestCase {
 		if let attribute1 = one as? Attribute, let attribute2 = two as? Attribute {
 			return attribute1.equalTo(attribute2)
 		}
-		if let _ = one as? ATrackerActivityImporterMock, let _ = two as? ATrackerActivityImporterMock {
+		if let _ = one as? FakeATrackerActivityImporter, let _ = two as? FakeATrackerActivityImporter {
 			// no way to mock equalTo function when other value is also a mock because the
 			// Given statement would recursively call this code:
 			// Given(importer, .equalTo(.value(other), willReturn: true))
@@ -671,7 +671,7 @@ class Test: XCTestCase {
 			// constructor.
 			return true
 		}
-		if let _ = one as? ActivityExporterMock, let _ = two as? ActivityExporterMock {
+		if let _ = one as? FakeActivityExporter, let _ = two as? FakeActivityExporter {
 			// no way to mock equalTo function when other value is also a mock because the
 			// Given statement would recursively call this code:
 			// Given(exporter, .equalTo(.value(other), willReturn: true))

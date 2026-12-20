@@ -77,10 +77,11 @@ class SingleSampleTypeXYGraphDataGeneratorUnitTests: UnitTest {
 		let yAxis = yAttributes.map {
 			SingleSampleTypeXYGraphDataGenerator.AttributeOrInformation(attribute: $0)
 		}
-		let seriesGrouper = SampleGrouperMock(attributes: [])
+		let seriesGrouper = FakeSampleGrouper(attributes: [])
 		let groupNames = ["group 1", "group 2", "group 3"]
-		for name in groupNames {
-			Given(seriesGrouper, .groupNameFor(value: .value(name), willReturn: name))
+		seriesGrouper.groupNameForValue = { value in
+			guard let name = value as? String, groupNames.contains(name) else { return nil }
+			return name
 		}
 		let generator = SingleSampleTypeXYGraphDataGenerator(
 			seriesGrouper: seriesGrouper,
@@ -114,7 +115,7 @@ class SingleSampleTypeXYGraphDataGeneratorUnitTests: UnitTest {
 			(groupNames[1], [samples[1], samples[2]]),
 			(groupNames[2], [samples[0], samples[2]]),
 		]
-		Given(seriesGrouper, .group(samples: .any, willReturn: seriesGroups))
+		seriesGrouper.groupResult = .success(seriesGroups)
 
 		// when
 		let graphData = try generator.generateData(samples: samples)

@@ -17,7 +17,7 @@ import SwiftDate
 
 final class SelectDateViewControllerUnitTests: UnitTest {
 
-	private final var coachMarksController: CoachMarksControllerProtocolMock!
+	private final var coachMarksController: FakeCoachMarksController!
 
 	private final var datePicker: UIDatePicker!
 	private final var toolbar: UIToolbar!
@@ -36,7 +36,7 @@ final class SelectDateViewControllerUnitTests: UnitTest {
 	final override func setUp() {
 		super.setUp()
 
-		coachMarksController = CoachMarksControllerProtocolMock()
+		coachMarksController = FakeCoachMarksController()
 		fakeCoachMarkFactory.controllerToReturn = coachMarksController
 
 		datePicker = UIDatePicker()
@@ -233,7 +233,7 @@ final class SelectDateViewControllerUnitTests: UnitTest {
 		controller.viewDidAppear(true)
 
 		// then
-		Verify(coachMarksController, .never, .start(in: .any))
+		XCTAssertEqual(coachMarksController.startCallCount, 0)
 	}
 
 	func testGivenInstructionsNotPreviouslyShown_viewDidAppear_showsInstructions() {
@@ -244,7 +244,7 @@ final class SelectDateViewControllerUnitTests: UnitTest {
 		controller.viewDidAppear(true)
 
 		// then
-		Verify(coachMarksController, .once, .start(in: .any))
+		XCTAssertEqual(coachMarksController.startCallCount, 1)
 	}
 
 	// MARK: - viewWillDisappear
@@ -257,7 +257,7 @@ final class SelectDateViewControllerUnitTests: UnitTest {
 		controller.viewWillDisappear(true)
 
 		// then
-		Verify(coachMarksController, .stop(immediately: .value(true)))
+		XCTAssertTrue(coachMarksController.stopCalls.contains(true))
 	}
 
 	// MARK: - lastButtonPressed

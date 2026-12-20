@@ -168,11 +168,11 @@ final class ActiveImportTableViewCellUnitTests: UnitTest {
 
 	// MARK: - Helper Functions
 
-	private final func setUpMockImporter(percentComplete: Double = 0) -> ImporterMock {
-		let importer = ImporterMock()
-		Given(importer, .percentComplete(willReturn: percentComplete))
-		Given(importer, .dataTypePluralName(getter: "this is the importer data type"))
-		Given(importer, .sourceName(getter: "this is the importer source name"))
+	private final func setUpMockImporter(percentComplete: Double = 0) -> FakeImporter {
+		let importer = FakeImporter()
+		importer.percentCompleteToReturn = percentComplete
+		importer.dataTypePluralName = "this is the importer data type"
+		importer.sourceName = "this is the importer source name"
 		return importer
 	}
 }
