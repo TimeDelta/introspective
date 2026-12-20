@@ -25,7 +25,7 @@ final class FakeMedicationDoseEditorViewController: UIViewController, Medication
 	}
 	private(set) var medicationSetValues = [(Medication)?]()
 
-	var notificationToSendOnAccept: Notification.Name! {
+	var notificationToSendOnAccept: Notification.Name? {
 		didSet { notificationToSendOnAcceptSetValues.append(notificationToSendOnAccept) }
 	}
 	private(set) var notificationToSendOnAcceptSetValues = [(Notification.Name)?]()
