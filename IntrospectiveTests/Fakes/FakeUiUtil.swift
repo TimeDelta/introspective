@@ -70,6 +70,14 @@ extension Optional: OptionalTypeMarker {
 	fileprivate static var wrappedType: Any.Type { Wrapped.self }
 }
 
+/// A stubbed answer as the return value of a method that returns `Type?`: an optional answer gives up one level,
+/// so `nil as Attribute??` answers "no value" for `Attribute?` the way a mock's `willReturn:` did,
+/// instead of a present value that is nil.
+func unwrappedAnswer<Value>(_ value: Value) -> Any? {
+	guard Value.self is OptionalTypeMarker.Type else { return value }
+	return Mirror(reflecting: value).children.first?.value
+}
+
 /// The type itself, or the wrapped type for an optional, the way a mock infers `Type` from `Type?` answers.
 func unwrappedType(of type: Any.Type) -> Any.Type {
 	(type as? OptionalTypeMarker.Type)?.wrappedType ?? type
@@ -284,7 +292,7 @@ final class FakeUiUtil: UiUtil {
 	/// one key but different types do not replace each other. Pass `nil as Type?` to answer nil for `Type`.
 	func stubValue<Value>(_ answers: Value..., for key: UserInfoKey?) {
 		var stubAnswers = StubAnswers<Any?>()
-		stubAnswers.set(answers.map { $0 as Any? })
+		stubAnswers.set(answers.map { unwrappedAnswer($0) })
 		valueAnswers.append((key: key, valueType: unwrappedType(of: Value.self), answers: stubAnswers))
 	}
 
