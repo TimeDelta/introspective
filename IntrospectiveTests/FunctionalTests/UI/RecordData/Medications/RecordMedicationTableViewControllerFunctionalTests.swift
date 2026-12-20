@@ -322,6 +322,6 @@ final class RecordMedicationTableViewControllerFunctionalTests: FunctionalTest {
 		for name in medicationNames {
 			input += "\n\(name),notes,1mg,as needed,1,ongoing,1/10/12,-,-,206,98%,,,,"
 		}
-		Given(ioUtil, .contentsOf(.any, willReturn: input))
+		ioUtil.stubContents(input)
 	}
 }

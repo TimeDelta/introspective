@@ -338,8 +338,8 @@ wrong number of columns
 	// MARK: - Helper Functions
 
 	final override func useInput(_ input: String) {
-		Given(ioUtil, .csvReader(url: .value(url), hasHeaderRow: .value(true), willReturn: try! CSVReader(string: input, hasHeaderRow: true)))
-		Given(ioUtil, .contentsOf(.value(url), willReturn: input))
+		ioUtil.stubCSVReader(try! CSVReader(string: input, hasHeaderRow: true), for: url, hasHeaderRow: true)
+		ioUtil.stubContents(input, of: url)
 	}
 
 	private final func mood1WasImported() -> Bool {
