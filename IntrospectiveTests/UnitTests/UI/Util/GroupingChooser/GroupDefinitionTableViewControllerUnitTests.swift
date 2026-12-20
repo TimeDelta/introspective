@@ -332,7 +332,7 @@ class GroupDefinitionTableViewControllerUnitTests: UnitTest {
 		setGroupDefinition(groupDefinition)
 		let createdDefinition = GroupDefinitionMock()
 		Given(createdDefinition, .isValid(willReturn: false))
-		Given(mockSampleGrouperFactory, .groupDefinition(.any, willReturn: createdDefinition))
+		fakeSampleGrouperFactory.groupDefinitionToReturn = createdDefinition
 
 		// when
 		controller.tableView(tableView, moveRowAt: from, to: to)
@@ -356,7 +356,7 @@ class GroupDefinitionTableViewControllerUnitTests: UnitTest {
 		setGroupDefinition(groupDefinition)
 		let createdDefinition = GroupDefinitionMock()
 		Given(createdDefinition, .isValid(willReturn: false))
-		Given(mockSampleGrouperFactory, .groupDefinition(.any, willReturn: createdDefinition))
+		fakeSampleGrouperFactory.groupDefinitionToReturn = createdDefinition
 
 		// when
 		controller.tableView(tableView, moveRowAt: from, to: to)
@@ -380,7 +380,7 @@ class GroupDefinitionTableViewControllerUnitTests: UnitTest {
 		setGroupDefinition(groupDefinition)
 		let createdDefinition = GroupDefinitionMock()
 		Given(createdDefinition, .isValid(willReturn: false))
-		Given(mockSampleGrouperFactory, .groupDefinition(.any, willReturn: createdDefinition))
+		fakeSampleGrouperFactory.groupDefinitionToReturn = createdDefinition
 
 		// when
 		controller.tableView(tableView, moveRowAt: from, to: to)
@@ -464,7 +464,7 @@ class GroupDefinitionTableViewControllerUnitTests: UnitTest {
 		setGroupDefinition(groupDefinition)
 		let createdDefinition = GroupDefinitionMock()
 		Given(createdDefinition, .isValid(willReturn: false))
-		Given(mockSampleGrouperFactory, .groupDefinition(.any, willReturn: createdDefinition))
+		fakeSampleGrouperFactory.groupDefinitionToReturn = createdDefinition
 		Given(mockUiUtil, .tableViewRowAction(style: .any, title: .any, handler: .any, willReturn: UITableViewRowAction()))
 
 		// when
@@ -524,7 +524,7 @@ class GroupDefinitionTableViewControllerUnitTests: UnitTest {
 		controller.tableView(tableView, didSelectRowAt: IndexPath(row: 0, section: 1))
 		let createdDefinition = GroupDefinitionMock(sampleType)
 		Given(createdDefinition, .isValid(willReturn: false))
-		Given(mockSampleGrouperFactory, .groupDefinition(.any, willReturn: createdDefinition))
+		fakeSampleGrouperFactory.groupDefinitionToReturn = createdDefinition
 
 		// when
 		Given(
@@ -553,7 +553,7 @@ class GroupDefinitionTableViewControllerUnitTests: UnitTest {
 		let createdDefinition = GroupDefinitionMock()
 		Given(createdDefinition, .isValid(willReturn: false))
 		Given(createdDefinition, .description(getter: ""))
-		Given(mockSampleGrouperFactory, .groupDefinition(.any, willReturn: createdDefinition))
+		fakeSampleGrouperFactory.groupDefinitionToReturn = createdDefinition
 		controller.viewDidLoad()
 
 		// when
@@ -607,7 +607,7 @@ class GroupDefinitionTableViewControllerUnitTests: UnitTest {
 
 	private final func setGroupDefinition(_ groupDefinition: GroupDefinition) {
 		controller.groupDefinition = groupDefinition
-		Given(mockSampleGrouperFactory, .groupDefinition(.any, willReturn: groupDefinition))
+		fakeSampleGrouperFactory.groupDefinitionToReturn = groupDefinition
 	}
 
 	@discardableResult

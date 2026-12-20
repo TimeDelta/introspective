@@ -102,7 +102,7 @@ final class TimelineBehaviorTests: UnitTest {
     func testExpandedCatalogOnlyOffersFetchableTimelineSourcesAndPreservesLegacyOrderAndSelections() {
         let catalogType: Sample.Type = HealthQuantity<HealthQuantityBodyFatPercentageDefinition>.self
         let expandedTypes: [Sample.Type] = [catalogType, Workout.self, Weight.self, MoodImpl.self, Steps.self]
-        Given(mockSampleFactory, .allTypes(willReturn: expandedTypes))
+        fakeSampleFactory.allTypesToReturn = expandedTypes
         fakeUserDefaultsUtil.stubBool(true, forKey: .weightEnabledOnTimeline)
         let controller = open()
         finishFetch()
@@ -113,7 +113,7 @@ final class TimelineBehaviorTests: UnitTest {
             RestingHeartRate.self, SexualActivity.self, Sleep.self, Steps.self, Weight.self]
         XCTAssertEqual(chooser.multiSelectAttribute.possibleValues as? [String], supported.map { $0.name })
         XCTAssertEqual(chooser.initialValue as? [String], [MoodImpl.name, Weight.name])
-        Verify(mockSampleFactory, .never, .allTypes())
+        XCTAssertEqual(fakeSampleFactory.allTypesCallCount, 0)
 
         // Restricting Timeline must leave catalog types available in the shared
         // chooser used by queries and graph customization.
@@ -345,14 +345,14 @@ final class TimelineBehaviorTests: UnitTest {
         let productionFactory: SampleFetcherFactory = try SampleFetchersInjectionProvider().get(SampleFetcherFactory.self)
         factory.moodFetcherOverride = productionFactory.moodSampleFetcher()
         let sample = mood(base)
-        Given(mockMoodDAO, .getMoods(from: .any, to: .any, willReturn: [sample]))
-        Perform(mockMoodDAO, .getMoods(from: .any, to: .any, perform: { _, _ in
+        fakeMoodDAO.moodsToReturn = [sample]
+        fakeMoodDAO.onGetMoods = { _, _ in
             XCTAssertTrue(Thread.isMainThread, "The database's main context must only be fetched on its owner queue")
-        }))
+        }
         _ = open()
         finishFetch()
         XCTAssertEqual(cell().date, base)
-        Verify(mockMoodDAO, .once, .getMoods(from: .any, to: .any))
+        XCTAssertEqual(fakeMoodDAO.getMoodsCallCount, 1)
     }
 
     func testPoppedTimelineIgnoresFurtherRefreshNotifications() {

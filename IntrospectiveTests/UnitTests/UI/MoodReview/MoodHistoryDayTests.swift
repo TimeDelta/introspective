@@ -26,10 +26,10 @@ final class MoodHistoryDayTests: UnitTest {
 		controller.clock = { fixedNow }
 		controller.calendarProvider = { fixedCalendar }
 		controller.loadMoodWheelEntries = { _, _ in [] }
-		Given(mockMoodDAO, .getMoods(from: .any, to: .any, willReturn: []))
-		Perform(mockMoodDAO, .getMoods(from: .any, to: .any, perform: { [weak self] from, to in
+		fakeMoodDAO.moodsToReturn = []
+		fakeMoodDAO.onGetMoods = { [weak self] from, to in
 			self?.queries.append((from, to))
-		}))
+		}
 	}
 
 	override func tearDown() {
@@ -64,10 +64,10 @@ final class MoodHistoryDayTests: UnitTest {
 		let end = date(2024, 3, 11)
 		let earliest = mood(start, rating: 0, note: "At start")
 		let latest = mood(end.addingTimeInterval(-1), rating: 10, note: "Before end")
-		Given(mockMoodDAO, .getMoods(from: .any, to: .any, willReturn: [
+		fakeMoodDAO.moodsToReturn = [
 			mood(start.addingTimeInterval(-1), note: "Previous day"), earliest,
 			mood(end, note: "Next day"), latest,
-		]))
+		]
 		controller.selectDay(date(2024, 3, 10, 15))
 
 		open()
@@ -117,11 +117,11 @@ final class MoodHistoryDayTests: UnitTest {
 	}
 
 	func testNoteSearchTrimsWhitespaceIgnoresCaseAndDiacriticsAndSummarizesMatchingRows() throws {
-		Given(mockMoodDAO, .getMoods(from: .any, to: .any, willReturn: [
+		fakeMoodDAO.moodsToReturn = [
 			mood(date(2024, 3, 10, 8), rating: 8, note: "Morning café"),
 			mood(date(2024, 3, 10, 20), rating: 1, minimum: -3, maximum: 17, note: "Evening CAFÉ"),
 			mood(date(2024, 3, 10, 12), rating: 5, minimum: 10, maximum: 0, note: nil),
-		]))
+		]
 		open()
 		controller.selectDay(date(2024, 3, 10))
 		let search = try XCTUnwrap(controller.navigationItem.searchController)
@@ -147,7 +147,7 @@ final class MoodHistoryDayTests: UnitTest {
 
 	func testSelectingExistingCheckInPassesTheSameModelWithoutBackfillTimestamp() throws {
 		let existing = mood(date(2024, 3, 10, 13), rating: 7, note: "Keep identity")
-		Given(mockMoodDAO, .getMoods(from: .any, to: .any, willReturn: [existing]))
+		fakeMoodDAO.moodsToReturn = [existing]
 		let editor = editorMock()
 		open()
 		controller.selectDay(date(2024, 3, 10))
@@ -193,12 +193,11 @@ final class MoodHistoryDayTests: UnitTest {
 
 	func testFetchFailureClearsOldRowsAndSummaryAndRefreshCanRecover() throws {
 		let existing = mood(date(2024, 3, 10, 12), note: "Previously visible")
-		Given(mockMoodDAO, .getMoods(from: .any, to: .any, willReturn: [existing]))
+		fakeMoodDAO.moodsToReturn = [existing]
 		open()
 		controller.selectDay(date(2024, 3, 10))
 		XCTAssertEqual(notes(), ["Previously visible"])
-		Given(mockMoodDAO, .getMoods(from: .any, to: .any,
-			willThrow: NSError(domain: "MoodHistoryDayTests", code: 1)))
+		fakeMoodDAO.getMoodsError = NSError(domain: "MoodHistoryDayTests", code: 1)
 
 		controller.refreshControl?.sendActions(for: .valueChanged)
 
@@ -208,7 +207,7 @@ final class MoodHistoryDayTests: UnitTest {
 			.lowercased().contains("refresh") == true)
 		XCTAssertFalse(controller.refreshControl?.isRefreshing ?? true)
 
-		Given(mockMoodDAO, .getMoods(from: .any, to: .any, willReturn: [existing]))
+		fakeMoodDAO.moodsToReturn = [existing]
 		controller.refreshControl?.sendActions(for: .valueChanged)
 		XCTAssertEqual(notes(), ["Previously visible"])
 		XCTAssertEqual(summary().textLabel?.text, "1 check-ins on 1 days")
@@ -217,7 +216,7 @@ final class MoodHistoryDayTests: UnitTest {
 	func testReturningFromEditRefetchesAndReappliesDayAndNoteFilters() throws {
 		let moved = mood(date(2024, 3, 10, 18), rating: 10, note: "stay moved")
 		let renamed = mood(date(2024, 3, 10, 8), rating: 0, note: "stay original")
-		Given(mockMoodDAO, .getMoods(from: .any, to: .any, willReturn: [moved, renamed]))
+		fakeMoodDAO.moodsToReturn = [moved, renamed]
 		let editor = editorMock()
 		open()
 		controller.selectDay(date(2024, 3, 10))
@@ -229,7 +228,7 @@ final class MoodHistoryDayTests: UnitTest {
 		moved.date = date(2024, 3, 11)
 		renamed.note = "No longer matches"
 		let arriving = mood(date(2024, 3, 10, 12), rating: 5, note: "stay new")
-		Given(mockMoodDAO, .getMoods(from: .any, to: .any, willReturn: [moved, renamed, arriving]))
+		fakeMoodDAO.moodsToReturn = [moved, renamed, arriving]
 
 		controller.viewWillAppear(false)
 

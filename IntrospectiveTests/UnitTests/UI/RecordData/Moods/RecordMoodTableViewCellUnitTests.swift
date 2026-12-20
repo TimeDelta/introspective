@@ -33,8 +33,8 @@ final class RecordMoodTableViewCellUnitTests: UnitTest {
 		fakeMoodUiUtil.feedbackMessageToReturn = "not nil"
 
 		mockMood = MoodMock()
-		Given(mockMoodDAO, .createMood(timestamp: .any, rating: .any, min: .any, max: .any, note: .any, willReturn: mockMood))
-		Given(mockSampleFactory, .mood(using: .any, willReturn: mockMood))
+		fakeMoodDAO.createdMoodToReturn = mockMood
+		fakeSampleFactory.moodToReturn = mockMood
 		Given(mockMood, .minRating(getter: 0))
 		Given(mockMood, .maxRating(getter: 7))
 
@@ -77,7 +77,7 @@ final class RecordMoodTableViewCellUnitTests: UnitTest {
 		cell.doneButtonPressed(self)
 
 		// then
-		Verify(mockMoodDAO, .createMood(timestamp: .any, rating: .any, min: .any, max: .any, note: .value(expectedNote)))
+		XCTAssertTrue(fakeMoodDAO.createdMoods.contains { $0.note == expectedNote })
 	}
 
 	func testAddNoteButtonTitleSetToAddNoteOnSave() {
@@ -107,8 +107,7 @@ final class RecordMoodTableViewCellUnitTests: UnitTest {
 
 		cell.doneButtonPressed(self)
 
-		Verify(mockMoodDAO, .exactly(1), .createMood(timestamp: .any, rating: .value(4),
-			min: .any, max: .any, note: .value("Keep this note on the saved mood")))
+		XCTAssertEqual(fakeMoodDAO.createdMoods.filter { $0.rating == 4 && $0.note == "Keep this note on the saved mood" }.count, 1)
 		XCTAssertEqual(ratingSlider.value, 0.5, accuracy: 0.000001)
 		XCTAssertEqual(ratingButton.title(for: .normal), "6")
 		XCTAssertEqual(ratingButton.accessibilityValue, "6")

@@ -257,7 +257,7 @@ final class ChooseGroupersForXYGraphViewControllerUnitTests: UnitTest {
 
 		let expectedSampleGrouperTypes: [SampleGrouper.Type] = [AdvancedSampleGrouper.self, SameTimeUnitSampleGrouper.self]
 		Given(mockUiUtil, .defaultPresenter(getter: Presentr(presentationType: .alert)))
-		Given(mockSampleGrouperFactory, .typesFor(attributes: [CommonSampleAttributes.healthKitTimestamp], willReturn: expectedSampleGrouperTypes))
+		fakeSampleGrouperFactory.stubTypes(for: [CommonSampleAttributes.healthKitTimestamp], returning: expectedSampleGrouperTypes)
 		let chooserSampleGrouperTypeController = mockChooseSampleGrouperTypeViewController()
 
 		// when
@@ -278,7 +278,7 @@ final class ChooseGroupersForXYGraphViewControllerUnitTests: UnitTest {
 		let expectedGrouperType: SampleGrouper.Type = AdvancedSampleGrouper.self
 		Given(mockUiUtil, .value(for: .value(.sampleGrouper), from: .any, keyIsOptional: .any, willReturn: expectedGrouperType))
 		Given(mockUiUtil, .defaultPresenter(getter: Presentr(presentationType: .alert)))
-		Given(mockSampleGrouperFactory, .typesFor(attributes: [CommonSampleAttributes.healthKitTimestamp], willReturn: [expectedGrouperType]))
+		fakeSampleGrouperFactory.stubTypes(for: [CommonSampleAttributes.healthKitTimestamp], returning: [expectedGrouperType])
 		let chooserSampleGrouperTypeController = mockChooseSampleGrouperTypeViewController()
 
 		NotificationCenter.default.post(

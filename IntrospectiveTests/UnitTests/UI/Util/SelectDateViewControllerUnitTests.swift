@@ -37,7 +37,7 @@ final class SelectDateViewControllerUnitTests: UnitTest {
 		super.setUp()
 
 		coachMarksController = CoachMarksControllerProtocolMock()
-		Given(mockCoachMarkFactory, .controller(willReturn: coachMarksController))
+		fakeCoachMarkFactory.controllerToReturn = coachMarksController
 
 		datePicker = UIDatePicker()
 		toolbar = UIToolbar()

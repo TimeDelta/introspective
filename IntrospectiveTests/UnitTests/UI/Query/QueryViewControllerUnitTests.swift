@@ -41,9 +41,9 @@ final class QueryViewControllerUnitTests: UnitTest {
 		super.setUp()
 
 		coachMarksController = CoachMarksControllerProtocolMock()
-		Given(mockCoachMarkFactory, .controller(willReturn: coachMarksController))
+		fakeCoachMarkFactory.controllerToReturn = coachMarksController
 
-		Given(mockSampleFactory, .allTypes(willReturn: allTypes))
+		fakeSampleFactory.allTypesToReturn = allTypes
 
 		setValidation()
 
@@ -1810,7 +1810,7 @@ final class QueryViewControllerUnitTests: UnitTest {
 		let sampleQuery = HeartRateQueryMock()
 		Given(mockQueryFactory, .heartRateQuery(.any, willReturn: sampleQuery))
 
-		Given(mockSampleFactory, .allTypes(willReturn: [HeartRate.self, MoodImpl.self]))
+		fakeSampleFactory.allTypesToReturn = [HeartRate.self, MoodImpl.self]
 		controller.viewDidLoad()
 		controller.queries[0] = (sampleTypeInfo: SampleTypeInfo(HeartRate.self), parts: [])
 
@@ -1828,7 +1828,7 @@ final class QueryViewControllerUnitTests: UnitTest {
 		let sampleQuery = HeartRateQueryMock()
 		Given(mockQueryFactory, .heartRateQuery(.any, willReturn: sampleQuery))
 
-		Given(mockSampleFactory, .allTypes(willReturn: [HeartRate.self, MoodImpl.self]))
+		fakeSampleFactory.allTypesToReturn = [HeartRate.self, MoodImpl.self]
 		controller.viewDidLoad()
 		controller.queries[0] = (sampleTypeInfo: SampleTypeInfo(HeartRate.self), parts: [])
 
@@ -1846,7 +1846,7 @@ final class QueryViewControllerUnitTests: UnitTest {
 		let sampleQuery = HeartRateQueryMock()
 		Given(mockQueryFactory, .heartRateQuery(.any, willReturn: sampleQuery))
 
-		Given(mockSampleFactory, .allTypes(willReturn: [HeartRate.self, MoodImpl.self]))
+		fakeSampleFactory.allTypesToReturn = [HeartRate.self, MoodImpl.self]
 		controller.viewDidLoad()
 
 		let attributeRestriction = EqualToDoubleAttributeRestriction(restrictedAttribute: HeartRate.heartRate)
@@ -1870,7 +1870,7 @@ final class QueryViewControllerUnitTests: UnitTest {
 		let sampleQuery = HeartRateQueryMock()
 		Given(mockQueryFactory, .heartRateQuery(.any, willReturn: sampleQuery))
 
-		Given(mockSampleFactory, .allTypes(willReturn: [HeartRate.self, MoodImpl.self]))
+		fakeSampleFactory.allTypesToReturn = [HeartRate.self, MoodImpl.self]
 		controller.viewDidLoad()
 
 		let attributeRestriction1 = EqualToDoubleAttributeRestriction(restrictedAttribute: HeartRate.heartRate)
@@ -1899,7 +1899,7 @@ final class QueryViewControllerUnitTests: UnitTest {
 		let subQuery = MoodQueryMock()
 		Given(mockQueryFactory, .moodQuery(.any, willReturn: subQuery))
 
-		Given(mockSampleFactory, .allTypes(willReturn: [HeartRate.self, MoodImpl.self]))
+		fakeSampleFactory.allTypesToReturn = [HeartRate.self, MoodImpl.self]
 		controller.viewDidLoad()
 
 		let expectedMatcher = mockSubQueryMatcher()
@@ -1931,7 +1931,7 @@ final class QueryViewControllerUnitTests: UnitTest {
 		let subQuery = MoodQueryMock()
 		Given(mockQueryFactory, .moodQuery(.any, willReturn: subQuery))
 
-		Given(mockSampleFactory, .allTypes(willReturn: [HeartRate.self, MoodImpl.self]))
+		fakeSampleFactory.allTypesToReturn = [HeartRate.self, MoodImpl.self]
 		controller.viewDidLoad()
 
 		let expectedMatcher = mockSubQueryMatcher()
@@ -1970,7 +1970,7 @@ final class QueryViewControllerUnitTests: UnitTest {
 		let subQuery = MoodQueryMock()
 		Given(mockQueryFactory, .moodQuery(.any, willReturn: subQuery))
 
-		Given(mockSampleFactory, .allTypes(willReturn: [HeartRate.self, MoodImpl.self]))
+		fakeSampleFactory.allTypesToReturn = [HeartRate.self, MoodImpl.self]
 		controller.viewDidLoad()
 
 		let heartRateAttributeRestriction1 = EqualToDoubleAttributeRestriction(restrictedAttribute: HeartRate.heartRate)
@@ -2073,15 +2073,11 @@ final class QueryViewControllerUnitTests: UnitTest {
 
 	private final func mockDefaultAttributeRestrictionFor(_ sampleType: Sample.Type) -> AttributeRestriction {
 		let expectedRestriction = LessThanDoubleAttributeRestriction(restrictedAttribute: sampleType.defaultIndependentAttribute)
-		Given(
-			mockAttributeRestrictionFactory,
-			.typesFor(.value(sampleType.defaultIndependentAttribute), willReturn: [AttributeRestrictionMock.self]))
-		Given(
-			mockAttributeRestrictionFactory,
-			.initialize(
-				type: .value(AttributeRestrictionMock.self),
-				forAttribute: .value(sampleType.defaultIndependentAttribute),
-				willReturn: expectedRestriction))
+		fakeAttributeRestrictionFactory.stubTypes(for: sampleType.defaultIndependentAttribute, returning: [AttributeRestrictionMock.self])
+		fakeAttributeRestrictionFactory.stubInitialize(
+			type: AttributeRestrictionMock.self,
+			forAttribute: sampleType.defaultIndependentAttribute,
+			returning: expectedRestriction)
 		return expectedRestriction
 	}
 
@@ -2175,7 +2171,7 @@ final class QueryEditorContainmentTests: UnitTest {
 	override func setUp() {
 		super.setUp()
 		injectionProvider.register(UiUtilImpl(), as: UiUtil.self)
-		Given(mockSampleFactory, .allTypes(willReturn: [Activity.self]))
+		fakeSampleFactory.allTypesToReturn = [Activity.self]
 	}
 
 	func testSubDataTypeEditorOwnsTheChooserAndItsAttributeRows() throws {
@@ -2188,8 +2184,7 @@ final class QueryEditorContainmentTests: UnitTest {
 	}
 
 	func testAttributeRestrictionEditorOwnsTheChooserAndItsAttributeRows() throws {
-		Given(mockAttributeRestrictionFactory, .typesFor(.value(HeartRate.heartRate),
-			willReturn: [LessThanDoubleAttributeRestriction.self]))
+		fakeAttributeRestrictionFactory.stubTypes(for: HeartRate.heartRate, returning: [LessThanDoubleAttributeRestriction.self])
 		let storyboard = UIStoryboard(name: "Query", bundle: nil)
 		let editor = storyboard.instantiateViewController(withIdentifier: "editAttributeRestriction") as! EditAttributeRestrictionViewControllerImpl
 		editor.sampleType = HeartRate.self
