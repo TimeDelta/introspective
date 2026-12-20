@@ -18,7 +18,6 @@ final class MoodSettingsNavigationTests: UnitTest {
 		fakeSettings.maxMood = 10
 		fakeSettings.scaleMoodsOnImport = false
 		fakeSettings.discreteMoods = false
-		fakeSettings.stubChanged(None, false)
 		fakeMoodUiUtil.stubValueToString("0", for: 0)
 		fakeMoodUiUtil.stubValueToString("10", for: 10)
 		fakeUiUtil.backButtonToReturn = UIBarButtonItem()

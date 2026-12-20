@@ -277,9 +277,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		let owner: ResultsViewControllerImpl = subject ?? controller
 		owner.query = MoodQueryImpl()
 		fakeQueryFactory.sampleTypeForResult = .success(MoodImpl.self)
-		fakeQueryFactory.stubQuery(for: None, returning: { stub in
-			for query in queries { stub.return(query) }
-		})
+		fakeQueryFactory.stubQueries(queries)
 	}
 
 	func testOutOfOrderRefreshesPublishOnlyTheLatestQueryResults() throws {
@@ -1060,7 +1058,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		let query = FakeQuery()
 		let destination = FakeResultsViewController()
 		fakeSampleFactory.allTypesToReturn = [MoodImpl.self]
-		fakeQueryFactory.stubQuery(for: None, returning: query)
+		fakeQueryFactory.stubQueries([query])
 		fakeUiUtil.stubController(chooser, named: "durationChooser", from: "Util")
 		fakeUiUtil.stubController(destination, named: "results")
 		fakeUiUtil.customPresenterToReturn = Presentr(presentationType: .alert)
@@ -1217,10 +1215,10 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		confirm(UIAlertAction())
 		wait(for: [committed], timeout: 5)
 
-		let visibleOnly: Parameter<[NSManagedObject]> = .matching { objects in
+		let visibleOnly: ([NSManagedObject]) -> Bool = { objects in
 			objects.count == 1 && objects[0] === records[1]
 		}
-		XCTAssertEqual(transaction.deletedObjectLists.filter { $0.elementsEqual(visibleOnly, by: ===) }.count, 1)
+		XCTAssertEqual(transaction.deletedObjectLists.filter(visibleOnly).count, 1)
 		XCTAssertEqual(transaction.commitCallCount, 1)
 		XCTAssertEqual(fakeDatabase.transactionCallCount, 1)
 	}
@@ -1252,10 +1250,10 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		confirm(UIAlertAction())
 		wait(for: [committed], timeout: 5)
 
-		let originallyVisible: Parameter<[NSManagedObject]> = .matching { objects in
+		let originallyVisible: ([NSManagedObject]) -> Bool = { objects in
 			objects.count == 1 && objects[0] === records[0]
 		}
-		XCTAssertEqual(transaction.deletedObjectLists.filter { $0.elementsEqual(originallyVisible, by: ===) }.count, 1)
+		XCTAssertEqual(transaction.deletedObjectLists.filter(originallyVisible).count, 1)
 		XCTAssertEqual(transaction.commitCallCount, 1)
 		XCTAssertEqual(fakeDatabase.transactionCallCount, 1)
 	}
