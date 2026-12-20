@@ -45,7 +45,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		// Keep production's loading guard; these tests exercise the ready state.
 		fakeAsyncUtil.onRun = { code in code() }
 
-		Given(mockUiUtil, .setBackButton(for: .any, title: .any, action: .any, willReturn: UIBarButtonItem()))
+		fakeUiUtil.backButtonToReturn = UIBarButtonItem()
 
 		let mockInformation = SampleGroupInformationMock()
 		Given(mockInformation, .name(getter: ""))
@@ -66,7 +66,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		// Invocation records retain callbacks and controller arguments. Release
 		// them before replacing the dependencies used by this test's UI.
 		fakeAsyncUtil.reset()
-		mockUiUtil.resetMock()
+		fakeUiUtil.reset()
 		controller = nil
 		super.tearDown()
 	}
@@ -80,7 +80,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 				withValues: [1], for: IntegerAttribute(id: 0, name: "value"))
 			releasedController = subject
 			fakeAsyncUtil.reset()
-			mockUiUtil.resetMock()
+			fakeUiUtil.reset()
 		}
 
 		XCTAssertNil(releasedController)
@@ -92,8 +92,8 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		let loadJob = fakeAsyncUtil.submittedJobs.last
 		guard let load = loadJob else { XCTFail("No initial loading callback"); return }
 		controller.viewDidLoad()
-		let backActionCaptor = ArgumentCaptor<Selector>()
-		Verify(mockUiUtil, .setBackButton(for: .any, title: .any, action: .capturing(backActionCaptor)))
+		let backActionCaptor = CapturedValues<Selector>()
+		backActionCaptor.record(assertCalls(fakeUiUtil.setBackButtonCalls).map { $0.action })
 		guard let backAction = backActionCaptor.value else { XCTFail("No back-button action"); return }
 
 		controller.perform(backAction)
@@ -193,8 +193,8 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		let order = ComparisonResult.orderedAscending
 		controller.samples = SampleCreatorTestUtil.createSamplesWithoutDateAttribute(withValues: [3, 1, 2], for: attribute)
 		controller.viewDidLoad()
-		Given(mockUiUtil, .value(for: .value(.attribute), from: .any, keyIsOptional: .any, willReturn: attribute))
-		Given(mockUiUtil, .value(for: .value(.comparisonResult), from: .any, keyIsOptional: .any, willReturn: order))
+		fakeUiUtil.stubValue(attribute, for: .attribute)
+		fakeUiUtil.stubValue(order, for: .comparisonResult)
 		NotificationCenter.default.post(name: Notification.Name("sortSamplesBy"), object: controller)
 		XCTAssertEqual(try controller.samples.map { try $0.value(of: attribute) as? Int }, [1, 2, 3])
 		XCTAssertEqual(controller.tableView(tableView, numberOfRowsInSection: 1), 3)
@@ -371,7 +371,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 			callback = try XCTUnwrap(captured.value)
 			subject.closeResults()
 			Verify(query, .once, .stop())
-			mockUiUtil.resetMock(); fakeAsyncUtil.reset()
+			fakeUiUtil.reset(); fakeAsyncUtil.reset()
 		}
 		XCTAssertNil(released)
 		// Keep the query and its captured callback alive across the assertion:
@@ -388,7 +388,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		controller.viewDidLoad()
 
 		// then
-		Verify(mockUiUtil, .setBackButton(for: .any, title: .value("Query"), action: .any))
+		assertCalls(fakeUiUtil.setBackButtonCalls.filter { call in call.title == "Query" })
 	}
 
 	func testGivenBackButtonTitle_viewDidLoad_setsBackButtonTitleToProvidedValue() {
@@ -400,7 +400,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		controller.viewDidLoad()
 
 		// then
-		Verify(mockUiUtil, .setBackButton(for: .any, title: .value(expectedTitle), action: .any))
+		assertCalls(fakeUiUtil.setBackButtonCalls.filter { call in call.title == expectedTitle })
 	}
 
 	// MARK: - numberOfSections()
@@ -763,14 +763,14 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		fakeNumericSampleUtil.maxToReturn = 0.0
 		let information = [AverageInformation(HeartRate.heartRate), MaximumInformation<Double>(HeartRate.heartRate)]
 		setInformation(copyArray(information))
-		Given(mockUiUtil, .contextualAction(style: .any, title: .any, handler: .any, willReturn: UIContextualAction()))
+		fakeUiUtil.stubContextualAction(UIContextualAction())
 		let indexPath = IndexPath(row: 1, section: 0)
 		tableView.reloadData()
 
 		// when
 		let config = controller.tableView(tableView, trailingSwipeActionsConfigurationForRowAt: indexPath)
-		let handlerCaptor = ArgumentCaptor<UIContextualAction.Handler>()
-		Verify(mockUiUtil, .contextualAction(style: .any, title: .any, handler: .capturing(handlerCaptor)))
+		let handlerCaptor = CapturedValues<UIContextualAction.Handler>()
+		handlerCaptor.record(assertCalls(fakeUiUtil.contextualActionCalls).map { $0.handler })
 		guard let handler = handlerCaptor.value else {
 			XCTFail("no handler")
 			return
@@ -790,7 +790,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		controller.samples = samples
 		controller.viewDidLoad()
 
-		Given(mockUiUtil, .contextualAction(style: .any, title: .any, handler: .any, willReturn: UIContextualAction()))
+		fakeUiUtil.stubContextualAction(UIContextualAction())
 
 		// when
 		let config = controller.tableView(tableView, trailingSwipeActionsConfigurationForRowAt: IndexPath(row: 0, section: 1))
@@ -809,7 +809,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		fakeSampleUtil.stubGetOnly(returning: samples)
 		controller.samples = samples
 		controller.viewDidLoad()
-		Given(mockUiUtil, .contextualAction(style: .any, title: .any, handler: .any, willReturn: UIContextualAction()))
+		fakeUiUtil.stubContextualAction(UIContextualAction())
 
 		// when
 		let config = controller.tableView(tableView, trailingSwipeActionsConfigurationForRowAt: IndexPath(row: 0, section: 1))
@@ -832,8 +832,8 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		controller.viewDidLoad()
 		let indexToDelete = 0
 		let indexPath = IndexPath(row: indexToDelete, section: 1)
-		Given(mockUiUtil, .contextualAction(style: .any, title: .any, handler: .any, willReturn: UIContextualAction()))
-		Given(mockUiUtil, .alertAction(title: .any, style: .any, handler: .any, willReturn: UIAlertAction()))
+		fakeUiUtil.stubContextualAction(UIContextualAction())
+		fakeUiUtil.stubAlertAction(UIAlertAction())
 		tableView.reloadData()
 
 		// when
@@ -841,15 +841,15 @@ final class ResultsViewControllerUnitTests: UnitTest {
 			XCTFail("nil return value")
 			return
 		}
-		let handlerCaptor = ArgumentCaptor<UIContextualAction.Handler>()
-		Verify(mockUiUtil, .contextualAction(style: .any, title: .value("🗑️"), handler: .capturing(handlerCaptor)))
+		let handlerCaptor = CapturedValues<UIContextualAction.Handler>()
+		handlerCaptor.record(assertCalls(fakeUiUtil.contextualActionCalls.filter { call in call.title == "🗑️" }).map { $0.handler })
 		guard let handler = handlerCaptor.value else {
 			XCTFail("no handler")
 			return
 		}
 		handler(config.actions[0], UIView(), {_ in})
-		let yesHandlerCaptor = ArgumentCaptor<((UIAlertAction) -> Void)?>()
-		Verify(mockUiUtil, .alertAction(title: .value("Yes"), style: .any, handler: .capturing(yesHandlerCaptor)))
+		let yesHandlerCaptor = CapturedValues<((UIAlertAction) -> Void)?>()
+		yesHandlerCaptor.record(assertCalls(fakeUiUtil.alertActionCalls.filter { call in call.title == "Yes" }).map { $0.handler })
 		guard let yesHandler = yesHandlerCaptor.value as? (UIAlertAction) -> Void else {
 			XCTFail("no yes handler")
 			return
@@ -873,22 +873,22 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		controller.viewDidLoad()
 		let indexToDelete = 0
 		let indexPath = IndexPath(row: indexToDelete, section: 1)
-		Given(mockUiUtil, .contextualAction(style: .any, title: .any, handler: .any, willReturn: UIContextualAction()))
-		Given(mockUiUtil, .alertAction(title: .any, style: .any, handler: .any, willReturn: UIAlertAction()))
+		fakeUiUtil.stubContextualAction(UIContextualAction())
+		fakeUiUtil.stubAlertAction(UIAlertAction())
 		let information = setInformation(count: 2)
 		tableView.reloadData()
 
 		// when
 		let config = controller.tableView(tableView, trailingSwipeActionsConfigurationForRowAt: indexPath)
-		let handlerCaptor = ArgumentCaptor<UIContextualAction.Handler>()
-		Verify(mockUiUtil, .contextualAction(style: .any, title: .value("🗑️"), handler: .capturing(handlerCaptor)))
+		let handlerCaptor = CapturedValues<UIContextualAction.Handler>()
+		handlerCaptor.record(assertCalls(fakeUiUtil.contextualActionCalls.filter { call in call.title == "🗑️" }).map { $0.handler })
 		guard let handler = handlerCaptor.value else {
 			XCTFail("no handler")
 			return
 		}
 		handler(config?.actions[0] ?? UIContextualAction(), UIView(), {_ in})
-		let yesHandlerCaptor = ArgumentCaptor<((UIAlertAction) -> Void)?>()
-		Verify(mockUiUtil, .alertAction(title: .value("Yes"), style: .any, handler: .capturing(yesHandlerCaptor)))
+		let yesHandlerCaptor = CapturedValues<((UIAlertAction) -> Void)?>()
+		yesHandlerCaptor.record(assertCalls(fakeUiUtil.alertActionCalls.filter { call in call.title == "Yes" }).map { $0.handler })
 		guard let yesHandler = yesHandlerCaptor.value as? (UIAlertAction) -> Void else {
 			XCTFail("no yes handler")
 			return
@@ -922,21 +922,21 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		controller.viewDidLoad()
 
 		let indexPath = IndexPath(row: 0, section: 1)
-		Given(mockUiUtil, .contextualAction(style: .any, title: .any, handler: .any, willReturn: UIContextualAction()))
-		Given(mockUiUtil, .alertAction(title: .any, style: .any, handler: .any, willReturn: UIAlertAction()))
+		fakeUiUtil.stubContextualAction(UIContextualAction())
+		fakeUiUtil.stubAlertAction(UIAlertAction())
 		tableView.reloadData()
 
 		// when
 		let config = controller.tableView(tableView, trailingSwipeActionsConfigurationForRowAt: indexPath)
-		let handlerCaptor = ArgumentCaptor<UIContextualAction.Handler>()
-		Verify(mockUiUtil, .contextualAction(style: .any, title: .value("🗑️"), handler: .capturing(handlerCaptor)))
+		let handlerCaptor = CapturedValues<UIContextualAction.Handler>()
+		handlerCaptor.record(assertCalls(fakeUiUtil.contextualActionCalls.filter { call in call.title == "🗑️" }).map { $0.handler })
 		guard let handler = handlerCaptor.value else {
 			XCTFail("no handler")
 			return
 		}
 		handler(config?.actions[0] ?? UIContextualAction(), UIView(), {_ in})
-		let yesHandlerCaptor = ArgumentCaptor<((UIAlertAction) -> Void)?>()
-		Verify(mockUiUtil, .alertAction(title: .value("Yes"), style: .any, handler: .capturing(yesHandlerCaptor)))
+		let yesHandlerCaptor = CapturedValues<((UIAlertAction) -> Void)?>()
+		yesHandlerCaptor.record(assertCalls(fakeUiUtil.alertActionCalls.filter { call in call.title == "Yes" }).map { $0.handler })
 		guard let yesHandler = yesHandlerCaptor.value as? (UIAlertAction) -> Void else {
 			XCTFail("no yes handler")
 			return
@@ -964,7 +964,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		let expectedInformation = [originalInformation[0], newInformation]
 		mockSelectSampleGroupInformationViewController()
 		controller.tableView(tableView, didSelectRowAt: IndexPath(row: 1, section: 0))
-		Given(mockUiUtil, .value(for: .value(.information), from: .any, keyIsOptional: .any, willReturn: newInformation))
+		fakeUiUtil.stubValue(newInformation, for: .information)
 		tableView.reloadData()
 
 		// when
@@ -989,7 +989,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		let newInformation = mockInformation(count: 1)[0]
 		mockSelectSampleGroupInformationViewController()
 		controller.tableView(tableView, didSelectRowAt: IndexPath(row: 1, section: 0))
-		Given(mockUiUtil, .value(for: .value(.information), from: .any, keyIsOptional: .any, willReturn: newInformation))
+		fakeUiUtil.stubValue(newInformation, for: .information)
 		tableView.reloadData()
 
 		// when
@@ -1026,7 +1026,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		mockMoodTableViewCell()
 		mockEditMoodViewController()
 		controller.tableView(tableView, didSelectRowAt: IndexPath(row: 0, section: 1))
-		Given(mockUiUtil, .value(for: .value(.sample), from: .any, keyIsOptional: .any, willReturn: replacement))
+		fakeUiUtil.stubValue(replacement, for: .sample)
 
 		NotificationCenter.default.post(name: ResultsViewControllerImpl.editedSample,
 			object: controller, userInfo: [UserInfoKey.sample: replacement])
@@ -1044,13 +1044,13 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		controller.setSearchText("visible")
 		controller.samples = [hidden, visible]
 		controller.viewDidLoad()
-		Given(mockUiUtil, .contextualAction(style: .any, title: .any, handler: .any, willReturn: UIContextualAction()))
+		fakeUiUtil.stubContextualAction(UIContextualAction())
 
 		let configuration = controller.tableView(tableView,
 			trailingSwipeActionsConfigurationForRowAt: IndexPath(row: 0, section: 1))
 
 		XCTAssertEqual(configuration?.actions.count, 2)
-		Verify(mockUiUtil, .contextualAction(style: .value(.normal), title: .value("🔍 Nearby"), handler: .any))
+		assertCalls(fakeUiUtil.contextualActionCalls.filter { call in call.style == .normal && call.title == "🔍 Nearby" })
 		Verify(hidden, .never, .dates())
 		Verify(visible, .once, .dates())
 	}
@@ -1064,17 +1064,19 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		let destination = ResultsViewControllerMock()
 		fakeSampleFactory.allTypesToReturn = [MoodImpl.self]
 		fakeQueryFactory.stubQuery(for: None, returning: query)
-		Given(mockUiUtil, .controller(named: .value("durationChooser"), from: .value("Util"), as: .value(UIViewController.self), willReturn: chooser))
-		Given(mockUiUtil, .controller(named: .value("results"), from: .any(UIStoryboard.self), as: .value(UIViewController.self), willReturn: destination))
-		Given(mockUiUtil, .customPresenter(width: .any, height: .any, center: .any, willReturn: Presentr(presentationType: .alert)))
-		Given(mockUiUtil, .alert(title: .any, message: .any, preferredStyle: .any, willReturn: UIAlertController(title: nil, message: nil, preferredStyle: .actionSheet)))
-		Given(mockUiUtil, .alertAction(title: .any, style: .any, handler: .any, willReturn: UIAlertAction(title: "Mood", style: .default), UIAlertAction(title: "Cancel", style: .cancel)))
-		Given(mockUiUtil, .contextualAction(style: .any, title: .any, handler: .any, willReturn: UIContextualAction()))
-		Given(mockUiUtil, .value(for: .value(.duration), from: .any, keyIsOptional: .any, willReturn: TimeDuration(60)))
+		fakeUiUtil.stubController(chooser, named: "durationChooser", from: "Util")
+		fakeUiUtil.stubController(destination, named: "results")
+		fakeUiUtil.customPresenterToReturn = Presentr(presentationType: .alert)
+		fakeUiUtil.stubAlert(UIAlertController(title: nil, message: nil, preferredStyle: .actionSheet))
+		fakeUiUtil.stubAlertAction(UIAlertAction(title: "Mood", style: .default), UIAlertAction(title: "Cancel", style: .cancel))
+		fakeUiUtil.stubContextualAction(UIContextualAction())
+		fakeUiUtil.stubValue(TimeDuration(60), for: .duration)
 		var handlers = [UIContextualAction.Handler]()
 		var chooseType: ((UIAlertAction) -> Void)?
-		Perform(mockUiUtil, .contextualAction(style: .any, title: .any, handler: .any, perform: { _, _, handler in handlers.append(handler) }))
-		Perform(mockUiUtil, .alertAction(title: .value(MoodImpl.name), style: .value(.default), handler: .any, perform: { _, _, handler in chooseType = handler }))
+		fakeUiUtil.onContextualAction = { _, _, handler in handlers.append(handler) }
+		fakeUiUtil.onAlertAction = { title, style, handler in
+			if title == MoodImpl.name && style == .default { chooseType = handler }
+		}
 		// Building another row's actions must not change the first action's source.
 		for row in 0..<2 {
 			_ = controller.tableView(tableView, trailingSwipeActionsConfigurationForRowAt: IndexPath(row: row, section: 1))
@@ -1119,7 +1121,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		mockMoodTableViewCell()
 		mockEditMoodViewController()
 		controller.tableView(tableView, didSelectRowAt: IndexPath(row: 1, section: 1))
-		Given(mockUiUtil, .value(for: .value(.sample), from: .any, keyIsOptional: .any, willReturn: newSample))
+		fakeUiUtil.stubValue(newSample, for: .sample)
 		tableView.reloadData()
 
 		// when
@@ -1147,7 +1149,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		mockMoodTableViewCell()
 		mockEditMoodViewController()
 		controller.tableView(tableView, didSelectRowAt: IndexPath(row: 1, section: 1))
-		Given(mockUiUtil, .value(for: .value(.sample), from: .any, keyIsOptional: .any, willReturn: newSample))
+		fakeUiUtil.stubValue(newSample, for: .sample)
 		tableView.reloadData()
 
 		// when
@@ -1177,13 +1179,13 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		fakeSampleUtil.stubGetOnly(returning: [mood])
 		controller.samples = [mood]
 		controller.viewDidLoad()
-		Given(mockUiUtil, .alertAction(title: .any, style: .any, handler: .any, willReturn: UIAlertAction()))
+		fakeUiUtil.stubAlertAction(UIAlertAction())
 
 		// when
 		controller.perform(controller.actionsButton.action)
 
 		// then
-		Verify(mockUiUtil, .alertAction(title: .matching({ $0?.starts(with: "Delete") ?? false }), style: .any, handler: .any))
+		assertCalls(fakeUiUtil.alertActionCalls.filter { call in ({ $0?.starts(with: "Delete") ?? false })(call.title) })
 	}
 
 	func testGivenSamplesAreNotDeletable_presentActions_doesNotIncludeActionToDeleteSamples() {
@@ -1192,13 +1194,13 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		fakeSampleUtil.stubGetOnly(returning: samples)
 		controller.samples = samples
 		controller.viewDidLoad()
-		Given(mockUiUtil, .alertAction(title: .any, style: .any, handler: .any, willReturn: UIAlertAction()))
+		fakeUiUtil.stubAlertAction(UIAlertAction())
 
 		// when
 		controller.perform(controller.actionsButton.action)
 
 		// then
-		Verify(mockUiUtil, .never, .alertAction(title: .matching({ $0?.starts(with: "Delete") ?? false }), style: .any, handler: .any))
+		assertCalls(fakeUiUtil.alertActionCalls.filter { call in ({ $0?.starts(with: "Delete") ?? false })(call.title) }, .never)
 	}
 
 	func testBulkDeletionUsesOnlyVisibleSearchResultsAndPreservesHiddenRecords() throws {
@@ -1243,10 +1245,9 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		controller.updateSearchResults(for: UISearchController())
 		XCTAssertEqual(controller.tableView(tableView, numberOfRowsInSection: 1), 0)
 		controller.perform(controller.actionsButton.action)
-		Verify(mockUiUtil, .never, .alertAction(title: .matching { $0?.starts(with: "Delete") ?? false },
-			style: .any, handler: .any))
+		assertCalls(fakeUiUtil.alertActionCalls.filter { call in ({ $0?.starts(with: "Delete") ?? false })(call.title) }, .never)
 		controller.perform(NSSelectorFromString("deleteAllSamples"))
-		Verify(mockUiUtil, .once, .alertAction(title: .value("Yes"), style: .any, handler: .any))
+		assertCalls(fakeUiUtil.alertActionCalls.filter { call in call.title == "Yes" }, .once)
 		let committed = expectation(description: "Original confirmation selection committed")
 		committed.assertForOverFulfill = true
 		transaction.onCommit = { committed.fulfill() }
@@ -1277,11 +1278,10 @@ final class ResultsViewControllerUnitTests: UnitTest {
 	}
 
 	private func bulkDeletionConfirmation() throws -> (UIAlertAction) -> Void {
-		Given(mockUiUtil, .alertAction(title: .any, style: .any, handler: .any,
-			willReturn: UIAlertAction(), UIAlertAction(), UIAlertAction(), UIAlertAction(), UIAlertAction(), UIAlertAction()))
+		fakeUiUtil.stubAlertAction(UIAlertAction(), UIAlertAction(), UIAlertAction(), UIAlertAction(), UIAlertAction(), UIAlertAction())
 		controller.perform(NSSelectorFromString("deleteAllSamples"))
-		let confirmation = ArgumentCaptor<((UIAlertAction) -> Void)?>()
-		Verify(mockUiUtil, .once, .alertAction(title: .value("Yes"), style: .any, handler: .capturing(confirmation)))
+		let confirmation = CapturedValues<((UIAlertAction) -> Void)?>()
+		confirmation.record(assertCalls(fakeUiUtil.alertActionCalls.filter { call in call.title == "Yes" }, .once).map { $0.handler })
 		return try XCTUnwrap(confirmation.value ?? nil)
 	}
 
@@ -1377,35 +1377,21 @@ final class ResultsViewControllerUnitTests: UnitTest {
 	@discardableResult
 	private final func mockSelectSampleGroupInformationViewController() -> SelectSampleGroupInformationViewControllerMock {
 		let controller = SelectSampleGroupInformationViewControllerMock()
-		Given(mockUiUtil, .controller(
-			named: .value("editSampleGroupInformation"),
-			from: .value("Util"),
-			as: .value(UIViewController.self),
-			willReturn: controller))
+		fakeUiUtil.stubController(controller, named: "editSampleGroupInformation", from: "Util")
 		return controller
 	}
 
 	@discardableResult
 	private final func mockEditMoodViewController() -> EditMoodTableViewControllerMock {
 		let controller = EditMoodTableViewControllerMock()
-		Given(mockUiUtil, .controller(
-			named: .value("editMood"),
-			from: .value("Util"),
-			as: .value(UIViewController.self),
-			willReturn: controller
-		))
+		fakeUiUtil.stubController(controller, named: "editMood", from: "Util")
 		return controller
 	}
 
 	@discardableResult
 	private final func mockMoodTableViewCell() -> MoodTableViewCellMock {
 		let cell = MoodTableViewCellMock()
-		Given(mockUiUtil, .tableViewCell(
-			from: .any,
-			withIdentifier: .value("moodSampleCell"),
-			for: .any,
-			as: .value(UITableViewCell.self),
-			willReturn: cell))
+		fakeUiUtil.stubTableViewCell(cell, withIdentifier: "moodSampleCell")
 		return cell
 	}
 }

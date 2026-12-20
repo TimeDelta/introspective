@@ -52,7 +52,7 @@ final class ExportDataTableViewControllerUnitTests: UnitTest {
 		}
 		ExportDataTableViewController.resetExports()
 		fakeAsyncUtil.reset()
-		mockUiUtil.resetMock()
+		fakeUiUtil.reset()
 		controller = nil
 		super.tearDown()
 	}
@@ -145,7 +145,7 @@ final class ExportDataTableViewControllerUnitTests: UnitTest {
 			subject.tableView(subject.tableView, didSelectRowAt: IndexPath(row: 0, section: 0))
 			// Mock invocation records own the worker and presentation arguments.
 			fakeAsyncUtil.reset()
-			mockUiUtil.resetMock()
+			fakeUiUtil.reset()
 		}
 		XCTAssertNil(releasedController, "Queued table refreshes must not keep a closed export screen alive")
 	}
@@ -211,7 +211,7 @@ final class ExportDataTableViewControllerUnitTests: UnitTest {
 		let _ = controller.tableView(tableView, cellForRowAt: IndexPath(row: 0, section: 1))
 
 		// then
-		Verify(mockUiUtil, .stopObserving(.value(controller), name: .value(.presentView), object: .value(exporter)))
+		assertCalls(fakeUiUtil.stopObservingCalls.filter { call in isSameObject(call.observer, controller) && call.name == .presentView && isSameObject(call.object, exporter) })
 	}
 
 	func testNewExportRowsIdentifyMetricContextAndLostItems() {
@@ -275,14 +275,8 @@ final class ExportDataTableViewControllerUnitTests: UnitTest {
 
 		// then
 		let expectedId = "FinishedExport"
-		let contentCaptor = ArgumentCaptor<UNMutableNotificationContent>()
-		Verify(
-			mockUiUtil,
-			.sendUserNotification(
-				withContent: .capturing(contentCaptor),
-				id: .value(expectedId),
-				repeats: .value(false),
-				interval: .value(1)))
+		let contentCaptor = CapturedValues<UNMutableNotificationContent>()
+		contentCaptor.record(assertCalls(fakeUiUtil.sendUserNotificationCalls.filter { call in call.id == expectedId && call.repeats == false && call.interval == 1 }).map { $0.content })
 		if let content = contentCaptor.value {
 			assertThat(content.title, containsString("Finished exporting"))
 			assertThat(content.body, containsString(dataType))
@@ -307,14 +301,8 @@ final class ExportDataTableViewControllerUnitTests: UnitTest {
 		XCTAssertEqual(ExportDataTableViewController.backgroundExports { $0.count }, 0)
 		XCTAssertEqual(ExportDataTableViewController.runningExportCount, 0)
 		let expectedId = "ExportErrorOccurred"
-		let contentCaptor = ArgumentCaptor<UNMutableNotificationContent>()
-		Verify(
-			mockUiUtil,
-			.sendUserNotification(
-				withContent: .capturing(contentCaptor),
-				id: .value(expectedId),
-				repeats: .value(false),
-				interval: .value(1)))
+		let contentCaptor = CapturedValues<UNMutableNotificationContent>()
+		contentCaptor.record(assertCalls(fakeUiUtil.sendUserNotificationCalls.filter { call in call.id == expectedId && call.repeats == false && call.interval == 1 }).map { $0.content })
 		// if not done this way, test can be flaky
 		let expectedCategoryId = UserNotificationDelegate.generalError.identifier
 		if let content = contentCaptor.allValues.first(where: { $0.categoryIdentifier == expectedCategoryId }) {
@@ -372,7 +360,7 @@ final class ExportDataTableViewControllerUnitTests: UnitTest {
 			return
 		}
 		let taskIdString = String(backgroundTaskId.rawValue)
-		Given(mockUiUtil, .value(for: .value(.backgroundTaskId), from: .any, keyIsOptional: .any, willReturn: taskIdString))
+		fakeUiUtil.stubValue(taskIdString, for: .backgroundTaskId)
 	}
 }
 

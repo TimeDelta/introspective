@@ -27,7 +27,7 @@ final class RecordMedicationTableViewControllerFunctionalTests: FunctionalTest {
 
 	final override func tearDown() {
 		detachTableController(controller)
-		uiUtil.resetMock()
+		uiUtil.reset()
 		controller = nil
 		super.tearDown()
 	}

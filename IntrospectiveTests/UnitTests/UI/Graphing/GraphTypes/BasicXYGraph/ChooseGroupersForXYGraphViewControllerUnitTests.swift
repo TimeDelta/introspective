@@ -61,7 +61,7 @@ final class ChooseGroupersForXYGraphViewControllerUnitTests: UnitTest {
 		controller.viewDidLoad()
 
 		// then
-		Verify(mockUiUtil, .popFrom(.any, animated: .any))
+		assertCalls(fakeUiUtil.popCalls)
 	}
 
 	func testGivenCommonAttributeTypes_viewDidLoad_doesNotPopFromNavigationController() {
@@ -75,7 +75,7 @@ final class ChooseGroupersForXYGraphViewControllerUnitTests: UnitTest {
 		controller.viewDidLoad()
 
 		// then
-		Verify(mockUiUtil, .never, .popFrom(.any, animated: .any))
+		assertCalls(fakeUiUtil.popCalls, .never)
 	}
 
 	func testGivenNavBarTitle_viewDidLoad_setsControllerTitleToNavBarTitle() {
@@ -189,7 +189,7 @@ final class ChooseGroupersForXYGraphViewControllerUnitTests: UnitTest {
 		controller.ySampleType = Sleep.self
 		controller.viewDidLoad()
 		let expectedPresentedController = mockChooseTextViewController()
-		Given(mockUiUtil, .defaultPresenter(getter: Presentr(presentationType: .alert)))
+		fakeUiUtil.defaultPresenterToReturn = Presentr(presentationType: .alert)
 
 		// when
 		controller.chooseAttributeTypeButtonPressed(self)
@@ -205,7 +205,7 @@ final class ChooseGroupersForXYGraphViewControllerUnitTests: UnitTest {
 		controller.viewDidLoad()
 		controller.currentAttributeType = expectedValue
 		let expectedPresentedController = mockChooseTextViewController()
-		Given(mockUiUtil, .defaultPresenter(getter: Presentr(presentationType: .alert)))
+		fakeUiUtil.defaultPresenterToReturn = Presentr(presentationType: .alert)
 
 		// when
 		controller.chooseAttributeTypeButtonPressed(self)
@@ -218,14 +218,14 @@ final class ChooseGroupersForXYGraphViewControllerUnitTests: UnitTest {
 		// given
 		setValidViewDidLoadRequirements()
 		let expectedPresentedController = mockChooseTextViewController()
-		Given(mockUiUtil, .defaultPresenter(getter: Presentr(presentationType: .alert)))
+		fakeUiUtil.defaultPresenterToReturn = Presentr(presentationType: .alert)
 
 		// when
 		controller.chooseAttributeTypeButtonPressed(self)
 
 		// then
-		let presentedControllerCaptor = ArgumentCaptor<UIViewController>()
-		Verify(mockUiUtil, .present(.capturing(presentedControllerCaptor), on: .any, using: .any, animated: .any, completion: .any))
+		let presentedControllerCaptor = CapturedValues<UIViewController>()
+		presentedControllerCaptor.record(assertCalls(fakeUiUtil.presentWithPresenterCalls).map { $0.viewController })
 		if let presentedController = presentedControllerCaptor.value {
 			assertThat(presentedController, equalTo(expectedPresentedController))
 		}
@@ -239,14 +239,14 @@ final class ChooseGroupersForXYGraphViewControllerUnitTests: UnitTest {
 		controller.currentAttributeType = "does not exist"
 		controller.viewDidLoad()
 
-		Given(mockUiUtil, .defaultPresenter(getter: Presentr(presentationType: .alert)))
+		fakeUiUtil.defaultPresenterToReturn = Presentr(presentationType: .alert)
 		mockChooseSampleGrouperTypeViewController()
 
 		// when
 		controller.chooseGrouperTypeButtonPressed(self)
 
 		// then
-		Verify(mockUiUtil, .never, .present(.any, on: .any, using: .any, animated: .any, completion: .any))
+		assertCalls(fakeUiUtil.presentWithPresenterCalls, .never)
 	}
 
 	func testGivenXAttributesForCurrentAttributeType_chooseGrouperTypeButtonPressed_initsChooserWithGrouperTypesForThoseAttributes() {
@@ -256,7 +256,7 @@ final class ChooseGroupersForXYGraphViewControllerUnitTests: UnitTest {
 		controller.viewDidLoad()
 
 		let expectedSampleGrouperTypes: [SampleGrouper.Type] = [AdvancedSampleGrouper.self, SameTimeUnitSampleGrouper.self]
-		Given(mockUiUtil, .defaultPresenter(getter: Presentr(presentationType: .alert)))
+		fakeUiUtil.defaultPresenterToReturn = Presentr(presentationType: .alert)
 		fakeSampleGrouperFactory.stubTypes(for: [CommonSampleAttributes.healthKitTimestamp], returning: expectedSampleGrouperTypes)
 		let chooserSampleGrouperTypeController = mockChooseSampleGrouperTypeViewController()
 
@@ -276,8 +276,8 @@ final class ChooseGroupersForXYGraphViewControllerUnitTests: UnitTest {
 		controller.viewDidLoad()
 
 		let expectedGrouperType: SampleGrouper.Type = AdvancedSampleGrouper.self
-		Given(mockUiUtil, .value(for: .value(.sampleGrouper), from: .any, keyIsOptional: .any, willReturn: expectedGrouperType))
-		Given(mockUiUtil, .defaultPresenter(getter: Presentr(presentationType: .alert)))
+		fakeUiUtil.stubValue(expectedGrouperType, for: .sampleGrouper)
+		fakeUiUtil.defaultPresenterToReturn = Presentr(presentationType: .alert)
 		fakeSampleGrouperFactory.stubTypes(for: [CommonSampleAttributes.healthKitTimestamp], returning: [expectedGrouperType])
 		let chooserSampleGrouperTypeController = mockChooseSampleGrouperTypeViewController()
 
@@ -358,7 +358,7 @@ final class ChooseGroupersForXYGraphViewControllerUnitTests: UnitTest {
 		controller.currentAttributeType = "Date & Time"
 		controller.viewDidLoad()
 		let expectedGrouperType: SameTimeUnitSampleGrouper.Type = SameTimeUnitSampleGrouper.self
-		Given(mockUiUtil, .value(for: .value(.sampleGrouper), from: .any, keyIsOptional: .any, willReturn: expectedGrouperType))
+		fakeUiUtil.stubValue(expectedGrouperType, for: .sampleGrouper)
 		let editGrouperController = mockEditGrouperViewController()
 
 		NotificationCenter.default.post(
@@ -438,7 +438,7 @@ final class ChooseGroupersForXYGraphViewControllerUnitTests: UnitTest {
 		controller.currentAttributeType = "Date & Time"
 		controller.viewDidLoad()
 		let expectedGrouperType: SameTimeUnitSampleGrouper.Type = SameTimeUnitSampleGrouper.self
-		Given(mockUiUtil, .value(for: .value(.sampleGrouper), from: .any, keyIsOptional: .any, willReturn: expectedGrouperType))
+		fakeUiUtil.stubValue(expectedGrouperType, for: .sampleGrouper)
 		let editGrouperController = mockEditGrouperViewController()
 
 		NotificationCenter.default.post(
@@ -527,7 +527,7 @@ final class ChooseGroupersForXYGraphViewControllerUnitTests: UnitTest {
 		controller.saveButtonPressed(self)
 
 		// then
-		Verify(mockUiUtil, .popFrom(.any, animated: .any))
+		assertCalls(fakeUiUtil.popCalls)
 	}
 
 	// MARK: - attributeTypeEdited()
@@ -538,7 +538,7 @@ final class ChooseGroupersForXYGraphViewControllerUnitTests: UnitTest {
 		controller.currentAttributeType = "Date & Time"
 		controller.viewDidLoad()
 		let expectedAttributeType = controller.currentAttributeType + "other stuff"
-		Given(mockUiUtil, .value(for: .value(.text), from: .any, keyIsOptional: .any, willReturn: expectedAttributeType))
+		fakeUiUtil.stubValue(expectedAttributeType, for: .text)
 
 		// when
 		NotificationCenter.default.post(
@@ -556,7 +556,7 @@ final class ChooseGroupersForXYGraphViewControllerUnitTests: UnitTest {
 		controller.currentAttributeType = nil
 		controller.viewDidLoad()
 		let expectedAttributeType = "other stuff"
-		Given(mockUiUtil, .value(for: .value(.text), from: .any, keyIsOptional: .any, willReturn: expectedAttributeType))
+		fakeUiUtil.stubValue(expectedAttributeType, for: .text)
 
 		// when
 		NotificationCenter.default.post(
@@ -574,7 +574,7 @@ final class ChooseGroupersForXYGraphViewControllerUnitTests: UnitTest {
 		controller.currentAttributeType = "Date & Time"
 		controller.viewDidLoad()
 		let expectedAttributeType = controller.currentAttributeType + "other stuff"
-		Given(mockUiUtil, .value(for: .value(.text), from: .any, keyIsOptional: .any, willReturn: expectedAttributeType))
+		fakeUiUtil.stubValue(expectedAttributeType, for: .text)
 
 		// when
 		NotificationCenter.default.post(
@@ -594,7 +594,7 @@ final class ChooseGroupersForXYGraphViewControllerUnitTests: UnitTest {
 		controller.currentAttributeType = "Date & Time"
 		controller.viewDidLoad()
 		let expectedGrouperType = AdvancedSampleGrouper.self
-		Given(mockUiUtil, .value(for: .value(.sampleGrouper), from: .any, keyIsOptional: .any, willReturn: expectedGrouperType))
+		fakeUiUtil.stubValue(expectedGrouperType, for: .sampleGrouper)
 
 		// when
 		NotificationCenter.default.post(
@@ -612,7 +612,7 @@ final class ChooseGroupersForXYGraphViewControllerUnitTests: UnitTest {
 		controller.currentAttributeType = "Date & Time"
 		controller.viewDidLoad()
 		let expectedGrouperType = AdvancedSampleGrouper.self
-		Given(mockUiUtil, .value(for: .value(.sampleGrouper), from: .any, keyIsOptional: .any, willReturn: expectedGrouperType))
+		fakeUiUtil.stubValue(expectedGrouperType, for: .sampleGrouper)
 
 		// when
 		NotificationCenter.default.post(
@@ -630,7 +630,7 @@ final class ChooseGroupersForXYGraphViewControllerUnitTests: UnitTest {
 		controller.currentAttributeType = "Date & Time"
 		controller.viewDidLoad()
 		let expectedGrouperType = AdvancedSampleGrouper.self
-		Given(mockUiUtil, .value(for: .value(.sampleGrouper), from: .any, keyIsOptional: .any, willReturn: expectedGrouperType))
+		fakeUiUtil.stubValue(expectedGrouperType, for: .sampleGrouper)
 
 		// when
 		NotificationCenter.default.post(
@@ -651,7 +651,7 @@ final class ChooseGroupersForXYGraphViewControllerUnitTests: UnitTest {
 		controller.viewDidLoad()
 
 		let expectedGrouper = SameTimeUnitSampleGrouper(sampleType: HeartRate.self)
-		Given(mockUiUtil, .value(for: .value(.sampleGrouper), from: .any, keyIsOptional: .any, willReturn: expectedGrouper))
+		fakeUiUtil.stubValue(expectedGrouper, for: .sampleGrouper)
 
 		// when
 		NotificationCenter.default.post(
@@ -672,7 +672,7 @@ final class ChooseGroupersForXYGraphViewControllerUnitTests: UnitTest {
 		mockGroupingChooserTableViewController()
 		controller.chooseXAxisGrouperButtonPressed(self)
 		let expectedGrouper = SameTimeUnitSampleGrouper(sampleType: HeartRate.self)
-		Given(mockUiUtil, .value(for: .value(.sampleGrouper), from: .any, keyIsOptional: .any, willReturn: expectedGrouper))
+		fakeUiUtil.stubValue(expectedGrouper, for: .sampleGrouper)
 
 		// when
 		NotificationCenter.default.post(
@@ -693,7 +693,7 @@ final class ChooseGroupersForXYGraphViewControllerUnitTests: UnitTest {
 		controller.viewDidLoad()
 
 		let expectedGrouper = SameTimeUnitSampleGrouper(sampleType: HeartRate.self)
-		Given(mockUiUtil, .value(for: .value(.sampleGrouper), from: .any, keyIsOptional: .any, willReturn: expectedGrouper))
+		fakeUiUtil.stubValue(expectedGrouper, for: .sampleGrouper)
 
 		// when
 		NotificationCenter.default.post(
@@ -714,7 +714,7 @@ final class ChooseGroupersForXYGraphViewControllerUnitTests: UnitTest {
 		mockGroupingChooserTableViewController()
 		controller.chooseYAxisGrouperButtonPressed(self)
 		let expectedGrouper = SameTimeUnitSampleGrouper(sampleType: HeartRate.self)
-		Given(mockUiUtil, .value(for: .value(.sampleGrouper), from: .any, keyIsOptional: .any, willReturn: expectedGrouper))
+		fakeUiUtil.stubValue(expectedGrouper, for: .sampleGrouper)
 
 		// when
 		NotificationCenter.default.post(
@@ -813,44 +813,28 @@ final class ChooseGroupersForXYGraphViewControllerUnitTests: UnitTest {
 	@discardableResult
 	private final func mockChooseSampleGrouperTypeViewController() -> ChooseSampleGrouperTypeViewController {
 		let controller = ChooseSampleGrouperTypeViewControllerMock()
-		Given(mockUiUtil, .controller(
-			named: .value("chooseSampleGrouperType"),
-			from: .value("Util"),
-			as: .value(UIViewController.self),
-			willReturn: controller))
+		fakeUiUtil.stubController(controller, named: "chooseSampleGrouperType", from: "Util")
 		return controller
 	}
 
 	@discardableResult
 	private final func mockChooseTextViewController() -> ChooseTextViewController {
 		let controller = ChooseTextViewControllerMock()
-		Given(mockUiUtil, .controller(
-			named: .value("chooseText"),
-			from: .value("Util"),
-			as: .value(UIViewController.self),
-			willReturn: controller))
+		fakeUiUtil.stubController(controller, named: "chooseText", from: "Util")
 		return controller
 	}
 
 	@discardableResult
 	private final func mockGroupingChooserTableViewController() -> GroupingChooserTableViewController {
 		let controller = GroupingChooserTableViewControllerMock()
-		Given(mockUiUtil, .controller(
-			named: .value("chooseGrouper"),
-			from: .value("Util"),
-			as: .value(UIViewController.self),
-			willReturn: controller))
+		fakeUiUtil.stubController(controller, named: "chooseGrouper", from: "Util")
 		return controller
 	}
 
 	@discardableResult
 	private final func mockEditGrouperViewController() -> EditGrouperViewController {
 		let controller = EditGrouperViewControllerMock()
-		Given(mockUiUtil, .controller(
-			named: .value("editGrouper"),
-			from: .value("Util"),
-			as: .value(UIViewController.self),
-			willReturn: controller))
+		fakeUiUtil.stubController(controller, named: "editGrouper", from: "Util")
 		return controller
 	}
 }

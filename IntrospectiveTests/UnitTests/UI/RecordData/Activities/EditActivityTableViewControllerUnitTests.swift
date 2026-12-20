@@ -35,7 +35,7 @@ class EditActivityTableViewControllerUnitTests: UnitTest {
 	final override func setUp() {
 		super.setUp()
 
-		Given(mockUiUtil, .customPresenter(width: .any, height: .any, center: .any, willReturn: Presentr(presentationType: .alert)))
+		fakeUiUtil.customPresenterToReturn = Presentr(presentationType: .alert)
 
 		let storyboard = UIStoryboard(name: "RecordData", bundle: nil)
 		controller = (storyboard.instantiateViewController(withIdentifier: "editActivity") as! EditActivityTableViewControllerImpl)
@@ -458,7 +458,7 @@ class EditActivityTableViewControllerUnitTests: UnitTest {
 		let originalStartDate = Date()
 		controller.startDate = originalStartDate
 		let newStartDate = originalStartDate + 1.days
-		Given(mockUiUtil, .value(for: .value(.date), from: .any, keyIsOptional: .any, willReturn: newStartDate))
+		fakeUiUtil.stubValue(newStartDate, for: .date)
 
 		// when
 		NotificationCenter.default.post(
@@ -480,7 +480,7 @@ class EditActivityTableViewControllerUnitTests: UnitTest {
 		let originalEndDate = Date()
 		controller.endDate = originalEndDate
 		let newEndDate = originalEndDate + 1.days
-		Given(mockUiUtil, .value(for: .value(.date), from: .any, keyIsOptional: .any, willReturn: newEndDate))
+		fakeUiUtil.stubValue(newEndDate, for: .date)
 
 		// when
 		NotificationCenter.default.post(
@@ -503,7 +503,7 @@ class EditActivityTableViewControllerUnitTests: UnitTest {
 		controller.startDate = startDate
 		controller.endDate = startDate + 1.days
 		let newDuration = TimeDuration(2.days)
-		Given(mockUiUtil, .value(for: .value(.duration), from: .any, keyIsOptional: .any, willReturn: newDuration))
+		fakeUiUtil.stubValue(newDuration, for: .duration)
 
 		// when
 		NotificationCenter.default.post(
@@ -525,7 +525,7 @@ class EditActivityTableViewControllerUnitTests: UnitTest {
 		let originalNote = "fnjeiu"
 		controller.note = originalNote
 		let newNote = originalNote + "fnreuwi"
-		Given(mockUiUtil, .value(for: .value(.text), from: .any, keyIsOptional: .any, willReturn: newNote))
+		fakeUiUtil.stubValue(newNote, for: .text)
 
 		// when
 		NotificationCenter.default.post(
@@ -546,7 +546,7 @@ class EditActivityTableViewControllerUnitTests: UnitTest {
 		let originalTags = Set(["1", "2"])
 		controller.tagNames = originalTags
 		let newTags = Set(["4"])
-		Given(mockUiUtil, .value(for: .value(.tagNames), from: .any, keyIsOptional: .any, willReturn: newTags))
+		fakeUiUtil.stubValue(newTags, for: .tagNames)
 
 		// when
 		NotificationCenter.default.post(
@@ -563,33 +563,20 @@ class EditActivityTableViewControllerUnitTests: UnitTest {
 	// MARK: - Helper Functions
 
 	private final func mockTableViewCell(_ cell: UITableViewCell) {
-		Given(mockUiUtil, .tableViewCell(
-			from: .any,
-			withIdentifier: .any,
-			for: .any,
-			as: .value(UITableViewCell.self),
-			willReturn: cell))
+		fakeUiUtil.stubTableViewCell(cell)
 	}
 
 	@discardableResult
 	private final func mockSelectDateViewController() -> SelectDateViewControllerMock {
 		let controller = SelectDateViewControllerMock()
-		Given(mockUiUtil, .controller(
-			named: .value("datePicker"),
-			from: .value("Util"),
-			as: .value(UIViewController.self),
-			willReturn: controller))
+		fakeUiUtil.stubController(controller, named: "datePicker", from: "Util")
 		return controller
 	}
 
 	@discardableResult
 	private final func mockSelectDurationViewController() -> SelectDurationViewControllerMock {
 		let controller = SelectDurationViewControllerMock()
-		Given(mockUiUtil, .controller(
-			named: .value("durationChooser"),
-			from: .value("Util"),
-			as: .value(UIViewController.self),
-			willReturn: controller))
+		fakeUiUtil.stubController(controller, named: "durationChooser", from: "Util")
 		return controller
 	}
 }

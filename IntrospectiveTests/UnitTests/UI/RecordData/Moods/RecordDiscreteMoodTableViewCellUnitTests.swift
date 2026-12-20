@@ -211,7 +211,7 @@ final class DiscreteRatingCellRenderingTests: UnitTest {
 	}
 
 	func testBothSettingsNotificationsResetMidpointNoteAndLocation() {
-		Given(mockUiUtil, .value(for: .value(.text), from: .any, keyIsOptional: .any, willReturn: "Previous note"))
+		fakeUiUtil.stubValue("Previous note", for: .text)
 		for kind in DiscreteRatingKind.allCases {
 			setRange(kind, min: 0, max: 7)
 			let controls = makeCell(kind)
@@ -305,7 +305,7 @@ final class DiscreteRatingCellRenderingTests: UnitTest {
 		let mood = MoodMock()
 		fakeDatabase.transactionToReturn = transaction
 		fakeSampleFactory.moodToReturn = mood
-		Given(mockUiUtil, .value(for: .value(.text), from: .any, keyIsOptional: .any, willReturn: "Saved note"))
+		fakeUiUtil.stubValue("Saved note", for: .text)
 		let controls = makeCell(.mood)
 		defer { controls.observationCenter.removeObserver(controls.cell) }
 		let buttons = controls.buttons

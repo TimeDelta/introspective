@@ -156,7 +156,7 @@ final class MoodHistoryDayTests: UnitTest {
 
 		XCTAssertTrue((editor.mood as? MoodMock) === existing)
 		XCTAssertNil(editor.initialTimestamp)
-		Verify(mockUiUtil, .once, .push(controller: .value(editor), toNavigationController: .any, animated: .value(false)))
+		assertCalls(fakeUiUtil.pushCalls.filter { call in isSameObject(call.controller, editor) && call.animated == false }, .once)
 	}
 
 	func testAddingOnHistoricalDayStartsANewCheckInAtTheSelectedLocalDay() throws {
@@ -169,7 +169,7 @@ final class MoodHistoryDayTests: UnitTest {
 		XCTAssertNil(editor.mood)
 		XCTAssertEqual(editor.initialTimestamp, date(2024, 3, 10))
 		XCTAssertTrue(editor.navigationItem.prompt?.contains("approximate time") == true)
-		Verify(mockUiUtil, .once, .push(controller: .value(editor), toNavigationController: .any, animated: .value(false)))
+		assertCalls(fakeUiUtil.pushCalls.filter { call in isSameObject(call.controller, editor) && call.animated == false }, .once)
 	}
 
 	func testAddingOnTodayOrRecentPeriodsLeavesTheEditorUsingItsCurrentTimeDefault() throws {
@@ -241,13 +241,10 @@ final class MoodHistoryDayTests: UnitTest {
 
 	func testDayPickerUsesDateOnlyModeAndAcceptsOnlyItsOwnFirstSelection() throws {
 		let picker = SelectDateViewControllerMock()
-		Given(mockUiUtil, .controller(named: .value("datePicker"), from: .value("Util"),
-			as: .value(UIViewController.self), willReturn: picker))
-		Given(mockUiUtil, .customPresenter(width: .any, height: .any, center: .any,
-			willReturn: Presentr(presentationType: .alert)))
+		fakeUiUtil.stubController(picker, named: "datePicker", from: "Util")
+		fakeUiUtil.customPresenterToReturn = Presentr(presentationType: .alert)
 		let chosenDate = date(2024, 3, 8, 17)
-		Given(mockUiUtil, .value(for: .value(.date), from: .any, keyIsOptional: .value(false),
-			willReturn: chosenDate))
+		fakeUiUtil.stubValue(chosenDate, for: .date)
 		open()
 		controller.selectDay(date(2024, 3, 10, 15))
 		let chooseDay: UIButton = try control("moodHistorySelectedDay")
@@ -268,7 +265,7 @@ final class MoodHistoryDayTests: UnitTest {
 
 		NotificationCenter.default.post(name: notification, object: picker)
 		XCTAssertEqual(queries.count, beforeSelection + 1)
-		Verify(mockUiUtil, .once, .value(for: .value(.date), from: .any, keyIsOptional: .value(false)))
+		assertCalls(fakeUiUtil.valueCalls.filter { call in call.key == .date && call.keyIsOptional == false }, .once)
 	}
 
 	func testEditorInitialTimestampPreservesPrecisionWithoutLoadingAndExistingMoodTakesPriority() throws {
@@ -333,7 +330,7 @@ final class MoodHistoryDayTests: UnitTest {
 		XCTAssertEqual(created.maxRating, 10)
 		XCTAssertEqual(created.getSource(), .introspective)
 		XCTAssertEqual(transaction.commitCallCount, 1)
-		Verify(mockUiUtil, .once, .popFrom(.any, animated: .value(false)))
+		assertCalls(fakeUiUtil.popCalls.filter { call in call.animated == false }, .once)
 		XCTAssertFalse(editor.isViewLoaded)
 	}
 
@@ -405,8 +402,7 @@ final class MoodHistoryDayTests: UnitTest {
 
 	private func editorMock() -> EditMoodTableViewControllerMock {
 		let result = EditMoodTableViewControllerMock()
-		Given(mockUiUtil, .controller(named: .value("editMood"), from: .value("Util"),
-			as: .value(UIViewController.self), willReturn: result))
+		fakeUiUtil.stubController(result, named: "editMood", from: "Util")
 		return result
 	}
 

@@ -22,11 +22,11 @@ final class MoodSettingsNavigationTests: UnitTest {
 		fakeSettings.stubChanged(None, false)
 		fakeMoodUiUtil.stubValueToString("0", for: 0)
 		fakeMoodUiUtil.stubValueToString("10", for: 10)
-		Given(mockUiUtil, .setBackButton(for: .any, title: .any, action: .any, willReturn: UIBarButtonItem()))
-		Perform(mockUiUtil, .setBackButton(for: .any, title: .any, action: .any, perform: { [weak self] target, _, action in
+		fakeUiUtil.backButtonToReturn = UIBarButtonItem()
+		fakeUiUtil.onSetBackButton = { [weak self] target, _, action in
 			self?.doneTarget = target
 			self?.doneAction = action
-		}))
+		}
 
 		controller = MoodSettingsViewController(nibName: nil, bundle: nil)
 		controller.minMoodField = UITextField()
@@ -68,7 +68,7 @@ final class MoodSettingsNavigationTests: UnitTest {
 		settingsRoot = nil
 		controller = nil
 		doneAction = nil
-		mockUiUtil.resetMock()
+		fakeUiUtil.reset()
 		super.tearDown()
 	}
 

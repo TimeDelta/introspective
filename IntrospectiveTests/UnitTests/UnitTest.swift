@@ -40,7 +40,7 @@ class UnitTest: Test {
 	var fakeNumericSampleUtil: FakeNumericSampleUtil!
 	var fakeSampleUtil: FakeSampleUtil!
 	var fakeStringUtil: FakeStringUtil!
-	var mockUiUtil: UiUtilMock!
+	var fakeUiUtil: FakeUiUtil!
 	var fakeUserDefaultsUtil: FakeUserDefaultsUtil!
 
 	var fakeSampleFactory: FakeSampleFactory!
@@ -134,8 +134,8 @@ class UnitTest: Test {
 
 		injectionProvider.register(TextNormalizationUtilImpl(), as: TextNormalizationUtil.self)
 
-		mockUiUtil = UiUtilMock()
-		injectionProvider.register(mockUiUtil, as: UiUtil.self)
+		fakeUiUtil = FakeUiUtil()
+		injectionProvider.register(fakeUiUtil, as: UiUtil.self)
 
 		fakeUserDefaultsUtil = FakeUserDefaultsUtil()
 		injectionProvider.register(fakeUserDefaultsUtil, as: UserDefaultsUtil.self)

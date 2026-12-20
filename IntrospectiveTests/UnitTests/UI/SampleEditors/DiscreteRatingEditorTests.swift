@@ -16,10 +16,10 @@ final class DiscreteRatingEditorTests: UnitTest {
 		injectionProvider.register(uiUtil, as: MoodUiUtil.self)
 		injectionProvider.register(uiUtil, as: FatigueUiUtil.self)
 		injectionProvider.register(uiUtil, as: PainUiUtil.self)
-		Perform(mockUiUtil, .post(name: .any, object: .any, userInfo: .any,
-			perform: { [weak self] (name: NotificationName, object: Any?, userInfo: [AnyHashable: Any]?) in
-				self?.posts.append(EditorRatingPost(name: name, object: object, userInfo: userInfo))
-			}))
+		fakeUiUtil.onPost = { [weak self] post in
+			guard let name = post.notificationName else { return }
+			self?.posts.append(EditorRatingPost(name: name, object: post.object, userInfo: post.userInfo))
+		}
 	}
 
 	func testHistoricalBoundsDriveButtonsSelectionColorsAndEndpointNotifications() {
@@ -309,7 +309,7 @@ final class DiscreteRatingEditorTests: UnitTest {
 
 	private func resetObservations() {
 		posts = []
-		mockUiUtil.resetMock(.invocation)
+		fakeUiUtil.clearCalls()
 		uiUtil.clearColors()
 	}
 
@@ -324,11 +324,8 @@ final class DiscreteRatingEditorTests: UnitTest {
 			XCTAssertTrue(post.userInfo?[UserInfoKey.number] is Double, file: file, line: line)
 			XCTAssertEqual(post.userInfo?[UserInfoKey.number] as? Double, Double(rating), file: file, line: line)
 		}
-		let anyName: Parameter<NotificationName> = .any
-		Verify(mockUiUtil, .exactly(ratings.count), .post(name: anyName, object: .any, userInfo: .any),
-			file: file, line: line)
-		Verify(mockUiUtil, .exactly(ratings.count), .post(name: .value(controls.kind.notification),
-			object: .matching { ($0 as? UITableViewCell) === controls.cell }, userInfo: .any), file: file, line: line)
+		assertCalls(fakeUiUtil.postCalls.filter { $0.notificationName != nil }, .exactly(ratings.count), file: file, line: line)
+		assertCalls(fakeUiUtil.postCalls.filter { call in call.hasName(controls.kind.notification) && ({ ($0 as? UITableViewCell) === controls.cell })(call.object) }, .exactly(ratings.count), file: file, line: line)
 	}
 
 	private func assertSameRendering(_ controls: EditorRatingControls, buttons: [UIButton],

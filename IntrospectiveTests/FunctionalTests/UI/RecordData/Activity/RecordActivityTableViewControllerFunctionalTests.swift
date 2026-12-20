@@ -25,7 +25,7 @@ final class RecordActivityTableViewControllerFunctionalTests: FunctionalTest {
 
 	final override func setUp() {
 		super.setUp()
-		Given(uiUtil, .setBackButton(for: .any, title: .any, action: .any, willReturn: UIBarButtonItem()))
+		uiUtil.backButtonToReturn = UIBarButtonItem()
 		let storyboard = UIStoryboard(name: "RecordData", bundle: nil)
 		controller = (storyboard.instantiateViewController(withIdentifier: "activitiesTable") as! RecordActivityTableViewController)
 	}
@@ -40,7 +40,7 @@ final class RecordActivityTableViewControllerFunctionalTests: FunctionalTest {
 			}
 		}
 		// Mock invocation history also owns the controller passed to setBackButton.
-		uiUtil.resetMock()
+		uiUtil.reset()
 		controller = nil
 		super.tearDown()
 	}
