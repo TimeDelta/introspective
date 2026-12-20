@@ -973,15 +973,15 @@ final class MedicationDosesTableViewControllerFunctionalTests: FunctionalTest {
 	// MARK: Mocked View Controllers
 
 	@discardableResult
-	func mockDateRangeViewController() -> DateRangeViewControllerMock {
-		let controller = DateRangeViewControllerMock()
+	func mockDateRangeViewController() -> FakeDateRangeViewController {
+		let controller = FakeDateRangeViewController()
 		uiUtil.stubController(controller, named: "dateRangeChooser", from: "Util")
 		return controller
 	}
 
 	@discardableResult
-	func mockMedicationDoseEditorViewController() -> MedicationDoseEditorViewControllerMock {
-		let controller = MedicationDoseEditorViewControllerMock()
+	func mockMedicationDoseEditorViewController() -> FakeMedicationDoseEditorViewController {
+		let controller = FakeMedicationDoseEditorViewController()
 		uiUtil.stubController(controller, named: "medicationDoseEditor")
 		return controller
 	}

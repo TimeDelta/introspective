@@ -1061,7 +1061,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		controller.samples = SampleCreatorTestUtil.createSamples(withDates: [earlier, later])
 		let chooser = SelectDurationViewControllerImpl()
 		let query = QueryMock()
-		let destination = ResultsViewControllerMock()
+		let destination = FakeResultsViewController()
 		fakeSampleFactory.allTypesToReturn = [MoodImpl.self]
 		fakeQueryFactory.stubQuery(for: None, returning: query)
 		fakeUiUtil.stubController(chooser, named: "durationChooser", from: "Util")
@@ -1375,22 +1375,22 @@ final class ResultsViewControllerUnitTests: UnitTest {
 	}
 
 	@discardableResult
-	private final func mockSelectSampleGroupInformationViewController() -> SelectSampleGroupInformationViewControllerMock {
-		let controller = SelectSampleGroupInformationViewControllerMock()
+	private final func mockSelectSampleGroupInformationViewController() -> FakeSelectSampleGroupInformationViewController {
+		let controller = FakeSelectSampleGroupInformationViewController()
 		fakeUiUtil.stubController(controller, named: "editSampleGroupInformation", from: "Util")
 		return controller
 	}
 
 	@discardableResult
-	private final func mockEditMoodViewController() -> EditMoodTableViewControllerMock {
-		let controller = EditMoodTableViewControllerMock()
+	private final func mockEditMoodViewController() -> FakeEditMoodTableViewController {
+		let controller = FakeEditMoodTableViewController()
 		fakeUiUtil.stubController(controller, named: "editMood", from: "Util")
 		return controller
 	}
 
 	@discardableResult
-	private final func mockMoodTableViewCell() -> MoodTableViewCellMock {
-		let cell = MoodTableViewCellMock()
+	private final func mockMoodTableViewCell() -> FakeMoodTableViewCell {
+		let cell = FakeMoodTableViewCell()
 		fakeUiUtil.stubTableViewCell(cell, withIdentifier: "moodSampleCell")
 		return cell
 	}

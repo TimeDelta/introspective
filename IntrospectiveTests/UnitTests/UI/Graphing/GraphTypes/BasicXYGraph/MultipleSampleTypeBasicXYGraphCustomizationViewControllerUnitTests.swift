@@ -99,8 +99,8 @@ final class MultipleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: 
 		// then
 		let presentedController = mockChooseGroupersForXYGraphViewController()
 		controller.chooseSeriesGroupingButtonPressed(self)
-		Verify(presentedController, .xGrouper(set: .value(nil)))
-		Verify(presentedController, .yGrouper(set: .value(nil)))
+		XCTAssertTrue(presentedController.xGrouperSetValues.contains { $0 == nil })
+		XCTAssertTrue(presentedController.yGrouperSetValues.contains { $0 == nil })
 	}
 
 	// MARK: - chooseSeriesGroupingButtonPressed()
@@ -310,7 +310,7 @@ final class MultipleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: 
 		// then
 		let presentedController = mockQueryViewController()
 		controller.chooseXAxisQueryButtonPressed(self)
-		Verify(presentedController, .initialQuery(set: .value(nil)))
+		XCTAssertTrue(presentedController.initialQuerySetValues.contains { $0 == nil })
 	}
 
 	// MARK: - chooseXAxisQueryButtonPressed()
@@ -429,7 +429,7 @@ final class MultipleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: 
 		// then
 		let presentedController = mockQueryViewController()
 		controller.chooseYAxisQueryButtonPressed(self)
-		Verify(presentedController, .initialQuery(set: .value(nil)))
+		XCTAssertTrue(presentedController.initialQuerySetValues.contains { $0 == nil })
 	}
 
 	// MARK: - chooseYAxisQueryButtonPressed()
@@ -742,50 +742,50 @@ final class MultipleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: 
 	// MARK: Mock Controllers
 
 	@discardableResult
-	private final func mockChooseGroupersForXYGraphViewController() -> ChooseGroupersForXYGraphViewControllerMock {
-		let controller = ChooseGroupersForXYGraphViewControllerMock()
+	private final func mockChooseGroupersForXYGraphViewController() -> FakeChooseGroupersForXYGraphViewController {
+		let controller = FakeChooseGroupersForXYGraphViewController()
 		fakeUiUtil.stubController(controller, named: "chooseXYGroupers")
 		return controller
 	}
 
 	@discardableResult
-	private final func mockChooseSampleTypeViewController() -> ChooseSampleTypeViewControllerMock {
-		let controller = ChooseSampleTypeViewControllerMock()
+	private final func mockChooseSampleTypeViewController() -> FakeChooseSampleTypeViewController {
+		let controller = FakeChooseSampleTypeViewController()
 		fakeUiUtil.stubController(controller, named: "chooseSampleType", from: "Util")
 		return controller
 	}
 
 	@discardableResult
-	private final func mockQueryViewController() -> QueryViewControllerMock {
-		let controller = QueryViewControllerMock()
+	private final func mockQueryViewController() -> FakeQueryViewController {
+		let controller = FakeQueryViewController()
 		fakeUiUtil.stubController(controller, named: "queryView", from: "Query")
 		return controller
 	}
 
 	@discardableResult
-	private final func mockSelectInformationViewController() -> SelectSampleGroupInformationViewControllerMock {
-		let controller = SelectSampleGroupInformationViewControllerMock()
+	private final func mockSelectInformationViewController() -> FakeSelectSampleGroupInformationViewController {
+		let controller = FakeSelectSampleGroupInformationViewController()
 		fakeUiUtil.stubController(controller, named: "editSampleGroupInformation", from: "Util")
 		return controller
 	}
 
 	@discardableResult
-	private final func mockChooseInformationToGraphViewController() -> ChooseInformationToGraphTableViewControllerMock {
-		let controller = ChooseInformationToGraphTableViewControllerMock()
+	private final func mockChooseInformationToGraphViewController() -> FakeChooseInformationToGraphTableViewController {
+		let controller = FakeChooseInformationToGraphTableViewController()
 		fakeUiUtil.stubController(controller, named: "chooseInformation")
 		return controller
 	}
 
 	@discardableResult
-	private final func mockXAxisSetupController() -> XAxisSetupViewControllerMock {
-		let controller = XAxisSetupViewControllerMock()
+	private final func mockXAxisSetupController() -> FakeXAxisSetupViewController {
+		let controller = FakeXAxisSetupViewController()
 		fakeUiUtil.stubController(controller, named: "xAxisSetup")
 		return controller
 	}
 
 	@discardableResult
-	private final func mockXYChartViewController() -> BasicXYChartViewControllerMock {
-		let controller = BasicXYChartViewControllerMock()
+	private final func mockXYChartViewController() -> FakeBasicXYChartViewController {
+		let controller = FakeBasicXYChartViewController()
 		fakeUiUtil.stubController(controller, named: "BasicXYChartViewController")
 		return controller
 	}

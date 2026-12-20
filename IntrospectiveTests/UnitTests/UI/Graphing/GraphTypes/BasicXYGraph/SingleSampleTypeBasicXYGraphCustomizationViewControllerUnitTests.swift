@@ -147,7 +147,7 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 		// then
 		let presentedController = mockGroupingChooserTableViewController()
 		controller.chooseSeriesGroupingButtonPressed(chooseSeriesGrouperButton as Any)
-		Verify(presentedController, .currentGrouper(set: .value(nil)))
+		XCTAssertTrue(presentedController.currentGrouperSetValues.contains { $0 == nil })
 	}
 
 	// MARK: - choosePointGroupingButtonPressed()
@@ -207,7 +207,7 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 		// then
 		let presentedController = mockGroupingChooserTableViewController()
 		controller.choosePointGroupingButtonPressed(choosePointGrouperButton as Any)
-		Verify(presentedController, .currentGrouper(set: .value(nil)))
+		XCTAssertTrue(presentedController.currentGrouperSetValues.contains { $0 == nil })
 	}
 
 	// MARK: - clearQueryButtonPressed()
@@ -222,7 +222,7 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 
 		// then
 		controller.chooseQueryButtonPressed(queryButton as Any)
-		Verify(presentedController, .initialQuery(set: .value(nil)))
+		XCTAssertTrue(presentedController.initialQuerySetValues.contains { $0 == nil })
 	}
 
 	// MARK: - chooseQueryButtonPressed()
@@ -635,8 +635,8 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 		// then
 		let presentedController = mockXAxisSetupController()
 		controller.editXAxis(xAxisButton as Any)
-		Verify(presentedController, .selectedAttribute(set: .value(nil)))
-		Verify(presentedController, .selectedInformation(set: .value(nil)))
+		XCTAssertTrue(presentedController.selectedAttributeSetValues.contains { $0 == nil })
+		XCTAssertTrue(presentedController.selectedInformationSetValues.contains { $0 == nil })
 	}
 
 	func testGivenPointGrouperSetToNonNilValueFromNil_pointGrouperSet_clearsYAxis() {
@@ -649,7 +649,7 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 		// then
 		let presentedController = mockChooseInformationToGraphViewController()
 		controller.editYAxis(yAxisButton as Any)
-		Verify(presentedController, .never, .chosenInformation(set: .any))
+		XCTAssertTrue(presentedController.chosenInformationSetValues.isEmpty)
 	}
 
 	func testGivenPointGrouperSetToNonNilValueFromNonNilValue_pointGrouperSet_doesNotClearXAxis() {
@@ -666,7 +666,7 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 		// then
 		let presentedController = mockXAxisSetupController()
 		controller.editXAxis(xAxisButton as Any)
-		Verify(presentedController, .selectedAttribute(set: .notNil))
+		XCTAssertTrue(presentedController.selectedAttributeSetValues.contains { $0 != nil })
 	}
 
 	func testGivenPointGrouperSetToNonNilValueFromNonNilValue_pointGrouperSet_doesNotClearYAxis() {
@@ -684,7 +684,7 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 		// then
 		let presentedController = mockChooseInformationToGraphViewController()
 		controller.editYAxis(yAxisButton as Any)
-		Verify(presentedController, .chosenInformation(set: .value(yAxis)))
+		XCTAssertTrue(presentedController.chosenInformationSetValues.contains { $0.elementsEqual(yAxis, by: { $0.equalTo($1) }) })
 	}
 
 	func testGivenPointGrouperSetToNil_pointGrouperSet_disablesAndHidesClearPointGrouperButton() {
@@ -726,8 +726,8 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 		// then
 		let presentedController = mockXAxisSetupController()
 		controller.editXAxis(xAxisButton as Any)
-		Verify(presentedController, .selectedAttribute(set: .value(nil)))
-		Verify(presentedController, .selectedInformation(set: .value(nil)))
+		XCTAssertTrue(presentedController.selectedAttributeSetValues.contains { $0 == nil })
+		XCTAssertTrue(presentedController.selectedInformationSetValues.contains { $0 == nil })
 	}
 
 	func testGivenPointGrouperSetToNilFromNonNilValue_pointGrouperSet_clearsYAxis() {
@@ -743,7 +743,7 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 		// then
 		let presentedController = mockChooseAttributesToGraphController()
 		controller.editYAxis(yAxisButton as Any)
-		Verify(presentedController, .selectedAttributes(set: .value(nil)))
+		XCTAssertTrue(presentedController.selectedAttributesSetValues.contains { $0 == nil })
 	}
 
 	func testGivenPointGrouperSetToNilFromNil_pointGrouperSet_doesNotClearXAxis() {
@@ -756,7 +756,7 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 		// then
 		let presentedController = mockXAxisSetupController()
 		controller.editXAxis(xAxisButton as Any)
-		Verify(presentedController, .selectedAttribute(set: .notNil))
+		XCTAssertTrue(presentedController.selectedAttributeSetValues.contains { $0 != nil })
 	}
 
 	func testGivenPointGrouperSetToNilFromNil_pointGrouperSet_doesNotClearYAxis() {
@@ -770,7 +770,7 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 		// then
 		let presentedController = mockChooseAttributesToGraphController()
 		controller.editYAxis(yAxisButton as Any)
-		Verify(presentedController, .selectedAttributes(set: .value(yAxis)))
+		XCTAssertTrue(presentedController.selectedAttributesSetValues.contains { $0?.elementsEqual(yAxis, by: { $0.equalTo($1) }) ?? false })
 	}
 
 	// MARK: - updateShowGraphButtonState()
@@ -840,7 +840,7 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 		// then
 		let presentedController = mockQueryViewController()
 		controller.chooseQueryButtonPressed(queryButton as Any)
-		Verify(presentedController, .initialQuery(set: .value(nil)))
+		XCTAssertTrue(presentedController.initialQuerySetValues.contains { $0 == nil })
 	}
 
 	func testGivenXAxisNotNilAndSampleTypeSetToDifferentValue_sampleTypeSet_setsXAxisToNil() {
@@ -853,8 +853,8 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 		// then
 		let presentedController = mockXAxisSetupController()
 		controller.editXAxis(xAxisButton as Any)
-		Verify(presentedController, .selectedAttribute(set: .value(nil)))
-		Verify(presentedController, .selectedInformation(set: .value(nil)))
+		XCTAssertTrue(presentedController.selectedAttributeSetValues.contains { $0 == nil })
+		XCTAssertTrue(presentedController.selectedInformationSetValues.contains { $0 == nil })
 	}
 
 	func testGivenYAxisNotNilAndSampleTypeSetToDifferentValue_sampleTypeSet_setsYAxisToNil() {
@@ -867,7 +867,7 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 		// then
 		let presentedController = mockChooseAttributesToGraphController()
 		controller.editYAxis(yAxisButton as Any)
-		Verify(presentedController, .selectedAttributes(set: .value(nil)))
+		XCTAssertTrue(presentedController.selectedAttributesSetValues.contains { $0 == nil })
 	}
 
 	func testGivenSeriesGrouperNotNilAndSampleTypeSetToDifferentValue_sampleTypeSet_setsSeriesGrouperToNil() {
@@ -880,7 +880,7 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 		// then
 		let presentedController = mockGroupingChooserTableViewController()
 		controller.chooseSeriesGroupingButtonPressed(chooseSeriesGrouperButton as Any)
-		Verify(presentedController, .currentGrouper(set: .value(nil)))
+		XCTAssertTrue(presentedController.currentGrouperSetValues.contains { $0 == nil })
 	}
 
 	func testGivenPointGrouperNotNilAndSampleTypeSetToDifferentValue_sampleTypeSet_setsPointGrouperToNil() {
@@ -893,7 +893,7 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 		// then
 		let presentedController = mockGroupingChooserTableViewController()
 		controller.choosePointGroupingButtonPressed(choosePointGrouperButton as Any)
-		Verify(presentedController, .currentGrouper(set: .value(nil)))
+		XCTAssertTrue(presentedController.currentGrouperSetValues.contains { $0 == nil })
 	}
 
 	func testGivenQueryNotNilAndSampleTypeSetToSameValue_sampleTypeSet_doesNotSetQueryToNil() {
@@ -906,7 +906,7 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 		// then
 		let presentedController = mockQueryViewController()
 		controller.chooseQueryButtonPressed(queryButton as Any)
-		Verify(presentedController, .initialQuery(set: .notNil))
+		XCTAssertTrue(presentedController.initialQuerySetValues.contains { $0 != nil })
 	}
 
 	func testGivenXAxisNotNilAndSampleTypeSetToSameValue_sampleTypeSet_doesNotSetXAxisToNil() {
@@ -919,7 +919,7 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 		// then
 		let presentedController = mockXAxisSetupController()
 		controller.editXAxis(xAxisButton as Any)
-		Verify(presentedController, .selectedAttribute(set: .notNil))
+		XCTAssertTrue(presentedController.selectedAttributeSetValues.contains { $0 != nil })
 	}
 
 	func testGivenYAxisNotNilAndSampleTypeSetToSameValue_sampleTypeSet_doesNotSetYAxisToNil() {
@@ -932,7 +932,7 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 		// then
 		let presentedController = mockChooseAttributesToGraphController()
 		controller.editYAxis(yAxisButton as Any)
-		Verify(presentedController, .selectedAttributes(set: .notNil))
+		XCTAssertTrue(presentedController.selectedAttributesSetValues.contains { $0 != nil })
 	}
 
 	func testGivenSeriesGrouperNotNilAndSampleTypeSetToSameValue_sampleTypeSet_doesNotSetSeriesGrouperToNil() {
@@ -947,7 +947,7 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 		// then
 		let presentedController = mockGroupingChooserTableViewController()
 		controller.chooseSeriesGroupingButtonPressed(chooseSeriesGrouperButton as Any)
-		Verify(presentedController, .currentGrouper(set: .notNil))
+		XCTAssertTrue(presentedController.currentGrouperSetValues.contains { $0 != nil })
 	}
 
 	func testGivenPointGrouperNotNilAndSampleTypeSetToSameValue_sampleTypeSet_doesNotSetPointGrouperToNil() {
@@ -962,7 +962,7 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 		// then
 		let presentedController = mockGroupingChooserTableViewController()
 		controller.choosePointGroupingButtonPressed(choosePointGrouperButton as Any)
-		Verify(presentedController, .currentGrouper(set: .notNil))
+		XCTAssertTrue(presentedController.currentGrouperSetValues.contains { $0 != nil })
 	}
 
 	// MARK: - Helper Functions
@@ -1067,43 +1067,43 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 	// MARK: Mock Controllers
 
 	@discardableResult
-	private final func mockGroupingChooserTableViewController() -> GroupingChooserTableViewControllerMock {
-		let controller = GroupingChooserTableViewControllerMock()
+	private final func mockGroupingChooserTableViewController() -> FakeGroupingChooserTableViewController {
+		let controller = FakeGroupingChooserTableViewController()
 		fakeUiUtil.stubController(controller, named: "chooseGrouper", from: "Util")
 		return controller
 	}
 
 	@discardableResult
-	private final func mockXAxisSetupController() -> XAxisSetupViewControllerMock {
-		let controller = XAxisSetupViewControllerMock()
+	private final func mockXAxisSetupController() -> FakeXAxisSetupViewController {
+		let controller = FakeXAxisSetupViewController()
 		fakeUiUtil.stubController(controller, named: "xAxisSetup")
 		return controller
 	}
 
 	@discardableResult
-	private final func mockChooseAttributesToGraphController() -> ChooseAttributesToGraphTableViewControllerMock {
-		let controller = ChooseAttributesToGraphTableViewControllerMock()
+	private final func mockChooseAttributesToGraphController() -> FakeChooseAttributesToGraphTableViewController {
+		let controller = FakeChooseAttributesToGraphTableViewController()
 		fakeUiUtil.stubController(controller, named: "chooseAttributes")
 		return controller
 	}
 
 	@discardableResult
-	private final func mockChooseInformationToGraphViewController() -> ChooseInformationToGraphTableViewControllerMock {
-		let controller = ChooseInformationToGraphTableViewControllerMock()
+	private final func mockChooseInformationToGraphViewController() -> FakeChooseInformationToGraphTableViewController {
+		let controller = FakeChooseInformationToGraphTableViewController()
 		fakeUiUtil.stubController(controller, named: "chooseInformation")
 		return controller
 	}
 
 	@discardableResult
-	private final func mockXYChartViewController() -> BasicXYChartViewControllerMock {
-		let controller = BasicXYChartViewControllerMock()
+	private final func mockXYChartViewController() -> FakeBasicXYChartViewController {
+		let controller = FakeBasicXYChartViewController()
 		fakeUiUtil.stubController(controller, named: "BasicXYChartViewController")
 		return controller
 	}
 
 	@discardableResult
-	private final func mockQueryViewController() -> QueryViewControllerMock {
-		let controller = QueryViewControllerMock()
+	private final func mockQueryViewController() -> FakeQueryViewController {
+		let controller = FakeQueryViewController()
 		fakeUiUtil.stubController(controller, named: "queryView", from: "Query")
 		return controller
 	}

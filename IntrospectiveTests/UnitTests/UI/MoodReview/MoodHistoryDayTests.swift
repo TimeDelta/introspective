@@ -240,7 +240,7 @@ final class MoodHistoryDayTests: UnitTest {
 	}
 
 	func testDayPickerUsesDateOnlyModeAndAcceptsOnlyItsOwnFirstSelection() throws {
-		let picker = SelectDateViewControllerMock()
+		let picker = FakeSelectDateViewController()
 		fakeUiUtil.stubController(picker, named: "datePicker", from: "Util")
 		fakeUiUtil.customPresenterToReturn = Presentr(presentationType: .alert)
 		let chosenDate = date(2024, 3, 8, 17)
@@ -400,8 +400,8 @@ final class MoodHistoryDayTests: UnitTest {
 		XCTAssertEqual(queries.last?.to, to, file: file, line: line)
 	}
 
-	private func editorMock() -> EditMoodTableViewControllerMock {
-		let result = EditMoodTableViewControllerMock()
+	private func editorMock() -> FakeEditMoodTableViewController {
+		let result = FakeEditMoodTableViewController()
 		fakeUiUtil.stubController(result, named: "editMood", from: "Util")
 		return result
 	}

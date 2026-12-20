@@ -609,8 +609,8 @@ class GroupDefinitionTableViewControllerUnitTests: UnitTest {
 	}
 
 	@discardableResult
-	private final func mockEditAttributeRestrictionViewController() -> EditAttributeRestrictionViewControllerMock {
-		let controller = EditAttributeRestrictionViewControllerMock()
+	private final func mockEditAttributeRestrictionViewController() -> FakeEditAttributeRestrictionViewController {
+		let controller = FakeEditAttributeRestrictionViewController()
 		fakeUiUtil.stubController(controller, named: "editAttributeRestriction", from: "Query")
 		return controller
 	}

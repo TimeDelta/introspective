@@ -345,8 +345,8 @@ class EditActivityTableViewControllerFunctionalTests: FunctionalTest {
 	// MARK: - Helper Functions
 
 	@discardableResult
-	private final func mockChooseActivityDefinitionViewController() -> ChooseActivityDefinitionViewControllerMock {
-		let controller = ChooseActivityDefinitionViewControllerMock()
+	private final func mockChooseActivityDefinitionViewController() -> FakeChooseActivityDefinitionViewController {
+		let controller = FakeChooseActivityDefinitionViewController()
 		uiUtil.stubController(controller, named: "chooseActivityDefinition", from: "Util")
 		return controller
 	}
