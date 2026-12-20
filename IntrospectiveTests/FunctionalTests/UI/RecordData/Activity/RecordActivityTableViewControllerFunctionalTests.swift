@@ -513,11 +513,8 @@ final class RecordActivityTableViewControllerFunctionalTests: FunctionalTest {
 		for name in activityNames {
 			input += "\n\"\(name)\",\"\",\"2018-02-07 21:17\",\"2018-02-07 23:14\",\"00:41:50\",0.6973508,\"\",\"\""
 		}
-		Given(ioUtil, .csvReader(
-			url: .any,
-			hasHeaderRow: .value(true),
-			willReturn: try! CSVReader(string: input, hasHeaderRow: true)))
-		Given(ioUtil, .contentsOf(.any, willReturn: input))
+		ioUtil.stubCSVReader(try! CSVReader(string: input, hasHeaderRow: true), hasHeaderRow: true)
+		ioUtil.stubContents(input)
 	}
 
 	private final func stopActivity(_ activity: Activity) throws {

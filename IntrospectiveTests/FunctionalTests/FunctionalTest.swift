@@ -42,9 +42,9 @@ class FunctionalTest: Test {
 	final var sampleGrouperFactory: SampleGrouperFactoryImpl!
 	final var subQueryMatcherFactory: SubQueryMatcherFactoryImpl!
 
-	final var ioUtil: IOUtilMock!
+	final var ioUtil: FakeIOUtil!
 	final var uiUtil: FakeUiUtil!
-	final var exporterUtil: ExporterUtilMock!
+	final var exporterUtil: FakeExporterUtil!
 
 	override func configureInjectionProvider() {
 		super.configureInjectionProvider()
@@ -77,13 +77,13 @@ class FunctionalTest: Test {
 		injectionProvider.register(sampleGrouperFactory, as: SampleGrouperFactory.self)
 		injectionProvider.register(subQueryMatcherFactory, as: SubQueryMatcherFactory.self)
 
-		ioUtil = IOUtilMock()
+		ioUtil = FakeIOUtil()
 		injectionProvider.register(ioUtil, as: IOUtil.self)
 
 		uiUtil = FakeUiUtil()
 		injectionProvider.register(uiUtil, as: UiUtil.self)
 
-		exporterUtil = ExporterUtilMock()
+		exporterUtil = FakeExporterUtil()
 		injectionProvider.register(exporterUtil, as: ExporterUtil.self)
 
 		injectionProvider.register(AsyncUtilImpl(), as: AsyncUtil.self)

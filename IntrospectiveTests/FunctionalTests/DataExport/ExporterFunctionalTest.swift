@@ -20,10 +20,10 @@ class ExporterFunctionalTest: FunctionalTest {
 
 	final func getOutputStreamFor(_ type: Exportable.Type) throws -> OutputStream {
 		let fileUrl = URL(fileURLWithPath: "/\(type.exportFileDescription) file.csv")
-		Given(exporterUtil, .urlOfExportFile(for: .value(type), in: .any, willReturn: fileUrl))
+		exporterUtil.stubURLOfExportFile(fileUrl, for: type)
 		let outputStream = OutputStream.toMemory()
 		let writer = try CSVWriter(stream: outputStream, delimiter: ",", newline: .lf)
-		Given(ioUtil, .csvWriter(url: .value(fileUrl), willReturn: writer))
+		ioUtil.stubCSVWriter(writer, for: fileUrl)
 		return outputStream
 	}
 

@@ -16,9 +16,9 @@ class ImporterTest: FunctionalTest {
 	final let url = URL(fileURLWithPath: "/")
 
 	func useInput(_ input: String) {
-		Given(ioUtil, .contentsOf(.value(url), willReturn: input))
-		Given(ioUtil, .csvReader(url: .value(url), hasHeaderRow: .value(true), willReturn: try! CSVReader(string: input, hasHeaderRow: true)))
-		Given(ioUtil, .csvReader(url: .value(url), hasHeaderRow: .value(false), willReturn: try! CSVReader(string: input, hasHeaderRow: false)))
+		ioUtil.stubContents(input, of: url)
+		ioUtil.stubCSVReader(try! CSVReader(string: input, hasHeaderRow: true), for: url, hasHeaderRow: true)
+		ioUtil.stubCSVReader(try! CSVReader(string: input, hasHeaderRow: false), for: url, hasHeaderRow: false)
 	}
 
 	/// Cancel at a known active boundary and join the worker before any later test
