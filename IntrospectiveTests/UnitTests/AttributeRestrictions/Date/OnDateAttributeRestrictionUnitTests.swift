@@ -9,7 +9,6 @@
 import XCTest
 import Hamcrest
 import SwiftDate
-import SwiftyMocky
 @testable import Introspective
 @testable import AttributeRestrictions
 @testable import Attributes

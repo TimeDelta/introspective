@@ -8,7 +8,6 @@
 
 import Foundation
 
-// sourcery: AutoMockable
 public protocol SubQueryMatcherFactory {
 	func withinXCalendarUnitsSubQueryMatcher() -> WithinXCalendarUnitsSubQueryMatcher
 	func withinXCalendarUnitsBeforeSubQueryMatcher() -> WithinXCalendarUnitsBeforeSubQueryMatcher

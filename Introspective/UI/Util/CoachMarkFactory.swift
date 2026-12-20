@@ -10,7 +10,6 @@ import Foundation
 import Instructions
 import UIKit
 
-// sourcery: AutoMockable
 public protocol CoachMarkFactory {
 	func controller() -> CoachMarksControllerProtocol
 }
@@ -21,7 +20,6 @@ public final class CoachMarkFactoryImpl: CoachMarkFactory {
 	}
 }
 
-// sourcery: AutoMockable
 public protocol CoachMarksControllerProtocol {
 	/// Implement the data source protocol and supply
 	/// the coach marks to display.

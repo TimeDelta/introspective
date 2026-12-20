@@ -1,5 +1,5 @@
 #!/usr/bin/env ruby
-# Select the existing UI target without building the legacy unit-test mocks.
+# Select the existing UI target without building the legacy unit tests.
 require 'xcodeproj'
 Dir.chdir(File.expand_path('..', __dir__))
 project = Xcodeproj::Project.open('Introspective.xcodeproj')

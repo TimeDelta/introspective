@@ -12,7 +12,6 @@ import BooleanAlgebra
 import DependencyInjection
 import Samples
 
-// sourcery: AutoMockable
 public protocol GroupDefinition: CustomStringConvertible {
 	var name: String { get set }
 	var description: String { get }

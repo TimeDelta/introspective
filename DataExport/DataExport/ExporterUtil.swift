@@ -10,7 +10,6 @@ import Common
 import DependencyInjection
 import Foundation
 
-// sourcery: AutoMockable
 public protocol ExporterUtil {
 	func urlOfExportFile(for sampleType: Exportable.Type, in directory: URL) -> URL
 }

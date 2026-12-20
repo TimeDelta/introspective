@@ -11,7 +11,6 @@ import UIKit
 
 import DependencyInjection
 
-// sourcery: AutoMockable
 public protocol FatigueUiUtil {
 	func valueToString(_ value: Double) -> String
 	func colorForFatigue(rating: Double, minRating: Double, maxRating: Double) -> UIColor

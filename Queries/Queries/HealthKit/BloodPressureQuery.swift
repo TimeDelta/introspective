@@ -11,7 +11,6 @@ import HealthKit
 
 import Samples
 
-// sourcery: AutoMockable
 public protocol BloodPressureQuery: Query {}
 
 public final class BloodPressureQueryImpl: HealthKitQuery<BloodPressure>, BloodPressureQuery {

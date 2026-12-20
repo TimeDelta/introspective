@@ -137,7 +137,6 @@ public final class HealthReadAuthorizationClient {
 	}
 }
 
-// sourcery: AutoMockable
 public protocol HealthKitUtil {
 	/// This will convert the given date from the time zone in the given `HKSample` to the current time zone
 	/// if the time zone was recorded and the user has convert time zones enabled.

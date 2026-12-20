@@ -9,7 +9,6 @@
 import UIKit
 import XCTest
 import Hamcrest
-import SwiftyMocky
 import SwiftDate
 import CSV
 @testable import Introspective

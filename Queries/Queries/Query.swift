@@ -11,7 +11,6 @@ import Foundation
 import BooleanAlgebra
 import Persistence
 
-// sourcery: AutoMockable
 public protocol Query: AnyObject {
 	/// - Throws: If a valid query cannot be made from the provided parts
 	init(parts: [BooleanExpressionPart]) throws

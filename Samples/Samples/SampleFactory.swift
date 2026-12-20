@@ -12,7 +12,6 @@ import HealthKit
 
 import Persistence
 
-// sourcery: AutoMockable
 public protocol SampleFactory {
 	func sampleTypeId(for sampleType: Sample.Type) -> Int16
 	func sampleType(for id: Int16) throws -> Sample.Type

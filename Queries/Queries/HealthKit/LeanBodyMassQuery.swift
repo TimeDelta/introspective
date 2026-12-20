@@ -11,7 +11,6 @@ import HealthKit
 
 import Samples
 
-// sourcery: AutoMockable
 public protocol LeanBodyMassQuery: Query {}
 
 public final class LeanBodyMassQueryImpl: HealthKitQuery<LeanBodyMass>, LeanBodyMassQuery {

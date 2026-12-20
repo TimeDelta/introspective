@@ -10,7 +10,6 @@
 // - Presentr 1.9 (no Swift package for this version); loads its resources from Bundle.module.
 // - WSTagsField 5.4.0 from github.com/TimeDelta/WSTagsField at 9c629c4, with this repo's
 //   change to add the chosen suggestion as a tag (formerly tracked under Pods/).
-// - SwiftyMocky 4.0.0 runtime at a431fa7, with the dictionary literal fix the Podfile applied.
 // - SwiftHamcrest 2.2.4, built under the module name Hamcrest that the tests import.
 
 import PackageDescription
@@ -27,8 +26,7 @@ let package = Package(
 		.library(name: "AAInfographicsLibrary", type: .dynamic, targets: ["AAInfographicsLibrary"]),
 		.library(name: "Presentr", type: .dynamic, targets: ["Presentr"]),
 		.library(name: "WSTagsField", type: .dynamic, targets: ["WSTagsField"]),
-		// Only the unit test bundle links these, so they stay static.
-		.library(name: "SwiftyMocky", targets: ["SwiftyMocky"]),
+		// Only the unit test bundle links this, so it stays static.
 		.library(name: "Hamcrest", targets: ["Hamcrest"]),
 	],
 	dependencies: [
@@ -88,11 +86,6 @@ let package = Package(
 		.target(
 			name: "WSTagsField",
 			path: "Vendor/WSTagsField/Sources"
-		),
-		.target(
-			name: "SwiftyMocky",
-			path: "Vendor/SwiftyMocky/Sources",
-			exclude: ["Mock.swifttemplate"]
 		),
 		.target(
 			name: "Hamcrest",

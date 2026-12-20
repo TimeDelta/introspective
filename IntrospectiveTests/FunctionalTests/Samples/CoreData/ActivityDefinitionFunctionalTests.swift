@@ -9,7 +9,6 @@
 import UIKit
 import XCTest
 import Hamcrest
-import SwiftyMocky
 import DependencyInjection
 @testable import Introspective
 @testable import Common

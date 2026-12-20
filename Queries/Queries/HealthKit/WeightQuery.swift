@@ -11,7 +11,6 @@ import HealthKit
 
 import Samples
 
-// sourcery: AutoMockable
 public protocol WeightQuery: Query {}
 
 public final class WeightQueryImpl: HealthKitQuery<Weight>, WeightQuery {

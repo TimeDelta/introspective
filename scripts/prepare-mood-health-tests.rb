@@ -85,7 +85,7 @@ end
 target.build_configurations.each do |config|
   app_config = app.build_configurations.find { |item| item.name == config.name }
   raise "Missing app configuration #{config.name}" unless app_config
-  # The app's Swift packages are linked below, not the legacy test/mocking ones.
+  # The app's Swift packages are linked below, not the legacy test target's ones.
   %w[TEST_HOST BUNDLE_LOADER TEST_TARGET_NAME].each { |key| config.build_settings.delete(key) }
   config.build_settings.merge!(
     'PRODUCT_NAME' => '$(TARGET_NAME)',

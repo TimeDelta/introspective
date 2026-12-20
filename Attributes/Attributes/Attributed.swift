@@ -10,7 +10,6 @@ import Foundation
 
 import Common
 
-// sourcery: AutoMockable
 public protocol Attributed: Describable {
 	var attributedName: String { get }
 	var attributes: [Attribute] { get }

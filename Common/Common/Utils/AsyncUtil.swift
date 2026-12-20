@@ -8,7 +8,6 @@
 
 import Foundation
 
-// sourcery: AutoMockable
 public protocol AsyncUtil {
 	func run(qos: DispatchQoS.QoSClass, code: @escaping () -> Void)
 }

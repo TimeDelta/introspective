@@ -10,7 +10,6 @@ import Foundation
 
 import Samples
 
-// sourcery: AutoMockable
 public protocol PainQuery: Query {}
 
 public final class PainQueryImpl: CoreDataQuery<PainImpl>, PainQuery {}

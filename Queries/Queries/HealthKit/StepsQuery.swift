@@ -11,7 +11,6 @@ import HealthKit
 
 import Samples
 
-// sourcery: AutoMockable
 public protocol StepsQuery: Query {}
 
 public final class StepsQueryImpl: HealthKitQuery<Steps>, StepsQuery {

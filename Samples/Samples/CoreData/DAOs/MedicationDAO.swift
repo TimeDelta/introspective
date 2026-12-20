@@ -14,7 +14,6 @@ import Common
 import DependencyInjection
 import Persistence
 
-// sourcery: AutoMockable
 public protocol MedicationDAO {
 	func allMedications() throws -> [Medication]
 	func getMedicationDoses(from minDate: Date?, to maxDate: Date?) throws -> [MedicationDose]

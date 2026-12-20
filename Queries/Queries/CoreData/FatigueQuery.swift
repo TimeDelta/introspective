@@ -10,7 +10,6 @@ import Foundation
 
 import Samples
 
-// sourcery: AutoMockable
 public protocol FatigueQuery: Query {}
 
 public final class FatigueQueryImpl: CoreDataQuery<FatigueImpl>, FatigueQuery {}

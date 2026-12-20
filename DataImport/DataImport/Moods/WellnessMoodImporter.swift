@@ -16,7 +16,6 @@ import Persistence
 import Samples
 import Settings
 
-// sourcery: AutoMockable
 public protocol WellnessMoodImporter: MoodImporter {}
 
 public final class WellnessMoodImporterImpl: NSManagedObject, WellnessMoodImporter, CoreDataObject {

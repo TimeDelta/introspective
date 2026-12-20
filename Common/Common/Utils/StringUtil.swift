@@ -8,7 +8,6 @@
 
 import Foundation
 
-// sourcery: AutoMockable
 public protocol StringUtil {
 	func isNumber(_ str: String) -> Bool
 	func isInteger(_ str: String) -> Bool

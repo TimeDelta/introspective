@@ -15,7 +15,6 @@ import DependencyInjection
 import Persistence
 import Settings
 
-// sourcery: AutoMockable
 public protocol ActivityDAO {
 	func getActivities(from minDate: Date?, to maxDate: Date?) throws -> [Activity]
 	/// Retrieve all activites for the given `definition` that either started today and have not ended or ended today. This should cover all cases except: started before today and not stopped

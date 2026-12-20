@@ -12,7 +12,6 @@ import HealthKit
 import Attributes
 import DependencyInjection
 
-// sourcery: AutoMockable
 public protocol NumericSampleUtil {
 	/// - Parameter attribute: The attribute of each sample to average
 	func average(

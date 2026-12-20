@@ -10,7 +10,6 @@ import Presentr
 import UIKit
 import UserNotifications
 
-// sourcery: AutoMockable
 public protocol UiUtil {
 	var defaultPresenter: Presentr { get }
 	var hasTopNotch: Bool { get }

@@ -9,7 +9,6 @@
 import UIKit
 import XCTest
 import SwiftDate
-import SwiftyMocky
 @testable import Introspective
 @testable import Samples
 

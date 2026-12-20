@@ -11,7 +11,6 @@ import HealthKit
 
 import Samples
 
-// sourcery: AutoMockable
 public protocol SleepQuery: Query {}
 
 public final class SleepQueryImpl: HealthKitQuery<Sleep>, SleepQuery {

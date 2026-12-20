@@ -8,7 +8,6 @@
 
 import XCTest
 import UIKit
-import SwiftyMocky
 import Hamcrest
 @testable import Introspective
 @testable import AttributeRestrictions

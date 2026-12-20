@@ -8,7 +8,6 @@
 
 import XCTest
 import Hamcrest
-import SwiftyMocky
 
 @testable import Attributes
 @testable import SampleGroupers

@@ -23,7 +23,6 @@ public enum CodableStorageError: Error {
 	case noDataFound
 }
 
-// sourcery: AutoMockable
 public protocol CodableStorage {
 	func store<T: Encodable>(_ object: T, to directory: StorageDirectory, as fileName: String) throws
 	func retrieve<T: Decodable>(_ fileName: String, from directory: StorageDirectory, as type: T.Type) throws -> T

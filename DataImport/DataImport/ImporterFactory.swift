@@ -11,7 +11,6 @@ import Foundation
 import DependencyInjection
 import Persistence
 
-// sourcery: AutoMockable
 public protocol ImporterFactory {
 	// MARK: Moods
 

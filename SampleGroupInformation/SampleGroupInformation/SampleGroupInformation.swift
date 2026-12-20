@@ -13,7 +13,6 @@ import Common
 import DependencyInjection
 import Samples
 
-// sourcery: AutoMockable
 public protocol SampleGroupInformation: CustomStringConvertible {
 	var name: String { get }
 	var startDate: Date? { get set }

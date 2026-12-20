@@ -8,7 +8,6 @@
 
 import XCTest
 import Hamcrest
-import SwiftyMocky
 import CoreData
 @testable import Introspective
 @testable import Common

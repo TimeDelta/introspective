@@ -16,7 +16,6 @@ import Persistence
 import Samples
 import Settings
 
-// sourcery: AutoMockable
 public protocol IntrospectiveMoodImporter: MoodImporter {}
 
 public final class IntrospectiveMoodImporterImpl: NSManagedObject, IntrospectiveMoodImporter, CoreDataObject {

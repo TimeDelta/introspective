@@ -15,7 +15,6 @@ import DependencyInjection
 import Persistence
 import Samples
 
-// sourcery: AutoMockable
 public protocol IntrospectiveMedicationImporter: MedicationImporter {}
 
 public final class IntrospectiveMedicationImporterImpl: NSManagedObject, IntrospectiveMedicationImporter,

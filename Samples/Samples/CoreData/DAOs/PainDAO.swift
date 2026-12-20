@@ -15,7 +15,6 @@ import DependencyInjection
 import Persistence
 import Settings
 
-// sourcery: AutoMockable
 public protocol PainDAO {
 	func getPainRecords(from minDate: Date?, to maxDate: Date?) throws -> [Pain]
 	func createPain(

@@ -67,7 +67,6 @@ public enum Setting {
 	case defaultSearchNearbyDuration
 }
 
-// sourcery: AutoMockable
 public protocol Settings: CoreDataObject {
 	// have to do it this way because the dependency injection system does not allow assignment
 

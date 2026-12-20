@@ -11,7 +11,6 @@ import HealthKit
 
 import Samples
 
-// sourcery: AutoMockable
 public protocol RestingHeartRateQuery: Query {}
 
 public class RestingHeartRateQueryImpl: HealthKitQuery<RestingHeartRate>, RestingHeartRateQuery {
