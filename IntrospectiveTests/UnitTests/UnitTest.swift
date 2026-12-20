@@ -44,7 +44,7 @@ class UnitTest: Test {
 	var fakeUserDefaultsUtil: FakeUserDefaultsUtil!
 
 	var fakeSampleFactory: FakeSampleFactory!
-	var mockQueryFactory: QueryFactoryMock!
+	var fakeQueryFactory: FakeQueryFactory!
 	var fakeImporterFactory: FakeImporterFactory!
 	var fakeCoachMarkFactory: FakeCoachMarkFactory!
 	var fakeSampleGrouperFactory: FakeSampleGrouperFactory!
@@ -82,8 +82,8 @@ class UnitTest: Test {
 		fakeSampleFactory = FakeSampleFactory()
 		injectionProvider.register(fakeSampleFactory, as: SampleFactory.self)
 
-		mockQueryFactory = QueryFactoryMock()
-		injectionProvider.register(mockQueryFactory, as: QueryFactory.self)
+		fakeQueryFactory = FakeQueryFactory()
+		injectionProvider.register(fakeQueryFactory, as: QueryFactory.self)
 
 		fakeImporterFactory = FakeImporterFactory()
 		injectionProvider.register(fakeImporterFactory, as: ImporterFactory.self)

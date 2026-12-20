@@ -15,6 +15,8 @@ import HealthKit
 @testable import DataImport
 @testable import Introspective
 @testable import Persistence
+@testable import Queries
+@testable import BooleanAlgebra
 @testable import SampleGroupers
 @testable import SampleGroupInformation
 @testable import Samples
@@ -347,5 +349,91 @@ final class FakeActivityDAO: ActivityDAO {
 			extraTags: extraTags,
 			using: transaction
 		)
+	}
+}
+
+/// The real query factory, except for the queries a test stubs. Records the parts each stubbable query was built from.
+final class FakeQueryFactory: QueryFactory {
+	let realQueryFactory = QueryFactoryImpl()
+
+	var heartRateQueryResult: Result<HeartRateQuery, Error>?
+	var moodQueryResult: Result<MoodQuery, Error>?
+	var sleepQueryResult: Result<SleepQuery, Error>?
+	var weightQueryResult: Result<WeightQuery, Error>?
+	private var queriesBySampleType = [(sampleType: Sample.Type, query: Query)]()
+
+	private(set) var heartRateQueryParts = [[BooleanExpressionPart]]()
+	private(set) var moodQueryParts = [[BooleanExpressionPart]]()
+	private(set) var queryForSampleTypes = [Sample.Type]()
+
+	func stubQuery(for sampleType: Sample.Type, returning query: Query) {
+		queriesBySampleType.append((sampleType: sampleType, query: query))
+	}
+
+	func activityQuery() -> ActivityQuery { realQueryFactory.activityQuery() }
+	func activityQuery(_ parts: [BooleanExpressionPart]) throws -> ActivityQuery { try realQueryFactory.activityQuery(parts) }
+	func bloodPressureQuery() -> BloodPressureQuery { realQueryFactory.bloodPressureQuery() }
+	func bloodPressureQuery(_ parts: [BooleanExpressionPart]) throws -> BloodPressureQuery {
+		try realQueryFactory.bloodPressureQuery(parts)
+	}
+	func bmiQuery() -> BodyMassIndexQuery { realQueryFactory.bmiQuery() }
+	func bmiQuery(_ parts: [BooleanExpressionPart]) throws -> BodyMassIndexQuery { try realQueryFactory.bmiQuery(parts) }
+	func dietarySugarQuery() -> DietarySugarQuery { realQueryFactory.dietarySugarQuery() }
+	func dietarySugarQuery(_ parts: [BooleanExpressionPart]) throws -> DietarySugarQuery {
+		try realQueryFactory.dietarySugarQuery(parts)
+	}
+	func fatigueQuery() -> FatigueQuery { realQueryFactory.fatigueQuery() }
+	func fatigueQuery(_ parts: [BooleanExpressionPart]) throws -> FatigueQuery { try realQueryFactory.fatigueQuery(parts) }
+	func heartRateQuery() -> HeartRateQuery { realQueryFactory.heartRateQuery() }
+	func heartRateQuery(_ parts: [BooleanExpressionPart]) throws -> HeartRateQuery {
+		heartRateQueryParts.append(parts)
+		if let heartRateQueryResult = heartRateQueryResult { return try heartRateQueryResult.get() }
+		return try realQueryFactory.heartRateQuery(parts)
+	}
+	func leanBodyMassQuery() -> LeanBodyMassQuery { realQueryFactory.leanBodyMassQuery() }
+	func leanBodyMassQuery(_ parts: [BooleanExpressionPart]) throws -> LeanBodyMassQuery {
+		try realQueryFactory.leanBodyMassQuery(parts)
+	}
+	func medicationDoseQuery() -> MedicationDoseQuery { realQueryFactory.medicationDoseQuery() }
+	func medicationDoseQuery(_ parts: [BooleanExpressionPart]) throws -> MedicationDoseQuery {
+		try realQueryFactory.medicationDoseQuery(parts)
+	}
+	func moodQuery() -> MoodQuery { realQueryFactory.moodQuery() }
+	func moodQuery(_ parts: [BooleanExpressionPart]) throws -> MoodQuery {
+		moodQueryParts.append(parts)
+		if let moodQueryResult = moodQueryResult { return try moodQueryResult.get() }
+		return try realQueryFactory.moodQuery(parts)
+	}
+	func painQuery() -> PainQuery { realQueryFactory.painQuery() }
+	func painQuery(_ parts: [BooleanExpressionPart]) throws -> PainQuery { try realQueryFactory.painQuery(parts) }
+	func restingHeartRateQuery() -> RestingHeartRateQuery { realQueryFactory.restingHeartRateQuery() }
+	func restingHeartRateQuery(_ parts: [BooleanExpressionPart]) throws -> RestingHeartRateQuery {
+		try realQueryFactory.restingHeartRateQuery(parts)
+	}
+	func sexualActivityQuery() -> SexualActivityQuery { realQueryFactory.sexualActivityQuery() }
+	func sexualActivityQuery(_ parts: [BooleanExpressionPart]) throws -> SexualActivityQuery {
+		try realQueryFactory.sexualActivityQuery(parts)
+	}
+	func sleepQuery() -> SleepQuery { realQueryFactory.sleepQuery() }
+	func sleepQuery(_ parts: [BooleanExpressionPart]) throws -> SleepQuery {
+		if let sleepQueryResult = sleepQueryResult { return try sleepQueryResult.get() }
+		return try realQueryFactory.sleepQuery(parts)
+	}
+	func stepsQuery() -> StepsQuery { realQueryFactory.stepsQuery() }
+	func stepsQuery(_ parts: [BooleanExpressionPart]) throws -> StepsQuery { try realQueryFactory.stepsQuery(parts) }
+	func weightQuery() -> WeightQuery { realQueryFactory.weightQuery() }
+	func weightQuery(_ parts: [BooleanExpressionPart]) throws -> WeightQuery {
+		if let weightQueryResult = weightQueryResult { return try weightQueryResult.get() }
+		return try realQueryFactory.weightQuery(parts)
+	}
+
+	func queryFor(_ sampleType: Sample.Type) throws -> Query {
+		queryForSampleTypes.append(sampleType)
+		if let stub = queriesBySampleType.last(where: { $0.sampleType == sampleType }) { return stub.query }
+		return try realQueryFactory.queryFor(sampleType)
+	}
+
+	func sampleTypeFor(_ query: Query) throws -> Sample.Type {
+		try realQueryFactory.sampleTypeFor(query)
 	}
 }

@@ -97,8 +97,8 @@ final class QueryViewControllerUnitTests: UnitTest {
 
 	func testGivenInitialQuery_viewDidLoad_properlyPopulatesQueryParts() throws {
 		// given
-		Given(mockQueryFactory, .heartRateQuery(.any, willReturn: HeartRateQueryImpl()))
-		Given(mockQueryFactory, .weightQuery(.any, willReturn: WeightQueryImpl()))
+		fakeQueryFactory.heartRateQueryResult = .success(HeartRateQueryImpl())
+		fakeQueryFactory.weightQueryResult = .success(WeightQueryImpl())
 		let restriction1 = LessThanDoubleAttributeRestriction(restrictedAttribute: HeartRate.heartRate)
 		let restriction2 = GreaterThanDoubleAttributeRestriction(restrictedAttribute: HeartRate.heartRate)
 		let restriction3 = EqualToDoubleAttributeRestriction(restrictedAttribute: HeartRate.heartRate)
@@ -152,8 +152,8 @@ final class QueryViewControllerUnitTests: UnitTest {
 
 	func testGivenInitialQueryWithWithSubQueryButNoExpression_viewDidLoad_properlyPopulatesQueryParts() throws {
 		// given
-		Given(mockQueryFactory, .heartRateQuery(.any, willReturn: HeartRateQueryImpl()))
-		Given(mockQueryFactory, .weightQuery(.any, willReturn: WeightQueryImpl()))
+		fakeQueryFactory.heartRateQueryResult = .success(HeartRateQueryImpl())
+		fakeQueryFactory.weightQueryResult = .success(WeightQueryImpl())
 		let mainQuery = try HeartRateQueryMock(parts: [])
 		mainQuery.mostRecentEntryOnly = false
 		Given(mainQuery, .expression(getter: nil))
@@ -177,8 +177,8 @@ final class QueryViewControllerUnitTests: UnitTest {
 
 	func testGivenInitialQuery_viewDidLoad_enablesFinishedButton() throws {
 		// given
-		Given(mockQueryFactory, .heartRateQuery(.any, willReturn: HeartRateQueryImpl()))
-		Given(mockQueryFactory, .weightQuery(.any, willReturn: WeightQueryImpl()))
+		fakeQueryFactory.heartRateQueryResult = .success(HeartRateQueryImpl())
+		fakeQueryFactory.weightQueryResult = .success(WeightQueryImpl())
 		let restriction = LessThanDoubleAttributeRestriction(restrictedAttribute: HeartRate.heartRate)
 		let query = try HeartRateQueryMock(parts: [])
 		query.mostRecentEntryOnly = false
@@ -1808,7 +1808,7 @@ final class QueryViewControllerUnitTests: UnitTest {
 	func testGivenFinishedButtonNotificationIsRunQuery_finishedButtonPressed_setsQueryOnPresentedController() {
 		// given
 		let sampleQuery = HeartRateQueryMock()
-		Given(mockQueryFactory, .heartRateQuery(.any, willReturn: sampleQuery))
+		fakeQueryFactory.heartRateQueryResult = .success(sampleQuery)
 
 		fakeSampleFactory.allTypesToReturn = [HeartRate.self, MoodImpl.self]
 		controller.viewDidLoad()
@@ -1826,7 +1826,7 @@ final class QueryViewControllerUnitTests: UnitTest {
 	func testGivenHeartRateDataTypeWithNoRestrictionsOrSubQuery_finishedButtonPressed_correctlyBuildsAndRunsQuery() {
 		// given
 		let sampleQuery = HeartRateQueryMock()
-		Given(mockQueryFactory, .heartRateQuery(.any, willReturn: sampleQuery))
+		fakeQueryFactory.heartRateQueryResult = .success(sampleQuery)
 
 		fakeSampleFactory.allTypesToReturn = [HeartRate.self, MoodImpl.self]
 		controller.viewDidLoad()
@@ -1844,7 +1844,7 @@ final class QueryViewControllerUnitTests: UnitTest {
 	func testGivenHeartRateDataTypeWithOneAttributeRestrictionAndNoSubQuery_finishedButtonPressed_correctlyBuildsAndRunsQuery() {
 		// given
 		let sampleQuery = HeartRateQueryMock()
-		Given(mockQueryFactory, .heartRateQuery(.any, willReturn: sampleQuery))
+		fakeQueryFactory.heartRateQueryResult = .success(sampleQuery)
 
 		fakeSampleFactory.allTypesToReturn = [HeartRate.self, MoodImpl.self]
 		controller.viewDidLoad()
@@ -1861,14 +1861,14 @@ final class QueryViewControllerUnitTests: UnitTest {
 		controller.finishedButtonPressed(finishedButton)
 
 		// then
-		Verify(mockQueryFactory, .heartRateQuery(.value(queryParts)))
+		XCTAssertTrue(fakeQueryFactory.heartRateQueryParts.contains { self.booleanExpressionPartListsMatch($0, queryParts) })
 		Verify(sampleQuery, .runQuery(callback: .any(((QueryResult?, Error?) -> ()).self)))
 	}
 
 	func testGivenHeartRateDataTypeWithMultipleAttributeRestrictionsAndNoSubQuery_finishedButtonPressed_correctlyBuildsAndRunsQuery() {
 		// given
 		let sampleQuery = HeartRateQueryMock()
-		Given(mockQueryFactory, .heartRateQuery(.any, willReturn: sampleQuery))
+		fakeQueryFactory.heartRateQueryResult = .success(sampleQuery)
 
 		fakeSampleFactory.allTypesToReturn = [HeartRate.self, MoodImpl.self]
 		controller.viewDidLoad()
@@ -1887,17 +1887,17 @@ final class QueryViewControllerUnitTests: UnitTest {
 		controller.finishedButtonPressed(finishedButton)
 
 		// then
-		Verify(mockQueryFactory, .heartRateQuery(.value(queryParts)))
+		XCTAssertTrue(fakeQueryFactory.heartRateQueryParts.contains { self.booleanExpressionPartListsMatch($0, queryParts) })
 		Verify(sampleQuery, .runQuery(callback: .any(((QueryResult?, Error?) -> ()).self)))
 	}
 
 	func testGivenHeartRateDataTypeWithMoodSubQueryAndNoAttributeRestrictions_finishedButtonPressed_correctlyBuildsAndRunsQuery() {
 		// given
 		let sampleQuery = HeartRateQueryMock()
-		Given(mockQueryFactory, .heartRateQuery(.any, willReturn: sampleQuery))
+		fakeQueryFactory.heartRateQueryResult = .success(sampleQuery)
 
 		let subQuery = MoodQueryMock()
-		Given(mockQueryFactory, .moodQuery(.any, willReturn: subQuery))
+		fakeQueryFactory.moodQueryResult = .success(subQuery)
 
 		fakeSampleFactory.allTypesToReturn = [HeartRate.self, MoodImpl.self]
 		controller.viewDidLoad()
@@ -1918,18 +1918,18 @@ final class QueryViewControllerUnitTests: UnitTest {
 			XCTAssert((actualSubQuery.matcher as? SubQueryMatcherMock) === expectedMatcher)
 			XCTAssert(actualSubQuery.query === subQuery)
 		}
-		Verify(mockQueryFactory, .heartRateQuery(.value([])))
-		Verify(mockQueryFactory, .moodQuery(.value([])))
+		XCTAssertTrue(fakeQueryFactory.heartRateQueryParts.contains { self.booleanExpressionPartListsMatch($0, []) })
+		XCTAssertTrue(fakeQueryFactory.moodQueryParts.contains { self.booleanExpressionPartListsMatch($0, []) })
 		Verify(sampleQuery, .runQuery(callback: .any(((QueryResult?, Error?) -> ()).self)))
 	}
 
 	func testGivenHeartRateDataTypeWithMoodSubQueryThatHasMultipleAttributeRestrictions_finishedButtonPressed_correctlyBuildsAndRunsQuery() {
 		// given
 		let sampleQuery = HeartRateQueryMock()
-		Given(mockQueryFactory, .heartRateQuery(.any, willReturn: sampleQuery))
+		fakeQueryFactory.heartRateQueryResult = .success(sampleQuery)
 
 		let subQuery = MoodQueryMock()
-		Given(mockQueryFactory, .moodQuery(.any, willReturn: subQuery))
+		fakeQueryFactory.moodQueryResult = .success(subQuery)
 
 		fakeSampleFactory.allTypesToReturn = [HeartRate.self, MoodImpl.self]
 		controller.viewDidLoad()
@@ -1957,18 +1957,18 @@ final class QueryViewControllerUnitTests: UnitTest {
 			XCTAssert((actualSubQuery.matcher as? SubQueryMatcherMock) === expectedMatcher)
 			XCTAssert(actualSubQuery.query === subQuery)
 		}
-		Verify(mockQueryFactory, .heartRateQuery(.value([])))
-		Verify(mockQueryFactory, .moodQuery(.value(subQueryParts)))
+		XCTAssertTrue(fakeQueryFactory.heartRateQueryParts.contains { self.booleanExpressionPartListsMatch($0, []) })
+		XCTAssertTrue(fakeQueryFactory.moodQueryParts.contains { self.booleanExpressionPartListsMatch($0, subQueryParts) })
 		Verify(sampleQuery, .runQuery(callback: .any(((QueryResult?, Error?) -> ()).self)))
 	}
 
 	func testGivenHeartRateDataTypeWithMultipleAttributeRestrictionsAndMoodSubQueryThatHasMultipleAttributeRestrictions_finishedButtonPressed_correctlyBuildsAndRunsQuery() {
 		// given
 		let sampleQuery = HeartRateQueryMock()
-		Given(mockQueryFactory, .heartRateQuery(.any, willReturn: sampleQuery))
+		fakeQueryFactory.heartRateQueryResult = .success(sampleQuery)
 
 		let subQuery = MoodQueryMock()
-		Given(mockQueryFactory, .moodQuery(.any, willReturn: subQuery))
+		fakeQueryFactory.moodQueryResult = .success(subQuery)
 
 		fakeSampleFactory.allTypesToReturn = [HeartRate.self, MoodImpl.self]
 		controller.viewDidLoad()
@@ -2005,8 +2005,8 @@ final class QueryViewControllerUnitTests: UnitTest {
 			XCTAssert((actualSubQuery.matcher as? SubQueryMatcherMock) === expectedMatcher)
 			XCTAssert(actualSubQuery.query === subQuery)
 		}
-		Verify(mockQueryFactory, .heartRateQuery(.value(queryParts)))
-		Verify(mockQueryFactory, .moodQuery(.value(subQueryParts)))
+		XCTAssertTrue(fakeQueryFactory.heartRateQueryParts.contains { self.booleanExpressionPartListsMatch($0, queryParts) })
+		XCTAssertTrue(fakeQueryFactory.moodQueryParts.contains { self.booleanExpressionPartListsMatch($0, subQueryParts) })
 		Verify(sampleQuery, .runQuery(callback: .any(((QueryResult?, Error?) -> ()).self)))
 	}
 
@@ -2014,29 +2014,29 @@ final class QueryViewControllerUnitTests: UnitTest {
 
 	private final func setValidation(_ passes: Bool = true) {
 		if passes {
-			Given(mockQueryFactory, .activityQuery(.any, willReturn: ActivityQueryMock()))
-			Given(mockQueryFactory, .bloodPressureQuery(.any, willReturn: BloodPressureQueryMock()))
-			Given(mockQueryFactory, .bmiQuery(.any, willReturn: BodyMassIndexQueryMock()))
-			Given(mockQueryFactory, .heartRateQuery(.any, willReturn: HeartRateQueryMock()))
-			Given(mockQueryFactory, .leanBodyMassQuery(.any, willReturn: LeanBodyMassQueryMock()))
-			Given(mockQueryFactory, .medicationDoseQuery(.any, willReturn: MedicationDoseQueryMock()))
-			Given(mockQueryFactory, .moodQuery(.any, willReturn: MoodQueryMock()))
-			Given(mockQueryFactory, .restingHeartRateQuery(.any, willReturn: RestingHeartRateQueryMock()))
-			Given(mockQueryFactory, .sexualActivityQuery(.any, willReturn: SexualActivityQueryMock()))
-			Given(mockQueryFactory, .sleepQuery(.any, willReturn: SleepQueryMock()))
-			Given(mockQueryFactory, .weightQuery(.any, willReturn: WeightQueryMock()))
+			fakeQueryFactory.activityQueryResult = .success(ActivityQueryMock())
+			fakeQueryFactory.bloodPressureQueryResult = .success(BloodPressureQueryMock())
+			fakeQueryFactory.bmiQueryResult = .success(BodyMassIndexQueryMock())
+			fakeQueryFactory.heartRateQueryResult = .success(HeartRateQueryMock())
+			fakeQueryFactory.leanBodyMassQueryResult = .success(LeanBodyMassQueryMock())
+			fakeQueryFactory.medicationDoseQueryResult = .success(MedicationDoseQueryMock())
+			fakeQueryFactory.moodQueryResult = .success(MoodQueryMock())
+			fakeQueryFactory.restingHeartRateQueryResult = .success(RestingHeartRateQueryMock())
+			fakeQueryFactory.sexualActivityQueryResult = .success(SexualActivityQueryMock())
+			fakeQueryFactory.sleepQueryResult = .success(SleepQueryMock())
+			fakeQueryFactory.weightQueryResult = .success(WeightQueryMock())
 		} else {
-			Given(mockQueryFactory, .activityQuery(.any, willThrow: GenericError("validation failed")))
-			Given(mockQueryFactory, .bloodPressureQuery(.any, willThrow: GenericError("validation failed")))
-			Given(mockQueryFactory, .bmiQuery(.any, willThrow: GenericError("validation failed")))
-			Given(mockQueryFactory, .heartRateQuery(.any, willThrow: GenericError("validation failed")))
-			Given(mockQueryFactory, .leanBodyMassQuery(.any, willThrow: GenericError("validation failed")))
-			Given(mockQueryFactory, .medicationDoseQuery(.any, willThrow: GenericError("validation failed")))
-			Given(mockQueryFactory, .moodQuery(.any, willThrow: GenericError("validation failed")))
-			Given(mockQueryFactory, .restingHeartRateQuery(.any, willThrow: GenericError("validation failed")))
-			Given(mockQueryFactory, .sexualActivityQuery(.any, willThrow: GenericError("validation failed")))
-			Given(mockQueryFactory, .sleepQuery(.any, willThrow: GenericError("validation failed")))
-			Given(mockQueryFactory, .weightQuery(.any, willThrow: GenericError("validation failed")))
+			fakeQueryFactory.activityQueryResult = .failure(GenericError("validation failed"))
+			fakeQueryFactory.bloodPressureQueryResult = .failure(GenericError("validation failed"))
+			fakeQueryFactory.bmiQueryResult = .failure(GenericError("validation failed"))
+			fakeQueryFactory.heartRateQueryResult = .failure(GenericError("validation failed"))
+			fakeQueryFactory.leanBodyMassQueryResult = .failure(GenericError("validation failed"))
+			fakeQueryFactory.medicationDoseQueryResult = .failure(GenericError("validation failed"))
+			fakeQueryFactory.moodQueryResult = .failure(GenericError("validation failed"))
+			fakeQueryFactory.restingHeartRateQueryResult = .failure(GenericError("validation failed"))
+			fakeQueryFactory.sexualActivityQueryResult = .failure(GenericError("validation failed"))
+			fakeQueryFactory.sleepQueryResult = .failure(GenericError("validation failed"))
+			fakeQueryFactory.weightQueryResult = .failure(GenericError("validation failed"))
 		}
 	}
 

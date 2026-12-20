@@ -277,10 +277,10 @@ final class ResultsViewControllerUnitTests: UnitTest {
 	private func configureRefreshes(_ queries: [QueryMock], for subject: ResultsViewControllerImpl? = nil) {
 		let owner: ResultsViewControllerImpl = subject ?? controller
 		owner.query = MoodQueryImpl()
-		Given(mockQueryFactory, .sampleTypeFor(.any, willReturn: MoodImpl.self))
-		Given(mockQueryFactory, .queryFor(.any, willProduce: { stub in
+		fakeQueryFactory.sampleTypeForResult = .success(MoodImpl.self)
+		fakeQueryFactory.stubQuery(for: None, returning: { stub in
 			for query in queries { stub.return(query) }
-		}))
+		})
 	}
 
 	func testOutOfOrderRefreshesPublishOnlyTheLatestQueryResults() throws {
@@ -1063,7 +1063,7 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		let query = QueryMock()
 		let destination = ResultsViewControllerMock()
 		fakeSampleFactory.allTypesToReturn = [MoodImpl.self]
-		Given(mockQueryFactory, .queryFor(.any, willReturn: query))
+		fakeQueryFactory.stubQuery(for: None, returning: query)
 		Given(mockUiUtil, .controller(named: .value("durationChooser"), from: .value("Util"), as: .value(UIViewController.self), willReturn: chooser))
 		Given(mockUiUtil, .controller(named: .value("results"), from: .any(UIStoryboard.self), as: .value(UIViewController.self), willReturn: destination))
 		Given(mockUiUtil, .customPresenter(width: .any, height: .any, center: .any, willReturn: Presentr(presentationType: .alert)))
