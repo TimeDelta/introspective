@@ -705,7 +705,11 @@ class Test: XCTestCase {
 		fatalError("Missing equality test for Any Matcher")
 	}
 
-	private final func booleanExpressionPartsMatch(_ first: BooleanExpressionPart, _ second: BooleanExpressionPart) -> Bool {
+	final func booleanExpressionPartListsMatch(_ first: [BooleanExpressionPart], _ second: [BooleanExpressionPart]) -> Bool {
+		first.count == second.count && zip(first, second).allSatisfy { booleanExpressionPartsMatch($0, $1) }
+	}
+
+	final func booleanExpressionPartsMatch(_ first: BooleanExpressionPart, _ second: BooleanExpressionPart) -> Bool {
 		if first.type != second.type {
 			return false
 		}

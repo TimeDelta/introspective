@@ -516,7 +516,7 @@ final class MultipleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: 
 		mockXYChartViewController()
 		let xAxisSampleType = HeartRate.self
 		let query = HeartRateQueryMock()
-		Given(mockQueryFactory, .queryFor(.value(xAxisSampleType), willReturn: query))
+		fakeQueryFactory.stubQuery(for: xAxisSampleType, returning: query)
 		setXSampleType(xAxisSampleType)
 		setYAxisQuery(HeartRateQueryMock())
 
@@ -524,7 +524,7 @@ final class MultipleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: 
 		controller.showMeTheGraphButtonPressed(self)
 
 		// then
-		Verify(mockQueryFactory, .queryFor(.value(xAxisSampleType)))
+		XCTAssertTrue(fakeQueryFactory.queryForSampleTypes.contains { $0 == xAxisSampleType })
 	}
 
 	func testGivenYAxisQueryNotSet_showMeTheGraphButtonPressed_usesUnconditionalQueryForYSampleType() {
@@ -532,7 +532,7 @@ final class MultipleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: 
 		mockXYChartViewController()
 		let yAxisSampleType = HeartRate.self
 		let query = HeartRateQueryMock()
-		Given(mockQueryFactory, .queryFor(.value(yAxisSampleType), willReturn: query))
+		fakeQueryFactory.stubQuery(for: yAxisSampleType, returning: query)
 		setYSampleType(yAxisSampleType)
 		setXAxisQuery(HeartRateQueryMock())
 
@@ -540,7 +540,7 @@ final class MultipleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: 
 		controller.showMeTheGraphButtonPressed(self)
 
 		// then
-		Verify(mockQueryFactory, .queryFor(.value(yAxisSampleType)))
+		XCTAssertTrue(fakeQueryFactory.queryForSampleTypes.contains { $0 == yAxisSampleType })
 	}
 
 	func testGivenQueriesSet_showMeTheGraphButtonPressed_setsQueriesOnPresentedController() {
