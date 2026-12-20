@@ -35,14 +35,11 @@ class UnitTest: Test {
 
 	var fakeAsyncUtil: FakeAsyncUtil!
 	var fakeCalendarUtil: FakeCalendarUtil!
-	var mockExporterUtil: ExporterUtilMock!
-	var mockMoodUiUtil: MoodUiUtilMock!
-	var mockNotificationUtil: NotificationUtilMock!
-	var mockNumericSampleUtil: NumericSampleUtilMock!
+	var fakeMoodUiUtil: FakeMoodUiUtil!
+	var fakeNotificationUtil: FakeNotificationUtil!
+	var fakeNumericSampleUtil: FakeNumericSampleUtil!
 	var fakeSampleUtil: FakeSampleUtil!
-	var mockSearchUtil: SearchUtilMock!
-	var mockStringUtil: StringUtilMock!
-	var mockTextNormalizationUtil: TextNormalizationUtilMock!
+	var fakeStringUtil: FakeStringUtil!
 	var mockUiUtil: UiUtilMock!
 	var fakeUserDefaultsUtil: FakeUserDefaultsUtil!
 
@@ -119,29 +116,26 @@ class UnitTest: Test {
 		fakeCalendarUtil = FakeCalendarUtil()
 		injectionProvider.register(fakeCalendarUtil, as: CalendarUtil.self)
 
-		mockExporterUtil = ExporterUtilMock()
-		injectionProvider.register(mockExporterUtil, as: ExporterUtil.self)
+		injectionProvider.register(ExporterUtilImpl(), as: ExporterUtil.self)
 
-		mockMoodUiUtil = MoodUiUtilMock()
-		injectionProvider.register(mockMoodUiUtil, as: MoodUiUtil.self)
+		fakeMoodUiUtil = FakeMoodUiUtil()
+		injectionProvider.register(fakeMoodUiUtil, as: MoodUiUtil.self)
 
-		mockNotificationUtil = NotificationUtilMock()
-		injectionProvider.register(mockNotificationUtil, as: NotificationUtil.self)
+		fakeNotificationUtil = FakeNotificationUtil()
+		injectionProvider.register(fakeNotificationUtil, as: NotificationUtil.self)
 
-		mockNumericSampleUtil = NumericSampleUtilMock()
-		injectionProvider.register(mockNumericSampleUtil, as: NumericSampleUtil.self)
+		fakeNumericSampleUtil = FakeNumericSampleUtil()
+		injectionProvider.register(fakeNumericSampleUtil, as: NumericSampleUtil.self)
 
 		fakeSampleUtil = FakeSampleUtil()
 		injectionProvider.register(fakeSampleUtil, as: SampleUtil.self)
 
-		mockSearchUtil = SearchUtilMock()
-		injectionProvider.register(mockSearchUtil, as: SearchUtil.self)
+		injectionProvider.register(SearchUtilImpl(), as: SearchUtil.self)
 
-		mockStringUtil = StringUtilMock()
-		injectionProvider.register(mockStringUtil, as: StringUtil.self)
+		fakeStringUtil = FakeStringUtil()
+		injectionProvider.register(fakeStringUtil, as: StringUtil.self)
 
-		mockTextNormalizationUtil = TextNormalizationUtilMock()
-		injectionProvider.register(mockTextNormalizationUtil, as: TextNormalizationUtil.self)
+		injectionProvider.register(TextNormalizationUtilImpl(), as: TextNormalizationUtil.self)
 
 		mockUiUtil = UiUtilMock()
 		injectionProvider.register(mockUiUtil, as: UiUtil.self)

@@ -37,7 +37,7 @@ final class XYGraphDataGeneratorUnitTests: UnitTest {
 
 	func testGivenAllNumbers_areAllNumbers_returnsTrue() {
 		// given
-		Given(mockStringUtil, .isNumber(.any, willReturn: true))
+		fakeStringUtil.stubIsNumber(true)
 
 		// when
 		let areAllNumbers = generator.areAllNumbers(["1"])
@@ -48,7 +48,7 @@ final class XYGraphDataGeneratorUnitTests: UnitTest {
 
 	func testGivenOnlySomeNumbers_areAllNumbers_returnsFalse() {
 		// given
-		Given(mockStringUtil, .isNumber(.any, willReturn: true, false, true))
+		fakeStringUtil.stubIsNumber(true, false, true)
 
 		// when
 		let areAllNumbers = generator.areAllNumbers(["1", "a", "3"])
@@ -103,7 +103,7 @@ final class XYGraphDataGeneratorUnitTests: UnitTest {
 	func testsGivenAllDates_areAllDaysOfWeek_returnsTrue() {
 		// given
 		let values = [DayOfWeek.Sunday.fullDayName]
-		Given(mockStringUtil, .isDayOfWeek(.any, willReturn: true))
+		fakeStringUtil.stubIsDayOfWeek(true)
 
 		// when
 		let areAllDaysOfWeek = generator.areAllDaysOfWeek(values)
@@ -115,7 +115,7 @@ final class XYGraphDataGeneratorUnitTests: UnitTest {
 	func testsGivenOnlySomeDates_areAllDaysOfWeek_returnsFalse() {
 		// given
 		let values = [DayOfWeek.Sunday.fullDayName, "not a day of week", DayOfWeek.Saturday.fullDayName]
-		Given(mockStringUtil, .isDayOfWeek(.any, willReturn: true, false, true))
+		fakeStringUtil.stubIsDayOfWeek(true, false, true)
 
 		// when
 		let areAllDaysOfWeek = generator.areAllDaysOfWeek(values)
@@ -143,7 +143,7 @@ final class XYGraphDataGeneratorUnitTests: UnitTest {
 
 	func testGivenAllNumbersSortBySampleValue_getSortedXValues_returnsCorrectlySortedValues() {
 		// given
-		Given(mockStringUtil, .isNumber(.any, willReturn: true))
+		fakeStringUtil.stubIsNumber(true)
 		let values: [(groupValue: Any, sampleValue: String)] = [
 			(groupValue: "2g", sampleValue: "2"),
 			(groupValue: "1g", sampleValue: "1"),
@@ -173,7 +173,7 @@ final class XYGraphDataGeneratorUnitTests: UnitTest {
 		fakeCalendarUtil.stubParsedDate(date1, from: date1String)
 		fakeCalendarUtil.stubParsedDate(date2, from: date2String)
 		fakeCalendarUtil.stubParsedDate(date3, from: date3String)
-		Given(mockStringUtil, .isNumber(.any, willReturn: false))
+		fakeStringUtil.stubIsNumber(false)
 
 		// when
 		let sortedValues = generator.sort(values, by: { generator.gentlyResolveAsString($0.sampleValue) })
@@ -197,9 +197,9 @@ final class XYGraphDataGeneratorUnitTests: UnitTest {
 			(groupValue: "1", sampleValue: day1.fullDayName),
 			(groupValue: "2", sampleValue: day2.fullDayName),
 		]
-		Given(mockStringUtil, .isNumber(.any, willReturn: false))
+		fakeStringUtil.stubIsNumber(false)
 		fakeCalendarUtil.stubParsedDate(nil)
-		Given(mockStringUtil, .isDayOfWeek(.any, willReturn: true))
+		fakeStringUtil.stubIsDayOfWeek(true)
 
 		// when
 		let sortedValues = generator.sort(values, by: { generator.gentlyResolveAsString($0.sampleValue) })
@@ -220,9 +220,9 @@ final class XYGraphDataGeneratorUnitTests: UnitTest {
 			(groupValue: "2", sampleValue: "b"),
 			(groupValue: "3", sampleValue: "c"),
 		]
-		Given(mockStringUtil, .isNumber(.any, willReturn: false))
+		fakeStringUtil.stubIsNumber(false)
 		fakeCalendarUtil.stubParsedDate(nil)
-		Given(mockStringUtil, .isDayOfWeek(.any, willReturn: false))
+		fakeStringUtil.stubIsDayOfWeek(false)
 
 		// when
 		let sortedValues = generator.sort(values, by: { generator.gentlyResolveAsString($0.sampleValue) })
@@ -238,7 +238,7 @@ final class XYGraphDataGeneratorUnitTests: UnitTest {
 
 	func testGivenAllNumbersSortByGroupValue_getSortedXValues_returnsCorrectlySortedValues() {
 		// given
-		Given(mockStringUtil, .isNumber(.any, willReturn: true))
+		fakeStringUtil.stubIsNumber(true)
 		let values: [(groupValue: Any, sampleValue: String)] = [
 			(groupValue: "2", sampleValue: "a2"),
 			(groupValue: "1", sampleValue: "b1"),
@@ -268,7 +268,7 @@ final class XYGraphDataGeneratorUnitTests: UnitTest {
 		fakeCalendarUtil.stubParsedDate(date1, from: date1String)
 		fakeCalendarUtil.stubParsedDate(date2, from: date2String)
 		fakeCalendarUtil.stubParsedDate(date3, from: date3String)
-		Given(mockStringUtil, .isNumber(.any, willReturn: false))
+		fakeStringUtil.stubIsNumber(false)
 
 		// when
 		let sortedValues = generator.sort(values, by: { generator.gentlyResolveAsString($0.groupValue) })
@@ -292,9 +292,9 @@ final class XYGraphDataGeneratorUnitTests: UnitTest {
 			(groupValue: day1.fullDayName, sampleValue: "1"),
 			(groupValue: day2.fullDayName, sampleValue: "2"),
 		]
-		Given(mockStringUtil, .isNumber(.any, willReturn: false))
+		fakeStringUtil.stubIsNumber(false)
 		fakeCalendarUtil.stubParsedDate(nil)
-		Given(mockStringUtil, .isDayOfWeek(.any, willReturn: true))
+		fakeStringUtil.stubIsDayOfWeek(true)
 
 		// when
 		let sortedValues = generator.sort(values, by: { generator.gentlyResolveAsString($0.groupValue) })
@@ -315,9 +315,9 @@ final class XYGraphDataGeneratorUnitTests: UnitTest {
 			(groupValue: "b", sampleValue: "1"),
 			(groupValue: "c", sampleValue: "2"),
 		]
-		Given(mockStringUtil, .isNumber(.any, willReturn: false))
+		fakeStringUtil.stubIsNumber(false)
 		fakeCalendarUtil.stubParsedDate(nil)
-		Given(mockStringUtil, .isDayOfWeek(.any, willReturn: false))
+		fakeStringUtil.stubIsDayOfWeek(false)
 
 		// when
 		let sortedValues = generator.sort(values, by: { generator.gentlyResolveAsString($0.groupValue) })

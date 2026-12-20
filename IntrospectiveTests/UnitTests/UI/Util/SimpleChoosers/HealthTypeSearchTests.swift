@@ -82,10 +82,10 @@ final class HealthTypeSearchTests: UnitTest {
 	func testSelectingAFilteredResultUpdatesTheOriginalWheelAndAcceptsTheSameTypeExactlyOnce() throws {
 		let controller = chooser(selected: MoodImpl.self)
 		var accepted: [Sample.Type] = []
-		Perform(mockNotificationUtil, .post(.value(NotificationName.sampleTypeEdited), object: .any, userInfo: .any, qos: .any,
-			perform: { _, _, values, _ in
-				if let type = values?[.sampleType] as? Sample.Type { accepted.append(type) }
-			}))
+		fakeNotificationUtil.onPost = { post in
+			guard post.name == NotificationName.sampleTypeEdited.toName() else { return }
+			if let type = post.userInfo?[.sampleType] as? Sample.Type { accepted.append(type) }
+		}
 		let search = controller.makeSearchController()
 		search.loadViewIfNeeded()
 		search.applySearch("heart rate")
@@ -111,7 +111,7 @@ final class HealthTypeSearchTests: UnitTest {
 		search.tableView(search.tableView, didSelectRowAt: candidate)
 		XCTAssertTrue(controller.selectedSampleType.map { $0 == MoodImpl.self } ?? false)
 		XCTAssertEqual(controller.sampleTypePicker.selectedRow(inComponent: 0), 2)
-		Verify(mockNotificationUtil, .never, .post(.value(NotificationName.sampleTypeEdited), object: .any, userInfo: .any, qos: .any))
+		XCTAssertTrue(fakeNotificationUtil.posts(named: NotificationName.sampleTypeEdited).isEmpty)
 	}
 
 	func testNoMatchesAndEmptyAvailabilityAreExplicitAndCannotAcceptAnOutOfBoundsSelection() {
@@ -132,7 +132,7 @@ final class HealthTypeSearchTests: UnitTest {
 		empty.loadViewIfNeeded(); empty.userPressedAccept(self)
 		XCTAssertEqual(empty.pickerView(empty.sampleTypePicker, numberOfRowsInComponent: 0), 0)
 		XCTAssertNil(empty.pickerView(empty.sampleTypePicker, titleForRow: 0, forComponent: 0))
-		Verify(mockNotificationUtil, .never, .post(.value(NotificationName.sampleTypeEdited), object: .any, userInfo: .any, qos: .any))
+		XCTAssertTrue(fakeNotificationUtil.posts(named: NotificationName.sampleTypeEdited).isEmpty)
 	}
 
 	func testSearchAndOriginalSaveRemainSeparateFromTheLegacyPickerWithoutOverlapping() throws {

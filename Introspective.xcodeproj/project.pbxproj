@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		2C226FC8D204A1D0D5D8C5D8D890235E /* FakeHelpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DAA997D79E57CF6704E50AFD0D8FF69 /* FakeHelpers.swift */; };
 		7DCC5612FC7026D420862A352FB35CD2 /* FakeTransaction.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C2A5E13D2119F4EFB02C29C552BB0E6 /* FakeTransaction.swift */; };
 		D52ABFE1785660478E9138F3E031BCDF /* FakeDatabase.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBF1F64CC0C01AFCFF27E736BDCC0678 /* FakeDatabase.swift */; };
 		1DA800B55427BC8935BD6F3473B94D4B /* FakeSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6208BB7A1654EFDBDE5034A79803BEA6 /* FakeSettings.swift */; };
@@ -811,6 +812,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		3DAA997D79E57CF6704E50AFD0D8FF69 /* FakeHelpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeHelpers.swift; sourceTree = "<group>"; };
 		5C2A5E13D2119F4EFB02C29C552BB0E6 /* FakeTransaction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeTransaction.swift; sourceTree = "<group>"; };
 		BBF1F64CC0C01AFCFF27E736BDCC0678 /* FakeDatabase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeDatabase.swift; sourceTree = "<group>"; };
 		6208BB7A1654EFDBDE5034A79803BEA6 /* FakeSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeSettings.swift; sourceTree = "<group>"; };
@@ -1584,6 +1586,7 @@
 		831442100D02E5C73D7C6815CF73EF16 /* Fakes */ = {
 			isa = PBXGroup;
 			children = (
+				3DAA997D79E57CF6704E50AFD0D8FF69 /* FakeHelpers.swift */,
 				5C2A5E13D2119F4EFB02C29C552BB0E6 /* FakeTransaction.swift */,
 				BBF1F64CC0C01AFCFF27E736BDCC0678 /* FakeDatabase.swift */,
 				6208BB7A1654EFDBDE5034A79803BEA6 /* FakeSettings.swift */,
@@ -3926,6 +3929,7 @@
 				8101C5AB9EA3299D4CF48060766700F6 /* ActivityDataTestUtil.swift in Sources */,
 				0F1C21D04A02E914425EAF43F226FF3E /* XYGraphDataGeneratorUnitTests.swift in Sources */,
 				A0ACDA46E85F2ECEFBDA115171002AEF /* MoodMock.swift in Sources */,
+				2C226FC8D204A1D0D5D8C5D8D890235E /* FakeHelpers.swift in Sources */,
 				7DCC5612FC7026D420862A352FB35CD2 /* FakeTransaction.swift in Sources */,
 				D52ABFE1785660478E9138F3E031BCDF /* FakeDatabase.swift in Sources */,
 				1DA800B55427BC8935BD6F3473B94D4B /* FakeSettings.swift in Sources */,

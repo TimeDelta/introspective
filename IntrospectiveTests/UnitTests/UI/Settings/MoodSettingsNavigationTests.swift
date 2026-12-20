@@ -20,8 +20,8 @@ final class MoodSettingsNavigationTests: UnitTest {
 		fakeSettings.scaleMoodsOnImport = false
 		fakeSettings.discreteMoods = false
 		fakeSettings.stubChanged(None, false)
-		Given(mockMoodUiUtil, .valueToString(.value(0), willReturn: "0"))
-		Given(mockMoodUiUtil, .valueToString(.value(10), willReturn: "10"))
+		fakeMoodUiUtil.stubValueToString("0", for: 0)
+		fakeMoodUiUtil.stubValueToString("10", for: 10)
 		Given(mockUiUtil, .setBackButton(for: .any, title: .any, action: .any, willReturn: UIBarButtonItem()))
 		Perform(mockUiUtil, .setBackButton(for: .any, title: .any, action: .any, perform: { [weak self] target, _, action in
 			self?.doneTarget = target

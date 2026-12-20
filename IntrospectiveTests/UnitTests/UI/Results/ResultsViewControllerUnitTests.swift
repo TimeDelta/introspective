@@ -739,8 +739,8 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		fakeSampleUtil.stubGetOnly(returning: samples)
 		controller.samples = samples
 		controller.viewDidLoad()
-		Given(mockNumericSampleUtil, .average(for: .any, over: .any, willReturn: 0.0))
-		Given(mockNumericSampleUtil, .max(for: .any, over: .any, as: .any, willReturn: 0.0))
+		fakeNumericSampleUtil.averageToReturn = 0.0
+		fakeNumericSampleUtil.maxToReturn = 0.0
 		let information = [AverageInformation(HeartRate.heartRate), MaximumInformation<Double>(HeartRate.heartRate)]
 		setInformation(copyArray(information))
 
@@ -759,8 +759,8 @@ final class ResultsViewControllerUnitTests: UnitTest {
 		fakeSampleUtil.stubGetOnly(returning: samples)
 		controller.samples = samples
 		controller.viewDidLoad()
-		Given(mockNumericSampleUtil, .average(for: .any, over: .any, willReturn: 0.0))
-		Given(mockNumericSampleUtil, .max(for: .any, over: .any, as: .any, willReturn: 0.0))
+		fakeNumericSampleUtil.averageToReturn = 0.0
+		fakeNumericSampleUtil.maxToReturn = 0.0
 		let information = [AverageInformation(HeartRate.heartRate), MaximumInformation<Double>(HeartRate.heartRate)]
 		setInformation(copyArray(information))
 		Given(mockUiUtil, .contextualAction(style: .any, title: .any, handler: .any, willReturn: UIContextualAction()))

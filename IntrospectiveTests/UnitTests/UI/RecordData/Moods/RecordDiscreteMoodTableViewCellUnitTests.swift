@@ -28,8 +28,8 @@ class RecordDiscreteMoodTableViewCellUnitTests: UnitTest {
 	override func setUp() {
 		super.setUp()
 
-		Given(mockMoodUiUtil, .colorForMood(rating: .any, minRating: .any, maxRating: .any, willReturn: UIColor.white))
-		Given(mockMoodUiUtil, .feedbackMessage(for: .any, min: .any, max: .any, willReturn: "not nil"))
+		fakeMoodUiUtil.colorToReturn = UIColor.white
+		fakeMoodUiUtil.feedbackMessageToReturn = "not nil"
 
 		mockTransaction = FakeTransaction()
 		fakeDatabase.transactionToReturn = mockTransaction

@@ -28,9 +28,9 @@ final class RecordMoodTableViewCellUnitTests: UnitTest {
 	override func setUp() {
 		super.setUp()
 
-		Given(mockMoodUiUtil, .colorForMood(rating: .any, minRating: .any, maxRating: .any, willReturn: UIColor.white))
-		Given(mockMoodUiUtil, .valueToString(.any, willReturn: ""))
-		Given(mockMoodUiUtil, .feedbackMessage(for: .any, min: .any, max: .any, willReturn: "not nil"))
+		fakeMoodUiUtil.colorToReturn = UIColor.white
+		fakeMoodUiUtil.stubValueToString("")
+		fakeMoodUiUtil.feedbackMessageToReturn = "not nil"
 
 		mockMood = MoodMock()
 		Given(mockMoodDAO, .createMood(timestamp: .any, rating: .any, min: .any, max: .any, note: .any, willReturn: mockMood))
@@ -95,15 +95,15 @@ final class RecordMoodTableViewCellUnitTests: UnitTest {
 	func testSavingChangedRatingResetsVisibleControlsWithOneRender() {
 		fakeSettings.minMood = 2
 		fakeSettings.maxMood = 10
-		Given(mockMoodUiUtil, .valueToString(.value(2), willReturn: "2"))
-		Given(mockMoodUiUtil, .valueToString(.value(6), willReturn: "6"))
-		Given(mockMoodUiUtil, .valueToString(.value(10), willReturn: "10"))
+		fakeMoodUiUtil.stubValueToString("2", for: 2)
+		fakeMoodUiUtil.stubValueToString("6", for: 6)
+		fakeMoodUiUtil.stubValueToString("10", for: 10)
 		cell.awakeFromNib()
 		defer { NotificationCenter.default.removeObserver(cell!) }
 		ratingSlider.value = 0.25
 		cell.ratingChanged(self)
 		cell.note = "Keep this note on the saved mood"
-		mockMoodUiUtil.resetMock(.invocation)
+		fakeMoodUiUtil.clearCalls()
 
 		cell.doneButtonPressed(self)
 
@@ -115,8 +115,8 @@ final class RecordMoodTableViewCellUnitTests: UnitTest {
 		XCTAssertEqual(ratingRangeLabel.text, "(2-10)")
 		XCTAssertEqual(addNoteButton.title(for: .normal), "Add Note")
 		XCTAssertNil(cell.note)
-		Verify(mockMoodUiUtil, .exactly(3), .valueToString(.any))
-		Verify(mockMoodUiUtil, .exactly(1), .colorForMood(rating: .value(6), minRating: .value(2), maxRating: .value(10)))
+		XCTAssertEqual(fakeMoodUiUtil.valueToStringCalls.count, 3)
+		XCTAssertEqual(fakeMoodUiUtil.colorForMoodCalls.filter { $0.rating == 6 && $0.minRating == 2 && $0.maxRating == 10 }.count, 1)
 	}
 }
 

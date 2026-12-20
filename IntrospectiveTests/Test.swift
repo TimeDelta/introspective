@@ -211,8 +211,8 @@ final class MoodEditorCellBehaviorTests: UnitTest {
 		super.setUp()
 		fakeSettings.minMood = 1
 		fakeSettings.maxMood = 10
-		Given(mockMoodUiUtil, .valueToString(.any, willReturn: "value"))
-		Given(mockMoodUiUtil, .colorForMood(rating: .any, minRating: .any, maxRating: .any, willReturn: .white))
+		fakeMoodUiUtil.stubValueToString("value")
+		fakeMoodUiUtil.colorToReturn = .white
 		fakeSettings.minFatigue = 1
 		fakeSettings.maxFatigue = 10
 		fakeSettings.minPain = 1
