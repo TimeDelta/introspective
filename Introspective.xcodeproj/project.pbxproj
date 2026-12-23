@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		7B43CB18BEA3998875674222D1A2AA52 /* AppLockController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F698F288F874D4BD1C945FA1FCDA626 /* AppLockController.swift */; };
 		A02F264B0795FD9305B0C1292A9E8F6E /* FakeImportExport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A46D8164157ADDC756BA835C233F1CD /* FakeImportExport.swift */; };
 		4B7FF7A7D116F716A21C874FC6C10EC6 /* FakeSamples.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BF8E6768438B78CF5326AE19D1914AC /* FakeSamples.swift */; };
 		326A5656644422050588147E699D8333 /* FakeGrouping.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D9938F31CC43A2F7F3710399AD01908 /* FakeGrouping.swift */; };
@@ -782,6 +783,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		6F698F288F874D4BD1C945FA1FCDA626 /* AppLockController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLockController.swift; sourceTree = "<group>"; };
 		6A46D8164157ADDC756BA835C233F1CD /* FakeImportExport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeImportExport.swift; sourceTree = "<group>"; };
 		6BF8E6768438B78CF5326AE19D1914AC /* FakeSamples.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeSamples.swift; sourceTree = "<group>"; };
 		4D9938F31CC43A2F7F3710399AD01908 /* FakeGrouping.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeGrouping.swift; sourceTree = "<group>"; };
@@ -1746,6 +1748,7 @@
 		1D6729AED1C18D51FA6CE4FF09B8DF09 /* Introspective */ = {
 			isa = PBXGroup;
 			children = (
+				6F698F288F874D4BD1C945FA1FCDA626 /* AppLockController.swift */,
 				C683BBCDB3E662CB0DF8F2CF85C05A9A /* UI */,
 				FD87AA202B7637751640AFF7ABC50E8B /* AppDelegate.swift */,
 				52B5D834E4836EEA97F1DCE94B5D1248 /* IntrospectiveInjectionProvider.swift */,
@@ -4164,6 +4167,7 @@
 				6583C11CD8760F66D2FD6AC33AA34516 /* RecordDecimalMoodIntentHandler.swift in Sources */,
 				B9449BFF286565E56C489E030B917AF4 /* DiscreteMoodRatingTableViewCell.swift in Sources */,
 				EEB1C933A2FC827C9DD8837A151602D2 /* AppDelegate.swift in Sources */,
+				7B43CB18BEA3998875674222D1A2AA52 /* AppLockController.swift in Sources */,
 				90C1EFAE6284F47DC18431BE6B1028B3 /* MedicationDoseEditorViewController.swift in Sources */,
 				6F90C7DFED5E34346EF8C3635F46D94E /* ContainerView.swift in Sources */,
 				E7002A4ED8C8F069DED31A086B6239DF /* MedicationIntents.intentdefinition in Sources */,

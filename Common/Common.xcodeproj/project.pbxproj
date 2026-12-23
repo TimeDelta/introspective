@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		E5BB567AEB11342A3F48055C178827D0 /* AppLock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6AA23C76B5ADBC0C67816AF79B2054B1 /* AppLock.swift */; };
 		577C66A00FB986C762F29284 /* SwiftDateLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = C9721C078EA83EBEBC4DC0E4 /* SwiftDateLibrary */; };
 		8C031E2C6EAEC9052B43C447 /* CSVLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = 9BCE8C855CDC54155EDD55BD /* CSVLibrary */; };
 		CAF7D6A0B4AD17DE72056552 /* Presentr in Frameworks */ = {isa = PBXBuildFile; productRef = 54DF1BEC42C01443225C00EF /* Presentr */; };
@@ -61,6 +62,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		6AA23C76B5ADBC0C67816AF79B2054B1 /* AppLock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLock.swift; sourceTree = "<group>"; };
 		34A388AF6E2F4C5F173F39B9 /* ActivityReminderSettings.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ActivityReminderSettings.swift; sourceTree = "<group>"; };
 		3A2206287B052521725E2E70 /* ActivityCatchUpRouting.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ActivityCatchUpRouting.swift; sourceTree = "<group>"; };
 		46627E6C468F4AE051656A74 /* MoodReminderScheduler.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MoodReminderScheduler.swift; sourceTree = "<group>"; };
@@ -131,6 +133,7 @@
 		A29F6893233EA48E00B8DFDB /* Utils */ = {
 			isa = PBXGroup;
 			children = (
+				6AA23C76B5ADBC0C67816AF79B2054B1 /* AppLock.swift */,
 				A29F6896233EA4B600B8DFDB /* AsyncUtil.swift */,
 				A29F689A233EA4B700B8DFDB /* CalendarUtil.swift */,
 				A29F6895233EA4B600B8DFDB /* IOUtil.swift */,
@@ -351,6 +354,7 @@
 				A2B88B67233EA04F00E37728 /* GlobalFunctions.swift in Sources */,
 				A2B88B66233EA04F00E37728 /* Log.swift in Sources */,
 				4AFB4A8DF3817E1044556D2D /* MoodTrackingPreferences.swift in Sources */,
+				E5BB567AEB11342A3F48055C178827D0 /* AppLock.swift in Sources */,
 				7B68F76ECCDE871BFD4674EC /* MoodReminderScheduler.swift in Sources */,
 				BAA3C095D86D7A7B2D17E529 /* MoodReviewAnalytics.swift in Sources */,
 				724339AF6FCD212F4289FB79 /* PinnedQueryPreferences.swift in Sources */,

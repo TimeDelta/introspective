@@ -20,6 +20,7 @@ public final class SettingsTableViewController: UITableViewController {
 	public static let enableGenerateTestData = Notification.Name("enableGenerateTestData")
 	private static let resetInstructionPromptsCellIdentifier = "resetInstructionPrompts"
 	private static let versionCellIdentifier = "version"
+	private static let appLockCellIdentifier = "appLock"
 	private static let identifiers = [
 		(
 			section: "Settings",
@@ -30,6 +31,10 @@ public final class SettingsTableViewController: UITableViewController {
 				"moodSettings",
 				"painSettings",
 			]
+		),
+		(
+			section: "Privacy",
+			rows: [appLockCellIdentifier]
 		),
 		(
 			section: "Other",
@@ -59,10 +64,7 @@ public final class SettingsTableViewController: UITableViewController {
 	// MARK: - Table view data source
 
 	public final override func numberOfSections(in _: UITableView) -> Int {
-		if Globals.testing {
-			return 3
-		}
-		return 2
+		Me.identifiers.count + (Globals.testing ? 1 : 0)
 	}
 
 	public final override func tableView(_: UITableView, numberOfRowsInSection section: Int) -> Int {
@@ -94,7 +96,20 @@ public final class SettingsTableViewController: UITableViewController {
 			}
 			return tableView.dequeueReusableCell(withIdentifier: "deleteCoreData", for: indexPath)
 		}
-		return tableView.dequeueReusableCell(withIdentifier: identifier(for: indexPath), for: indexPath)
+		let rowIdentifier = identifier(for: indexPath)
+		if rowIdentifier == Me.appLockCellIdentifier {
+			return appLockCell()
+		}
+		return tableView.dequeueReusableCell(withIdentifier: rowIdentifier, for: indexPath)
+	}
+
+	public final override func tableView(_: UITableView, titleForFooterInSection section: Int) -> String? {
+		guard indexPathIsNonTestOnlySection(IndexPath(row: 0, section: section)),
+			Me.identifiers[Globals.testing ? section - 1 : section].rows == [Me.appLockCellIdentifier] else { return nil }
+		guard AppLockController.lockSwitchTitle() != nil else {
+			return "Set a passcode in the Settings app to lock Introspective."
+		}
+		return "Asks before showing your records each time you return to the app. Widgets and Siri keep working."
 	}
 
 	// MARK: - Table view delegate
@@ -109,6 +124,41 @@ public final class SettingsTableViewController: UITableViewController {
 			let pasteboard = UIPasteboard.general
 			pasteboard.string = versionString()
 			tableView.deselectRow(at: _indexPath, animated: false)
+		}
+	}
+
+	// MARK: - App lock
+
+	private final func appLockCell() -> UITableViewCell {
+		let cell = UITableViewCell(style: .default, reuseIdentifier: nil)
+		let lockSwitch = UISwitch()
+		let title = AppLockController.lockSwitchTitle()
+		cell.textLabel?.text = title ?? "Require Passcode"
+		cell.textLabel?.font = .preferredFont(forTextStyle: .body)
+		cell.textLabel?.adjustsFontForContentSizeCategory = true
+		cell.textLabel?.numberOfLines = 0
+		cell.selectionStyle = .none
+		lockSwitch.isOn = AppLockPreferences.shared.isEnabled
+		lockSwitch.isEnabled = title != nil || lockSwitch.isOn
+		lockSwitch.accessibilityIdentifier = "app lock switch"
+		lockSwitch.addAction(UIAction { [weak lockSwitch] _ in
+			guard let lockSwitch = lockSwitch else { return }
+			Me.appLockSwitchChanged(lockSwitch)
+		}, for: .valueChanged)
+		cell.accessoryView = lockSwitch
+		return cell
+	}
+
+	private static func appLockSwitchChanged(_ lockSwitch: UISwitch) {
+		guard lockSwitch.isOn else {
+			AppLockPreferences.shared.isEnabled = false
+			return
+		}
+		lockSwitch.isEnabled = false
+		AppLockController.confirmTurningOn { succeeded in
+			AppLockPreferences.shared.isEnabled = succeeded
+			lockSwitch.setOn(succeeded, animated: true)
+			lockSwitch.isEnabled = true
 		}
 	}
 
