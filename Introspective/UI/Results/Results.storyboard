@@ -62,21 +62,21 @@
                                     <subviews>
                                         <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Mood" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="y7b-o7-rLv">
                                             <rect key="frame" x="31.5" y="5" width="286.5" height="21"/>
-                                            <accessibility key="accessibilityConfiguration" identifier="mood" label="mood"/>
+                                            <accessibility key="accessibilityConfiguration" identifier="mood"/>
                                             <fontDescription key="fontDescription" type="system" pointSize="17"/>
                                             <nil key="textColor"/>
                                             <nil key="highlightedColor"/>
                                         </label>
                                         <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="IsO-mI-fgM">
                                             <rect key="frame" x="20" y="34" width="374" height="28"/>
-                                            <accessibility key="accessibilityConfiguration" identifier="note" label="note"/>
+                                            <accessibility key="accessibilityConfiguration" identifier="note"/>
                                             <fontDescription key="fontDescription" type="system" pointSize="12"/>
                                             <nil key="textColor"/>
                                             <nil key="highlightedColor"/>
                                         </label>
                                         <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="252" verticalHuggingPriority="251" text="timestamp" textAlignment="right" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="CPV-RO-dI6">
                                             <rect key="frame" x="326" y="5" width="72" height="21"/>
-                                            <accessibility key="accessibilityConfiguration" identifier="timestamp" label="timestamp"/>
+                                            <accessibility key="accessibilityConfiguration" identifier="timestamp"/>
                                             <fontDescription key="fontDescription" type="system" pointSize="15"/>
                                             <nil key="textColor"/>
                                             <nil key="highlightedColor"/>
@@ -123,21 +123,21 @@
                                     <subviews>
                                         <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Fatigue" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="USR-rP-qAd">
                                             <rect key="frame" x="31.5" y="5" width="286.5" height="21"/>
-                                            <accessibility key="accessibilityConfiguration" identifier="mood" label="mood"/>
+                                            <accessibility key="accessibilityConfiguration" identifier="mood"/>
                                             <fontDescription key="fontDescription" type="system" pointSize="17"/>
                                             <nil key="textColor"/>
                                             <nil key="highlightedColor"/>
                                         </label>
                                         <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="JPc-VY-Yfc">
                                             <rect key="frame" x="20" y="34" width="374" height="28"/>
-                                            <accessibility key="accessibilityConfiguration" identifier="note" label="note"/>
+                                            <accessibility key="accessibilityConfiguration" identifier="note"/>
                                             <fontDescription key="fontDescription" type="system" pointSize="12"/>
                                             <nil key="textColor"/>
                                             <nil key="highlightedColor"/>
                                         </label>
                                         <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="252" verticalHuggingPriority="251" text="timestamp" textAlignment="right" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="xOB-gH-pse">
                                             <rect key="frame" x="326" y="5" width="72" height="21"/>
-                                            <accessibility key="accessibilityConfiguration" identifier="timestamp" label="timestamp"/>
+                                            <accessibility key="accessibilityConfiguration" identifier="timestamp"/>
                                             <fontDescription key="fontDescription" type="system" pointSize="15"/>
                                             <nil key="textColor"/>
                                             <nil key="highlightedColor"/>
@@ -184,21 +184,21 @@
                                     <subviews>
                                         <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Pain" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="Ipg-rl-Hvn">
                                             <rect key="frame" x="31.5" y="5" width="286.5" height="20.5"/>
-                                            <accessibility key="accessibilityConfiguration" identifier="mood" label="mood"/>
+                                            <accessibility key="accessibilityConfiguration" identifier="mood"/>
                                             <fontDescription key="fontDescription" type="system" pointSize="17"/>
                                             <nil key="textColor"/>
                                             <nil key="highlightedColor"/>
                                         </label>
                                         <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="nnP-UZ-g0x">
                                             <rect key="frame" x="20" y="65.5" width="374" height="40.5"/>
-                                            <accessibility key="accessibilityConfiguration" identifier="note" label="note"/>
+                                            <accessibility key="accessibilityConfiguration" identifier="note"/>
                                             <fontDescription key="fontDescription" type="system" pointSize="12"/>
                                             <nil key="textColor"/>
                                             <nil key="highlightedColor"/>
                                         </label>
                                         <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="252" verticalHuggingPriority="251" text="timestamp" textAlignment="right" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="HkQ-xj-7ud">
                                             <rect key="frame" x="326" y="5" width="72" height="18"/>
-                                            <accessibility key="accessibilityConfiguration" identifier="timestamp" label="timestamp"/>
+                                            <accessibility key="accessibilityConfiguration" identifier="timestamp"/>
                                             <fontDescription key="fontDescription" type="system" pointSize="15"/>
                                             <nil key="textColor"/>
                                             <nil key="highlightedColor"/>

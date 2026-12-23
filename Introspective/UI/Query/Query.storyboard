@@ -63,7 +63,7 @@
                                         </label>
                                     </subviews>
                                 </tableViewCellContentView>
-                                <accessibility key="accessibilityConfiguration" hint="Edits the main data type" identifier="main data type" label="main data type">
+                                <accessibility key="accessibilityConfiguration" hint="Edits the main data type" identifier="main data type">
                                     <bool key="isElement" value="YES"/>
                                 </accessibility>
                             </tableViewCell>
@@ -184,7 +184,7 @@
                             </view>
                             <pickerView contentMode="scaleToFill" restorationIdentifier="dataTypePicker" translatesAutoresizingMaskIntoConstraints="NO" id="3yu-Wc-bpb">
                                 <rect key="frame" x="0.0" y="0.0" width="375" height="216"/>
-                                <accessibility key="accessibilityConfiguration" identifier="data type" label="data type"/>
+                                <accessibility key="accessibilityConfiguration" identifier="data type" label="Data type"/>
                             </pickerView>
                         </subviews>
                         <viewLayoutGuide key="safeArea" id="3mF-KX-9KV"/>
@@ -224,7 +224,7 @@
                             </view>
                             <pickerView contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="ND4-V8-b6U">
                                 <rect key="frame" x="0.0" y="0.0" width="375" height="216"/>
-                                <accessibility key="accessibilityConfiguration" identifier="restricted attribute" label="restricted attribute">
+                                <accessibility key="accessibilityConfiguration" identifier="restricted attribute" label="Restricted attribute">
                                     <bool key="isElement" value="YES"/>
                                 </accessibility>
                             </pickerView>
@@ -283,7 +283,7 @@
                             <textField opaque="NO" contentMode="scaleToFill" fixedFrame="YES" contentHorizontalAlignment="left" contentVerticalAlignment="center" borderStyle="roundedRect" textAlignment="natural" minimumFontSize="17" translatesAutoresizingMaskIntoConstraints="NO" id="Vim-hc-brv">
                                 <rect key="frame" x="16" y="20" width="268" height="30"/>
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMaxY="YES"/>
-                                <accessibility key="accessibilityConfiguration" identifier="mood rating" label="mood rating"/>
+                                <accessibility key="accessibilityConfiguration" identifier="mood rating" label="Mood rating"/>
                                 <fontDescription key="fontDescription" type="system" pointSize="14"/>
                                 <textInputTraits key="textInputTraits"/>
                                 <connections>

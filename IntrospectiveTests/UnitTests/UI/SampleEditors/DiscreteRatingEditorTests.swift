@@ -384,7 +384,7 @@ final class DiscreteRatingEditorTests: UnitTest {
 			XCTAssertEqual(button.frame.minX, expectedLeading, accuracy: pixelAccuracy, file: file, line: line)
 			let identifier = "set \(controls.kind.rawValue) to \(rating) button"
 			XCTAssertEqual(button.accessibilityIdentifier, identifier, file: file, line: line)
-			XCTAssertEqual(button.accessibilityLabel, identifier, file: file, line: line)
+			XCTAssertEqual(button.accessibilityLabel, "Set \(controls.kind.rawValue) to \(rating)", file: file, line: line)
 			XCTAssertEqual(button.actions(forTarget: controls.cell, forControlEvent: .touchUpInside)?.count, 1,
 				file: file, line: line)
 		}

@@ -127,7 +127,8 @@ final class ResultsViewControllerImpl: UITableViewController, ResultsViewControl
 
 		actionsButton.target = self
 		actionsButton.action = #selector(presentActions)
-		actionsButton.accessibilityLabel = "actions button"
+		actionsButton.accessibilityIdentifier = "actions button"
+		actionsButton.accessibilityLabel = "Actions"
 
 		observe(selector: #selector(saveEditedInformation), name: .editedInformation, object: self)
 		observe(selector: #selector(sortSamplesBy), name: Me.sortSamples)
