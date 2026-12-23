@@ -169,7 +169,7 @@ final class MoodWeeklyReviewViewController: UITableViewController {
 			if !sources.isEmpty { cell.detailTextLabel?.text = (cell.detailTextLabel?.text ?? "") + "\nSources: " + sources }
 		case 3:
 			let current = review.current.days[indexPath.row], previous = review.previous.days[indexPath.row]
-			let formatter = DateFormatter(); formatter.dateFormat = "EEE, MMM d"
+			let formatter = DateFormatter(); formatter.setLocalizedDateFormatFromTemplate("EEEMMMd")
 			cell.textLabel?.text = formatter.string(from: current.date) + " / " + formatter.string(from: previous.date)
 			cell.detailTextLabel?.text = "Recent: \(current.averagePosition.map { percent($0) } ?? "—") (\(current.ratedCheckInCount)/\(current.checkInCount) valid) · Previous: \(previous.averagePosition.map { percent($0) } ?? "—") (\(previous.ratedCheckInCount)/\(previous.checkInCount) valid)"
 		case 4:
