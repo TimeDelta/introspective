@@ -237,7 +237,7 @@ public final class RecordDiscretePainTableViewCell: UITableViewCell {
 		button.setTitle("\(rating)", for: .normal)
 		button.translatesAutoresizingMaskIntoConstraints = false
 		button.accessibilityIdentifier = "set pain to \(rating) button"
-		button.accessibilityLabel = "set pain to \(rating) button"
+		button.accessibilityLabel = "Set pain to \(rating)"
 		return button
 	}
 
