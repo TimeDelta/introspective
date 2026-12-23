@@ -23,7 +23,6 @@ let package = Package(
 		.library(name: "NotificationBannerLibrary", type: .dynamic, targets: ["NotificationBannerLibrary"]),
 		.library(name: "CalendarKitLibrary", type: .dynamic, targets: ["CalendarKitLibrary"]),
 		.library(name: "InstructionsLibrary", type: .dynamic, targets: ["InstructionsLibrary"]),
-		.library(name: "AAInfographicsLibrary", type: .dynamic, targets: ["AAInfographicsLibrary"]),
 		.library(name: "Presentr", type: .dynamic, targets: ["Presentr"]),
 		.library(name: "WSTagsField", type: .dynamic, targets: ["WSTagsField"]),
 		// Only the unit test bundle links this, so it stays static.
@@ -37,7 +36,6 @@ let package = Package(
 		.package(url: "https://github.com/cbpowell/MarqueeLabel.git", exact: "4.3.2"),
 		.package(url: "https://github.com/richardtop/CalendarKit.git", exact: "1.1.15"),
 		.package(url: "https://github.com/ephread/Instructions.git", exact: "2.3.0"),
-		.package(url: "https://github.com/AAChartModel/AAChartKit-Swift.git", exact: "9.5.0"),
 	],
 	targets: [
 		.target(
@@ -68,11 +66,6 @@ let package = Package(
 			name: "InstructionsLibrary",
 			dependencies: [.product(name: "Instructions", package: "Instructions")],
 			path: "Sources/InstructionsLibrary"
-		),
-		.target(
-			name: "AAInfographicsLibrary",
-			dependencies: [.product(name: "AAInfographics", package: "AAChartKit-Swift")],
-			path: "Sources/AAInfographicsLibrary"
 		),
 		.target(
 			name: "Presentr",
