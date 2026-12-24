@@ -70,34 +70,34 @@ public final class UnifiedDayViewController: DayViewController {
 	public override func dayViewDidSelectEventView(_ eventView: EventView) {
 		statisticsGeneration = UUID()
 		let actionSheet = UIAlertController(
-			title: "What would you like to know?",
+			title: String(localized: "What would you like to know?"),
 			message: nil,
 			preferredStyle: .actionSheet
 		)
 		actionSheet
-			.addAction(UIAlertAction(title: "What was my average heart rate during this time?", style: .default) { _ in
+			.addAction(UIAlertAction(title: String(localized: "What was my average heart rate during this time?"), style: .default) { _ in
 				self.calculateAndDisplay(.discreteAverage, for: HeartRate.self, during: eventView)
 			})
 		actionSheet
-			.addAction(UIAlertAction(title: "What was my maximum heart rate during this time?", style: .default) { _ in
+			.addAction(UIAlertAction(title: String(localized: "What was my maximum heart rate during this time?"), style: .default) { _ in
 				self.calculateAndDisplay(.discreteMax, for: HeartRate.self, during: eventView)
 			})
 		actionSheet
-			.addAction(UIAlertAction(title: "What was my minimum heart rate during this time?", style: .default) { _ in
+			.addAction(UIAlertAction(title: String(localized: "What was my minimum heart rate during this time?"), style: .default) { _ in
 				self.calculateAndDisplay(.discreteMin, for: HeartRate.self, during: eventView)
 			})
 
-		actionSheet.addAction(UIAlertAction(title: "What was my average mood during this time?", style: .default) { _ in
+		actionSheet.addAction(UIAlertAction(title: String(localized: "What was my average mood during this time?"), style: .default) { _ in
 			self.calculateAndDisplayForMood(AverageInformation(MoodImpl.rating), during: eventView)
 		})
-		actionSheet.addAction(UIAlertAction(title: "What was my maximum mood during this time?", style: .default) { _ in
+		actionSheet.addAction(UIAlertAction(title: String(localized: "What was my maximum mood during this time?"), style: .default) { _ in
 			self.calculateAndDisplayForMood(MaximumInformation<Double>(MoodImpl.rating), during: eventView)
 		})
-		actionSheet.addAction(UIAlertAction(title: "What was my minimum mood during this time?", style: .default) { _ in
+		actionSheet.addAction(UIAlertAction(title: String(localized: "What was my minimum mood during this time?"), style: .default) { _ in
 			self.calculateAndDisplayForMood(MinimumInformation<Double>(MoodImpl.rating), during: eventView)
 		})
 
-		actionSheet.addAction(UIAlertAction(title: "Cancel", style: .cancel, handler: nil))
+		actionSheet.addAction(UIAlertAction(title: String(localized: "Cancel"), style: .cancel, handler: nil))
 
 		present(actionSheet, animated: false, completion: nil)
 	}
@@ -207,7 +207,7 @@ public final class UnifiedDayViewController: DayViewController {
 			message: message,
 			preferredStyle: .alert
 		)
-		alert.addAction(UIAlertAction(title: "Dismiss", style: .cancel, handler: nil))
+		alert.addAction(UIAlertAction(title: String(localized: "Dismiss"), style: .cancel, handler: nil))
 		present(alert, animated: false, completion: nil)
 	}
 

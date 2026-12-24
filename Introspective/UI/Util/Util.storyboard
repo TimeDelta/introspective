@@ -20,7 +20,7 @@
                             <pickerView contentMode="scaleToFill" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="z63-CH-TDa">
                                 <rect key="frame" x="0.0" y="0.0" width="300" height="147"/>
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
-                                <accessibility key="accessibilityConfiguration" identifier="data type picker" label="data type picker">
+                                <accessibility key="accessibilityConfiguration" identifier="data type picker" label="Data type">
                                     <bool key="isElement" value="YES"/>
                                 </accessibility>
                             </pickerView>
@@ -28,7 +28,7 @@
                                 <rect key="frame" x="0.0" y="155" width="300" height="45"/>
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES"/>
                                 <color key="backgroundColor" systemColor="labelColor"/>
-                                <accessibility key="accessibilityConfiguration" identifier="save button" label="save button"/>
+                                <accessibility key="accessibilityConfiguration" identifier="save button"/>
                                 <state key="normal" title="Save">
                                     <color key="titleColor" systemColor="systemBackgroundColor"/>
                                 </state>
@@ -61,7 +61,7 @@
                             <pickerView contentMode="scaleToFill" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="PjO-Az-SgO">
                                 <rect key="frame" x="0.0" y="0.0" width="300" height="147"/>
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
-                                <accessibility key="accessibilityConfiguration" identifier="data type picker" label="data type picker">
+                                <accessibility key="accessibilityConfiguration" identifier="data type picker" label="Data type">
                                     <bool key="isElement" value="YES"/>
                                 </accessibility>
                             </pickerView>
@@ -69,7 +69,7 @@
                                 <rect key="frame" x="0.0" y="155" width="300" height="45"/>
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES"/>
                                 <color key="backgroundColor" systemColor="labelColor"/>
-                                <accessibility key="accessibilityConfiguration" identifier="save button" label="save button"/>
+                                <accessibility key="accessibilityConfiguration" identifier="save button"/>
                                 <state key="normal" title="Save">
                                     <color key="titleColor" systemColor="systemBackgroundColor"/>
                                 </state>
@@ -115,14 +115,14 @@
                             <pickerView contentMode="scaleToFill" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="9Ve-df-kPA">
                                 <rect key="frame" x="0.0" y="172" width="375" height="162"/>
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES"/>
-                                <accessibility key="accessibilityConfiguration" identifier="attribute picker" label="attribute picker">
+                                <accessibility key="accessibilityConfiguration" identifier="attribute picker" label="Attribute">
                                     <bool key="isElement" value="YES"/>
                                 </accessibility>
                             </pickerView>
                             <pickerView hidden="YES" contentMode="scaleToFill" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="1O4-KU-gu4">
                                 <rect key="frame" x="0.0" y="342" width="375" height="162"/>
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES"/>
-                                <accessibility key="accessibilityConfiguration" identifier="information picker" label="information picker">
+                                <accessibility key="accessibilityConfiguration" identifier="information picker" label="Information">
                                     <bool key="isElement" value="YES"/>
                                 </accessibility>
                             </pickerView>
@@ -130,7 +130,7 @@
                                 <rect key="frame" x="16" y="512" width="343" height="45"/>
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES"/>
                                 <color key="backgroundColor" systemColor="labelColor"/>
-                                <accessibility key="accessibilityConfiguration" identifier="save button" label="save button"/>
+                                <accessibility key="accessibilityConfiguration" identifier="save button"/>
                                 <state key="normal" title="Save">
                                     <color key="titleColor" systemColor="systemBackgroundColor"/>
                                 </state>
@@ -166,7 +166,7 @@
                                 <rect key="frame" x="16" y="510" width="343" height="45"/>
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES"/>
                                 <color key="backgroundColor" systemColor="labelColor"/>
-                                <accessibility key="accessibilityConfiguration" identifier="save button" label="save button"/>
+                                <accessibility key="accessibilityConfiguration" identifier="save button"/>
                                 <state key="normal" title="Save">
                                     <color key="titleColor" systemColor="secondarySystemBackgroundColor"/>
                                 </state>
@@ -177,14 +177,14 @@
                             <pickerView contentMode="scaleToFill" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="eex-QZ-pmb">
                                 <rect key="frame" x="16" y="20" width="343" height="226"/>
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES" flexibleMaxY="YES"/>
-                                <accessibility key="accessibilityConfiguration" identifier="attribute picker" label="attribute picker">
+                                <accessibility key="accessibilityConfiguration" identifier="attribute picker" label="Attribute">
                                     <bool key="isElement" value="YES"/>
                                 </accessibility>
                             </pickerView>
                             <pickerView contentMode="scaleToFill" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="bZT-ik-YtZ">
                                 <rect key="frame" x="16" y="277" width="343" height="225"/>
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES" heightSizable="YES"/>
-                                <accessibility key="accessibilityConfiguration" identifier="grouping method picker" label="grouping method picker">
+                                <accessibility key="accessibilityConfiguration" identifier="grouping method picker" label="Grouping method">
                                     <bool key="isElement" value="YES"/>
                                 </accessibility>
                             </pickerView>
@@ -214,7 +214,7 @@
                             <pickerView contentMode="scaleToFill" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Zc7-S7-QkG">
                                 <rect key="frame" x="0.0" y="0.0" width="300" height="147"/>
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
-                                <accessibility key="accessibilityConfiguration" identifier="time unit picker" label="time unit picker">
+                                <accessibility key="accessibilityConfiguration" identifier="time unit picker" label="Time unit">
                                     <bool key="isElement" value="YES"/>
                                 </accessibility>
                             </pickerView>
@@ -222,7 +222,7 @@
                                 <rect key="frame" x="0.0" y="155" width="300" height="45"/>
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES"/>
                                 <color key="backgroundColor" systemColor="labelColor"/>
-                                <accessibility key="accessibilityConfiguration" identifier="save button" label="save button"/>
+                                <accessibility key="accessibilityConfiguration" identifier="save button"/>
                                 <state key="normal" title="Save">
                                     <color key="titleColor" systemColor="systemBackgroundColor"/>
                                 </state>
@@ -261,7 +261,7 @@
                             <switch opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="750" verticalHuggingPriority="750" fixedFrame="YES" contentHorizontalAlignment="center" contentVerticalAlignment="center" on="YES" translatesAutoresizingMaskIntoConstraints="NO" id="uCm-jn-DJM">
                                 <rect key="frame" x="104" y="20" width="49" height="31"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMaxX="YES" flexibleMaxY="YES"/>
-                                <accessibility key="accessibilityConfiguration" hint="Toggle from date on or off" identifier="from date switch" label="from date switch"/>
+                                <accessibility key="accessibilityConfiguration" hint="Toggle from date on or off" identifier="from date switch" label="From date"/>
                                 <connections>
                                     <action selector="fromDateSwitchToggled:" destination="QBn-na-xdj" eventType="valueChanged" id="PEW-EP-wQd"/>
                                 </connections>
@@ -274,7 +274,7 @@
                                 <rect key="frame" x="0.0" y="255" width="375" height="45"/>
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES"/>
                                 <color key="backgroundColor" systemColor="labelColor"/>
-                                <accessibility key="accessibilityConfiguration" identifier="save button" label="save button"/>
+                                <accessibility key="accessibilityConfiguration" identifier="save button"/>
                                 <state key="normal" title="Save">
                                     <color key="titleColor" systemColor="systemBackgroundColor"/>
                                 </state>
@@ -295,7 +295,7 @@
                             <switch opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="750" verticalHuggingPriority="750" fixedFrame="YES" contentHorizontalAlignment="center" contentVerticalAlignment="center" on="YES" translatesAutoresizingMaskIntoConstraints="NO" id="QWc-he-pur">
                                 <rect key="frame" x="104" y="135" width="49" height="31"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMaxX="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
-                                <accessibility key="accessibilityConfiguration" hint="Toggle to date on or off" identifier="to date switch" label="to date switch"/>
+                                <accessibility key="accessibilityConfiguration" hint="Toggle to date on or off" identifier="to date switch" label="To date"/>
                                 <connections>
                                     <action selector="toDateSwitchToggled:" destination="QBn-na-xdj" eventType="valueChanged" id="Aoy-1q-jTj"/>
                                 </connections>
@@ -342,7 +342,7 @@
                                 <rect key="frame" x="0.0" y="155" width="375" height="45"/>
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES"/>
                                 <color key="backgroundColor" systemColor="labelColor"/>
-                                <accessibility key="accessibilityConfiguration" identifier="save button" label="save button"/>
+                                <accessibility key="accessibilityConfiguration" identifier="save button"/>
                                 <state key="normal" title="Save">
                                     <color key="titleColor" systemColor="systemBackgroundColor"/>
                                 </state>
@@ -402,7 +402,7 @@
                                 <rect key="frame" x="0.0" y="105" width="350" height="45"/>
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES"/>
                                 <color key="backgroundColor" systemColor="labelColor"/>
-                                <accessibility key="accessibilityConfiguration" identifier="save button" label="save button"/>
+                                <accessibility key="accessibilityConfiguration" identifier="save button"/>
                                 <state key="normal" title="Save">
                                     <color key="titleColor" systemColor="systemBackgroundColor"/>
                                 </state>
@@ -452,7 +452,7 @@
                                         <label adjustsFontForContentSizeCategory="YES" opaque="NO" multipleTouchEnabled="YES" contentMode="left" insetsLayoutMarginsFromSafeArea="NO" text="Date" textAlignment="right" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" id="3x8-LG-ZBu">
                                             <rect key="frame" x="323" y="12" width="36" height="20.5"/>
                                             <autoresizingMask key="autoresizingMask"/>
-                                            <accessibility key="accessibilityConfiguration" identifier="date" label="date"/>
+                                            <accessibility key="accessibilityConfiguration" identifier="date"/>
                                             <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
                                             <nil key="textColor"/>
                                             <nil key="highlightedColor"/>
@@ -470,7 +470,7 @@
                                         <slider opaque="NO" contentMode="scaleToFill" fixedFrame="YES" contentHorizontalAlignment="center" contentVerticalAlignment="center" value="0.5" minValue="0.0" maxValue="1" translatesAutoresizingMaskIntoConstraints="NO" id="ydT-Bc-tIx">
                                             <rect key="frame" x="16" y="6" width="197" height="30"/>
                                             <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMaxX="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
-                                            <accessibility key="accessibilityConfiguration" identifier="rating slider" label="rating slider"/>
+                                            <accessibility key="accessibilityConfiguration" identifier="rating slider" label="Rating"/>
                                             <connections>
                                                 <action selector="sliderValueChanged:" destination="4Ko-sN-MHE" eventType="valueChanged" id="8ae-qY-c4h"/>
                                             </connections>
@@ -478,7 +478,7 @@
                                         <label adjustsFontForContentSizeCategory="YES" opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" fixedFrame="YES" text="(range)" textAlignment="center" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="ohS-xB-Xcb">
                                             <rect key="frame" x="301" y="12" width="58" height="21"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
-                                            <accessibility key="accessibilityConfiguration" identifier="rating range" label="rating range"/>
+                                            <accessibility key="accessibilityConfiguration" identifier="rating range"/>
                                             <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
                                             <nil key="textColor"/>
                                             <nil key="highlightedColor"/>
@@ -486,7 +486,7 @@
                                         <textField opaque="NO" contentMode="scaleToFill" fixedFrame="YES" contentHorizontalAlignment="left" contentVerticalAlignment="center" borderStyle="roundedRect" textAlignment="natural" clearsOnBeginEditing="YES" minimumFontSize="17" translatesAutoresizingMaskIntoConstraints="NO" id="baC-7h-5Uh">
                                             <rect key="frame" x="219" y="6" width="74" height="30"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMinX="YES" widthSizable="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
-                                            <accessibility key="accessibilityConfiguration" identifier="mood rating" label="mood rating"/>
+                                            <accessibility key="accessibilityConfiguration" identifier="mood rating" label="Mood rating"/>
                                             <fontDescription key="fontDescription" type="system" pointSize="14"/>
                                             <textInputTraits key="textInputTraits" autocorrectionType="no" spellCheckingType="no" keyboardType="decimalPad" smartDashesType="no" smartInsertDeleteType="no" smartQuotesType="no"/>
                                             <connections>
@@ -553,7 +553,7 @@
                                             <rect key="frame" x="16" y="11" width="343" height="109"/>
                                             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                             <color key="backgroundColor" systemColor="secondarySystemBackgroundColor"/>
-                                            <accessibility key="accessibilityConfiguration" identifier="note" label="note"/>
+                                            <accessibility key="accessibilityConfiguration" identifier="note" label="Note"/>
                                             <color key="textColor" systemColor="labelColor"/>
                                             <fontDescription key="fontDescription" type="system" pointSize="14"/>
                                             <textInputTraits key="textInputTraits" autocapitalizationType="sentences"/>
@@ -812,7 +812,7 @@
                             <pickerView contentMode="scaleToFill" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Hu4-TJ-lZl">
                                 <rect key="frame" x="0.0" y="0.0" width="300" height="147"/>
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
-                                <accessibility key="accessibilityConfiguration" identifier="attribute picker" label="attribute picker">
+                                <accessibility key="accessibilityConfiguration" identifier="attribute picker" label="Attribute">
                                     <bool key="isElement" value="YES"/>
                                 </accessibility>
                             </pickerView>
@@ -820,7 +820,7 @@
                                 <rect key="frame" x="0.0" y="155" width="300" height="45"/>
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES"/>
                                 <color key="backgroundColor" systemColor="labelColor"/>
-                                <accessibility key="accessibilityConfiguration" identifier="save button" label="save button"/>
+                                <accessibility key="accessibilityConfiguration" identifier="save button"/>
                                 <state key="normal" title="Save">
                                     <color key="titleColor" systemColor="systemBackgroundColor"/>
                                 </state>
@@ -856,7 +856,7 @@
                             <textField opaque="NO" contentMode="scaleToFill" fixedFrame="YES" contentHorizontalAlignment="left" contentVerticalAlignment="center" borderStyle="roundedRect" textAlignment="natural" minimumFontSize="17" translatesAutoresizingMaskIntoConstraints="NO" id="uFK-WC-E1k">
                                 <rect key="frame" x="16" y="20" width="138" height="30"/>
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMaxX="YES" flexibleMaxY="YES"/>
-                                <accessibility key="accessibilityConfiguration" hint="Set the number of times per time unit." identifier="number of times" label="number of times"/>
+                                <accessibility key="accessibilityConfiguration" hint="Set the number of times per time unit." identifier="number of times" label="Number of times"/>
                                 <fontDescription key="fontDescription" type="system" pointSize="14"/>
                                 <textInputTraits key="textInputTraits" keyboardType="decimalPad"/>
                             </textField>
@@ -870,7 +870,7 @@
                             <pickerView contentMode="scaleToFill" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="mZC-Kt-azq">
                                 <rect key="frame" x="0.0" y="58" width="250" height="154"/>
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
-                                <accessibility key="accessibilityConfiguration" identifier="time unit chooser" label="time unit chooser">
+                                <accessibility key="accessibilityConfiguration" identifier="time unit chooser" label="Time unit">
                                     <bool key="isElement" value="YES"/>
                                 </accessibility>
                             </pickerView>
@@ -878,7 +878,7 @@
                                 <rect key="frame" x="0.0" y="220" width="250" height="45"/>
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES"/>
                                 <color key="backgroundColor" systemColor="labelColor"/>
-                                <accessibility key="accessibilityConfiguration" identifier="save button" label="save button"/>
+                                <accessibility key="accessibilityConfiguration" identifier="save button"/>
                                 <state key="normal" title="Save">
                                     <color key="titleColor" systemColor="systemBackgroundColor"/>
                                 </state>
@@ -944,7 +944,7 @@
                                 <rect key="frame" x="0.0" y="170" width="300" height="45"/>
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES"/>
                                 <color key="backgroundColor" systemColor="labelColor"/>
-                                <accessibility key="accessibilityConfiguration" identifier="save button" label="save button"/>
+                                <accessibility key="accessibilityConfiguration" identifier="save button"/>
                                 <state key="normal" title="Save">
                                     <color key="titleColor" systemColor="systemBackgroundColor"/>
                                 </state>
@@ -1033,7 +1033,7 @@
                             <pickerView contentMode="scaleToFill" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="mHG-Wd-0ic">
                                 <rect key="frame" x="0.0" y="0.0" width="300" height="147"/>
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
-                                <accessibility key="accessibilityConfiguration" identifier="attribute picker" label="attribute picker">
+                                <accessibility key="accessibilityConfiguration" identifier="attribute picker" label="Attribute">
                                     <bool key="isElement" value="YES"/>
                                 </accessibility>
                             </pickerView>
@@ -1041,7 +1041,7 @@
                                 <rect key="frame" x="0.0" y="155" width="300" height="45"/>
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES"/>
                                 <color key="backgroundColor" systemColor="labelColor"/>
-                                <accessibility key="accessibilityConfiguration" identifier="save button" label="save button"/>
+                                <accessibility key="accessibilityConfiguration" identifier="save button"/>
                                 <state key="normal" title="Save">
                                     <color key="titleColor" systemColor="systemBackgroundColor"/>
                                 </state>
@@ -1089,7 +1089,7 @@
                                         <label adjustsFontForContentSizeCategory="YES" opaque="NO" multipleTouchEnabled="YES" contentMode="left" insetsLayoutMarginsFromSafeArea="NO" text="Date" textAlignment="right" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" id="Yzl-xV-LM2">
                                             <rect key="frame" x="323" y="12" width="36" height="20.5"/>
                                             <autoresizingMask key="autoresizingMask"/>
-                                            <accessibility key="accessibilityConfiguration" identifier="date" label="date"/>
+                                            <accessibility key="accessibilityConfiguration" identifier="date"/>
                                             <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
                                             <nil key="textColor"/>
                                             <nil key="highlightedColor"/>
@@ -1107,7 +1107,7 @@
                                         <slider opaque="NO" contentMode="scaleToFill" fixedFrame="YES" contentHorizontalAlignment="center" contentVerticalAlignment="center" value="0.5" minValue="0.0" maxValue="1" translatesAutoresizingMaskIntoConstraints="NO" id="63v-MA-7YS">
                                             <rect key="frame" x="16" y="6" width="197" height="30"/>
                                             <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMaxX="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
-                                            <accessibility key="accessibilityConfiguration" identifier="rating slider" label="rating slider"/>
+                                            <accessibility key="accessibilityConfiguration" identifier="rating slider" label="Rating"/>
                                             <connections>
                                                 <action selector="sliderValueChanged:" destination="uCy-2v-I1Y" eventType="valueChanged" id="3t8-G3-aDx"/>
                                             </connections>
@@ -1115,7 +1115,7 @@
                                         <label adjustsFontForContentSizeCategory="YES" opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" fixedFrame="YES" text="(range)" textAlignment="center" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="Cz1-1P-ZWX">
                                             <rect key="frame" x="301" y="12" width="58" height="21"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
-                                            <accessibility key="accessibilityConfiguration" identifier="rating range" label="rating range"/>
+                                            <accessibility key="accessibilityConfiguration" identifier="rating range"/>
                                             <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
                                             <nil key="textColor"/>
                                             <nil key="highlightedColor"/>
@@ -1123,7 +1123,7 @@
                                         <textField opaque="NO" contentMode="scaleToFill" fixedFrame="YES" contentHorizontalAlignment="left" contentVerticalAlignment="center" borderStyle="roundedRect" textAlignment="natural" clearsOnBeginEditing="YES" minimumFontSize="17" translatesAutoresizingMaskIntoConstraints="NO" id="j8g-cl-c0G">
                                             <rect key="frame" x="219" y="6" width="74" height="30"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMinX="YES" widthSizable="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
-                                            <accessibility key="accessibilityConfiguration" identifier="mood rating" label="mood rating"/>
+                                            <accessibility key="accessibilityConfiguration" identifier="mood rating" label="Mood rating"/>
                                             <fontDescription key="fontDescription" type="system" pointSize="14"/>
                                             <textInputTraits key="textInputTraits" autocorrectionType="no" spellCheckingType="no" keyboardType="decimalPad" smartDashesType="no" smartInsertDeleteType="no" smartQuotesType="no"/>
                                             <connections>
@@ -1190,7 +1190,7 @@
                                             <rect key="frame" x="16" y="11" width="343" height="109"/>
                                             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                             <color key="backgroundColor" systemColor="secondarySystemBackgroundColor"/>
-                                            <accessibility key="accessibilityConfiguration" identifier="note" label="note"/>
+                                            <accessibility key="accessibilityConfiguration" identifier="note" label="Note"/>
                                             <color key="textColor" systemColor="labelColor"/>
                                             <fontDescription key="fontDescription" type="system" pointSize="14"/>
                                             <textInputTraits key="textInputTraits" autocapitalizationType="sentences"/>
@@ -1240,7 +1240,7 @@
                                         <label adjustsFontForContentSizeCategory="YES" opaque="NO" multipleTouchEnabled="YES" contentMode="left" insetsLayoutMarginsFromSafeArea="NO" text="Date" textAlignment="right" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" id="nq4-nA-zfO">
                                             <rect key="frame" x="323" y="12" width="36" height="20.5"/>
                                             <autoresizingMask key="autoresizingMask"/>
-                                            <accessibility key="accessibilityConfiguration" identifier="date" label="date"/>
+                                            <accessibility key="accessibilityConfiguration" identifier="date"/>
                                             <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
                                             <nil key="textColor"/>
                                             <nil key="highlightedColor"/>
@@ -1258,7 +1258,7 @@
                                         <slider opaque="NO" contentMode="scaleToFill" fixedFrame="YES" contentHorizontalAlignment="center" contentVerticalAlignment="center" value="0.5" minValue="0.0" maxValue="1" translatesAutoresizingMaskIntoConstraints="NO" id="AF0-H0-f3g">
                                             <rect key="frame" x="16" y="6" width="197" height="30"/>
                                             <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMaxX="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
-                                            <accessibility key="accessibilityConfiguration" identifier="rating slider" label="rating slider"/>
+                                            <accessibility key="accessibilityConfiguration" identifier="rating slider" label="Rating"/>
                                             <connections>
                                                 <action selector="sliderValueChanged:" destination="KRh-GJ-SbU" eventType="valueChanged" id="lhF-K2-QAx"/>
                                             </connections>
@@ -1266,7 +1266,7 @@
                                         <label adjustsFontForContentSizeCategory="YES" opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" fixedFrame="YES" text="(range)" textAlignment="center" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="QaL-ya-B2H">
                                             <rect key="frame" x="301" y="12" width="58" height="21"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
-                                            <accessibility key="accessibilityConfiguration" identifier="rating range" label="rating range"/>
+                                            <accessibility key="accessibilityConfiguration" identifier="rating range"/>
                                             <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
                                             <nil key="textColor"/>
                                             <nil key="highlightedColor"/>
@@ -1274,7 +1274,7 @@
                                         <textField opaque="NO" contentMode="scaleToFill" fixedFrame="YES" contentHorizontalAlignment="left" contentVerticalAlignment="center" borderStyle="roundedRect" textAlignment="natural" clearsOnBeginEditing="YES" minimumFontSize="17" translatesAutoresizingMaskIntoConstraints="NO" id="NFK-vu-s7F">
                                             <rect key="frame" x="219" y="6" width="74" height="30"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMinX="YES" widthSizable="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
-                                            <accessibility key="accessibilityConfiguration" identifier="mood rating" label="mood rating"/>
+                                            <accessibility key="accessibilityConfiguration" identifier="mood rating" label="Mood rating"/>
                                             <fontDescription key="fontDescription" type="system" pointSize="14"/>
                                             <textInputTraits key="textInputTraits" autocorrectionType="no" spellCheckingType="no" keyboardType="decimalPad" smartDashesType="no" smartInsertDeleteType="no" smartQuotesType="no"/>
                                             <connections>
@@ -1341,7 +1341,7 @@
                                             <rect key="frame" x="16" y="11" width="343" height="109"/>
                                             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                             <color key="backgroundColor" systemColor="secondarySystemBackgroundColor"/>
-                                            <accessibility key="accessibilityConfiguration" identifier="note" label="note"/>
+                                            <accessibility key="accessibilityConfiguration" identifier="note" label="Note"/>
                                             <color key="textColor" systemColor="labelColor"/>
                                             <fontDescription key="fontDescription" type="system" pointSize="14"/>
                                             <textInputTraits key="textInputTraits" autocapitalizationType="sentences"/>

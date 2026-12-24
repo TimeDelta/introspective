@@ -258,7 +258,6 @@ final class AttributedChooserViewController: UIViewController {
 		updateAcceptButtonStatus()
 		acceptButton.translatesAutoresizingMaskIntoConstraints = false
 		acceptButton.accessibilityIdentifier = saveButtonAccessibilityIdentifier
-		acceptButton.accessibilityLabel = saveButtonAccessibilityIdentifier
 		scrollContentView.addSubview(acceptButton)
 		let topConstraint: NSLayoutConstraint
 		if let lastView = lastView {

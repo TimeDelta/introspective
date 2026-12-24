@@ -209,7 +209,7 @@ public final class GroupingChooserTableViewControllerImpl: UITableViewController
 
 	private final func showNoAvailableGroupersError() {
 		let alert = UIAlertController(title: "Unable to group \(sampleType.name)", message: nil, preferredStyle: .alert)
-		alert.addAction(UIAlertAction(title: "Ok", style: .cancel) { _ in
+		alert.addAction(UIAlertAction(title: String(localized: "Ok"), style: .cancel) { _ in
 			self.popFromNavigationController()
 		})
 		presentView(alert)

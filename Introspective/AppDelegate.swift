@@ -203,14 +203,14 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 		while let presented = presenter.presentedViewController { presenter = presented }
 		presentedStoreLoadFailure = true
 		let alert = UIAlertController(
-			title: "Saved data couldn't be opened",
+			title: String(localized: "Saved data couldn't be opened"),
 			message: "Your records are still on this device, so please don't delete the app. "
 				+ "Changes you make now may not be saved. You can share the data files with the developer to get help.",
 			preferredStyle: .alert
 		)
 		let supportFileURLs = PersistentStoreLoadStatus.supportFileURLs
 		if !supportFileURLs.isEmpty {
-			alert.addAction(UIAlertAction(title: "Share Data Files", style: .default) { _ in
+			alert.addAction(UIAlertAction(title: String(localized: "Share Data Files"), style: .default) { _ in
 				let share = UIActivityViewController(activityItems: supportFileURLs, applicationActivities: nil)
 				share.popoverPresentationController?.sourceView = presenter.view
 				share.popoverPresentationController?.sourceRect = CGRect(
@@ -222,7 +222,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 				presenter.present(share, animated: true)
 			})
 		}
-		alert.addAction(UIAlertAction(title: "Not Now", style: .cancel))
+		alert.addAction(UIAlertAction(title: String(localized: "Not Now"), style: .cancel))
 		presenter.present(alert, animated: true)
 	}
 

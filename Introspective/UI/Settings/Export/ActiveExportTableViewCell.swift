@@ -74,11 +74,11 @@ public final class ActiveExportTableViewCell: UITableViewCell {
 			message: nil,
 			preferredStyle: .alert
 		)
-		alert.addAction(UIAlertAction(title: "Yes", style: .destructive) { _ in
+		alert.addAction(UIAlertAction(title: String(localized: "Yes"), style: .destructive) { _ in
 			self.timer?.invalidate()
 			self.post(.cancelBackgroundTask, userInfo: [.backgroundTaskId: String(self.backgroundTaskId.rawValue)])
 		})
-		alert.addAction(UIAlertAction(title: "No", style: .cancel) { _ in
+		alert.addAction(UIAlertAction(title: String(localized: "No"), style: .cancel) { _ in
 			injected(UiUtil.self).setButton(self.cancelButton, enabled: true, hidden: false)
 		})
 		post(.presentView, userInfo: [.controller: alert])
