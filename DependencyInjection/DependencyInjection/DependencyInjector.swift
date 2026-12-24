@@ -17,7 +17,8 @@ public func injected<ProtocolType>(_ type: ProtocolType.Type) -> ProtocolType {
 public final class DependencyInjector {
 	private typealias Me = DependencyInjector
 
-	private static var providers = [AnyHashable: InjectionProvider]()
+	/// Read and written only while holding `registryLock`.
+	nonisolated(unsafe) private static var providers = [AnyHashable: InjectionProvider]()
 	private static let registryLock = NSLock()
 
 	public static func register(_ providers: [InjectionProvider]) {
