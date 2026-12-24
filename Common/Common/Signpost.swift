@@ -6,7 +6,6 @@
 //  Copyright © 2018 Bryan Nova. All rights reserved.
 //
 
-import _SwiftOSOverlayShims
 import Foundation
 import os
 
@@ -87,6 +86,9 @@ public final class Signpost {
 		os_signpost(type, dso: dso, log: log, name: name, signpostID: signpostID)
 	}
 
+	/// Hands the format and its arguments to the public `os_signpost`, one call per argument count, because it
+	/// takes a variadic list but not an array. Past eight arguments the message is formatted here and sent as
+	/// one private string.
 	@available(iOS 12.0, *)
 	private final func signpost(
 		_ type: OSSignpostType,
@@ -96,36 +98,23 @@ public final class Signpost {
 		_ format: StaticString,
 		_ arguments: [CVarArg]
 	) {
-		// This crazy mess is because [CVarArg] gets treated as a single CVarArg and repassing a CVarArg... actually passes a [CVarArg]
-		// This was copied from the publicly available Swift source code at https://github.com/apple/swift/blob/master/stdlib/public/Darwin/os/os_signpost.swift#L40
-		// THIS IS A HACK
 		guard log.signpostsEnabled else { return }
 		let signpostID = getSignpostId(forObject: idObject)
 		guard signpostID != .invalid && signpostID != .null else { return }
-		let ra = _swift_os_log_return_address()
-		name.withUTF8Buffer { (nameBuf: UnsafeBufferPointer<UInt8>) in
-			// Since dladdr is in libc, it is safe to unsafeBitCast
-			// the cstring argument type.
-			nameBuf.baseAddress!.withMemoryRebound(to: CChar.self, capacity: nameBuf.count) { nameStr in
-				format.withUTF8Buffer { (formatBuf: UnsafeBufferPointer<UInt8>) in
-					// Since dladdr is in libc, it is safe to unsafeBitCast
-					// the cstring argument type.
-					formatBuf.baseAddress!.withMemoryRebound(to: CChar.self, capacity: formatBuf.count) { formatStr in
-						withVaList(arguments) { valist in
-							_swift_os_signpost_with_format(
-								dso,
-								ra,
-								log,
-								type,
-								nameStr,
-								signpostID.rawValue,
-								formatStr,
-								valist
-							)
-						}
-					}
-				}
-			}
+		let a = arguments
+		switch a.count {
+		case 0: os_signpost(type, dso: dso, log: log, name: name, signpostID: signpostID, format)
+		case 1: os_signpost(type, dso: dso, log: log, name: name, signpostID: signpostID, format, a[0])
+		case 2: os_signpost(type, dso: dso, log: log, name: name, signpostID: signpostID, format, a[0], a[1])
+		case 3: os_signpost(type, dso: dso, log: log, name: name, signpostID: signpostID, format, a[0], a[1], a[2])
+		case 4: os_signpost(type, dso: dso, log: log, name: name, signpostID: signpostID, format, a[0], a[1], a[2], a[3])
+		case 5: os_signpost(type, dso: dso, log: log, name: name, signpostID: signpostID, format, a[0], a[1], a[2], a[3], a[4])
+		case 6: os_signpost(type, dso: dso, log: log, name: name, signpostID: signpostID, format, a[0], a[1], a[2], a[3], a[4], a[5])
+		case 7: os_signpost(type, dso: dso, log: log, name: name, signpostID: signpostID, format, a[0], a[1], a[2], a[3], a[4], a[5], a[6])
+		case 8: os_signpost(type, dso: dso, log: log, name: name, signpostID: signpostID, format, a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7])
+		default:
+			let formattedMessage = String(format: format.description, arguments: arguments)
+			os_signpost(type, dso: dso, log: log, name: name, signpostID: signpostID, "%{private}@", formattedMessage)
 		}
 	}
 
