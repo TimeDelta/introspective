@@ -9,6 +9,8 @@
 /* Begin PBXBuildFile section */
 		BF02D53883F90786C4D159D02F2FB9ED /* XYChartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC990E0956D9446543863AD095F31C25 /* XYChartView.swift */; };
 		C73AC2E327C0CFA4DFCEF9289D081C3F /* GraphData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 646A7864579DE8150103591928BE7B8E /* GraphData.swift */; };
+		B28EC672636EA5B5A38A6393E26D8B97 /* QueryViewControllerCoachMarks.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8D3191CDC6D2172D9601EA0AEBDC62C /* QueryViewControllerCoachMarks.swift */; };
+		88A28094149ECB3C872DD04A3826A06C /* SavedQueriesViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A585338706F66B0840EA33EE2632E2B /* SavedQueriesViewController.swift */; };
 		07280AE3579BA0D0B769591F /* MigratedSiriIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53BBC947A73CDA2147267E96 /* MigratedSiriIntents.swift */; };
 		93D25D7932E1525FE786E79221B0958B /* RecordActivityTableViewControllerCoachMarks.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF1AA8590A48EA225DE78DCE06C0FB54 /* RecordActivityTableViewControllerCoachMarks.swift */; };
 		A02F264B0795FD9305B0C1292A9E8F6E /* FakeImportExport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A46D8164157ADDC756BA835C233F1CD /* FakeImportExport.swift */; };
@@ -784,6 +786,8 @@
 /* Begin PBXFileReference section */
 		BC990E0956D9446543863AD095F31C25 /* XYChartView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = XYChartView.swift; sourceTree = "<group>"; };
 		646A7864579DE8150103591928BE7B8E /* GraphData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GraphData.swift; sourceTree = "<group>"; };
+		C8D3191CDC6D2172D9601EA0AEBDC62C /* QueryViewControllerCoachMarks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueryViewControllerCoachMarks.swift; sourceTree = "<group>"; };
+		0A585338706F66B0840EA33EE2632E2B /* SavedQueriesViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedQueriesViewController.swift; sourceTree = "<group>"; };
 		53BBC947A73CDA2147267E96 /* MigratedSiriIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MigratedSiriIntents.swift; sourceTree = "<group>"; };
 		EF1AA8590A48EA225DE78DCE06C0FB54 /* RecordActivityTableViewControllerCoachMarks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordActivityTableViewControllerCoachMarks.swift; sourceTree = "<group>"; };
 		6A46D8164157ADDC756BA835C233F1CD /* FakeImportExport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeImportExport.swift; sourceTree = "<group>"; };
@@ -3258,6 +3262,8 @@
 		F2EC9D88D6101E3AA0C6904A607A5BF0 /* Query */ = {
 			isa = PBXGroup;
 			children = (
+				C8D3191CDC6D2172D9601EA0AEBDC62C /* QueryViewControllerCoachMarks.swift */,
+				0A585338706F66B0840EA33EE2632E2B /* SavedQueriesViewController.swift */,
 				8540E15D404F937D84E0729AF6E4A545 /* Query.storyboard */,
 				6F404EDA0FF10E5B353689A12171D9E0 /* QueryViewController.swift */,
 				33FC3EE4572573A7B175143FF33B7C5E /* QueryNameViewController.swift */,
@@ -4252,6 +4258,8 @@
 				C82FE0C2157E79F67378E37E721A48C5 /* MultiSelectAttributeValueViewController.swift in Sources */,
 				2D45C222CEA3CE55123AF26537E4D7FC /* GraphSetupViewController.swift in Sources */,
 				CCFD1A7BEB758C0EA9553D0AFDAF4F4A /* QueryViewController.swift in Sources */,
+				B28EC672636EA5B5A38A6393E26D8B97 /* QueryViewControllerCoachMarks.swift in Sources */,
+				88A28094149ECB3C872DD04A3826A06C /* SavedQueriesViewController.swift in Sources */,
 				783654CB2E4DFCE5A0733B0B08716230 /* EditActivityTableViewController.swift in Sources */,
 				38DA16BABCD038EE6E7879D8B903CE68 /* NoteViewController.swift in Sources */,
 				68B4B55ED8815075BDE06B400081DA2A /* ResultsViewController.swift in Sources */,
