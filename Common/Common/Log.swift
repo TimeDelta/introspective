@@ -6,7 +6,6 @@
 //  Copyright © 2019 Bryan Nova. All rights reserved.
 //
 
-import _SwiftOSOverlayShims
 import Foundation
 import os
 
@@ -53,29 +52,30 @@ public final class Log {
 
 	// MARK: - Helper Functions
 
-	@available(macOS 10.12, iOS 10.0, watchOS 3.0, tvOS 10.0, *)
+	/// Hands the format and its arguments to the public `os_log`, which takes a variadic list but not an array,
+	/// so each argument count gets its own call. Call sites pass at most four arguments today; past eight the
+	/// message is formatted here and logged as one private string so nothing is dropped or made public.
 	private final func log(
 		_ message: StaticString,
 		dso: UnsafeRawPointer?,
 		type: OSLogType = .default,
 		_ arguments: [CVarArg]
 	) {
-		// This crazy mess is because [CVarArg] gets treated as a single CVarArg and repassing a CVarArg... actually passes a [CVarArg]
-		// This was copied from the publicly available Swift source code at https://github.com/apple/swift/blob/master/stdlib/public/Darwin/os/os_log.swift#L41
-		// THIS IS A HACK
 		guard osLog.isEnabled(type: type) else { return }
-		let ra = _swift_os_log_return_address()
-
-		message.withUTF8Buffer { (buf: UnsafeBufferPointer<UInt8>) in
-			// Since dladdr is in libc, it is safe to unsafeBitCast
-			// the cstring argument type.
-			buf.baseAddress!.withMemoryRebound(
-				to: CChar.self, capacity: buf.count
-			) { str in
-				withVaList(arguments) { valist in
-					_swift_os_log(dso, ra, osLog, type, str, valist)
-				}
-			}
+		let a = arguments
+		switch a.count {
+		case 0: os_log(message, dso: dso, log: osLog, type: type)
+		case 1: os_log(message, dso: dso, log: osLog, type: type, a[0])
+		case 2: os_log(message, dso: dso, log: osLog, type: type, a[0], a[1])
+		case 3: os_log(message, dso: dso, log: osLog, type: type, a[0], a[1], a[2])
+		case 4: os_log(message, dso: dso, log: osLog, type: type, a[0], a[1], a[2], a[3])
+		case 5: os_log(message, dso: dso, log: osLog, type: type, a[0], a[1], a[2], a[3], a[4])
+		case 6: os_log(message, dso: dso, log: osLog, type: type, a[0], a[1], a[2], a[3], a[4], a[5])
+		case 7: os_log(message, dso: dso, log: osLog, type: type, a[0], a[1], a[2], a[3], a[4], a[5], a[6])
+		case 8: os_log(message, dso: dso, log: osLog, type: type, a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7])
+		default:
+			let formattedMessage = String(format: message.description, arguments: arguments)
+			os_log("%{private}@", dso: dso, log: osLog, type: type, formattedMessage)
 		}
 	}
 }

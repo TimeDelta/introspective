@@ -49,7 +49,7 @@ public final class RecordActivityTableViewController: UITableViewController {
 
 	// MARK: - Instance Variables
 
-	final fileprivate let searchController = UISearchController(searchResultsController: nil)
+	final let searchController = UISearchController(searchResultsController: nil)
 
 	private final var finishedLoading = false {
 		didSet {
@@ -240,44 +240,36 @@ public final class RecordActivityTableViewController: UITableViewController {
 	// stays immediate, and long press keeps its existing reordering behavior.
 	private func quickRecordingOptions(definitionID: String, name: String, sourceRect: CGRect) throws -> [QuickRecordingOption] {
 		let snapshot = try ActivityQuickRecorder.snapshot()
-		let matching = snapshot.running.filter { $0.definitionID == definitionID }
-		var actions: [QuickRecordingOption] = []
-		if matching.isEmpty {
-			actions.append(QuickRecordingOption(title: "Start earlier…") { [weak self] in
-				self?.showQuickRecordingTimes(
-					.start(definitionID: definitionID), title: "Start \(name)", sourceRect: sourceRect
-				)
-			})
-			if !snapshot.running.isEmpty {
-				actions.append(QuickRecordingOption(title: "Switch from…") { [weak self] in
-					self?.chooseRunningActivity(snapshot.running, title: "Switch to \(name)", sourceRect: sourceRect) { [weak self] source in
-						self?.showQuickRecordingTimes(
-							.switchActivity(from: source.id, to: definitionID),
-							title: "\(source.name) → \(name)", sourceRect: sourceRect, earliestDate: source.start,
-							includeNow: true
-						)
-					}
-				})
-			}
-		} else {
-			actions.append(QuickRecordingOption(title: "Stop earlier…") { [weak self] in
-				self?.chooseRunningActivity(matching, title: "Stop \(name)", sourceRect: sourceRect) { [weak self] source in
-					self?.showQuickRecordingTimes(
-						.stop(activityID: source.id), title: "Stop \(name)", sourceRect: sourceRect, earliestDate: source.start
-					)
-				}
-			})
-			let runningDefinitionIDs = Set(snapshot.running.map { $0.definitionID })
-			let targets = snapshot.definitions.filter { !runningDefinitionIDs.contains($0.id) }
-			if !targets.isEmpty {
-				actions.append(QuickRecordingOption(title: "Switch to…") { [weak self] in
-					self?.chooseRunningActivity(matching, title: "Switch from \(name)", sourceRect: sourceRect) { [weak self] source in
-						self?.chooseSwitchTarget(targets, from: source, sourceRect: sourceRect)
-					}
-				})
+		return ActivityQuickRecordingMenu.choices(for: definitionID, in: snapshot).map { choice in
+			QuickRecordingOption(title: choice.title) { [weak self] in
+				self?.performQuickRecordingChoice(choice, name: name, sourceRect: sourceRect)
 			}
 		}
-		return actions
+	}
+
+	private func performQuickRecordingChoice(_ choice: ActivityQuickRecordingChoice, name: String, sourceRect: CGRect) {
+		switch choice {
+		case let .startEarlier(definitionID):
+			showQuickRecordingTimes(.start(definitionID: definitionID), title: "Start \(name)", sourceRect: sourceRect)
+		case let .switchFrom(running, definitionID):
+			chooseRunningActivity(running, title: "Switch to \(name)", sourceRect: sourceRect) { [weak self] source in
+				self?.showQuickRecordingTimes(
+					.switchActivity(from: source.id, to: definitionID),
+					title: "\(source.name) → \(name)", sourceRect: sourceRect, earliestDate: source.start,
+					includeNow: true
+				)
+			}
+		case let .stopEarlier(running):
+			chooseRunningActivity(running, title: "Stop \(name)", sourceRect: sourceRect) { [weak self] source in
+				self?.showQuickRecordingTimes(
+					.stop(activityID: source.id), title: "Stop \(name)", sourceRect: sourceRect, earliestDate: source.start
+				)
+			}
+		case let .switchTo(running, targets):
+			chooseRunningActivity(running, title: "Switch from \(name)", sourceRect: sourceRect) { [weak self] source in
+				self?.chooseSwitchTarget(targets, from: source, sourceRect: sourceRect)
+			}
+		}
 	}
 
 	private func showQuickRecordingOptions(definitionID: String, name: String, sourceRect: CGRect) {
@@ -858,7 +850,7 @@ public final class RecordActivityTableViewController: UITableViewController {
 		present(controller, using: Me.presenter)
 	}
 
-	final fileprivate func loadActivitiyDefinitions() {
+	final func loadActivitiyDefinitions() {
 		guard Thread.isMainThread else {
 			DispatchQueue.main.async { [weak self] in self?.loadActivitiyDefinitions() }
 			return
@@ -878,7 +870,7 @@ public final class RecordActivityTableViewController: UITableViewController {
 		)
 	}
 
-	final fileprivate func quickCreateAndStart() {
+	final func quickCreateAndStart() {
 		let searchText = getSearchText()
 		if !searchText.isEmpty {
 			do {
@@ -1134,192 +1126,5 @@ extension RecordActivityTableViewController: UISearchResultsUpdating {
 
 	public func updateSearchResults(for _: UISearchController) {
 		loadActivitiyDefinitions()
-	}
-}
-
-// MARK: - Instructions
-
-/// This class is used to break retain cycles between `RecordActivityTableViewController` and the closures used by `CoachMarkInfo`, preventing them from causing memory leaks
-final class RecordActivityTableViewControllerCoachMarksDataSourceAndDelegate: CoachMarksDataSourceAndDelegate {
-	private typealias Me = RecordActivityTableViewControllerCoachMarksDataSourceAndDelegate
-	private typealias Super = DefaultCoachMarksDataSourceAndDelegate
-	private typealias ControllerClass = RecordActivityTableViewController
-
-	// MARK: Static Variables
-
-	private static let exampleActivityName = "Example activity"
-
-	private static let log = Log()
-
-	// MARK: Instance Variables
-
-	private weak final var controller: RecordActivityTableViewController?
-
-	private lazy final var coachMarksInfo: [CoachMarkInfo] = [
-		CoachMarkInfo(
-			hint: "Tap the + button to create new activities. You can also type the name of a new activity in the search bar and long press the + button to quickly create and start it.",
-			useArrow: true,
-			view: { [weak self] in self?.controller?.navigationItem.rightBarButtonItems?.first?.value(forKey: "view") as? UIView }
-		),
-		CoachMarkInfo(
-			hint: "You can filter on the name of an activity, its description or its tags.",
-			useArrow: true,
-			view: { [weak self] in self?.controller?.searchController.searchBar }
-		),
-		CoachMarkInfo(
-			hint: "This is the name of the activity.",
-			useArrow: true,
-			view: { [weak self] in self?.getExampleActivityCell()?.nameLabel },
-			setup: { [weak self] in
-				guard let self = self, let controller = self.controller else { return }
-				if controller.tableView.visibleCells.isEmpty {
-					controller.searchController.searchBar.text = Me.exampleActivityName
-					controller.quickCreateAndStart()
-				}
-			}
-		),
-		CoachMarkInfo(
-			hint: "If an activity is currently running, meaning it was started and has not yet been stopped, it will have a progress indicator here.",
-			useArrow: true,
-			view: { [weak self] in self?.getExampleActivityCell()?.progressIndicator }
-		),
-		CoachMarkInfo(
-			hint: "All running activities will be bubbled to the top of the list",
-			useArrow: true,
-			view: { [weak self] in self?.controller?.tableView.visibleCells.first },
-			setup: { [weak self] in
-				if let exampleActivityCell = self?.getExampleActivityCell() {
-					if !exampleActivityCell.running {
-						self?.controller?.searchController.searchBar.text = Me.exampleActivityName
-						self?.controller?.quickCreateAndStart()
-					}
-				}
-			}
-		),
-		CoachMarkInfo(
-			hint: "To start or stop an activity now, simply tap it. Swipe left and choose Time / Switch to record an earlier time or switch activities.",
-			useArrow: true,
-			view: { [weak self] in self?.controller?.tableView.visibleCells.first }
-		),
-		CoachMarkInfo(
-			hint: "You can also stop all activities by tapping this button.",
-			useArrow: true,
-			view: { [weak self] in self?.controller?.navigationItem.rightBarButtonItems?.dropFirst().first?.value(forKey: "view") as? UIView }
-		),
-		CoachMarkInfo(
-			hint: "This is the total amount of time spent on this activity today.",
-			useArrow: true,
-			view: { [weak self] in
-				self?.getExampleActivityCell()?.totalDurationTodayLabel
-			}
-		),
-		CoachMarkInfo(
-			hint: "This is the duration of the most recent time this activity was done.",
-			useArrow: true,
-			view: { [weak self] in
-				self?.getExampleActivityCell()?.currentInstanceDurationLabel
-			}
-		),
-		CoachMarkInfo(
-			hint: "This is the start and end timestamps for the most recent instance of this activity.",
-			useArrow: true,
-			view: { [weak self] in
-				self?.getExampleActivityCell()?.mostRecentTimeLabel
-			}
-		),
-		CoachMarkInfo(
-			hint: "Swipe left for actions related to individual instances of this activity. Swipe right for actions related to all instances of this activity.",
-			useArrow: true,
-			view: { [weak self] in self?.controller?.tableView.visibleCells.first }
-		),
-		CoachMarkInfo(
-			hint: "Long press on an activity to reorder it.",
-			useArrow: true,
-			view: { [weak self] in self?.controller?.tableView.visibleCells.first }
-		),
-	]
-
-	private lazy var delegate: DefaultCoachMarksDataSourceAndDelegate = {
-		DefaultCoachMarksDataSourceAndDelegate(
-			coachMarksInfo,
-			instructionsShownKey: .recordActivitiesInstructionsShown,
-			cleanup: { [weak self] in self?.deleteExampleActivity() },
-			skipViewLayoutConstraints: Super.defaultCoachMarkSkipViewConstraints()
-		)
-	}()
-
-	// MARK: Initializers
-
-	public init(_ controller: RecordActivityTableViewController) {
-		self.controller = controller
-	}
-
-	// MARK: Functions
-
-	public final func coachMarksController(
-		_ coachMarksController: CoachMarksController,
-		coachMarkViewsAt index: Int,
-		madeFrom coachMark: CoachMark
-	) -> (bodyView: UIView & CoachMarkBodyView, arrowView: (UIView & CoachMarkArrowView)?) {
-		delegate.coachMarksController(coachMarksController, coachMarkViewsAt: index, madeFrom: coachMark)
-	}
-
-	public final func coachMarksController(
-		_ coachMarksController: CoachMarksController,
-		coachMarkAt index: Int
-	) -> CoachMark {
-		delegate.coachMarksController(coachMarksController, coachMarkAt: index)
-	}
-
-	public final func numberOfCoachMarks(for controller: CoachMarksController) -> Int {
-		delegate.numberOfCoachMarks(for: controller)
-	}
-
-	public final func coachMarksController(
-		_ coachMarksController: CoachMarksController,
-		constraintsForSkipView skipView: UIView,
-		inParent parentView: UIView
-	) -> [NSLayoutConstraint]? {
-		delegate.coachMarksController(coachMarksController, constraintsForSkipView: skipView, inParent: parentView)
-	}
-
-	public final func coachMarksController(
-		_ coachMarksController: CoachMarksController,
-		didEndShowingBySkipping skipped: Bool
-	) {
-		delegate.coachMarksController(coachMarksController, didEndShowingBySkipping: skipped)
-	}
-
-	private final func deleteExampleActivity() {
-		let definitionFetchRequest: NSFetchRequest<ActivityDefinition> = ActivityDefinition.fetchRequest()
-		definitionFetchRequest.predicate = NSPredicate(format: "name == %@", Me.exampleActivityName)
-		do {
-			let definitions = try injected(Database.self).query(definitionFetchRequest)
-			for definition in definitions {
-				let transaction = injected(Database.self).transaction()
-				try transaction.delete(definition)
-				try retryOnFail({ try transaction.commit() }, maxRetries: 2)
-				controller?.loadActivitiyDefinitions()
-			}
-		} catch {
-			Me.log.error("Failed to delete example activity: %@", errorInfo(error))
-		}
-	}
-
-	private final func getExampleActivityCell() -> RecordActivityDefinitionTableViewCell? {
-		guard let controller = self.controller else { return nil }
-		guard controller.tableView.visibleCells.count > 0 else {
-			Me.log.error("No visible cells while trying to present instruction")
-			return nil
-		}
-		let cell = controller.tableView.visibleCells.first
-		guard let exampleActivityCell = cell as? RecordActivityDefinitionTableViewCell else {
-			Me.log.error(
-				"unable to cast to RecordActivityDefinitionTableViewCell: was a %@",
-				String(describing: type(of: cell))
-			)
-			return nil
-		}
-		return exampleActivityCell
 	}
 }
