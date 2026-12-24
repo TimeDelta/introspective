@@ -264,32 +264,32 @@ public final class SelectDateViewControllerImpl: UIViewController, SelectDateVie
 	}
 
 	private final func showChooseTimeUnitActionSheet(amountToAdd: Int) {
-		let actionSheet = UIAlertController(title: "Which unit?", message: nil, preferredStyle: .actionSheet)
-		actionSheet.addAction(UIAlertAction(title: "Months", style: .default) { _ in
+		let actionSheet = UIAlertController(title: String(localized: "Which unit?"), message: nil, preferredStyle: .actionSheet)
+		actionSheet.addAction(UIAlertAction(title: String(localized: "Months"), style: .default) { _ in
 			self.selectedPrecision = .minute
 			self.datePicker.date = self.datePicker.date + amountToAdd.months
 		})
-		actionSheet.addAction(UIAlertAction(title: "Weeks", style: .default) { _ in
+		actionSheet.addAction(UIAlertAction(title: String(localized: "Weeks"), style: .default) { _ in
 			self.selectedPrecision = .minute
 			self.datePicker.date = self.datePicker.date + amountToAdd.weeks
 		})
-		actionSheet.addAction(UIAlertAction(title: "Days", style: .default) { _ in
+		actionSheet.addAction(UIAlertAction(title: String(localized: "Days"), style: .default) { _ in
 			self.selectedPrecision = .minute
 			self.datePicker.date = self.datePicker.date + amountToAdd.days
 		})
-		actionSheet.addAction(UIAlertAction(title: "Hours", style: .default) { _ in
+		actionSheet.addAction(UIAlertAction(title: String(localized: "Hours"), style: .default) { _ in
 			self.selectedPrecision = .minute
 			self.datePicker.date = self.datePicker.date + amountToAdd.hours
 		})
-		actionSheet.addAction(UIAlertAction(title: "Minutes", style: .default) { _ in
+		actionSheet.addAction(UIAlertAction(title: String(localized: "Minutes"), style: .default) { _ in
 			self.selectedPrecision = .minute
 			self.datePicker.date = self.datePicker.date + amountToAdd.minutes
 		})
-		actionSheet.addAction(UIAlertAction(title: "Seconds", style: .default) { _ in
+		actionSheet.addAction(UIAlertAction(title: String(localized: "Seconds"), style: .default) { _ in
 			self.selectedPrecision = .second
 			self.datePicker.date = self.datePicker.date + amountToAdd.seconds
 		})
-		actionSheet.addAction(UIAlertAction(title: "Cancel", style: .cancel, handler: nil))
+		actionSheet.addAction(UIAlertAction(title: String(localized: "Cancel"), style: .cancel, handler: nil))
 		presentView(actionSheet)
 	}
 }

@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		3C317A30FC0A6462D5E7544D /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 84CB68F528A9F081AC0E4F66 /* Localizable.xcstrings */; };
 		B28EC672636EA5B5A38A6393E26D8B97 /* QueryViewControllerCoachMarks.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8D3191CDC6D2172D9601EA0AEBDC62C /* QueryViewControllerCoachMarks.swift */; };
 		88A28094149ECB3C872DD04A3826A06C /* SavedQueriesViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A585338706F66B0840EA33EE2632E2B /* SavedQueriesViewController.swift */; };
 		07280AE3579BA0D0B769591F /* MigratedSiriIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53BBC947A73CDA2147267E96 /* MigratedSiriIntents.swift */; };
@@ -724,6 +725,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		84CB68F528A9F081AC0E4F66 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		C8D3191CDC6D2172D9601EA0AEBDC62C /* QueryViewControllerCoachMarks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueryViewControllerCoachMarks.swift; sourceTree = "<group>"; };
 		0A585338706F66B0840EA33EE2632E2B /* SavedQueriesViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedQueriesViewController.swift; sourceTree = "<group>"; };
 		53BBC947A73CDA2147267E96 /* MigratedSiriIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MigratedSiriIntents.swift; sourceTree = "<group>"; };
@@ -1658,6 +1660,7 @@
 		1D6729AED1C18D51FA6CE4FF09B8DF09 /* Introspective */ = {
 			isa = PBXGroup;
 			children = (
+				84CB68F528A9F081AC0E4F66 /* Localizable.xcstrings */,
 				16213FE24192E7755DF52549 /* AppIntents */,
 				C683BBCDB3E662CB0DF8F2CF85C05A9A /* UI */,
 				FD87AA202B7637751640AFF7ABC50E8B /* AppDelegate.swift */,
@@ -3467,6 +3470,7 @@
 				B60C8B23D92F01EAD67CF05301EB9A88 /* GraphSetup.storyboard in Resources */,
 				67C2486D0B48D086366119EBE818531B /* BasicXYGraph.storyboard in Resources */,
 				FE878A0140993BB9C2958EC58FBC92CE /* Main.storyboard in Resources */,
+				3C317A30FC0A6462D5E7544D /* Localizable.xcstrings in Resources */,
 				57FCB353FCA28C4558625871AB672255 /* Results.storyboard in Resources */,
 				629CC4910A4A18DB555E4E5790B1E61A /* Timeline.storyboard in Resources */,
 				285D8151684BC370F1BE0A2E72F90651 /* Util.storyboard in Resources */,
@@ -4170,10 +4174,12 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MARKETING_VERSION = 1.6.2;
 				PRODUCT_BUNDLE_IDENTIFIER = com.bnova.Introspective;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
+				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
 			};
@@ -4255,10 +4261,12 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MARKETING_VERSION = 1.6.2;
 				PRODUCT_BUNDLE_IDENTIFIER = com.bnova.Introspective;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
+				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;

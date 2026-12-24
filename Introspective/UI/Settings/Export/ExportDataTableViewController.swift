@@ -153,10 +153,10 @@ public final class ExportDataTableViewController: UITableViewController {
 			let taskDescription = "Exporting " + exporter.dataTypePluralName
 			let alert = UIAlertController(
 				title: taskDescription,
-				message: "This may take a while. You can do something else and, if enabled, you will receive a notification when done.",
+				message: String(localized: "This may take a while. You can do something else and, if enabled, you will receive a notification when done."),
 				preferredStyle: .alert
 			)
-			alert.addAction(UIAlertAction(title: "OK", style: .cancel, handler: nil))
+			alert.addAction(UIAlertAction(title: String(localized: "OK"), style: .cancel, handler: nil))
 			presentView(alert)
 		} catch {
 			Me.log.error("Failed to create data exporter while presenting directory picker: %@", errorInfo(error))

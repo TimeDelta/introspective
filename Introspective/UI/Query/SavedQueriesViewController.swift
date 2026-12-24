@@ -118,10 +118,10 @@ final class SavedQueriesViewController: UITableViewController, UISearchResultsUp
 	}
 
 	private func rename(_ query: StoredQuery) {
-		let alert = UIAlertController(title: "Rename query", message: nil, preferredStyle: .alert)
+		let alert = UIAlertController(title: String(localized: "Rename query"), message: nil, preferredStyle: .alert)
 		alert.addTextField { $0.text = query.name }
-		alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
-		alert.addAction(UIAlertAction(title: "Save", style: .default) { [weak self, weak alert] _ in
+		alert.addAction(UIAlertAction(title: String(localized: "Cancel"), style: .cancel))
+		alert.addAction(UIAlertAction(title: String(localized: "Save"), style: .default) { [weak self, weak alert] _ in
 			alert?.dismiss(animated: false) {
 			do {
 				try injected(StoredQueriesDAO.self).rename(query, to: alert?.textFields?.first?.text ?? "")
@@ -133,9 +133,9 @@ final class SavedQueriesViewController: UITableViewController, UISearchResultsUp
 	}
 
 	private func confirmDelete(_ query: StoredQuery) {
-		let alert = UIAlertController(title: "Delete saved query?", message: query.name, preferredStyle: .alert)
-		alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
-		alert.addAction(UIAlertAction(title: "Delete", style: .destructive) { [weak self, weak alert] _ in
+		let alert = UIAlertController(title: String(localized: "Delete saved query?"), message: query.name, preferredStyle: .alert)
+		alert.addAction(UIAlertAction(title: String(localized: "Cancel"), style: .cancel))
+		alert.addAction(UIAlertAction(title: String(localized: "Delete"), style: .destructive) { [weak self, weak alert] _ in
 			alert?.dismiss(animated: false) {
 			do {
 				try injected(StoredQueriesDAO.self).delete(query)

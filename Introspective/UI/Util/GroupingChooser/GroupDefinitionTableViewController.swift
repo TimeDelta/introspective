@@ -204,24 +204,24 @@ public final class GroupDefinitionTableViewController: UITableViewController {
 		}
 		let actionSheet = injected(UiUtil.self)
 			.alert(title: title, message: nil, preferredStyle: .actionSheet)
-		actionSheet.addAction(UIAlertAction(title: "Attribute Restriction", style: .default) { _ in
+		actionSheet.addAction(UIAlertAction(title: String(localized: "Attribute Restriction"), style: .default) { _ in
 			self.addOrUpdateAttributeRestrictionFor(indexPath)
 		})
-		actionSheet.addAction(UIAlertAction(title: "And", style: .default, handler: getHandlerFor(.and, indexPath)))
-		actionSheet.addAction(UIAlertAction(title: "Or", style: .default, handler: getHandlerFor(.or, indexPath)))
+		actionSheet.addAction(UIAlertAction(title: String(localized: "And"), style: .default, handler: getHandlerFor(.and, indexPath)))
+		actionSheet.addAction(UIAlertAction(title: String(localized: "Or"), style: .default, handler: getHandlerFor(.or, indexPath)))
 		actionSheet
 			.addAction(UIAlertAction(
-				title: "Condition Group Start",
+				title: String(localized: "Condition Group Start"),
 				style: .default,
 				handler: getHandlerFor(.groupStart, indexPath)
 			))
 		actionSheet
 			.addAction(UIAlertAction(
-				title: "Condition Group End",
+				title: String(localized: "Condition Group End"),
 				style: .default,
 				handler: getHandlerFor(.groupEnd, indexPath)
 			))
-		actionSheet.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+		actionSheet.addAction(UIAlertAction(title: String(localized: "Cancel"), style: .cancel))
 		presentView(actionSheet)
 	}
 

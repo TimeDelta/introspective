@@ -389,13 +389,13 @@ public final class QueryViewControllerImpl: UITableViewController, QueryViewCont
 				showError(title: "On-device model unavailable", message: "This feature requires an available Apple Intelligence language model. Use the query builder on other devices. No cloud fallback is used.")
 				return
 			}
-			let alert = UIAlertController(title: "Describe a query", message: "Processed on this device. The generated draft will open for review; it will not run automatically. Supported: data type, past days, rating bounds, note text, minimum duration, and active energy. Most-recent-only requests are unsupported.", preferredStyle: .alert)
+			let alert = UIAlertController(title: String(localized: "Describe a query"), message: String(localized: "Processed on this device. The generated draft will open for review; it will not run automatically. Supported: data type, past days, rating bounds, note text, minimum duration, and active energy. Most-recent-only requests are unsupported."), preferredStyle: .alert)
 			alert.addTextField { field in
 				field.placeholder = "Moods rated at least 4 in the past 7 days"
 				field.autocorrectionType = .no; field.spellCheckingType = .no
 			}
-			alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
-			alert.addAction(UIAlertAction(title: "Create draft", style: .default) { [weak self, weak alert] _ in
+			alert.addAction(UIAlertAction(title: String(localized: "Cancel"), style: .cancel))
+			alert.addAction(UIAlertAction(title: String(localized: "Create draft"), style: .default) { [weak self, weak alert] _ in
 				guard let text = alert?.textFields?.first?.text, !text.isEmpty, text.count <= 2000 else { return }
 				alert?.dismiss(animated: false) { [weak self] in self?.generateDraft(text) }
 			})
@@ -490,8 +490,8 @@ public final class QueryViewControllerImpl: UITableViewController, QueryViewCont
 		guard let query = buildQuery() else { showError(title: "Failed to build query"); return }
 		pendingSaveQuery = query
 		guard let saved = loadedSavedQuery, !saved.isDeleted else { showQueryNamePicker(); return }
-		let alert = UIAlertController(title: "Save query", message: saved.name, preferredStyle: .alert)
-		alert.addAction(UIAlertAction(title: "Update saved query", style: .default) { [weak self, weak alert] _ in
+		let alert = UIAlertController(title: String(localized: "Save query"), message: saved.name, preferredStyle: .alert)
+		alert.addAction(UIAlertAction(title: String(localized: "Update saved query"), style: .default) { [weak self, weak alert] _ in
 			alert?.dismiss(animated: false) {
 				do {
 					try injected(StoredQueriesDAO.self).update(saved, with: query)
@@ -499,10 +499,10 @@ public final class QueryViewControllerImpl: UITableViewController, QueryViewCont
 				} catch { self?.showError(title: "Could not update query", error: error) }
 			}
 		})
-		alert.addAction(UIAlertAction(title: "Save as new query", style: .default) { [weak self, weak alert] _ in
+		alert.addAction(UIAlertAction(title: String(localized: "Save as new query"), style: .default) { [weak self, weak alert] _ in
 			alert?.dismiss(animated: false) { self?.showQueryNamePicker() }
 		})
-		alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+		alert.addAction(UIAlertAction(title: String(localized: "Cancel"), style: .cancel))
 		present(alert, animated: true)
 	}
 
@@ -807,7 +807,7 @@ public final class QueryViewControllerImpl: UITableViewController, QueryViewCont
 		}
 		let actionSheet = injected(UiUtil.self).alert(title: title, message: nil, preferredStyle: .actionSheet)
 		if indexPath == nil {
-			actionSheet.addAction(UIAlertAction(title: "Data Type", style: .default) { _ in
+			actionSheet.addAction(UIAlertAction(title: String(localized: "Data Type"), style: .default) { _ in
 				self.addSampleType()
 			})
 		}

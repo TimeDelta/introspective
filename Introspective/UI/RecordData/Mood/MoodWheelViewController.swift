@@ -348,9 +348,9 @@ final class MoodWheelViewController: UIViewController {
 
 	@objc private func confirmDelete() {
 		guard let entry = entry else { return }
-		let alert = UIAlertController(title: "Delete this mood check-in?", message: nil, preferredStyle: .alert)
-		alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
-		alert.addAction(UIAlertAction(title: "Delete", style: .destructive) { [weak self] _ in
+		let alert = UIAlertController(title: String(localized: "Delete this mood check-in?"), message: nil, preferredStyle: .alert)
+		alert.addAction(UIAlertAction(title: String(localized: "Cancel"), style: .cancel))
+		alert.addAction(UIAlertAction(title: String(localized: "Delete"), style: .destructive) { [weak self] _ in
 			guard let self = self else { return }
 			do {
 				try MoodWheelStore.delete(entry)

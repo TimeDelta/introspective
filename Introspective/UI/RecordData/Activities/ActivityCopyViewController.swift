@@ -69,7 +69,7 @@ final class ActivityCopyViewController: UITableViewController {
 		let now = Date()
 		let sheet = UIAlertController(title: changesStart ? "Start" : "End", message: nil, preferredStyle: .actionSheet)
 		if !changesStart {
-			let action = UIAlertAction(title: "Now", style: .default) { [weak self] _ in self?.setTime(now, changesStart: false) }
+			let action = UIAlertAction(title: String(localized: "Now"), style: .default) { [weak self] _ in self?.setTime(now, changesStart: false) }
 			action.isEnabled = start.map { $0 < now } ?? true
 			sheet.addAction(action)
 		}
@@ -83,7 +83,7 @@ final class ActivityCopyViewController: UITableViewController {
 			} ?? false
 			sheet.addAction(action)
 		}
-		sheet.addAction(UIAlertAction(title: "Choose time…", style: .default) { [weak self] _ in
+		sheet.addAction(UIAlertAction(title: String(localized: "Choose time…"), style: .default) { [weak self] _ in
 			guard let self = self else { return }
 			let initial: Date
 			if changesStart {
@@ -98,7 +98,7 @@ final class ActivityCopyViewController: UITableViewController {
 				self?.setTime(date, changesStart: changesStart)
 			}
 		})
-		sheet.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+		sheet.addAction(UIAlertAction(title: String(localized: "Cancel"), style: .cancel))
 		if let popover = sheet.popoverPresentationController {
 			popover.sourceView = source ?? tableView; popover.sourceRect = source?.bounds ?? tableView.bounds
 		}

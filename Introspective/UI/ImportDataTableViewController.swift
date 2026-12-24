@@ -174,10 +174,10 @@ public final class ImportDataTableViewController: UITableViewController {
 				lastImportedText = "Never imported"
 			}
 			let actionSheet = UIAlertController(title: lastImportedText, message: nil, preferredStyle: .actionSheet)
-			actionSheet.addAction(UIAlertAction(title: "Import", style: .default) { _ in
+			actionSheet.addAction(UIAlertAction(title: String(localized: "Import"), style: .default) { _ in
 				self.promptForDataImport(indexPath)
 			})
-			actionSheet.addAction(UIAlertAction(title: "Reset Last Import Date", style: .default) { _ in
+			actionSheet.addAction(UIAlertAction(title: String(localized: "Reset Last Import Date"), style: .default) { _ in
 				do {
 					try self.importer.resetLastImportDate()
 				} catch {
@@ -185,7 +185,7 @@ public final class ImportDataTableViewController: UITableViewController {
 					self.showError(title: "Failed to reset last import date", error: error)
 				}
 			})
-			actionSheet.addAction(UIAlertAction(title: "Cancel", style: .cancel) { _ in
+			actionSheet.addAction(UIAlertAction(title: String(localized: "Cancel"), style: .cancel) { _ in
 				self.tableView.deselectRow(at: indexPath, animated: false)
 			})
 			presentView(actionSheet)
@@ -244,11 +244,11 @@ public final class ImportDataTableViewController: UITableViewController {
 	private final func promptForDataImport(_: IndexPath) {
 		let message = importer.customImportMessage ??
 			"This will only import data that was recorded after the imported record with the most recent date and time."
-		let prompt = UIAlertController(title: "Import new data only?", message: message, preferredStyle: .alert)
-		prompt.addAction(UIAlertAction(title: "No", style: .destructive) { _ in
+		let prompt = UIAlertController(title: String(localized: "Import new data only?"), message: message, preferredStyle: .alert)
+		prompt.addAction(UIAlertAction(title: String(localized: "No"), style: .destructive) { _ in
 			self.importData(newDataOnly: false)
 		})
-		prompt.addAction(UIAlertAction(title: "Yes", style: .default) { _ in
+		prompt.addAction(UIAlertAction(title: String(localized: "Yes"), style: .default) { _ in
 			self.importData(newDataOnly: true)
 		})
 		presentView(prompt)
@@ -436,10 +436,10 @@ extension ImportDataTableViewController: UIDocumentPickerDelegate {
 		let taskDescription = "Importing " + importer.dataTypePluralName + " from " + importer.sourceName
 		let alert = UIAlertController(
 			title: taskDescription,
-			message: "This may take a while. You can do something else and, if enabled, you will receive a notification when done.",
+			message: String(localized: "This may take a while. You can do something else and, if enabled, you will receive a notification when done."),
 			preferredStyle: .alert
 		)
-		alert.addAction(UIAlertAction(title: "OK", style: .cancel, handler: nil))
+		alert.addAction(UIAlertAction(title: String(localized: "OK"), style: .cancel, handler: nil))
 		presentView(alert)
 
 		// do this in order to make sure no importer type initialization from tableView(didSelectRowAt:) was forgotten
