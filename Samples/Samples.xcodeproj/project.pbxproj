@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		4ED196A0F7B5DD8C66A766E00669DB5A /* ActivityQuickRecordingMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEAB75B35AF4FA28D7274D2D3A4BD471 /* ActivityQuickRecordingMenu.swift */; };
 		FBE25D2E92F0BDD6615A57C4 /* SwiftDateLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = 8295CC60FD830BF07C1346C8 /* SwiftDateLibrary */; };
 		E7403BEADA85084D3A2E51B6 /* CSVLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = 41301463F5DA240E2B1A1D6A /* CSVLibrary */; };
 		DA99961E50395C791FFA1DF5 /* NotificationBannerLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = 6D26410F7014B569DDCE78F3 /* NotificationBannerLibrary */; };
@@ -102,6 +103,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		CEAB75B35AF4FA28D7274D2D3A4BD471 /* ActivityQuickRecordingMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityQuickRecordingMenu.swift; sourceTree = "<group>"; };
 		0F588CECA304713395AE9F5E /* ActivityCopyService.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ActivityCopyService.swift; sourceTree = "<group>"; };
 		1631A36D270B5450240BAD5F /* ActivityBackdate.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ActivityBackdate.swift; sourceTree = "<group>"; };
 		25137F308E23E99D8421A4EE /* TimeCoverageSummary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeCoverageSummary.swift; sourceTree = "<group>"; };
@@ -353,6 +355,7 @@
 		A2A8AFF02343E59100E883CE /* Utils */ = {
 			isa = PBXGroup;
 			children = (
+				CEAB75B35AF4FA28D7274D2D3A4BD471 /* ActivityQuickRecordingMenu.swift */,
 				A2A8AFF12343E59100E883CE /* MoodUtil.swift */,
 				A2A8AFF22343E59100E883CE /* CoreDataSampleUtil.swift */,
 				A2A8AFF32343E59100E883CE /* SampleUtil.swift */,
@@ -556,6 +559,7 @@
 				05DD0D8091C0E629F691EC85 /* HealthExternalRecordReader.swift in Sources */,
 				752BB0DA050BFA2E95AC92C4 /* ActivityBackdate.swift in Sources */,
 				004CA9C9D5D8F765AFEF57DA /* ActivityQuickRecorder.swift in Sources */,
+				4ED196A0F7B5DD8C66A766E00669DB5A /* ActivityQuickRecordingMenu.swift in Sources */,
 				BC5AD1238A3080EAD8E802FF /* ActivityWidgetRefresh.swift in Sources */,
 				5C8928B4908CB627924259AA /* ActivityCatchUpService.swift in Sources */,
 				0BD796B66E4167CC72726F67 /* ActivityReminderService.swift in Sources */,

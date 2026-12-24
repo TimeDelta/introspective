@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		07280AE3579BA0D0B769591F /* MigratedSiriIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53BBC947A73CDA2147267E96 /* MigratedSiriIntents.swift */; };
+		93D25D7932E1525FE786E79221B0958B /* RecordActivityTableViewControllerCoachMarks.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF1AA8590A48EA225DE78DCE06C0FB54 /* RecordActivityTableViewControllerCoachMarks.swift */; };
 		A02F264B0795FD9305B0C1292A9E8F6E /* FakeImportExport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A46D8164157ADDC756BA835C233F1CD /* FakeImportExport.swift */; };
 		4B7FF7A7D116F716A21C874FC6C10EC6 /* FakeSamples.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BF8E6768438B78CF5326AE19D1914AC /* FakeSamples.swift */; };
 		326A5656644422050588147E699D8333 /* FakeGrouping.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D9938F31CC43A2F7F3710399AD01908 /* FakeGrouping.swift */; };
@@ -784,6 +785,7 @@
 
 /* Begin PBXFileReference section */
 		53BBC947A73CDA2147267E96 /* MigratedSiriIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MigratedSiriIntents.swift; sourceTree = "<group>"; };
+		EF1AA8590A48EA225DE78DCE06C0FB54 /* RecordActivityTableViewControllerCoachMarks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordActivityTableViewControllerCoachMarks.swift; sourceTree = "<group>"; };
 		6A46D8164157ADDC756BA835C233F1CD /* FakeImportExport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeImportExport.swift; sourceTree = "<group>"; };
 		6BF8E6768438B78CF5326AE19D1914AC /* FakeSamples.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeSamples.swift; sourceTree = "<group>"; };
 		4D9938F31CC43A2F7F3710399AD01908 /* FakeGrouping.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeGrouping.swift; sourceTree = "<group>"; };
@@ -2767,6 +2769,7 @@
 		AB85F1B2C0412AFB422F1CA7EADA370D /* Activities */ = {
 			isa = PBXGroup;
 			children = (
+				EF1AA8590A48EA225DE78DCE06C0FB54 /* RecordActivityTableViewControllerCoachMarks.swift */,
 				1BBA5C806D2CB850992E9E1E60A8E687 /* RecordActivityTableViewController.swift */,
 				4F902645318CE3CA20F195D285592D48 /* EditActivityDefinitionTableViewController.swift */,
 				21EAFE7DB5AA63EC61ED4EA1F5225B71 /* RecordActivityDefinitionTableViewCell.swift */,
@@ -4171,6 +4174,7 @@
 				94E0FEEA37563F718E882B4C /* LostItemsViewController.swift in Sources */,
 				69EA6E223717DB166F5CB977A5DDCEFF /* BasicXYGraphSetupViewController.swift in Sources */,
 				7E29FF9C028B4B97C0E72AF9B4D1AD58 /* RecordActivityTableViewController.swift in Sources */,
+				93D25D7932E1525FE786E79221B0958B /* RecordActivityTableViewControllerCoachMarks.swift in Sources */,
 				D69BAD4EFAD65B101CE8A744A51466CF /* ActivitySettingsTableViewController.swift in Sources */,
 				6583C11CD8760F66D2FD6AC33AA34516 /* RecordDecimalMoodIntentHandler.swift in Sources */,
 				B9449BFF286565E56C489E030B917AF4 /* DiscreteMoodRatingTableViewCell.swift in Sources */,
