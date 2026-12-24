@@ -13,7 +13,7 @@ public protocol DisplayableError: Error {
 	var displayableDescription: String? { get }
 }
 
-open class GenericDisplayableError: GenericError, DisplayableError {
+open class GenericDisplayableError: GenericError, DisplayableError, @unchecked Sendable {
 	public final let displayableTitle: String
 	public final let displayableDescription: String?
 
@@ -42,7 +42,7 @@ open class GenericError: Error, @unchecked Sendable {
 	}
 }
 
-public final class NotOverriddenError: GenericError {
+public final class NotOverriddenError: GenericError, @unchecked Sendable {
 	public init(functionName: String) {
 		super.init("Must override \(functionName)")
 	}

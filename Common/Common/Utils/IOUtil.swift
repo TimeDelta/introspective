@@ -18,7 +18,8 @@ public protocol IOUtil {
 
 public final class IOUtilImpl: IOUtil, Sendable {
 	public final func contentsOf(_ url: URL) throws -> String {
-		try String(contentsOf: url)
+		var detectedEncoding = String.Encoding.utf8
+		return try String(contentsOf: url, usedEncoding: &detectedEncoding)
 	}
 
 	public final func csvReader(url: URL, hasHeaderRow: Bool) throws -> CSVReader {
