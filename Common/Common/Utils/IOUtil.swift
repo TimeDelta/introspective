@@ -16,7 +16,7 @@ public protocol IOUtil {
 	func csvWriter(url: URL) throws -> CSVWriter
 }
 
-public final class IOUtilImpl: IOUtil {
+public final class IOUtilImpl: IOUtil, Sendable {
 	public final func contentsOf(_ url: URL) throws -> String {
 		try String(contentsOf: url)
 	}

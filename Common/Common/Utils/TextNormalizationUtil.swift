@@ -14,7 +14,7 @@ public protocol TextNormalizationUtil {
 	func removePunctuation(_ text: String) -> String
 }
 
-public final class TextNormalizationUtilImpl: TextNormalizationUtil {
+public final class TextNormalizationUtilImpl: TextNormalizationUtil, Sendable {
 	private typealias Me = TextNormalizationUtilImpl
 
 	private static let contractions = [

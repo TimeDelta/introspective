@@ -12,11 +12,11 @@ import UserNotifications
 
 public protocol UiUtil {
 	var defaultPresenter: Presentr { get }
-	var hasTopNotch: Bool { get }
+	@MainActor var hasTopNotch: Bool { get }
 
 	func customPresenter(width: ModalSize, height: ModalSize, center: ModalCenterPosition) -> Presentr
-	func setView(_ view: UIView, enabled: Bool?, hidden: Bool?)
-	func setButton(_ button: UIButton, enabled: Bool?, hidden: Bool?)
+	@MainActor func setView(_ view: UIView, enabled: Bool?, hidden: Bool?)
+	@MainActor func setButton(_ button: UIButton, enabled: Bool?, hidden: Bool?)
 	@discardableResult
 	func setBackButton(
 		for viewController: UIViewController,
@@ -162,7 +162,9 @@ public extension UiUtil {
 	}
 }
 
-public final class UiUtilImpl: UiUtil {
+/// Unchecked because defaultPresenter is a Presentr, which isn't Sendable. It is set up once here and only used
+/// by UI code on the main thread; the methods that touch views are marked @MainActor.
+public final class UiUtilImpl: UiUtil, @unchecked Sendable {
 	private typealias Me = UiUtilImpl
 	private static let log = Log()
 
@@ -175,7 +177,7 @@ public final class UiUtilImpl: UiUtil {
 		return customPresenter
 	}()
 
-	public final var hasTopNotch: Bool {
+	@MainActor public final var hasTopNotch: Bool {
 		if #available(iOS 11.0, *) {
 			return UIApplication.shared.delegate?.window??.safeAreaInsets.top ?? 0 > 20
 		}
@@ -190,12 +192,12 @@ public final class UiUtilImpl: UiUtil {
 		return customPresenter
 	}
 
-	public func setView(_ view: UIView, enabled: Bool?, hidden: Bool?) {
+	@MainActor public func setView(_ view: UIView, enabled: Bool?, hidden: Bool?) {
 		view.isHidden = hidden ?? view.isHidden
 		view.isUserInteractionEnabled = enabled ?? view.isUserInteractionEnabled
 	}
 
-	public func setButton(_ button: UIButton, enabled: Bool? = nil, hidden: Bool? = nil) {
+	@MainActor public func setButton(_ button: UIButton, enabled: Bool? = nil, hidden: Bool? = nil) {
 		button.isEnabled = enabled ?? button.isEnabled
 		setView(button, enabled: enabled, hidden: hidden)
 	}

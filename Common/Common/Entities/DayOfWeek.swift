@@ -8,7 +8,7 @@
 
 import Foundation
 
-public final class DayOfWeek: Hashable, Comparable {
+public final class DayOfWeek: Hashable, Comparable, Sendable {
 	public enum ErrorTypes: Error {
 		case UnknownDayOfWeek
 	}

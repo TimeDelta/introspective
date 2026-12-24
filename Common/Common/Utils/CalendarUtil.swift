@@ -51,11 +51,13 @@ public extension CalendarUtil {
 	}
 }
 
-public final class CalendarUtilImpl: CalendarUtil {
+/// Unchecked because the time zone override is a variable; it is read and written only while holding timeZoneLock.
+public final class CalendarUtilImpl: CalendarUtil, @unchecked Sendable {
 	private typealias Me = CalendarUtilImpl
 	private static let log = Log()
 
-	/// This is only used for testing
+	private let timeZoneLock = NSLock()
+	/// This is only used for testing. Read and written only while holding timeZoneLock.
 	private final var timeZone: TimeZone?
 
 	public enum Errors: String, Error {
@@ -179,12 +181,12 @@ public final class CalendarUtilImpl: CalendarUtil {
 
 	// need to inject this dependency for testing
 	public final func currentTimeZone() -> TimeZone {
-		timeZone ?? TimeZone.autoupdatingCurrent
+		timeZoneLock.withLock { timeZone } ?? TimeZone.autoupdatingCurrent
 	}
 
 	/// This is used only for testing
 	public final func setTimeZone(_ timeZone: TimeZone) {
-		self.timeZone = timeZone
+		timeZoneLock.withLock { self.timeZone = timeZone }
 	}
 
 	public final func ago(_ numUnits: Int, _ timeUnit: Calendar.Component) -> Date {

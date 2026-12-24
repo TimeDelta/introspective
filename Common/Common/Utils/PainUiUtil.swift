@@ -17,7 +17,7 @@ public protocol PainUiUtil {
 	func feedbackMessage(for rating: Double, min: Double, max: Double) -> String
 }
 
-public final class PainUiUtilImpl: PainUiUtil {
+public final class PainUiUtilImpl: PainUiUtil, Sendable {
 	private typealias Me = PainUiUtilImpl
 
 	private static let highPainMessages = [
