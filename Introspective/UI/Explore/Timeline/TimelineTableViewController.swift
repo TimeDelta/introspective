@@ -163,7 +163,8 @@ public final class TimelineTableViewControllerImpl: UITableViewController, Timel
 		tableView.rowHeight = UITableView.automaticDimension
 		tableView.estimatedRowHeight = 88
 
-		dateRangeButton.accessibilityLabel = "filter dates button"
+		dateRangeButton.accessibilityIdentifier = "filter dates button"
+		dateRangeButton.accessibilityLabel = "Filter dates"
 
 		observe(selector: #selector(dateRangeSet), name: Me.dateRangeSet)
 		observe(selector: #selector(enabledDataTypesChanged), name: Me.enabledDataTypesChanged)
@@ -697,7 +698,7 @@ public final class TimelineTableViewControllerImpl: UITableViewController, Timel
 		dateRangeButton.title = dateText
 		dateRangeButton.accessibilityValue = dateText
 		dateRangeButton.accessibilityIdentifier = "filter dates button"
-		dateRangeButton.accessibilityLabel = "filter dates button"
+		dateRangeButton.accessibilityLabel = "Filter dates"
 		dateRangeButton.accessibilityHint = "Filter the displayed data by date range"
 	}
 
