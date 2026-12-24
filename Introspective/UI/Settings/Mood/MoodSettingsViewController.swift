@@ -61,12 +61,12 @@ final class MoodSettingsViewController: UIViewController {
 
 	@objc private func showHealthExchange() {
 		guard #available(iOS 18.0, *), !healthExchangeInProgress else { return }
-		let alert = UIAlertController(title: "Moods in Apple Health",
-			message: "Import State of Mind ratings, or export your moods as momentary emotions. Repeating a transfer skips records already transferred. Notes, emotion labels, and associations are not transferred. Existing records are not updated or deleted.",
+		let alert = UIAlertController(title: String(localized: "Moods in Apple Health"),
+			message: String(localized: "Import State of Mind ratings, or export your moods as momentary emotions. Repeating a transfer skips records already transferred. Notes, emotion labels, and associations are not transferred. Existing records are not updated or deleted."),
 			preferredStyle: .alert)
-		alert.addAction(UIAlertAction(title: "Import from Health", style: .default) { _ in self.exchangeHealthMoods(export: false) })
-		alert.addAction(UIAlertAction(title: "Export to Health", style: .default) { _ in self.exchangeHealthMoods(export: true) })
-		alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+		alert.addAction(UIAlertAction(title: String(localized: "Import from Health"), style: .default) { _ in self.exchangeHealthMoods(export: false) })
+		alert.addAction(UIAlertAction(title: String(localized: "Export to Health"), style: .default) { _ in self.exchangeHealthMoods(export: true) })
+		alert.addAction(UIAlertAction(title: String(localized: "Cancel"), style: .cancel))
 		present(alert, animated: true)
 	}
 
@@ -85,8 +85,8 @@ final class MoodSettingsViewController: UIViewController {
 			case .success(let count):
 				let message = export ? "Exported \(count) new moods to Health." :
 					"Imported \(count) new moods. Health only returns records you allow Introspective to read. If none were imported, check State of Mind access in Health Settings."
-				let alert = UIAlertController(title: "Mood transfer complete", message: message, preferredStyle: .alert)
-				alert.addAction(UIAlertAction(title: "OK", style: .default))
+				let alert = UIAlertController(title: String(localized: "Mood transfer complete"), message: message, preferredStyle: .alert)
+				alert.addAction(UIAlertAction(title: String(localized: "OK"), style: .default))
 				self.present(alert, animated: true)
 			}
 		}
@@ -176,11 +176,11 @@ final class MoodSettingsViewController: UIViewController {
 
 	private final func presentScaleMoodsAlert() {
 		let scaleOldMoodsController = UIAlertController(
-			title: "Scale existing moods?",
+			title: String(localized: "Scale existing moods?"),
 			message: "Applying this new \(minAndOrMax()) to existing moods will scale them to have the same ratio with the new range as they have with their current range.",
 			preferredStyle: .alert
 		)
-		scaleOldMoodsController.addAction(UIAlertAction(title: "Yes", style: .destructive) { _ in
+		scaleOldMoodsController.addAction(UIAlertAction(title: String(localized: "Yes"), style: .destructive) { _ in
 			DispatchQueue.global(qos: .userInitiated).async {
 				do {
 					try injected(MoodUtil.self).scaleMoods()
@@ -191,7 +191,7 @@ final class MoodSettingsViewController: UIViewController {
 			}
 			self.saveAndGoBackToSettings()
 		})
-		scaleOldMoodsController.addAction(UIAlertAction(title: "No", style: .default) { _ in
+		scaleOldMoodsController.addAction(UIAlertAction(title: String(localized: "No"), style: .default) { _ in
 			self.saveAndGoBackToSettings()
 		})
 		present(scaleOldMoodsController, animated: false)

@@ -449,13 +449,13 @@ final class ActivityDayReviewViewController: UITableViewController {
 	}
 
 	private func showRunningActions(_ item: ActivityRecordingItem, source: UIView?) {
-		let sheet = UIAlertController(title: item.name, message: "Other running activities keep their own times.", preferredStyle: .actionSheet)
-		sheet.addAction(UIAlertAction(title: "Stop now", style: .default) { [weak self] _ in self?.finish(item, at: Date()) })
-		sheet.addAction(UIAlertAction(title: "End earlier…", style: .default) { [weak self] _ in
+		let sheet = UIAlertController(title: item.name, message: String(localized: "Other running activities keep their own times."), preferredStyle: .actionSheet)
+		sheet.addAction(UIAlertAction(title: String(localized: "Stop now"), style: .default) { [weak self] _ in self?.finish(item, at: Date()) })
+		sheet.addAction(UIAlertAction(title: String(localized: "End earlier…"), style: .default) { [weak self] _ in
 			DispatchQueue.main.async { self?.chooseEndTime(for: item) }
 		})
 		if let snapshot = snapshot, !stoppedDefinitions(snapshot.definitions, running: snapshot.running).isEmpty {
-			sheet.addAction(UIAlertAction(title: "Switch now…", style: .default) { [weak self, weak sheet] _ in
+			sheet.addAction(UIAlertAction(title: String(localized: "Switch now…"), style: .default) { [weak self, weak sheet] _ in
 				let choose: () -> Void = { [weak self] in self?.chooseSwitchTarget(for: item) }
 				if let sheet = sheet, sheet.presentingViewController != nil {
 					sheet.dismiss(animated: false, completion: choose)
@@ -464,8 +464,8 @@ final class ActivityDayReviewViewController: UITableViewController {
 				}
 			})
 		}
-		sheet.addAction(UIAlertAction(title: "Edit record", style: .default) { [weak self] _ in self?.openEditor(activityID: item.id) })
-		sheet.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+		sheet.addAction(UIAlertAction(title: String(localized: "Edit record"), style: .default) { [weak self] _ in self?.openEditor(activityID: item.id) })
+		sheet.addAction(UIAlertAction(title: String(localized: "Cancel"), style: .cancel))
 		if let popover = sheet.popoverPresentationController {
 			popover.sourceView = source ?? tableView; popover.sourceRect = source?.bounds ?? tableView.bounds
 		}
@@ -731,7 +731,7 @@ private final class ActivityPastRecordViewController: UITableViewController {
 	}
 
 	private func chooseGapPart(source: UIView?) {
-		let sheet = UIAlertController(title: "Use part of this gap", message: nil, preferredStyle: .actionSheet)
+		let sheet = UIAlertController(title: String(localized: "Use part of this gap"), message: nil, preferredStyle: .actionSheet)
 		let portions = partialDurationMinutes.flatMap { minutes -> [(title: String, start: Date, end: Date)] in
 			let duration = TimeInterval(minutes * 60)
 			return [
@@ -748,7 +748,7 @@ private final class ActivityPastRecordViewController: UITableViewController {
 				self.updateSave()
 			})
 		}
-		sheet.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+		sheet.addAction(UIAlertAction(title: String(localized: "Cancel"), style: .cancel))
 		if let popover = sheet.popoverPresentationController {
 			popover.sourceView = source ?? tableView
 			popover.sourceRect = source?.bounds ?? tableView.bounds

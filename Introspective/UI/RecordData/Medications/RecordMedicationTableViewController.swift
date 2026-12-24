@@ -375,10 +375,10 @@ public final class RecordMedicationTableViewController: UITableViewController {
 			let medication = self.fetchedResultsController.object(at: indexPath)
 			let alert = UIAlertController(
 				title: "Are you sure you want to delete \(medication.name)?",
-				message: "This will delete all history for this medication.",
+				message: String(localized: "This will delete all history for this medication."),
 				preferredStyle: .alert
 			)
-			alert.addAction(UIAlertAction(title: "Yes", style: .destructive) { _ in
+			alert.addAction(UIAlertAction(title: String(localized: "Yes"), style: .destructive) { _ in
 				do {
 					let transaction = injected(Database.self).transaction()
 					try transaction.delete(medication)
@@ -389,7 +389,7 @@ public final class RecordMedicationTableViewController: UITableViewController {
 					self.showError(title: "Failed to delete medication", error: error)
 				}
 			})
-			alert.addAction(UIAlertAction(title: "No", style: .cancel, handler: nil))
+			alert.addAction(UIAlertAction(title: String(localized: "No"), style: .cancel, handler: nil))
 			self.present(alert, animated: false, completion: { completion(true) })
 		}
 	}

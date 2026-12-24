@@ -552,7 +552,7 @@ final class ResultsViewControllerImpl: UITableViewController, ResultsViewControl
 			title: "🗑️"
 		) { action, view, completion in
 			let alert = UIAlertController(
-				title: "Are you sure you want to delete this?",
+				title: String(localized: "Are you sure you want to delete this?"),
 				message: nil,
 				preferredStyle: .alert
 			)
@@ -580,7 +580,7 @@ final class ResultsViewControllerImpl: UITableViewController, ResultsViewControl
 			}
 
 			alert.addAction(yesAction)
-			alert.addAction(UIAlertAction(title: "No", style: .cancel, handler: nil))
+			alert.addAction(UIAlertAction(title: String(localized: "No"), style: .cancel, handler: nil))
 			self.present(alert, animated: false, completion: { completion(true) })
 		}
 	}
@@ -785,7 +785,7 @@ final class ResultsViewControllerImpl: UITableViewController, ResultsViewControl
 		let sampleType = selection[0].attributedName.localizedLowercase
 		let alert = UIAlertController(
 			title: "Are you sure you want to delete all of these \(sampleType) records?",
-			message: "This will only delete the ones displayed here.",
+			message: String(localized: "This will only delete the ones displayed here."),
 			preferredStyle: .alert
 		)
 		alert.addAction(injected(UiUtil.self).alertAction(title: "Yes", style: .destructive) { _ in
@@ -812,7 +812,7 @@ final class ResultsViewControllerImpl: UITableViewController, ResultsViewControl
 				}
 			}
 		})
-		alert.addAction(UIAlertAction(title: "No", style: .cancel, handler: nil))
+		alert.addAction(UIAlertAction(title: String(localized: "No"), style: .cancel, handler: nil))
 		present(alert, animated: false, completion: nil)
 	}
 
@@ -1055,7 +1055,7 @@ final class ResultsViewControllerImpl: UITableViewController, ResultsViewControl
 		}
 		if showProgress, viewIfLoaded?.window != nil {
 			let progress = UIAlertController(title: "Sorting by \(sortAttribute?.name ?? "date")", message: nil, preferredStyle: .actionSheet)
-			progress.addAction(UIAlertAction(title: "Cancel", style: .cancel) { [weak self] _ in
+			progress.addAction(UIAlertAction(title: String(localized: "Cancel"), style: .cancel) { [weak self] _ in
 				guard self?.sortWork === work else { return }
 				self?.cancelSorting()
 			})
