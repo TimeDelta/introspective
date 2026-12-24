@@ -14,6 +14,7 @@ Thanks for helping. This file covers the steps that most changes need. The
 - Branch from `master` and keep each pull request to one change.
 - Add or update tests for the behavior you change. The README's [Tests](README.md#tests) section explains the unit, functional and UI test types.
 - If you add a method to a protocol that tests inject, add it to that protocol's fake in `IntrospectiveTests/Fakes`.
+- Write new text that people read in the app target as `String(localized: "...")`, or in SwiftUI as a string literal, so Xcode adds it to `Introspective/Localizable.xcstrings` when you build. Leave accessibility identifiers and other strings that tests match on as plain strings.
 - Keep health data on the device. Don't add networking, analytics or third-party SDKs that send data off the device without discussing it in an issue first.
 
 ## Pull requests

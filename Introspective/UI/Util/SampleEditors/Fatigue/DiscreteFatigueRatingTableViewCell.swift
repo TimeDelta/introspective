@@ -152,7 +152,7 @@ public final class DiscreteFatigueRatingTableViewCell: UITableViewCell {
 		button.setTitle("\(rating)", for: .normal)
 		button.translatesAutoresizingMaskIntoConstraints = false
 		button.accessibilityIdentifier = "set fatigue to \(rating) button"
-		button.accessibilityLabel = "set fatigue to \(rating) button"
+		button.accessibilityLabel = "Set fatigue to \(rating)"
 		return button
 	}
 

@@ -94,6 +94,7 @@ and processing stays on-device. See [Apple Health data catalog](docs/health-data
 for coverage, units, access limits and developer validation.
 
 ### Siri integration (Shortcuts app)
+These actions are App Intents in [Introspective/AppIntents](Introspective/AppIntents/MigratedSiriIntents.swift).
   - Record mood (decimal)
   - Record mood (integer)
   - Start activities
@@ -213,7 +214,6 @@ The project has two build configurations. **Debug** honors the test launch argum
 - **DiscreteMoodWidget**: Debug the [DiscreteMoodWidget](DiscreteMoodWidget).
 - **MoodCheckInWidget**: Debug the [MoodCheckInWidget](MoodCheckInWidget).
 - **ActivityWidget**: Debug the [ActivityWidget](ActivityWidget).
-- **SiriIntents**: Debug the commands under the [SiriIntents directory](SiriIntents).
 
 
 ## Tests

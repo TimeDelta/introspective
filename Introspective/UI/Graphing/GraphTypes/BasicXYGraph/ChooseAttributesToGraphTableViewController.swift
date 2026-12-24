@@ -46,11 +46,11 @@ final class ChooseAttributesToGraphTableViewControllerImpl: UITableViewControlle
 		}
 		if allowedAttributes.isEmpty {
 			let alert = UIAlertController(
-				title: "No graphable attributes",
-				message: "There are no graphable attributes on the chosen data type.",
+				title: String(localized: "No graphable attributes"),
+				message: String(localized: "There are no graphable attributes on the chosen data type."),
 				preferredStyle: .alert
 			)
-			alert.addAction(UIAlertAction(title: "OK", style: .default) { _ in
+			alert.addAction(UIAlertAction(title: String(localized: "OK"), style: .default) { _ in
 				self.syncPost(self.notificationToSendWhenFinished, userInfo: [:])
 				self.navigationController!.popViewController(animated: false)
 			})

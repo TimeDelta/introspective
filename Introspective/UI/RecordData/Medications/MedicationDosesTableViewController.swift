@@ -96,7 +96,8 @@ public final class MedicationDosesTableViewController: UITableViewController {
 
 		extendedLayoutIncludesOpaqueBars = true
 
-		dateRangeButton.accessibilityLabel = "filter dates button"
+		dateRangeButton.accessibilityIdentifier = "filter dates button"
+		dateRangeButton.accessibilityLabel = "Filter dates"
 
 		navigationItem.rightBarButtonItem = editButtonItem
 		navigationItem.title = medication.name
@@ -197,7 +198,7 @@ public final class MedicationDosesTableViewController: UITableViewController {
 			))
 			self.present(alert, animated: false, completion: nil)
 		}
-		delete.accessibilityLabel = "delete dose button"
+		delete.accessibilityLabel = "Delete dose"
 		let dateText = injected(CalendarUtil.self)
 			.string(for: dose.date, dateStyle: .long, timeStyle: .short)
 		var dosageText = dose.dosage?.description ?? ""
@@ -399,7 +400,7 @@ public final class MedicationDosesTableViewController: UITableViewController {
 		dateRangeButton.title = dateText
 		dateRangeButton.accessibilityValue = dateText
 		dateRangeButton.accessibilityIdentifier = "filter dates button"
-		dateRangeButton.accessibilityLabel = "filter dates button"
+		dateRangeButton.accessibilityLabel = "Filter dates"
 		dateRangeButton.accessibilityHint = "Filter the displayed doses of \(medication.name) by date range"
 	}
 }

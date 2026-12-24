@@ -97,7 +97,7 @@ final class ActivitySplitViewController: UITableViewController {
 	private func updateSave() { navigationItem.rightBarButtonItem?.isEnabled = !saving && isInterior(splitTime) }
 	private func chooseTime(source: UIView?) {
 		let now = Date()
-		let sheet = UIAlertController(title: "Split time", message: "Both parts meet at this time.", preferredStyle: .actionSheet)
+		let sheet = UIAlertController(title: String(localized: "Split time"), message: String(localized: "Both parts meet at this time."), preferredStyle: .actionSheet)
 		for minutes in [5, 15, 30] {
 			let date = try? ActivityBackdate.date(value: minutes, unit: .minute, now: now)
 			let action = UIAlertAction(title: "\(minutes) minutes ago", style: .default) { [weak self] _ in
@@ -107,14 +107,14 @@ final class ActivitySplitViewController: UITableViewController {
 			action.isEnabled = date.map { isInterior($0, now: now) } ?? false
 			sheet.addAction(action)
 		}
-		sheet.addAction(UIAlertAction(title: "Choose time…", style: .default) { [weak self] _ in
+		sheet.addAction(UIAlertAction(title: String(localized: "Choose time…"), style: .default) { [weak self] _ in
 			guard let self = self else { return }
 			self.dateSelection.present(initial: self.splitTime, minimum: self.snapshot.start,
 				maximum: min(self.snapshot.end ?? now, now)) { [weak self] date in
 				self?.splitTime = date; self?.tableView.reloadData(); self?.updateSave()
 			}
 		})
-		sheet.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+		sheet.addAction(UIAlertAction(title: String(localized: "Cancel"), style: .cancel))
 		if let popover = sheet.popoverPresentationController {
 			popover.sourceView = source ?? tableView; popover.sourceRect = source?.bounds ?? tableView.bounds
 		}

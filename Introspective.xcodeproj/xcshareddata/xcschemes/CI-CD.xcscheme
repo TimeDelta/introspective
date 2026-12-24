@@ -141,13 +141,6 @@
          </BuildableReference>
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "A5E432A59235FCF8D2DD69F018FA0B8F"
-            BuildableName = "SiriIntents.appex"
-            BlueprintName = "SiriIntents"
-            ReferencedContainer = "container:Introspective.xcodeproj">
-         </BuildableReference>
-         <BuildableReference
-            BuildableIdentifier = "primary"
             BlueprintIdentifier = "A24E2EE223451EBB00A7707D"
             BuildableName = "DataImport.framework"
             BlueprintName = "DataImport"
