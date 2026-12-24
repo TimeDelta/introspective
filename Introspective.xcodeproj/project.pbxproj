@@ -4450,6 +4450,7 @@
 				CODE_SIGN_ENTITLEMENTS = SiriIntents/SiriIntents.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = M4DG35ZPLD;
 				INFOPLIST_FILE = SiriIntents/Info.plist;
 				INTENTS_CODEGEN_LANGUAGE = Swift;
@@ -4459,7 +4460,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.1.2;
+				MARKETING_VERSION = 1.6.2;
 				MTL_FAST_MATH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = com.bnova.Introspective.SiriIntents;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -4476,6 +4477,7 @@
 				CODE_SIGN_ENTITLEMENTS = DiscreteMoodWidget/DiscreteMoodWidget.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = M4DG35ZPLD;
 				INFOPLIST_FILE = DiscreteMoodWidget/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
@@ -4484,7 +4486,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.1.2;
+				MARKETING_VERSION = 1.6.2;
 				MTL_FAST_MATH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = com.bnova.Introspective.DiscreteMoodWidget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -4562,6 +4564,7 @@
 				CODE_SIGN_ENTITLEMENTS = DiscreteMoodWidget/DiscreteMoodWidget.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = M4DG35ZPLD;
 				INFOPLIST_FILE = DiscreteMoodWidget/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
@@ -4570,7 +4573,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.1.2;
+				MARKETING_VERSION = 1.6.2;
 				MTL_FAST_MATH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = com.bnova.Introspective.DiscreteMoodWidget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -4607,6 +4610,7 @@
 				CODE_SIGN_ENTITLEMENTS = SiriIntents/SiriIntents.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = M4DG35ZPLD;
 				INFOPLIST_FILE = SiriIntents/Info.plist;
 				INTENTS_CODEGEN_LANGUAGE = Swift;
@@ -4616,7 +4620,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.1.2;
+				MARKETING_VERSION = 1.6.2;
 				MTL_FAST_MATH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = com.bnova.Introspective.SiriIntents;
 				PRODUCT_NAME = "$(TARGET_NAME)";

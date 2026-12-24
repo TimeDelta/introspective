@@ -3,18 +3,18 @@
 <plist version="1.0">
 <dict>
 	<key>method</key>
-	<string>app-store</string>
-
-	<key>uploadBitcode</key>
-	<true/>
-
+	<string>app-store-connect</string>
+	<key>destination</key>
+	<string>upload</string>
+	<key>teamID</key>
+	<string>M4DG35ZPLD</string>
+	<key>signingStyle</key>
+	<string>automatic</string>
 	<key>uploadSymbols</key>
 	<true/>
-
-	<key>provisioningProfiles</key>
-	<dict>
-		<key>com.bnova.Introspective</key>
-		<string>match AppStore com.bnova.Introspective</string>
-	</dict>
+	<key>manageAppVersionAndBuildNumber</key>
+	<false/>
+	<key>testFlightInternalTestingOnly</key>
+	<false/>
 </dict>
 </plist>

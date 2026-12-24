@@ -1,38 +1,83 @@
 name: Deploy to TestFlight
 
-# trigger this workflow manually
-on: workflow_dispatch
+# Run by hand from the Actions tab. Needs the App Store Connect API key secrets
+# described in CONTRIBUTING.md.
+on:
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: Upload to App Store Connect (off only signs and exports the .ipa)
+        type: boolean
+        default: true
+      build_number:
+        description: Build number (blank uses the current UTC date and time)
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-testflight
+  cancel-in-progress: false
 
 jobs:
   deploy:
     name: Deploy to TestFlight
-    runs-on: macOS-latest
+    runs-on: macos-15-intel
+    timeout-minutes: 90
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v1
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
-      - name: Install gpg
-        run: brew install gnupg
-
-      - name: Decrypt Secrets
+      - name: Write the App Store Connect API key
         env:
-          DECRYPTION_KEY: ${{ secrets.DECRYPTION_KEY }}
-        run: ./scripts/decrypt-secrets.sh
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          missing_secret_names=()
+          [[ -n "$APP_STORE_CONNECT_KEY_ID" ]] || missing_secret_names+=(APP_STORE_CONNECT_KEY_ID)
+          [[ -n "$APP_STORE_CONNECT_ISSUER_ID" ]] || missing_secret_names+=(APP_STORE_CONNECT_ISSUER_ID)
+          [[ -n "$APP_STORE_CONNECT_PRIVATE_KEY" ]] || missing_secret_names+=(APP_STORE_CONNECT_PRIVATE_KEY)
+          if (( ${#missing_secret_names[@]} > 0 )); then
+            echo "::error::Missing repository secrets: ${missing_secret_names[*]}. See 'Releasing to TestFlight' in CONTRIBUTING.md."
+            exit 1
+          fi
+          api_key_path="$RUNNER_TEMP/AuthKey_${APP_STORE_CONNECT_KEY_ID}.p8"
+          printf '%s\n' "$APP_STORE_CONNECT_PRIVATE_KEY" > "$api_key_path"
+          chmod 600 "$api_key_path"
+          {
+            echo "APP_STORE_CONNECT_KEY_PATH=$api_key_path"
+            echo "APP_STORE_CONNECT_KEY_ID=$APP_STORE_CONNECT_KEY_ID"
+            echo "APP_STORE_CONNECT_ISSUER_ID=$APP_STORE_CONNECT_ISSUER_ID"
+          } >> "$GITHUB_ENV"
 
-      - name: Create Build Keychain
-        run: ./scripts/create-build-keychain.sh
-
-      - name: Archive project
+      - name: Archive, sign and upload
         env:
-          PR_NUMBER: $(jq --raw-output .pull_request.number "$GITHUB_EVENT_PATH")
-        run: ./scripts/archive-app.sh
+          UPLOAD_TO_APP_STORE_CONNECT: ${{ inputs.upload }}
+          BUILD_NUMBER: ${{ inputs.build_number }}
+        shell: bash
+        run: ./scripts/deploy-testflight.sh
 
-      - name: Export .ipa
-        run: ./scripts/export-ipa.sh
+      - name: Keep the exported app and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: testflight-${{ github.run_number }}-attempt-${{ github.run_attempt }}
+          path: |
+            build/export/
+            build/logs/
+          if-no-files-found: ignore
+          retention-days: 14
 
-      - name: Publish app
-        if: success()
-        env:
-          APPLE_ID_USERNAME: ${{ secrets.APPLE_ID_USERNAME }}
-          APPLE_ID_APP_PASSWORD: ${{ secrets.APPLE_ID_APP_PASSWORD }}
-        run: ./scripts/publish-testflight.sh
+      - name: Remove the API key
+        if: always()
+        shell: bash
+        run: rm -f "$RUNNER_TEMP"/AuthKey_*.p8
