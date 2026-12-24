@@ -34,6 +34,9 @@ final class ActivityResultsUITests: UITest {
 		runAllActivitiesQuery()
 
 		// when
+		// The results load after the query runs, so wait for the screen's actions button before pressing it.
+		XCTAssert(waitForElement(app.buttons["actions button"], timeout: 10),
+			"The results screen should show its actions button")
 		app.buttons["actions button"].tap()
 		app.buttons["Delete these activity entries"].tap()
 		app.buttons["Yes"].tap()
