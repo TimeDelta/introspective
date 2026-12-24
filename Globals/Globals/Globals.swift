@@ -9,7 +9,26 @@
 import Foundation
 
 public final class Globals {
-	public static var testing = false
-	public static var functionalTesting = false
-	public static var uiTesting = false
+	private static let flagsLock = NSLock()
+	/// Read and written only while holding flagsLock.
+	nonisolated(unsafe) private static var testingFlag = false
+	/// Read and written only while holding flagsLock.
+	nonisolated(unsafe) private static var functionalTestingFlag = false
+	/// Read and written only while holding flagsLock.
+	nonisolated(unsafe) private static var uiTestingFlag = false
+
+	public static var testing: Bool {
+		get { flagsLock.withLock { testingFlag } }
+		set { flagsLock.withLock { testingFlag = newValue } }
+	}
+
+	public static var functionalTesting: Bool {
+		get { flagsLock.withLock { functionalTestingFlag } }
+		set { flagsLock.withLock { functionalTestingFlag = newValue } }
+	}
+
+	public static var uiTesting: Bool {
+		get { flagsLock.withLock { uiTestingFlag } }
+		set { flagsLock.withLock { uiTestingFlag = newValue } }
+	}
 }
