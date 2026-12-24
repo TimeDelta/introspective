@@ -63,7 +63,7 @@ public struct MoodReminderSettings: Codable, Equatable {
 	}
 }
 
-public final class MoodTrackingPreferences {
+public final class MoodTrackingPreferences: Sendable {
 	public static let groupIdentifier = "group.Introspective"
 	public static let shared = MoodTrackingPreferences(defaults: UserDefaults(suiteName:
 		CommandLine.arguments.contains("--ui-testing") ? "com.bnova.Introspective.mood-ui-tests" : groupIdentifier)!)

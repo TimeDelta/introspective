@@ -208,7 +208,8 @@ public final class CalendarUtilImpl: CalendarUtil, @unchecked Sendable {
 /// Reuses immutable style formatters for display and CSV output. Foundation supports concurrent formatting.
 /// Parsing keeps a fresh formatter: reuse made parsing slower in the macOS benchmark.
 /// The cache holds at most the 25 style pairs for one set of system defaults.
-internal final class CalendarStyleFormatterCache {
+/// Unchecked because its variables are read and written only while holding `lock`.
+internal final class CalendarStyleFormatterCache: @unchecked Sendable {
 	static let shared = CalendarStyleFormatterCache()
 
 	private struct Key: Hashable {
@@ -228,7 +229,7 @@ internal final class CalendarStyleFormatterCache {
 	private var generation: UInt = 0
 	private let center: NotificationCenter
 	private var observers = [NSObjectProtocol]()
-	private let createFormatter: (DateFormatter.Style, DateFormatter.Style) -> DateFormatter
+	private let createFormatter: @Sendable (DateFormatter.Style, DateFormatter.Style) -> DateFormatter
 
 	convenience init(center: NotificationCenter = .default) {
 		self.init(center: center, createFormatter: { dateStyle, timeStyle in
@@ -240,7 +241,7 @@ internal final class CalendarStyleFormatterCache {
 		})
 	}
 
-	init(center: NotificationCenter, createFormatter: @escaping (DateFormatter.Style, DateFormatter.Style) -> DateFormatter) {
+	init(center: NotificationCenter, createFormatter: @escaping @Sendable (DateFormatter.Style, DateFormatter.Style) -> DateFormatter) {
 		self.center = center
 		self.createFormatter = createFormatter
 		for name in [NSLocale.currentLocaleDidChangeNotification, .NSSystemTimeZoneDidChange] {

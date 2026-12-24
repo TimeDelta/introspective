@@ -25,7 +25,7 @@ final class FakeAsyncUtil: AsyncUtil {
 		onRun = nil
 	}
 
-	func run(qos: DispatchQoS.QoSClass, code: @escaping () -> Void) {
+	func run(qos: DispatchQoS.QoSClass, code: @escaping @Sendable () -> Void) {
 		lock.withLock { jobs.append(code) }
 		onRun?(code)
 	}

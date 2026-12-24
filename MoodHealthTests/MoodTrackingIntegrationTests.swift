@@ -37,9 +37,9 @@ private final class ReminderDeliveryProbe: MoodReminderDelivery {
 	private let lock = NSLock()
 	private var requests: [String: UNNotificationRequest] = [:]
 	var beforeAdd: ((UNNotificationRequest, @escaping (Error?) -> Void) -> Void)?
-	func pending(_ completion: @escaping ([UNNotificationRequest]) -> Void) { lock.lock(); let value = Array(requests.values); lock.unlock(); completion(value) }
+	func pending(_ completion: @escaping @Sendable ([UNNotificationRequest]) -> Void) { lock.lock(); let value = Array(requests.values); lock.unlock(); completion(value) }
 	func remove(_ identifiers: [String]) { lock.lock(); for id in identifiers { requests.removeValue(forKey: id) }; lock.unlock() }
-	func add(_ request: UNNotificationRequest, completion: @escaping (Error?) -> Void) {
+	func add(_ request: UNNotificationRequest, completion: @escaping @Sendable (Error?) -> Void) {
 		let finish: (Error?) -> Void = { error in
 			if error == nil { self.lock.lock(); self.requests[request.identifier] = request; self.lock.unlock() }
 			completion(error)
