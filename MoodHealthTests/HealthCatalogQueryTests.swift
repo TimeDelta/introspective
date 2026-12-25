@@ -107,6 +107,15 @@ private final class CatalogQueryDatabaseProvider: InjectionProvider {
 	func get<Value>(_ type: Value.Type) throws -> Value { database as! Value }
 }
 
+/// Finishes on a background queue right away, like a Health query whose callback arrives off the main queue.
+private final class BackgroundFinishingQuery: SampleQueryImpl<MoodImpl> {
+	override func run() {
+		DispatchQueue.global(qos: .userInitiated).async {
+			self.queryDone(SampleQueryResult<MoodImpl>([]), nil)
+		}
+	}
+}
+
 final class HealthCatalogQueryTests: XCTestCase {
 	private typealias Height = HealthQuantity<QueryHeightDefinition>
 	private static let model = NSManagedObjectModel.mergedModel(from: [Bundle(for: HealthCatalogQueryTests.self)])!
@@ -485,5 +494,19 @@ final class HealthCatalogQueryTests: XCTestCase {
 		XCTAssertTrue(restored.equalTo(query), "Restoring the saved catalog query must retain its exact typed condition and flags")
 		XCTAssertTrue(probe.permissions.isEmpty, "Saving or restoring a query must not request Health access")
 		XCTAssertTrue(probe.sampleCallbacks.isEmpty)
+	}
+
+	func testQueryAndSubQueryFinishingTogetherOnBackgroundQueuesCallBackExactlyOnce() {
+		for _ in 0 ..< 200 {
+			let query = BackgroundFinishingQuery()
+			query.subQuery = (matcher: InSameCalendarUnitSubQueryMatcher(), query: BackgroundFinishingQuery())
+			let calledBack = expectation(description: "The query calls back once both parts finish")
+			calledBack.assertForOverFulfill = true
+			query.runQuery { (_: SampleQueryResult<MoodImpl>?, error: Error?) in
+				XCTAssertNil(error)
+				calledBack.fulfill()
+			}
+			wait(for: [calledBack], timeout: 5)
+		}
 	}
 }
