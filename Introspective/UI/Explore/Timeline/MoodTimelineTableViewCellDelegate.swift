@@ -17,6 +17,7 @@ class MoodTimelineTableViewCellDelegate: TimelineTableViewCellDelegate {
 
 	private static let log = Log()
 
+	@MainActor
 	func editController(for sample: Sample) -> EditViewController? {
 		guard let mood = sample as? Mood else {
 			Me.log.error(

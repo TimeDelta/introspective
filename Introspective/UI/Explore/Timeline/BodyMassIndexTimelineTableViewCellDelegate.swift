@@ -11,6 +11,7 @@ import UIKit
 import Samples
 
 class BodyMassIndexTimelineTableViewCellDelegate: TimelineTableViewCellDelegate {
+	@MainActor
 	func editController(for sample: Sample) -> EditViewController? {
 		nil
 	}

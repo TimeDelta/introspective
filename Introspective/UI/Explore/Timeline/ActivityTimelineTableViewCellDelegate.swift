@@ -17,6 +17,7 @@ class ActivityTimelineTableViewCellDelegate: TimelineTableViewCellDelegate {
 
 	private static let log = Log()
 
+	@MainActor
 	func editController(for sample: Sample) -> EditViewController? {
 		guard let activity = sample as? Activity else {
 			Me.log.error(

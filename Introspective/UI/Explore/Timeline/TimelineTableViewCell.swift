@@ -14,6 +14,7 @@ import Samples
 
 protocol TimelineTableViewCellDelegate {
 	/// If applicable, this function should return a controller capable of allowing the user to edit the given sample
+	@MainActor
 	func editController(for sample: Sample) -> EditViewController?
 }
 
