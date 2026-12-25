@@ -40,6 +40,8 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 	private var activityCatchUpObserver: NSObjectProtocol?
 	private var openingActivityCatchUp = false
 	private var presentedStoreLoadFailure = false
+	private let appLock = AppLockController()
+	private var appLockIsActive: Bool { !Globals.testing && !Globals.uiTesting }
 
 	override init() {
 		super.init()
@@ -112,6 +114,8 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 		userNotificationDelegate = UserNotificationDelegate(window)
 		UNUserNotificationCenter.current().delegate = userNotificationDelegate
 		guard !Globals.testing && !Globals.uiTesting else { return true }
+		appLock.appWindow = window
+		appLock.applicationDidFinishLaunching()
 		moodTracking.start()
 		activityNoteObserver = NotificationCenter.default.addObserver(
 			forName: ActivityNoteRouting.notification, object: nil, queue: .main
@@ -153,6 +157,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 	}
 
 	final func applicationWillResignActive(_: UIApplication) {
+		if appLockIsActive { appLock.applicationWillResignActive() }
 		// Sent when the application is about to move from active to inactive state. This can occur for certain types of temporary interruptions (such as an incoming phone call or SMS message) or when the user quits the application and it begins the transition to the background state.
 		// Use this method to pause ongoing tasks, disable timers, and invalidate graphics rendering callbacks. Games should use this method to pause the game.
 	}
@@ -161,6 +166,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 		// Use this method to release shared resources, save user data, invalidate timers, and store enough application state information to restore your application to its current state in case it is terminated later.
 		// If your application supports background execution, this method is called instead of applicationWillTerminate: when the user quits.
 		Me.wasInBackground = true
+		if appLockIsActive { appLock.applicationDidEnterBackground() }
 	}
 
 	final func applicationWillEnterForeground(_: UIApplication) {
@@ -180,6 +186,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 			}
 		}
 		Me.wasInBackground = false
+		if appLockIsActive { appLock.applicationDidBecomeActive() }
 		presentStoreLoadFailureIfNeeded()
 		if !Globals.testing && !Globals.uiTesting {
 			openPendingActivityNote()

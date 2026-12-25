@@ -29,6 +29,8 @@
 	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Unlock Introspective when you turn on its lock in Settings.</string>
 	<key>NSHealthShareUsageDescription</key>
 	<string>Read your health data to answer your queries and import State of Mind ratings into your mood history when you choose Import from Health.</string>
 	<key>NSHealthClinicalHealthRecordsShareUsageDescription</key>
