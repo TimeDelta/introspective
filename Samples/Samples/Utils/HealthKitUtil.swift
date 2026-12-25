@@ -224,14 +224,15 @@ public final class HealthKitUtilImpl: HealthKitUtil, HealthReadAuthorizationProv
 		authorizationClient.request(types: types, predicate: predicate, completion: callback)
 	}
 
-	/// This will convert the given date from the time zone in the given `HKSample` to the current time zone
-	/// if the time zone was recorded and the user has convert time zones enabled.
+	/// If the sample recorded its time zone and the user has convert time zones enabled, shift the given
+	/// date so that it shows the clock time it was recorded at in that time zone, the same way
+	/// `CoreDataSampleUtil.convertTimeZoneIfApplicable` does for the app's own records.
 	public func setTimeZoneIfApplicable(for date: inout Date, from sample: HKSample) {
 		guard QueryReadScope.convertTimeZones ?? injected(Settings.self).convertTimeZones else { return }
 		if let timeZoneId = sample.metadata?[HKMetadataKeyTimeZone] as? String {
 			if let timeZone = TimeZone(identifier: timeZoneId) {
-				date = injected(CalendarUtil.self)
-					.convert(date, from: timeZone, to: TimeZone.autoupdatingCurrent)
+				let calendarUtil = injected(CalendarUtil.self)
+				date = calendarUtil.convert(date, from: calendarUtil.currentTimeZone(), to: timeZone)
 			}
 		}
 	}
