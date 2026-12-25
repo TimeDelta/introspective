@@ -59,7 +59,11 @@ public final class SameValueSampleGrouper: SampleGrouper {
 		let groupByAttribute = try getGroupByAttribute(methodName: "group(samples:)")
 		guard !samples.isEmpty else { return [] }
 		// grouping by hashable value is better time complexity
-		if try samples[0].value(of: groupByAttribute) is AnyHashable {
+		var firstValue: Any?
+		for sample in samples where firstValue == nil {
+			firstValue = try sample.value(of: groupByAttribute)
+		}
+		if firstValue == nil || firstValue is AnyHashable {
 			return try getGroupsForHashableValues(samples)
 		}
 		return try getGroupsForNonHashableValues(samples)
@@ -67,12 +71,14 @@ public final class SameValueSampleGrouper: SampleGrouper {
 
 	public final func groupNameFor(value: Any) throws -> String {
 		let groupByAttribute = try getGroupByAttribute(methodName: "groupNameFor(value:)")
+		if value is NoValue { return "\(groupByAttribute.name) = No Value" }
 		let valueString = try groupByAttribute.convertToDisplayableString(from: value)
 		return "\(groupByAttribute.name) = \(valueString)"
 	}
 
 	public final func groupValuesAreEqual(_ first: Any, _ second: Any) throws -> Bool {
 		let groupByAttribute = try getGroupByAttribute(methodName: "groupValuesAreEqual()")
+		if first is NoValue || second is NoValue { return first is NoValue && second is NoValue }
 		return try groupByAttribute.valuesAreEqual(first, second)
 	}
 
@@ -108,7 +114,7 @@ public final class SameValueSampleGrouper: SampleGrouper {
 	private final func getGroupsForHashableValues(_ samples: [Sample]) throws -> [(Any, [Sample])] {
 		let groupByAttribute = try getGroupByAttribute(methodName: "getGroupsForHashableValues()")
 		let groupsByValue = try Dictionary(grouping: samples, by: { (sample: Sample) -> AnyHashable in
-			guard let value = try sample.value(of: groupByAttribute) else { return "No Value" }
+			guard let value = try sample.value(of: groupByAttribute) else { return NoValue() }
 			guard let hashableValue = value as? AnyHashable else {
 				throw TypeMismatchError(attribute: groupByAttribute, of: sample, wasA: type(of: value))
 			}
@@ -121,15 +127,11 @@ public final class SameValueSampleGrouper: SampleGrouper {
 		let groupByAttribute = try getGroupByAttribute(methodName: "getGroupsForNonHashableValues()")
 		var groups = [(Any, [Sample])]()
 		for sample in samples {
-			let sampleValue = try sample.value(of: groupByAttribute)
-			if let index = try groups.firstIndex(where: { try groupByAttribute.valuesAreEqual($0.0, sampleValue) }) {
+			let groupValue: Any = try sample.value(of: groupByAttribute) ?? NoValue()
+			if let index = try groups.firstIndex(where: { try groupValuesAreEqual($0.0, groupValue) }) {
 				groups[index].1.append(sample)
 			} else {
-				if let sampleValue = sampleValue {
-					groups.append((sampleValue, [sample]))
-				} else {
-					groups.append(("No Value", [sample]))
-				}
+				groups.append((groupValue, [sample]))
 			}
 		}
 		return groups
@@ -156,4 +158,8 @@ public final class SameValueSampleGrouper: SampleGrouper {
 		}
 		return false
 	}
+
+	/// The group value for samples that have no value for the chosen attribute. It is its own type so
+	/// that it can't be mistaken for a real value, such as a text attribute holding "No Value".
+	struct NoValue: Hashable {}
 }

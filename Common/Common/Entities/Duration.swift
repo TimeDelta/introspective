@@ -90,6 +90,11 @@ public final class TimeDuration: NSObject, NSSecureCoding, Comparable {
 		return self == other
 	}
 
+	/// Equal durations must hash the same way, or dictionaries and sets keep each instance apart.
+	public override var hash: Int {
+		interval.hashValue
+	}
+
 	// MARK: - NSSecureCoding
 
 	private enum CodingKeys: String, CodingKey {

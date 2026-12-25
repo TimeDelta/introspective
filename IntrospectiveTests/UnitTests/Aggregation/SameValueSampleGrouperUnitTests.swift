@@ -138,6 +138,76 @@ final class SameValueSampleGrouperUnitTests: UnitTest {
 		assertThat(groups, hasGroup(forValue: group2Value, withSamples: group2Samples))
 	}
 
+	func testGivenEqualDosagesStoredAsDifferentInstances_group_putsThemInOneGroup() throws {
+		// given
+		let dosageAttribute = DosageAttribute(id: 1)
+		grouper = SameValueSampleGrouper(attributes: [dosageAttribute])
+		grouper.groupByAttribute = dosageAttribute
+		let samples = SampleCreatorTestUtil.createSamples(
+			withValues: [Dosage(10, "mg"), Dosage(0.01, "g"), Dosage(20, "mg")],
+			for: dosageAttribute)
+
+		// when
+		let groups = try grouper.group(samples: samples)
+
+		// then
+		XCTAssertEqual(groups.count, 2)
+		let tenMilligramGroup = groups.first { ($0.0 as? Dosage) == Dosage(10, "mg") }
+		XCTAssertEqual(tenMilligramGroup?.1.count, 2)
+	}
+
+	func testGivenEqualDurationsStoredAsDifferentInstances_group_putsThemInOneGroup() throws {
+		// given
+		let durationAttribute = DurationAttribute(id: 1)
+		grouper = SameValueSampleGrouper(attributes: [durationAttribute])
+		grouper.groupByAttribute = durationAttribute
+		let samples = SampleCreatorTestUtil.createSamples(
+			withValues: [TimeDuration(3600), TimeDuration(3600), TimeDuration(60)],
+			for: durationAttribute)
+
+		// when
+		let groups = try grouper.group(samples: samples)
+
+		// then
+		XCTAssertEqual(groups.count, 2)
+		let oneHourGroup = groups.first { ($0.0 as? TimeDuration) == TimeDuration(3600) }
+		XCTAssertEqual(oneHourGroup?.1.count, 2)
+	}
+
+	func testGivenSomeHashableValuesMissing_group_putsSamplesWithoutValueInOneNamedGroup() throws {
+		// given
+		grouper.groupByAttribute = Me.hashableAttribute
+		let samples = SampleCreatorTestUtil.createSamples(withValues: ["a", nil, "a", nil], for: Me.hashableAttribute)
+
+		// when
+		let groups = try grouper.group(samples: samples)
+
+		// then
+		XCTAssertEqual(groups.count, 2)
+		let noValueGroup = try XCTUnwrap(groups.first { !($0.0 is String) })
+		XCTAssertEqual(noValueGroup.1.count, 2)
+		XCTAssertEqual(try grouper.groupNameFor(value: noValueGroup.0), "\(Me.hashableAttribute.name) = No Value")
+		let valueGroup = try XCTUnwrap(groups.first { $0.0 as? String == "a" })
+		XCTAssertFalse(try grouper.groupValuesAreEqual(noValueGroup.0, valueGroup.0))
+	}
+
+	func testGivenFirstSampleHasNoValue_group_putsSamplesWithoutValueInOneGroup() throws {
+		// given
+		grouper.groupByAttribute = Me.nonHashableAttribute
+		let groupValue = TextAttribute(id: 0, name: "0")
+		let samples = SampleCreatorTestUtil.createSamples(
+			withValues: [nil, groupValue, nil],
+			for: Me.nonHashableAttribute)
+
+		// when
+		let groups = try grouper.group(samples: samples)
+
+		// then
+		XCTAssertEqual(groups.count, 2)
+		let noValueGroup = try XCTUnwrap(groups.first { !($0.0 is Attribute) })
+		XCTAssertEqual(noValueGroup.1.count, 2)
+	}
+
 	// MARK: - groupNameFor(value:)
 
 	func testGivenGroupByAttributeNotSet_groupNameForValue_throwsError() throws {

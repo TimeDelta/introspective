@@ -155,13 +155,14 @@ public final class DayOfWeekSampleGrouper: SampleGrouper {
 		forAttribute attribute: Attribute
 	) throws -> [DayOfWeek] {
 		if attribute is DateAttribute {
-			let sampleValue = try sample.value(of: attribute)
+			// An optional date that isn't set, such as the end of a running activity, has no day.
+			guard let sampleValue = try sample.value(of: attribute) else { return [] }
 			guard let date = sampleValue as? Date else {
 				throw TypeMismatchError(attribute: attribute, of: sample, wasA: type(of: sampleValue))
 			}
 			return [injected(CalendarUtil.self).dayOfWeek(forDate: date)]
 		} else if attribute is DayOfWeekAttribute {
-			let sampleValue = try sample.value(of: attribute)
+			guard let sampleValue = try sample.value(of: attribute) else { return [] }
 			guard let dayOfWeek = sampleValue as? DayOfWeek else {
 				throw TypeMismatchError(attribute: attribute, of: sample, wasA: type(of: sampleValue))
 			}
