@@ -97,20 +97,20 @@ public extension UIViewController {
 		return injected(UiUtil.self).controller(named: controllerName, from: storyboard!, as: Type.self)
 	}
 
-	final func post(_ name: Notification.Name, object: Any? = self, userInfo: [UserInfoKey: Any]? = nil) {
-		injected(UiUtil.self).post(name: name, object: object, userInfo: userInfo)
+	final func post(_ name: Notification.Name, object: Any? = nil, userInfo: [UserInfoKey: Any]? = nil) {
+		injected(UiUtil.self).post(name: name, object: object ?? self, userInfo: userInfo)
 	}
 
-	final func post(_ name: NotificationName, object: Any? = self, userInfo: [UserInfoKey: Any]? = nil) {
-		post(name.toName(), object: object, userInfo: userInfo)
+	final func post(_ name: NotificationName, object: Any? = nil, userInfo: [UserInfoKey: Any]? = nil) {
+		post(name.toName(), object: object ?? self, userInfo: userInfo)
 	}
 
-	final func syncPost(_ name: NotificationName, object: Any? = self, userInfo: [UserInfoKey: Any]? = nil) {
-		injected(NotificationUtil.self).post(name, object: object, userInfo: userInfo, qos: nil)
+	final func syncPost(_ name: NotificationName, object: Any? = nil, userInfo: [UserInfoKey: Any]? = nil) {
+		injected(NotificationUtil.self).post(name, object: object ?? self, userInfo: userInfo, qos: nil)
 	}
 
-	final func syncPost(_ name: Notification.Name, object: Any? = self, userInfo: [UserInfoKey: Any]? = nil) {
-		injected(NotificationUtil.self).post(name, object: object, userInfo: userInfo, qos: nil)
+	final func syncPost(_ name: Notification.Name, object: Any? = nil, userInfo: [UserInfoKey: Any]? = nil) {
+		injected(NotificationUtil.self).post(name, object: object ?? self, userInfo: userInfo, qos: nil)
 	}
 
 	final func present(
