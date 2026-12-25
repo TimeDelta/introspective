@@ -195,7 +195,9 @@ public final class EasyPillMedicationImporterImpl: NSManagedObject, EasyPillMedi
 			from: parts,
 			errorMessage: "Could not get Started On date for record \(recordNumber)."
 		)
-		let startedOn = injected(CalendarUtil.self).date(from: startedOnText, format: "M/d/yy")!
+		guard let startedOn = injected(CalendarUtil.self).date(from: startedOnText, format: "M/d/yy") else {
+			throw InvalidFileFormatError("For record \(recordNumber), expected a Starting date but found '\(startedOnText)'.")
+		}
 
 		try storeMedication(
 			named: medicationName,
