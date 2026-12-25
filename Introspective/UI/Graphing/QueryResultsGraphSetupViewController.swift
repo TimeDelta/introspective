@@ -61,7 +61,7 @@ final class QueryResultsGraphSetupViewController: UIViewController {
 		let skipUpdateSubView = shouldNotResetSubView(newGraphType)
 		graphType = newGraphType
 		if let controller = subViewController as? BasicXYGraphTypeSetupViewController {
-			controller.chartType = graphType.aaChartType
+			controller.chartType = graphType.chartKind
 		}
 		updateChooseGraphTypeButtonTitle()
 
@@ -94,7 +94,7 @@ final class QueryResultsGraphSetupViewController: UIViewController {
 				fromStoryboard: "BasicXYGraph"
 			)
 			controller.realNavigationController = navigationController
-			controller.chartType = graphType.aaChartType
+			controller.chartType = graphType.chartKind
 			controller.samples = samples
 			controller.view.frame = subView.frame
 			controller.view.addConstraints(subView.constraints)

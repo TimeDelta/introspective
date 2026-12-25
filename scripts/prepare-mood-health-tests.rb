@@ -82,6 +82,19 @@ unless target.source_build_phase.files_references.include?(chart_reference)
   target.add_file_references([chart_reference])
 end
 
+# The generators and the chart controller share the graph model and the SwiftUI chart view.
+%w[
+  Introspective/UI/Graphing/GraphData.swift
+  Introspective/UI/Graphing/GraphTypes/BasicXYGraph/XYChartView.swift
+].each do |relative_path|
+  graph_model_path = File.expand_path(relative_path)
+  graph_model_reference = project.files.find { |file| file.real_path.to_s == graph_model_path }
+  raise "Missing production graph source #{relative_path}" unless graph_model_reference
+  unless target.source_build_phase.files_references.include?(graph_model_reference)
+    target.add_file_references([graph_model_reference])
+  end
+end
+
 target.build_configurations.each do |config|
   app_config = app.build_configurations.find { |item| item.name == config.name }
   raise "Missing app configuration #{config.name}" unless app_config

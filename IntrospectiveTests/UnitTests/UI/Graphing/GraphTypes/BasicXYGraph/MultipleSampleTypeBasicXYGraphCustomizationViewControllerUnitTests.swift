@@ -9,7 +9,6 @@
 import UIKit
 import XCTest
 import Hamcrest
-import AAInfographics
 import Presentr
 
 @testable import Introspective
@@ -560,7 +559,7 @@ final class MultipleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: 
 	func testGivenChartTypeSet_showMeTheGraphButtonPressed_setsChartTypeOnPresentedController() {
 		// given
 		let presentedController = mockXYChartViewController()
-		let expectedChartType: AAChartType = .spline
+		let expectedChartType: ChartKind = .line
 		controller.chartType = expectedChartType
 		setXAxisQuery(FakeHeartRateQuery())
 		setYAxisQuery(FakeHeartRateQuery())

@@ -6,7 +6,6 @@
 //  Copyright © 2019 Bryan Nova. All rights reserved.
 //
 
-import AAInfographics
 import Foundation
 import os
 

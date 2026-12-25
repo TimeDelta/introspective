@@ -9,7 +9,6 @@
 import UIKit
 import XCTest
 import Hamcrest
-import AAInfographics
 
 @testable import Introspective
 @testable import Attributes
