@@ -228,7 +228,7 @@ public final class RecordActivityTableViewController: UITableViewController {
 				stopActivity(activity, associatedCell: cell)
 			} else {
 				Me.log.error("Could not find activity to stop.")
-				showError(title: "Failed to stop activity")
+				showError(title: String(localized: "Failed to stop activity"))
 			}
 		} else {
 			startActivity(for: activityDefinition, cell: cell)
@@ -280,7 +280,7 @@ public final class RecordActivityTableViewController: UITableViewController {
 			}
 			presentRecordingSheet(sheet, sourceRect: sourceRect)
 		} catch {
-			showError(title: "Failed to load recording options", error: error)
+			showError(title: String(localized: "Failed to load recording options"), error: error)
 		}
 	}
 
@@ -337,7 +337,7 @@ public final class RecordActivityTableViewController: UITableViewController {
 					let date = try ActivityBackdate.date(value: minutes, unit: .minute, now: now)
 					self?.performQuickRecording(operation, at: date, recordedAt: now)
 				} catch {
-					self?.showError(title: "Failed to set activity time", error: error)
+					self?.showError(title: String(localized: "Failed to set activity time"), error: error)
 				}
 			}
 			if let earliestDate = earliestDate,
@@ -404,7 +404,7 @@ public final class RecordActivityTableViewController: UITableViewController {
 			UINotificationFeedbackGenerator().notificationOccurred(.success)
 			openAutoNotes(for: result)
 		} catch {
-			showError(title: "Failed to record activity", error: error)
+			showError(title: String(localized: "Failed to record activity"), error: error)
 		}
 	}
 
@@ -532,7 +532,7 @@ public final class RecordActivityTableViewController: UITableViewController {
 			query.runQuery { result, error in
 				if error != nil {
 					DispatchQueue.main.async {
-						controller.showError(title: "Failed to run query", error: error)
+						controller.showError(title: String(localized: "Failed to run query"), error: error)
 					}
 					completion(false)
 					return
@@ -568,7 +568,7 @@ public final class RecordActivityTableViewController: UITableViewController {
 					self.loadActivitiyDefinitions()
 				} catch {
 					Me.log.error("Failed to delete activity: %@", errorInfo(error))
-					self.showError(title: "Failed to delete activity instance", error: error)
+					self.showError(title: String(localized: "Failed to delete activity instance"), error: error)
 				}
 			})
 			alert.addAction(UIAlertAction(title: String(localized: "No"), style: .cancel, handler: nil))
@@ -634,7 +634,7 @@ public final class RecordActivityTableViewController: UITableViewController {
 						self.loadActivitiyDefinitions()
 					} catch {
 						Me.log.error("Failed to delete activity definition: %@", errorInfo(error))
-						self.showError(title: "Failed to delete activity", error: error)
+						self.showError(title: String(localized: "Failed to delete activity"), error: error)
 					}
 				})
 				secondAlert.addAction(UIAlertAction(title: String(localized: "Cancel"), style: .cancel, handler: nil))
@@ -685,7 +685,7 @@ public final class RecordActivityTableViewController: UITableViewController {
 			} catch {
 				Me.log.error("Failed to save activity definition: %@", errorInfo(error))
 				showError(
-					title: "Failed to save activity",
+					title: String(localized: "Failed to save activity"),
 					error: error,
 					tryAgain: { self.activityDefinitionCreated(notification: notification) }
 				)
@@ -746,7 +746,7 @@ public final class RecordActivityTableViewController: UITableViewController {
 			currentSort = nil
 			loadActivitiyDefinitions()
 		} catch {
-			showError(title: "Failed to sort by recent count. Sorry for thee inconvenience.")
+			showError(title: String(localized: "Failed to sort by recent count. Sorry for thee inconvenience."))
 		}
 	}
 
@@ -778,8 +778,8 @@ public final class RecordActivityTableViewController: UITableViewController {
 			}
 		} catch {
 			showError(
-				title: "Failed to stop activities",
-				message: "Something went wrong while trying to stop all activities. Sorry for the inconvenience.",
+				title: String(localized: "Failed to stop activities"),
+				message: String(localized: "Something went wrong while trying to stop all activities. Sorry for the inconvenience."),
 				error: error,
 				tryAgain: { self.stopAllButtonPressed(sender) }
 			)
@@ -891,8 +891,8 @@ public final class RecordActivityTableViewController: UITableViewController {
 			} catch {
 				Me.log.error("Failed to quick create / start activity: %@", errorInfo(error))
 				showError(
-					title: "Failed to create and start",
-					message: "Something went wrong while trying to save this activity. Sorry for the inconvenience.",
+					title: String(localized: "Failed to create and start"),
+					message: String(localized: "Something went wrong while trying to save this activity. Sorry for the inconvenience."),
 					error: error
 				)
 			}
@@ -912,7 +912,7 @@ public final class RecordActivityTableViewController: UITableViewController {
 			cell.activityDefinition = try injected(Database.self).pull(savedObject: activityDefinition)
 		} catch {
 			Me.log.error("Failed to start activity: %@", errorInfo(error))
-			showError(title: "Failed to start activity", error: error)
+			showError(title: String(localized: "Failed to start activity"), error: error)
 		}
 	}
 
@@ -925,14 +925,14 @@ public final class RecordActivityTableViewController: UITableViewController {
 			associatedCell.updateUiElements()
 			openAutoNotes(for: result.recording)
 		} catch {
-			showError(title: "Failed to stop activity", error: error)
+			showError(title: String(localized: "Failed to stop activity"), error: error)
 		}
 	}
 
 	private func openAutoNotes(for result: ActivityRecordingResult) {
 		for id in result.autoNoteActivityIDs {
 			do { showEditScreenForActivity(try ActivityCatchUpService.activity(id: id), autoFocusNote: true) }
-			catch { showError(title: "Could not open activity note", message: error.localizedDescription) }
+			catch { showError(title: String(localized: "Could not open activity note"), message: error.localizedDescription) }
 		}
 	}
 
@@ -1057,8 +1057,8 @@ public final class RecordActivityTableViewController: UITableViewController {
 		} catch {
 			Me.log.error("Failed to fetch active activities: %@", errorInfo(error))
 			showError(
-				title: "Failed to retrieve activities",
-				message: "Something went wrong while trying to retrieve the list of your activities. Sorry for the inconvenience.",
+				title: String(localized: "Failed to retrieve activities"),
+				message: String(localized: "Something went wrong while trying to retrieve the list of your activities. Sorry for the inconvenience."),
 				error: error,
 				tryAgain: loadActivitiyDefinitions
 			)
@@ -1092,8 +1092,8 @@ public final class RecordActivityTableViewController: UITableViewController {
 		} catch {
 			Me.log.error("Failed to fetch activities: %@", errorInfo(error))
 			showError(
-				title: "Failed to retrieve activities",
-				message: "Something went wrong while trying to retrieve the list of your activities. Sorry for the inconvenience.",
+				title: String(localized: "Failed to retrieve activities"),
+				message: String(localized: "Something went wrong while trying to retrieve the list of your activities. Sorry for the inconvenience."),
 				error: error,
 				tryAgain: loadActivitiyDefinitions
 			)

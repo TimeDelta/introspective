@@ -57,7 +57,7 @@ final class SavedQueriesViewController: UITableViewController, UISearchResultsUp
 				saved = saved.filter { $0.sampleTypeId == id }
 			}
 			updateSearchResults(for: search)
-		} catch { showError(title: "Failed to fetch saved queries", error: error) }
+		} catch { showError(title: String(localized: "Failed to fetch saved queries"), error: error) }
 	}
 
 	func updateSearchResults(for searchController: UISearchController) {
@@ -126,7 +126,7 @@ final class SavedQueriesViewController: UITableViewController, UISearchResultsUp
 			do {
 				try injected(StoredQueriesDAO.self).rename(query, to: alert?.textFields?.first?.text ?? "")
 				self?.reloadQueries()
-			} catch { self?.showError(title: "Could not rename query", error: error) }
+			} catch { self?.showError(title: String(localized: "Could not rename query"), error: error) }
 			}
 		})
 		present(alert, animated: true)
@@ -140,7 +140,7 @@ final class SavedQueriesViewController: UITableViewController, UISearchResultsUp
 			do {
 				try injected(StoredQueriesDAO.self).delete(query)
 				self?.reloadQueries()
-			} catch { self?.showError(title: "Could not delete query", error: error) }
+			} catch { self?.showError(title: String(localized: "Could not delete query"), error: error) }
 			}
 		})
 		present(alert, animated: true)

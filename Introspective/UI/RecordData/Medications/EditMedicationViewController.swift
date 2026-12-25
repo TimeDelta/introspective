@@ -234,7 +234,7 @@ public final class EditMedicationViewController: UIViewController {
 			navigationController?.popViewController(animated: false)
 		} catch {
 			Me.log.error("Failed to save medication: %@", errorInfo(error))
-			showError(title: "Could not save medication", error: error, tryAgain: { self.saveButtonPressed(sender) })
+			showError(title: String(localized: "Could not save medication"), error: error, tryAgain: { self.saveButtonPressed(sender) })
 		}
 	}
 

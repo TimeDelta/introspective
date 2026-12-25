@@ -277,7 +277,7 @@ final class RecordDataTableViewController: UITableViewController, UIPopoverPrese
 				controller.mood = mood
 				self.pushToNavigationController(controller)
 			} catch {
-				self.showError(title: "Failed to retrieve most recent mood entry", error: error)
+				self.showError(title: String(localized: "Failed to retrieve most recent mood entry"), error: error)
 			}
 		}
 		action.backgroundColor = .orange
@@ -302,7 +302,7 @@ final class RecordDataTableViewController: UITableViewController, UIPopoverPrese
 				controller.fatigue = fatigue
 				self.pushToNavigationController(controller)
 			} catch {
-				self.showError(title: "Failed to retrieve most recent fatigue entry", error: error)
+				self.showError(title: String(localized: "Failed to retrieve most recent fatigue entry"), error: error)
 			}
 		}
 		action.backgroundColor = .orange
@@ -327,7 +327,7 @@ final class RecordDataTableViewController: UITableViewController, UIPopoverPrese
 				controller.pain = pain
 				self.pushToNavigationController(controller)
 			} catch {
-				self.showError(title: "Failed to retrieve most recent pain entry", error: error)
+				self.showError(title: String(localized: "Failed to retrieve most recent pain entry"), error: error)
 			}
 		}
 		action.backgroundColor = .orange

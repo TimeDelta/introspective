@@ -28,7 +28,7 @@ final class LostItemsViewController: UITableViewController {
 	@objc private func recordFound() { record(-1) }
 	private func record(_ change: Int) {
 		do { try LostItemEvent.record(change: change); navigationItem.prompt = change > 0 ? "Lost item recorded" : "Found item recorded"; reloadEvents() }
-		catch { showError(title: "Could not record item", error: error) }
+		catch { showError(title: String(localized: "Could not record item"), error: error) }
 	}
 	@objc private func reloadEvents() {
 		do {
@@ -48,7 +48,7 @@ final class LostItemsViewController: UITableViewController {
 			request.fetchLimit = 200
 			events = try database.query(request)
 			tableView.reloadData()
-		} catch { showError(title: "Could not load lost items", error: error) }
+		} catch { showError(title: String(localized: "Could not load lost items"), error: error) }
 	}
 	override func numberOfSections(in tableView: UITableView) -> Int { 2 }
 	override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int { section == 0 ? 2 : events.count }
@@ -98,7 +98,7 @@ final class LostItemsViewController: UITableViewController {
 					let transaction = try injected(Database.self).viewContextTransaction(for: LostItemEvent.self, sortedBy: "timestamp")
 					try transaction.pull(savedObject: event).note = note
 					try transaction.commit(); self.reloadEvents()
-				} catch { self.showError(title: "Could not save note", error: error) }
+				} catch { self.showError(title: String(localized: "Could not save note"), error: error) }
 			}
 		})
 		present(alert, animated: true)
@@ -115,7 +115,7 @@ final class LostItemsViewController: UITableViewController {
 				do {
 					let transaction = try injected(Database.self).viewContextTransaction(for: LostItemEvent.self, sortedBy: "timestamp")
 					try transaction.delete(event); try transaction.commit(); self.reloadEvents()
-				} catch { self.showError(title: "Could not delete event", error: error) }
+				} catch { self.showError(title: String(localized: "Could not delete event"), error: error) }
 			}
 		})
 		present(alert, animated: true)

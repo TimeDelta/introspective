@@ -179,7 +179,7 @@ public final class MedicationDoseEditorViewControllerImpl: UIViewController, Med
 			dismiss(animated: false, completion: nil)
 		} catch {
 			Me.log.error("Failed to create medication dose: %@", errorInfo(error))
-			showError(title: "Failed to save dose", error: error, tryAgain: { self.saveButtonPressed(sender) })
+			showError(title: String(localized: "Failed to save dose"), error: error, tryAgain: { self.saveButtonPressed(sender) })
 		}
 	}
 
@@ -253,7 +253,7 @@ public final class MedicationDoseEditorViewControllerImpl: UIViewController, Med
 			limitDateToStartOfMinute = false
 			presentView(actionSheet)
 		} catch {
-			showError(title: "Something went wrong", message: "Unable to find last dose of other medications")
+			showError(title: String(localized: "Something went wrong"), message: String(localized: "Unable to find last dose of other medications"))
 		}
 	}
 

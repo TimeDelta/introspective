@@ -133,7 +133,7 @@ final class ExploreCollectionViewController: UICollectionViewController {
 			query.runQuery { (result: QueryResult?, error: Error?) in
 				if let error = error {
 					DispatchQueue.main.async {
-						resultsController.showError(title: "Failed to run query", error: error)
+						resultsController.showError(title: String(localized: "Failed to run query"), error: error)
 					}
 					Me.log.error("Query returned error: %@", errorInfo(error))
 					return

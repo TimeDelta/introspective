@@ -334,7 +334,7 @@ public final class EditActivityTableViewControllerImpl: UITableViewController, E
 		guard definition == activity.definition, startDate == activity.start, endDate == activity.end,
 			startDateSetAt == activity.startSetAt, endDateSetAt == activity.endSetAt,
 			note == activity.note, tagNames == Set(activity.tagsArray().map { $0.name }) else {
-			showError(title: "Save changes before splitting", message: "Save this record's changes, then open it again to split it.")
+			showError(title: String(localized: "Save changes before splitting"), message: String(localized: "Save this record's changes, then open it again to split it."))
 			return
 		}
 		do {
@@ -352,7 +352,7 @@ public final class EditActivityTableViewControllerImpl: UITableViewController, E
 				}
 			}
 			navigation.pushViewController(controller, animated: true)
-		} catch { showError(title: "Could not split activity", error: error) }
+		} catch { showError(title: String(localized: "Could not split activity"), error: error) }
 	}
 
 	@objc final func saveButtonPressed(_: Any) {
@@ -391,7 +391,7 @@ public final class EditActivityTableViewControllerImpl: UITableViewController, E
 			navigationController?.popViewController(animated: false)
 		} catch {
 			Me.log.error("Failed to create, edit or save activity: %@", errorInfo(error))
-			showError(title: "Failed to save activity instance", error: error)
+			showError(title: String(localized: "Failed to save activity instance"), error: error)
 		}
 	}
 

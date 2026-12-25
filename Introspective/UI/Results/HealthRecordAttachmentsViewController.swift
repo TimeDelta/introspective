@@ -97,7 +97,7 @@ final class HealthRecordAttachmentsViewController: UITableViewController {
 		let attachment = attachments[indexPath.row]
 		let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
 		do { try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true) }
-		catch { showError(title: "Could not open attachment", error: error); return }
+		catch { showError(title: String(localized: "Could not open attachment"), error: error); return }
 		// Use a generated basename, never an untrusted attachment path. Its
 		// original display name remains available in the metadata and preview.
 		let preferred = attachment.contentType.preferredFilenameExtension ?? "data"
@@ -120,7 +120,7 @@ final class HealthRecordAttachmentsViewController: UITableViewController {
 						title: attachment.name, ownedDirectory: directory), animated: true)
 				case .failure(let error):
 					self.clearDownload()
-					self.showError(title: "Could not open attachment", error: error)
+					self.showError(title: String(localized: "Could not open attachment"), error: error)
 				}
 			}
 		}

@@ -98,7 +98,7 @@ final class ActivityBoundaryViewController: UITableViewController {
 			saved()
 		} catch {
 			saving = false; updateSave()
-			showError(title: "Could not adjust shared time", error: error)
+			showError(title: String(localized: "Could not adjust shared time"), error: error)
 		}
 	}
 }
