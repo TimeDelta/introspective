@@ -68,15 +68,15 @@ final class PainSettingsViewController: UIViewController {
 		guard let minPainText = minPainField.text else { return }
 		guard let maxPainText = maxPainField.text else { return }
 		guard let minRating = Double(minPainText) else {
-			showError(title: "Invalid minimum Pain", message: "'\(minPainText)' is not a number.")
+			showError(title: String(localized: "Invalid minimum Pain"), message: "'\(minPainText)' is not a number.")
 			return
 		}
 		guard let maxRating = Double(maxPainText) else {
-			showError(title: "Invalid minimum Pain", message: "'\(minPainText)' is not a number.")
+			showError(title: String(localized: "Invalid minimum Pain"), message: "'\(minPainText)' is not a number.")
 			return
 		}
 		guard minRating <= maxRating else {
-			showError(title: "Maximum Pain must be greater than minimum Pain.", message: nil)
+			showError(title: String(localized: "Maximum Pain must be greater than minimum Pain."), message: nil)
 			return
 		}
 
@@ -105,7 +105,7 @@ final class PainSettingsViewController: UIViewController {
 			navigationController?.popViewController(animated: false)
 		} catch {
 			Me.log.error("Failed to save Pain settings: %@", errorInfo(error))
-			showError(title: "Failed to save settings", error: error, tryAgain: saveAndGoBackToSettings)
+			showError(title: String(localized: "Failed to save settings"), error: error, tryAgain: saveAndGoBackToSettings)
 		}
 	}
 

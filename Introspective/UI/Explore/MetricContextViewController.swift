@@ -40,7 +40,7 @@ final class MetricContextViewController: UITableViewController {
 			request.fetchLimit = 200
 			entries = try injected(Database.self).query(request)
 			tableView.reloadData()
-		} catch { showError(title: "Could not load context", error: error) }
+		} catch { showError(title: String(localized: "Could not load context"), error: error) }
 	}
 	@objc private func addEntry() { navigationController?.pushViewController(MetricContextEditor(metric: metric), animated: true) }
 	override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int { entries.count }
@@ -73,7 +73,7 @@ final class MetricContextViewController: UITableViewController {
 				guard let self = self else { return }
 				do {
 					try entry.delete(); self.reload()
-				} catch { self.showError(title: "Could not delete context", error: error) }
+				} catch { self.showError(title: String(localized: "Could not delete context"), error: error) }
 			}
 		})
 		present(alert, animated: true)
@@ -145,7 +145,7 @@ final class MetricContextEditor: UITableViewController {
 	}
 	@objc func now() { start = Date(); startPicker.date = start }
 	@objc func save() {
-		guard end == nil || end! >= start else { showError(title: "The end must be after the start."); return }
+		guard end == nil || end! >= start else { showError(title: String(localized: "The end must be after the start.")); return }
 		do {
 			let saved: MetricContextEntry
 			if let entry = entry {
@@ -153,7 +153,7 @@ final class MetricContextEditor: UITableViewController {
 			} else { saved = try MetricContextEntry.record(category: category, metric: metric, at: start, until: end, note: note.text) }
 			onSave?(saved)
 			navigationController?.popViewController(animated: true)
-		} catch { showError(title: "Could not save context", error: error) }
+		} catch { showError(title: String(localized: "Could not save context"), error: error) }
 	}
 	override func numberOfSections(in tableView: UITableView) -> Int { 4 }
 	override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {

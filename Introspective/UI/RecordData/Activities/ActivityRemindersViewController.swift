@@ -27,7 +27,7 @@ final class ActivityRemindersViewController: UITableViewController {
 		catch {
 			canSave = false
 			navigationItem.rightBarButtonItem?.isEnabled = false
-			showError(title: "Could not load activity reminders", error: error)
+			showError(title: String(localized: "Could not load activity reminders"), error: error)
 		}
 	}
 
@@ -78,7 +78,7 @@ final class ActivityRemindersViewController: UITableViewController {
 	@objc private func save() {
 		guard canSave, !saving else { return }
 		do { try settings.validate() }
-		catch { showError(title: "Check activity reminders", error: error); return }
+		catch { showError(title: String(localized: "Check activity reminders"), error: error); return }
 		saving = true
 		navigationItem.rightBarButtonItem?.isEnabled = false
 		tableView.isUserInteractionEnabled = false
@@ -88,7 +88,7 @@ final class ActivityRemindersViewController: UITableViewController {
 				guard let self = self else { return }
 				guard granted, error == nil else {
 					self.finishSaving()
-					self.showError(title: "Notifications unavailable", message: "Allow notifications for Introspective in iOS Settings to enable activity reminders.")
+					self.showError(title: String(localized: "Notifications unavailable"), message: String(localized: "Allow notifications for Introspective in iOS Settings to enable activity reminders."))
 					return
 				}
 				self.persist()
@@ -103,13 +103,13 @@ final class ActivityRemindersViewController: UITableViewController {
 				DispatchQueue.main.async {
 					guard let self = self else { return }
 					self.finishSaving()
-					if let error = error { self.showError(title: "Could not schedule activity reminders", error: error) }
+					if let error = error { self.showError(title: String(localized: "Could not schedule activity reminders"), error: error) }
 					else { self.navigationController?.popViewController(animated: true) }
 				}
 			}
 		} catch {
 			finishSaving()
-			showError(title: "Could not save activity reminders", error: error)
+			showError(title: String(localized: "Could not save activity reminders"), error: error)
 		}
 	}
 	private func finishSaving() {

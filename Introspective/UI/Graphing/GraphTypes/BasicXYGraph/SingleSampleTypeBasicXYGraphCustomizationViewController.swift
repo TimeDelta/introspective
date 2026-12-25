@@ -175,7 +175,7 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewController: BasicXYGrap
 			realNavigationController?.pushViewController(chartController, animated: false)
 		} catch {
 			Me.log.error("Failed to get %@ query: %@", sampleType.name, errorInfo(error))
-			showError(title: "You found a bug", error: error)
+			showError(title: String(localized: "You found a bug"), error: error)
 		}
 	}
 
@@ -297,7 +297,7 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewController: BasicXYGrap
 			if let error = error {
 				Me.log.error("Query run failed: %@", errorInfo(error))
 				DispatchQueue.main.async {
-					self.chartController.showError(title: "Failed to run the query", error: error)
+					self.chartController.showError(title: String(localized: "Failed to run the query"), error: error)
 				}
 				return
 			}
@@ -307,7 +307,7 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewController: BasicXYGrap
 				} catch {
 					Me.log.error("Failed to update chart data: %@", errorInfo(error))
 					DispatchQueue.main.async {
-						self.chartController.showError(title: "Failed to gather the required data", error: error)
+						self.chartController.showError(title: String(localized: "Failed to gather the required data"), error: error)
 					}
 				}
 			} else {

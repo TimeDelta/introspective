@@ -85,7 +85,7 @@ final class TimeCoverageViewController: UITableViewController {
 					if let error = error {
 						self.sleepStatus = "Sleep is unavailable. Totals include recorded activities only."
 						self.tableView.reloadData()
-						self.showError(title: "Could not read sleep", error: error)
+						self.showError(title: String(localized: "Could not read sleep"), error: error)
 						return
 					}
 					self.stop = injected(HealthKitUtil.self).getSamples(for: Sleep.self, from: start, to: end) { [weak self] samples, error in
@@ -95,7 +95,7 @@ final class TimeCoverageViewController: UITableViewController {
 							if let error = error {
 								self.sleepStatus = "Sleep is unavailable. Totals include recorded activities only."
 								self.tableView.reloadData()
-								self.showError(title: "Could not read sleep", error: error)
+								self.showError(title: String(localized: "Could not read sleep"), error: error)
 								return
 							}
 							let asleepValues: Set<Int>
@@ -119,7 +119,7 @@ final class TimeCoverageViewController: UITableViewController {
 		} catch {
 			loadFailed = true
 			tableView.reloadData()
-			showError(title: "Could not calculate coverage", error: error)
+			showError(title: String(localized: "Could not calculate coverage"), error: error)
 		}
 	}
 

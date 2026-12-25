@@ -54,11 +54,11 @@ public final class ChooseActivityDefinitionViewControllerImpl: UIViewController,
 				availableDefinitions = try injected(Database.self).query(fetchRequest)
 			} catch {
 				Me.log.error("Failed to load activities: %@", errorInfo(error))
-				parent?.showError(title: "Failed to load activities", error: error)
+				parent?.showError(title: String(localized: "Failed to load activities"), error: error)
 				dismiss(animated: false, completion: nil)
 			}
 		} else if availableDefinitions.isEmpty {
-			parent?.showError(title: "No activities from which to choose")
+			parent?.showError(title: String(localized: "No activities from which to choose"))
 			dismiss(animated: false, completion: nil)
 		}
 

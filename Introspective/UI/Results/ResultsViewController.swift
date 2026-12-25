@@ -260,110 +260,7 @@ final class ResultsViewControllerImpl: UITableViewController, ResultsViewControl
 		}
 
 		if section == 1 {
-			let sample = filteredSamples[row]
-			switch sample {
-			case is Activity:
-				let cell = (tableView.dequeueReusableCell(withIdentifier: "activityCell") as! ActivityTableViewCell)
-				cell.activity = (sample as! Activity)
-				return cell
-			case is BloodPressure:
-				let cell = (tableView.dequeueReusableCell(
-					withIdentifier: "bloodPressureCell",
-					for: indexPath
-				) as! BloodPressureTableViewCell)
-				cell.sample = (sample as! BloodPressure)
-				cell.accessoryType = .disclosureIndicator
-				return cell
-			case is Fatigue:
-				let cell = (tableView.dequeueReusableCell(
-					withIdentifier: "fatigueCell",
-					for: indexPath
-				) as! FatigueTableViewCell)
-				cell.fatigue = (sample as! Fatigue)
-				return cell
-			case is Steps: // must come before HealthKitQuantitySample
-				let cell = (tableView.dequeueReusableCell(
-					withIdentifier: "stepsCell",
-					for: indexPath
-				) as! StepsTableViewCell)
-				cell.steps = (sample as! Steps)
-				cell.accessoryType = .disclosureIndicator
-				return cell
-			case let checkIn as StressCheckIn:
-				return stressResultCell(title: "Overall stress: " + (StressRating(rawValue: Int(checkIn.overallRating))?.title ?? "Invalid rating"),
-					date: checkIn.timestamp, note: checkIn.note)
-			case let response as StressorResponse:
-				let answer = response.status == .rated ? response.rating.flatMap { StressRating(rawValue: $0)?.title } ?? "Invalid rating" : response.status.title
-				return stressResultCell(title: response.nameSnapshot + ": " + answer,
-					date: response.timestamp, note: response.checkIn.note)
-			case let context as MetricContextEntry:
-				let cell = UITableViewCell(style: .subtitle, reuseIdentifier: nil)
-				cell.textLabel?.text = context.category + " · " + context.metric.title + (context.note.flatMap { $0.isEmpty ? nil : " · " + $0 } ?? "")
-				var date = injected(CalendarUtil.self).string(for: context.timestamp, dateStyle: .medium, timeStyle: .short)
-				if let end = context.endDate { date += " – " + injected(CalendarUtil.self).string(for: end, dateStyle: .medium, timeStyle: .short) }
-				cell.detailTextLabel?.text = date
-				cell.textLabel?.numberOfLines = 0; cell.detailTextLabel?.numberOfLines = 0
-				cell.accessoryType = .disclosureIndicator
-				return cell
-			case let event as LostItemEvent:
-				let cell = UITableViewCell(style: .subtitle, reuseIdentifier: nil)
-				cell.textLabel?.text = event.description + " · " + (event.note ?? "")
-				cell.detailTextLabel?.text = injected(CalendarUtil.self).string(for: event.timestamp, dateStyle: .medium, timeStyle: .short)
-				return cell
-			case let workout as Workout:
-				let cell = UITableViewCell(style: .subtitle, reuseIdentifier: nil)
-				cell.textLabel?.text = workout.typeName + " · " + TimeDuration(workout.workout.duration).description
-				cell.detailTextLabel?.text = injected(CalendarUtil.self).string(for: workout.workout.startDate, dateStyle: .medium, timeStyle: .short)
-				cell.accessoryType = .disclosureIndicator
-				return cell
-			case is HealthKitQuantitySample:
-				let cell = (tableView.dequeueReusableCell(
-					withIdentifier: "healthKitQuantitySampleCell",
-					for: indexPath
-				) as! HealthKitQuantitySampleTableViewCell)
-				cell.sample = (sample as! HealthKitQuantitySample)
-				cell.accessoryType = .disclosureIndicator
-				return cell
-			case is MedicationDose:
-				let cell = tableView.dequeueReusableCell(
-					withIdentifier: "medicationDoseCell",
-					for: indexPath
-				) as! MedicationDoseTableTableViewCell
-				cell.medicationDose = (sample as! MedicationDose)
-				return cell
-			case is Mood:
-				let cell = tableViewCell(withIdentifier: "moodSampleCell", for: indexPath) as! MoodTableViewCell
-				cell.mood = (sample as! Mood)
-				return cell
-			case is Pain:
-				let cell = tableViewCell(withIdentifier: "painCell", for: indexPath) as! PainTableViewCell
-				cell.pain = (sample as! Pain)
-				return cell
-			case is SexualActivity:
-				let cell = (
-					tableView
-						.dequeueReusableCell(
-							withIdentifier: "sexualActivityCell",
-							for: indexPath
-						) as! SexualActivityTableViewCell
-				)
-				cell.sample = (sample as! SexualActivity)
-				cell.accessoryType = .disclosureIndicator
-				return cell
-			case is Sleep:
-				let cell = (
-					tableView
-						.dequeueReusableCell(withIdentifier: "sleepCell", for: indexPath) as! SleepTableViewCell
-				)
-				cell.sleep = (sample as! Sleep)
-				cell.accessoryType = .disclosureIndicator
-				return cell
-			case let health as HealthKitSample:
-				return HealthResultSummaryCell.make(in: tableView, sample: health)
-			default:
-				Me.log.error("Forgot a type of Sample")
-				return UITableViewCell()
-			}
+			return ResultsSampleCells.cell(for: filteredSamples[row], in: tableView, at: indexPath)
 		}
 
 		Me.log.error("Unexpected section index (%@) while instantiating cell", String(section))
@@ -640,7 +537,7 @@ final class ResultsViewControllerImpl: UITableViewController, ResultsViewControl
 					guard let destination = destination else { return }
 					if let controller = destination as? ResultsViewControllerImpl, controller.isClosed { return }
 					if let error = error, !(error is NoSamplesFoundQueryError) {
-						destination.showError(title: "Failed to run query", error: error)
+						destination.showError(title: String(localized: "Failed to run query"), error: error)
 					} else { destination.samples = result?.samples ?? [] }
 				}
 			}
@@ -648,7 +545,7 @@ final class ResultsViewControllerImpl: UITableViewController, ResultsViewControl
 		} catch {
 			if let displayable = error as? DisplayableError {
 				showError(title: displayable.displayableTitle, message: displayable.displayableDescription)
-			} else { showError(title: "Failed to generate query", error: error) }
+			} else { showError(title: String(localized: "Failed to generate query"), error: error) }
 		}
 	}
 
@@ -775,7 +672,7 @@ final class ResultsViewControllerImpl: UITableViewController, ResultsViewControl
 			if isViewLoaded { tableView.reloadData() }
 		} catch {
 			Me.log.error("Failed to compute information: %@", errorInfo(error))
-			showError(title: "You found a bug.", error: error)
+			showError(title: String(localized: "You found a bug."), error: error)
 		}
 	}
 
@@ -794,7 +691,7 @@ final class ResultsViewControllerImpl: UITableViewController, ResultsViewControl
 				do {
 					try StressTrackingStore.delete(checkIns)
 					self.done()
-				} catch { self.showError(title: "Failed to delete stress check-ins", error: error) }
+				} catch { self.showError(title: String(localized: "Failed to delete stress check-ins"), error: error) }
 				return
 			}
 			DispatchQueue.global(qos: .userInitiated).async {
@@ -824,7 +721,7 @@ final class ResultsViewControllerImpl: UITableViewController, ResultsViewControl
 		original.stop()
 		let fresh: Query
 		do { fresh = try ResultsQuerySnapshot.copy(original, using: injected(QueryFactory.self)) }
-		catch { showError(title: "Unable to refresh query", error: error); return }
+		catch { showError(title: String(localized: "Unable to refresh query"), error: error); return }
 		let work = ResultsWork()
 		queryWork = work
 		activeRefreshQuery = fresh
@@ -835,7 +732,7 @@ final class ResultsViewControllerImpl: UITableViewController, ResultsViewControl
 				self.queryWork = nil
 				self.activeRefreshQuery = nil
 				if let error = error, !(error is NoSamplesFoundQueryError) {
-					self.showError(title: "Refresh query failed", error: error)
+					self.showError(title: String(localized: "Refresh query failed"), error: error)
 					return
 				}
 				self.acceptSamples(result?.samples ?? [])
@@ -857,7 +754,7 @@ final class ResultsViewControllerImpl: UITableViewController, ResultsViewControl
 				return activity.objectID != first.objectID && activity.objectID != second.objectID
 			}
 			acceptSamples(remaining + [first, second])
-		} catch { showError(title: "Could not refresh split activities", error: error) }
+		} catch { showError(title: String(localized: "Could not refresh split activities"), error: error) }
 	}
 
 	private func refreshAfterActivityUndo(_ result: ActivityRecordingResult) {
@@ -872,7 +769,7 @@ final class ResultsViewControllerImpl: UITableViewController, ResultsViewControl
 				return removedIDs.contains(id) ? nil : try ActivityCatchUpService.activity(id: id)
 			}
 			acceptSamples(refreshed)
-		} catch { showError(title: "Could not refresh activities after Undo", error: error) }
+		} catch { showError(title: String(localized: "Could not refresh activities after Undo"), error: error) }
 	}
 
 	// MARK: - Display Edit Screen Functions
@@ -890,11 +787,7 @@ final class ResultsViewControllerImpl: UITableViewController, ResultsViewControl
 		controller.selectedAttribute = selectedInformation.attribute
 		controller.selectedInformation = selectedInformation
 		controller.notificationFilter = self
-		if navigationController != nil {
-			pushToNavigationController(controller)
-		} else {
-			present(controller, animated: false, completion: nil)
-		}
+		showEditor(controller)
 	}
 
 	private final func showEditActivityView(_ indexPath: IndexPath) {
@@ -909,11 +802,7 @@ final class ResultsViewControllerImpl: UITableViewController, ResultsViewControl
 		controller.activity = activity
 		controller.notificationToSendOnAccept = Me.editedSample
 		controller.userInfoKey = .sample
-		if navigationController != nil {
-			pushToNavigationController(controller)
-		} else {
-			present(controller, animated: false, completion: nil)
-		}
+		showEditor(controller)
 	}
 
 	private final func showEditMoodView(_ indexPath: IndexPath) {
@@ -925,11 +814,7 @@ final class ResultsViewControllerImpl: UITableViewController, ResultsViewControl
 		controller.mood = mood
 		controller.notificationToSendOnAccept = Me.editedSample
 		controller.userInfoKey = .sample
-		if navigationController != nil {
-			pushToNavigationController(controller)
-		} else {
-			present(controller, animated: false, completion: nil)
-		}
+		showEditor(controller)
 	}
 
 	private final func showEditDoseView(_ indexPath: IndexPath) {
@@ -960,11 +845,7 @@ final class ResultsViewControllerImpl: UITableViewController, ResultsViewControl
 		controller.fatigue = fatigue
 		controller.notificationToSendOnAccept = Me.editedSample
 		tableView.deselectRow(at: indexPath, animated: false)
-		if navigationController != nil {
-			pushToNavigationController(controller)
-		} else {
-			present(controller, animated: false, completion: nil)
-		}
+		showEditor(controller)
 	}
 
 	private final func showEditPainView(_ indexPath: IndexPath) {
@@ -979,6 +860,11 @@ final class ResultsViewControllerImpl: UITableViewController, ResultsViewControl
 		controller.pain = pain
 		controller.notificationToSendOnAccept = Me.editedSample
 		tableView.deselectRow(at: indexPath, animated: false)
+		showEditor(controller)
+	}
+
+	/// Pushes an editor when the results are in a navigation stack, otherwise presents it.
+	private final func showEditor(_ controller: UIViewController) {
 		if navigationController != nil {
 			pushToNavigationController(controller)
 		} else {
@@ -1105,7 +991,7 @@ final class ResultsViewControllerImpl: UITableViewController, ResultsViewControl
 			}
 			DispatchQueue.main.async { [weak self] in
 				guard let self = self, !self.isClosed, self.sortWork == nil, self.storedSamples?.isEmpty == true else { return }
-				self.showError(title: "No results", message: nil, onDismiss: { [weak self] _ in self?.popFromNavigationController() })
+				self.showError(title: String(localized: "No results"), message: nil, onDismiss: { [weak self] _ in self?.popFromNavigationController() })
 			}
 		} else { tableView.backgroundView = nil }
 	}
@@ -1148,16 +1034,6 @@ final class ResultsViewControllerImpl: UITableViewController, ResultsViewControl
 		return samples.allSatisfy { $0 is CoreDataSample && !($0 is StressorResponse) }
 	}
 
-	private func stressResultCell(title: String, date: Date, note: String?) -> UITableViewCell {
-		let cell = UITableViewCell(style: .subtitle, reuseIdentifier: nil)
-		cell.textLabel?.text = title
-		cell.detailTextLabel?.text = injected(CalendarUtil.self).string(for: date, dateStyle: .medium, timeStyle: .short)
-			+ (note.flatMap { $0.isEmpty ? nil : " · " + $0 } ?? "")
-		cell.textLabel?.numberOfLines = 0; cell.detailTextLabel?.numberOfLines = 0
-		cell.accessoryType = .disclosureIndicator
-		return cell
-	}
-
 	private final func samplesAreSortable() -> Bool {
 		!sortableAttributes().isEmpty
 	}
@@ -1184,7 +1060,7 @@ final class ResultsViewControllerImpl: UITableViewController, ResultsViewControl
 
 
 	private final func tellUserSortFailed() {
-		showError(title: "Failed to sort")
+		showError(title: String(localized: "Failed to sort"))
 	}
 }
 

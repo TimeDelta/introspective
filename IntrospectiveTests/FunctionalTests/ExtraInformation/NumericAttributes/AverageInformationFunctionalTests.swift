@@ -297,7 +297,8 @@ final class AverageInformationFunctionalTests: FunctionalTest {
 		let average = try information.computeGraphable(forSamples: samples)
 
 		// then
-		XCTAssertEqual(average, Dosage(3.0, "L").description)
+		// The graph reads a plain number, in the first dosage's unit.
+		XCTAssertEqual(average, String(3.0))
 	}
 
 	func testGivenOptionalDosageAttributeWithSomeSamplesHavingNilValue_computeGraphable_returnsCorrectValue() throws {
@@ -316,7 +317,7 @@ final class AverageInformationFunctionalTests: FunctionalTest {
 		let average = try information.computeGraphable(forSamples: samples)
 
 		// then
-		XCTAssertEqual(average, Dosage(2.0, "L").description)
+		XCTAssertEqual(average, String(2.0))
 	}
 
 	func testGivenDurationAttribute_computeGraphable_returnsCorrectValue() throws {

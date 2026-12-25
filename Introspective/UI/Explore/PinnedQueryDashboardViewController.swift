@@ -273,8 +273,8 @@ final class PinnedQueryDashboardViewController: UITableViewController {
 			switch result {
 			case let .success(records):
 				if let show = self.showRecords { show(records) }
-				else { self.showError(title: "Could not open query results", message: "Return to Explore and reopen Pinned Queries.") }
-			case let .failure(error): self.showError(title: "Could not open query results", error: error)
+				else { self.showError(title: String(localized: "Could not open query results"), message: String(localized: "Return to Explore and reopen Pinned Queries.")) }
+			case let .failure(error): self.showError(title: String(localized: "Could not open query results"), error: error)
 			}
 		}
 	}
@@ -286,7 +286,7 @@ final class PinnedQueryDashboardViewController: UITableViewController {
 		do {
 			try preferences.move(from: sourceIndexPath.row, to: destinationIndexPath.row)
 			let card = cards.remove(at: sourceIndexPath.row); cards.insert(card, at: destinationIndexPath.row)
-		} catch { showError(title: "Could not reorder pinned queries", error: error); tableView.reloadData() }
+		} catch { showError(title: String(localized: "Could not reorder pinned queries"), error: error); tableView.reloadData() }
 	}
 
 	override func tableView(_ tableView: UITableView, commit editingStyle: UITableViewCell.EditingStyle, forRowAt indexPath: IndexPath) {
@@ -297,7 +297,7 @@ final class PinnedQueryDashboardViewController: UITableViewController {
 			cancelHealthObservation()
 			tableView.deleteRows(at: [indexPath], with: .automatic); updateEmptyState()
 			if visible, !isEditing { scheduleRefresh() }
-		} catch { showError(title: "Could not unpin query", error: error) }
+		} catch { showError(title: String(localized: "Could not unpin query"), error: error) }
 	}
 
 	override func tableView(_ tableView: UITableView, titleForDeleteConfirmationButtonForRowAt indexPath: IndexPath) -> String? { "Unpin" }
@@ -360,6 +360,6 @@ private final class PinnedQueryPickerViewController: UITableViewController, UISe
 				try preferences.pin(pin); pinned.insert(id)
 			}
 			tableView.reloadRows(at: [indexPath], with: .none)
-		} catch { showError(title: "Could not change pinned queries", error: error) }
+		} catch { showError(title: String(localized: "Could not change pinned queries"), error: error) }
 	}
 }

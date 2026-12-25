@@ -252,7 +252,7 @@ final class MultipleSampleTypeBasicXYGraphCustomizationViewController: BasicXYGr
 			realNavigationController?.pushViewController(chartController, animated: false)
 		} catch {
 			Me.log.error("Failed to get query: %@", errorInfo(error))
-			showError(title: "You found a bug", error: error)
+			showError(title: String(localized: "You found a bug"), error: error)
 		}
 	}
 
@@ -350,7 +350,7 @@ final class MultipleSampleTypeBasicXYGraphCustomizationViewController: BasicXYGr
 			if let error = error {
 				Me.log.error("X-axis query run failed: %@", errorInfo(error))
 				DispatchQueue.main.async {
-					self.chartController.showError(title: "Failed to run the x-axis query", error: error)
+					self.chartController.showError(title: String(localized: "Failed to run the x-axis query"), error: error)
 				}
 				return
 			}
@@ -366,7 +366,7 @@ final class MultipleSampleTypeBasicXYGraphCustomizationViewController: BasicXYGr
 			if let error = error {
 				Me.log.error("Y-axis query run failed: %@", errorInfo(error))
 				DispatchQueue.main.async {
-					self.chartController.showError(title: "Failed to run the y-axis query", error: error)
+					self.chartController.showError(title: String(localized: "Failed to run the y-axis query"), error: error)
 				}
 				return
 			}
@@ -384,7 +384,7 @@ final class MultipleSampleTypeBasicXYGraphCustomizationViewController: BasicXYGr
 		} catch {
 			Me.log.error("Failed to update chart data: %@", errorInfo(error))
 			DispatchQueue.main.async {
-				self.chartController.showError(title: "Failed to gather the required data", error: error)
+				self.chartController.showError(title: String(localized: "Failed to gather the required data"), error: error)
 			}
 		}
 	}
@@ -393,13 +393,13 @@ final class MultipleSampleTypeBasicXYGraphCustomizationViewController: BasicXYGr
 		guard let xAxisSamples = xAxisSamples, let yAxisSamples = yAxisSamples else { return }
 		if xAxisSamples.isEmpty {
 			DispatchQueue.main.async {
-				self.chartController.showError(title: "No data returned for x-axis query")
+				self.chartController.showError(title: String(localized: "No data returned for x-axis query"))
 			}
 			return
 		}
 		if yAxisSamples.isEmpty {
 			DispatchQueue.main.async {
-				self.chartController.showError(title: "No data returned for y-axis query")
+				self.chartController.showError(title: String(localized: "No data returned for y-axis query"))
 			}
 			return
 		}

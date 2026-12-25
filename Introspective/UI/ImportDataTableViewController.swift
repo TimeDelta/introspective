@@ -182,7 +182,7 @@ public final class ImportDataTableViewController: UITableViewController {
 					try self.importer.resetLastImportDate()
 				} catch {
 					Me.log.error("Failed to reset last import date: %@", errorInfo(error))
-					self.showError(title: "Failed to reset last import date", error: error)
+					self.showError(title: String(localized: "Failed to reset last import date"), error: error)
 				}
 			})
 			actionSheet.addAction(UIAlertAction(title: String(localized: "Cancel"), style: .cancel) { _ in

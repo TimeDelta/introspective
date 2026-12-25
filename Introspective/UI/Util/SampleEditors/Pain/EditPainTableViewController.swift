@@ -222,7 +222,7 @@ public final class EditPainTableViewControllerImpl: UITableViewController, EditP
 			popFromNavigationController()
 		} catch {
 			Me.log.error("Failed to save create or save pain: %@", errorInfo(error))
-			showError(title: "Failed to save pain", error: error)
+			showError(title: String(localized: "Failed to save pain"), error: error)
 		}
 	}
 

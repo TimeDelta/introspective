@@ -114,7 +114,7 @@ final class StressCheckInViewController: UITableViewController, UITextViewDelega
 			let saved = try persistCheckIn(draft, checkIn)
 			onSave?(saved)
 			navigationController?.popViewController(animated: true)
-		} catch { showError(title: "Could not save stress check-in", error: error) }
+		} catch { showError(title: String(localized: "Could not save stress check-in"), error: error) }
 	}
 	@objc func useNow() {
 		draft.date = clock()

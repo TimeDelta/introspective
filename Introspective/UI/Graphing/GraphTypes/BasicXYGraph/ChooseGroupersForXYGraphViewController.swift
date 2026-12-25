@@ -89,7 +89,7 @@ public final class ChooseGroupersForXYGraphViewControllerImpl: UIViewController,
 		populateYAttributes()
 
 		guard !commonAttributeTypes.isEmpty else {
-			parent?.showError(title: "No Attribute types in common")
+			parent?.showError(title: String(localized: "No Attribute types in common"))
 			popFromNavigationController()
 			return
 		}

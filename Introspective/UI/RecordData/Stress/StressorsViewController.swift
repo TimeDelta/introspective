@@ -82,11 +82,11 @@ final class StressorsViewController: UITableViewController {
 		do {
 			if let id = id { try renameDefinition(id, name) } else { try createDefinition(name) }
 			reloadDefinitions()
-		} catch { showError(title: "Could not save stressor", error: error) }
+		} catch { showError(title: String(localized: "Could not save stressor"), error: error) }
 	}
 	func setArchived(_ id: UUID, archived: Bool) {
 		do { try archiveDefinition(id, archived); reloadDefinitions() }
-		catch { showError(title: "Could not update stressor", error: error) }
+		catch { showError(title: String(localized: "Could not update stressor"), error: error) }
 	}
 	override func tableView(_ tableView: UITableView, canEditRowAt indexPath: IndexPath) -> Bool { indexPath.section == 0 }
 	override func tableView(_ tableView: UITableView, editingStyleForRowAt indexPath: IndexPath) -> UITableViewCell.EditingStyle { .none }
@@ -101,6 +101,6 @@ final class StressorsViewController: UITableViewController {
 			active.indices.contains(sourceIndexPath.row), active.indices.contains(destinationIndexPath.row) else { reloadDefinitions(); return }
 		let moved = active.remove(at: sourceIndexPath.row); active.insert(moved, at: destinationIndexPath.row)
 		do { try reorderDefinitions(active.map { $0.id }); reloadDefinitions() }
-		catch { reloadDefinitions(); showError(title: "Could not reorder stressors", error: error) }
+		catch { reloadDefinitions(); showError(title: String(localized: "Could not reorder stressors"), error: error) }
 	}
 }

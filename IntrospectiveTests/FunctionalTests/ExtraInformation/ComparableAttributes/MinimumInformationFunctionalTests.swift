@@ -125,6 +125,21 @@ final class MinimumInformationFunctionalTests: FunctionalTest {
 		XCTAssertEqual(value, String(Double(numHours)))
 	}
 
+	func testGivenDosages_computeGraphable_returnsMinDosageAsNumberInFirstDosageUnit() throws {
+		// given
+		let dosageAttribute = DosageAttribute(id: 0)
+		let samples = SampleCreatorTestUtil.createSamples(
+			withValues: [Dosage(20, "mg"), Dosage(0.03, "g"), Dosage(10, "mg")],
+			for: dosageAttribute)
+		let information = MinimumInformation<Dosage>(dosageAttribute)
+
+		// when
+		let value = try information.computeGraphable(forSamples: samples)
+
+		// then
+		XCTAssertEqual(value, String(10.0))
+	}
+
 	// MARK: - equalTo()
 
 	func testGivenTwoInformationObjectsOfDifferentTypesWithSameRestrictedAttribute_equalTo_returnsFalse() throws {
