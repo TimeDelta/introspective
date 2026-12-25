@@ -22,6 +22,26 @@ public enum MoodAssociationFactorKind: Equatable {
 	case activityMinutes
 	/// Doses recorded for one medication on each day.
 	case medicationDoses
+	/// Hours asleep in Apple Health, counted on the day the sleep ended.
+	case sleepHours
+	/// Steps in Apple Health for each day.
+	case steps
+
+	/// Recorded factors count as zero on a tracked day with nothing recorded. Measured ones, read from
+	/// Apple Health, are missing on a day with no measurement, because a phone left on a desk isn't zero steps.
+	public var isMeasured: Bool { self == .sleepHours || self == .steps }
+}
+
+/// One day's value of a measured factor, such as the steps Apple Health counted that day.
+public struct MoodAssociationMeasurement: Equatable {
+	public let factor: MoodAssociationFactor
+	/// Any instant in the local calendar day the value belongs to.
+	public let day: Date
+	public let value: Double
+
+	public init(factor: MoodAssociationFactor, day: Date, value: Double) {
+		self.factor = factor; self.day = day; self.value = value
+	}
 }
 
 public struct MoodAssociationFactor: Equatable {
@@ -59,12 +79,13 @@ public struct MoodAssociation: Equatable {
 	}
 }
 
-/// Within-person associations between daily mood and each recorded activity and medication.
+/// Within-person associations between daily mood and each recorded activity, medication and Apple
+/// Health measurement.
 ///
 /// Mood is the average position of the day's valid ratings on their own scales, from 0 (minimum) to 1
 /// (maximum). A day counts as tracked when it holds any mood, activity time or dose. On a tracked day a
-/// factor with nothing recorded counts as zero; days with nothing recorded at all are left out rather
-/// than read as zero. These are associations in one person's records, not evidence that one causes the
+/// recorded factor with nothing recorded counts as zero; days with nothing recorded at all are left out
+/// rather than read as zero. Measured factors use only the days that have a measurement. These are associations in one person's records, not evidence that one causes the
 /// other.
 public struct MoodAssociationAnalysis {
 	public static let minimumPairedDays = 14
@@ -81,6 +102,7 @@ public struct MoodAssociationAnalysis {
 		moods: [MoodReviewObservation],
 		activities: [ActivityReviewRecord],
 		doses: [MoodAssociationDose],
+		measurements: [MoodAssociationMeasurement] = [],
 		interval: DateInterval,
 		asOf: Date = Date(),
 		calendar: Calendar = .autoupdatingCurrent
@@ -137,6 +159,16 @@ public struct MoodAssociationAnalysis {
 				day: index, amount: 1)
 		}
 
+		var measuredValues = [String: [Double?]]()
+		for measurement in measurements where measurement.factor.kind.isMeasured && measurement.value.isFinite {
+			guard let index = dayIndex(for: measurement.day), days[index].start <= asOf else { continue }
+			if measuredValues[measurement.factor.id] == nil {
+				factors.append(measurement.factor)
+				measuredValues[measurement.factor.id] = [Double?](repeating: nil, count: days.count)
+			}
+			measuredValues[measurement.factor.id]![index] = (measuredValues[measurement.factor.id]![index] ?? 0) + measurement.value
+		}
+
 		let moodSeries: [Double?] = (0 ..< days.count).map { moodCounts[$0] > 0 ? moodSums[$0] / Double(moodCounts[$0]) : nil }
 		trackedDayCount = tracked.filter { $0 }.count
 		moodDayCount = moodSeries.compactMap { $0 }.count
@@ -146,8 +178,13 @@ public struct MoodAssociationAnalysis {
 			correlation: Double, pValue: Double)]()
 		var untested = [MoodAssociationFactor]()
 		for factor in factors {
-			let totals = factorTotals[factor.id]!
-			let factorSeries: [Double?] = (0 ..< days.count).map { tracked[$0] ? totals[$0] : nil }
+			let factorSeries: [Double?]
+			if let measured = measuredValues[factor.id] {
+				factorSeries = measured
+			} else {
+				let totals = factorTotals[factor.id]!
+				factorSeries = (0 ..< days.count).map { tracked[$0] ? totals[$0] : nil }
+			}
 			let factorCarryover = MoodAssociationStatistics.lagOneAutocorrelation(factorSeries) ?? 0
 			var testedAnyLag = false
 			for lag in MoodAssociationLag.allCases where days.count > lag.rawValue {
@@ -193,6 +230,34 @@ public struct MoodAssociationAnalysis {
 			start = end
 		}
 		return days
+	}
+}
+
+/// The Apple Health factors that Mood Links reads.
+public enum MoodAssociationHealth {
+	public static let sleep = MoodAssociationFactor(id: "health:sleep", name: "Sleep", kind: .sleepHours)
+	public static let steps = MoodAssociationFactor(id: "health:steps", name: "Steps", kind: .steps)
+
+	/// Hours asleep for each local calendar day, from asleep intervals that may overlap, such as the same
+	/// night recorded by a watch and a phone. Overlaps are merged first, and each merged stretch counts on
+	/// the day it ended, so a night's sleep belongs to the morning after.
+	public static func dailySleepHours(asleep intervals: [DateInterval], calendar: Calendar) -> [MoodAssociationMeasurement] {
+		let sorted = intervals.filter {
+			$0.start.timeIntervalSinceReferenceDate.isFinite && $0.end.timeIntervalSinceReferenceDate.isFinite && $0.duration > 0
+		}.sorted { $0.start < $1.start }
+		var merged = [DateInterval]()
+		for interval in sorted {
+			if let last = merged.last, interval.start <= last.end {
+				merged[merged.count - 1] = DateInterval(start: last.start, end: max(last.end, interval.end))
+			} else {
+				merged.append(interval)
+			}
+		}
+		var hoursByDay = [Date: Double]()
+		for stretch in merged {
+			hoursByDay[calendar.startOfDay(for: stretch.end), default: 0] += stretch.duration / 3_600
+		}
+		return hoursByDay.keys.sorted().map { MoodAssociationMeasurement(factor: sleep, day: $0, value: hoursByDay[$0]!) }
 	}
 }
 
