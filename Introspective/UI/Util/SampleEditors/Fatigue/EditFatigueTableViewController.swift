@@ -219,7 +219,7 @@ public final class EditFatigueTableViewControllerImpl: UITableViewController, Ed
 			popFromNavigationController()
 		} catch {
 			Me.log.error("Failed to save create or save fatigue: %@", errorInfo(error))
-			showError(title: "Failed to save fatigue", error: error)
+			showError(title: String(localized: "Failed to save fatigue"), error: error)
 		}
 	}
 

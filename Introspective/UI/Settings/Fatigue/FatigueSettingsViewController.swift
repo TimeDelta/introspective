@@ -68,15 +68,15 @@ final class FatigueSettingsViewController: UIViewController {
 		guard let minFatigueText = minFatigueField.text else { return }
 		guard let maxFatigueText = maxFatigueField.text else { return }
 		guard let minRating = Double(minFatigueText) else {
-			showError(title: "Invalid minimum Fatigue", message: "'\(minFatigueText)' is not a number.")
+			showError(title: String(localized: "Invalid minimum Fatigue"), message: "'\(minFatigueText)' is not a number.")
 			return
 		}
 		guard let maxRating = Double(maxFatigueText) else {
-			showError(title: "Invalid minimum Fatigue", message: "'\(minFatigueText)' is not a number.")
+			showError(title: String(localized: "Invalid minimum Fatigue"), message: "'\(minFatigueText)' is not a number.")
 			return
 		}
 		guard minRating <= maxRating else {
-			showError(title: "Maximum Fatigue must be greater than minimum Fatigue.", message: nil)
+			showError(title: String(localized: "Maximum Fatigue must be greater than minimum Fatigue."), message: nil)
 			return
 		}
 
@@ -105,7 +105,7 @@ final class FatigueSettingsViewController: UIViewController {
 			navigationController?.popViewController(animated: false)
 		} catch {
 			Me.log.error("Failed to save Fatigue settings: %@", errorInfo(error))
-			showError(title: "Failed to save settings", error: error, tryAgain: saveAndGoBackToSettings)
+			showError(title: String(localized: "Failed to save settings"), error: error, tryAgain: saveAndGoBackToSettings)
 		}
 	}
 

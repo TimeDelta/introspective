@@ -188,7 +188,7 @@ public final class MedicationDosesTableViewController: UITableViewController {
 					tableView.reloadData()
 				} catch {
 					Me.log.error("Failed to delete medication dose: %@", errorInfo(error))
-					self.showError(title: "Failed to delete dose", error: error)
+					self.showError(title: String(localized: "Failed to delete dose"), error: error)
 				}
 			})
 			alert.addAction(injected(UiUtil.self).alertAction(

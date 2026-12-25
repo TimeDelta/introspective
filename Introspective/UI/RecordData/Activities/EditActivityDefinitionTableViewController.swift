@@ -253,8 +253,8 @@ public final class EditActivityDefinitionTableViewController: UITableViewControl
 		} catch {
 			Me.log.error("Failed to create, edit or save ActivityDefinition: %@", errorInfo(error))
 			showError(
-				title: "Failed to save activity",
-				message: "Something went wrong while trying to save this activity. Sorry for the inconvenience.",
+				title: String(localized: "Failed to save activity"),
+				message: String(localized: "Something went wrong while trying to save this activity. Sorry for the inconvenience."),
 				error: error
 			)
 		}

@@ -106,7 +106,7 @@ final class MoodWeeklyReviewViewController: UITableViewController {
 		} catch {
 			pendingMoods = []; pendingContext = []; tableView.isUserInteractionEnabled = true
 			navigationItem.prompt = nil; refreshControl?.endRefreshing()
-			showError(title: "Could not load weekly review", error: error)
+			showError(title: String(localized: "Could not load weekly review"), error: error)
 		}
 	}
 	override func numberOfSections(in tableView: UITableView) -> Int { 6 }
@@ -270,7 +270,7 @@ final class MoodPresetsViewController: UITableViewController {
 	override func viewWillAppear(_ animated: Bool) {
 		super.viewWillAppear(animated)
 		do { presets = try preferences.presets(); tableView.reloadData() }
-		catch { showError(title: "Could not load presets", error: error) }
+		catch { showError(title: String(localized: "Could not load presets"), error: error) }
 	}
 	@objc private func add() { editPreset(nil) }
 	private func editPreset(_ preset: MoodCheckInPreset?) {
@@ -306,7 +306,7 @@ final class MoodPresetsViewController: UITableViewController {
 			MoodReminderService.refresh(preferences: preferences, scheduler: reminderScheduler)
 			feedback = "Recorded \(preset.name)."; UIAccessibility.post(notification: .announcement, argument: feedback)
 			tableView.reloadData()
-		} catch { showError(title: "Could not record check-in", error: error) }
+		} catch { showError(title: String(localized: "Could not record check-in"), error: error) }
 	}
 	override func tableView(_ tableView: UITableView, accessoryButtonTappedForRowWith indexPath: IndexPath) { editPreset(presets[indexPath.row]) }
 	override func tableView(_ tableView: UITableView, canMoveRowAt indexPath: IndexPath) -> Bool { true }
@@ -322,7 +322,7 @@ final class MoodPresetsViewController: UITableViewController {
 		do {
 			try preferences.save(presets: updated); presets = updated
 			if #available(iOS 14.0, *) { WidgetCenter.shared.reloadTimelines(ofKind: "MoodCheckInWidget") }
-		} catch { showError(title: "Could not save presets", error: error) }
+		} catch { showError(title: String(localized: "Could not save presets"), error: error) }
 		tableView.reloadData()
 	}
 }
@@ -386,6 +386,6 @@ final class MoodPresetEditorViewController: UITableViewController {
 			preset.rating = rating; preset.minimum = minimum; preset.maximum = maximum; preset.note = fields[4].text ?? ""
 			try preset.validate(); try savePreset(preset)
 			navigationController?.popViewController(animated: true)
-		} catch { showError(title: "Could not save preset", error: error) }
+		} catch { showError(title: String(localized: "Could not save preset"), error: error) }
 	}
 }
