@@ -80,11 +80,11 @@ enum ResultsSampleCells {
 			cell.medicationDose = (sample as! MedicationDose)
 			return cell
 		case is Mood:
-			let cell = injected(UiUtil.self).tableViewCell(from: tableView, withIdentifier: "moodSampleCell", for: indexPath, as: MoodTableViewCell.self)
+			let cell = injected(UiUtil.self).tableViewCell(from: tableView, withIdentifier: "moodSampleCell", for: indexPath, as: UITableViewCell.self) as! MoodTableViewCell
 			cell.mood = (sample as! Mood)
 			return cell
 		case is Pain:
-			let cell = injected(UiUtil.self).tableViewCell(from: tableView, withIdentifier: "painCell", for: indexPath, as: PainTableViewCell.self)
+			let cell = injected(UiUtil.self).tableViewCell(from: tableView, withIdentifier: "painCell", for: indexPath, as: UITableViewCell.self) as! PainTableViewCell
 			cell.pain = (sample as! Pain)
 			return cell
 		case is SexualActivity:
