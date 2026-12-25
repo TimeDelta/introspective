@@ -10,6 +10,7 @@ import XCTest
 import Hamcrest
 import CoreData
 import CSV
+import SwiftDate
 @testable import Introspective
 @testable import Common
 @testable import DataImport
