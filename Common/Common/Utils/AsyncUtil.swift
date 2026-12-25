@@ -9,11 +9,11 @@
 import Foundation
 
 public protocol AsyncUtil {
-	func run(qos: DispatchQoS.QoSClass, code: @escaping () -> Void)
+	func run(qos: DispatchQoS.QoSClass, code: @escaping @Sendable () -> Void)
 }
 
-public final class AsyncUtilImpl: AsyncUtil {
-	public final func run(qos: DispatchQoS.QoSClass, code: @escaping () -> Void) {
+public final class AsyncUtilImpl: AsyncUtil, Sendable {
+	public final func run(qos: DispatchQoS.QoSClass, code: @escaping @Sendable () -> Void) {
 		DispatchQueue.global(qos: qos).async { code() }
 	}
 }

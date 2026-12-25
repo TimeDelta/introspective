@@ -17,6 +17,7 @@ class PainTimelineTableViewCellDelegate: TimelineTableViewCellDelegate {
 
 	private static let log = Log()
 
+	@MainActor
 	func editController(for sample: Sample) -> EditViewController? {
 		guard let pain = sample as? Pain else {
 			Me.log.error(

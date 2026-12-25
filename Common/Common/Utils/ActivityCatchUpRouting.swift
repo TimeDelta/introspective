@@ -4,7 +4,7 @@ private struct ActivityCatchUpRoutingError: LocalizedError {
 	var errorDescription: String? { "Open Introspective to review this activity." }
 }
 
-public struct ActivityCatchUpRoute: Codable, Equatable {
+public struct ActivityCatchUpRoute: Codable, Equatable, Sendable {
 	public let activityID: String
 	public let openNote: Bool
 	public let editEndTime: Bool
@@ -16,7 +16,10 @@ public struct ActivityCatchUpRoute: Codable, Equatable {
 }
 
 /// Retain a notification's destination until the foreground app has navigation ready.
-public final class ActivityCatchUpRouting {
+///
+/// Unchecked because UserDefaults, documented as thread-safe, isn't marked Sendable in this SDK; its only
+/// stored property is a constant.
+public final class ActivityCatchUpRouting: @unchecked Sendable {
 	public static let shared = ActivityCatchUpRouting()
 	public static let notification = Notification.Name("openActivityCatchUp")
 	private static let pendingKey = "activityCatchUp.pendingRoute"

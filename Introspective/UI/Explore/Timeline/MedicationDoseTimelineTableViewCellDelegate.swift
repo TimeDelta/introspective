@@ -17,6 +17,7 @@ class MedicationDoseTimelineTableViewCellDelegate: TimelineTableViewCellDelegate
 
 	private static let log = Log()
 
+	@MainActor
 	func editController(for sample: Sample) -> EditViewController? {
 		guard let dose = sample as? MedicationDose else {
 			Me.log.error(

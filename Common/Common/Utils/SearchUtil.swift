@@ -22,7 +22,7 @@ public protocol SearchUtil {
 	func binarySearchForClosest<T>(to targetItem: T, in items: [T], distance: (T, T) -> Int) -> Int
 }
 
-public final class SearchUtilImpl: SearchUtil {
+public final class SearchUtilImpl: SearchUtil, Sendable {
 	/// - Precondition: input array is sorted in ascending order.
 	public final func binarySearch<T: Comparable>(for targetItem: T, in items: [T]) -> Int? {
 		if items.isEmpty {

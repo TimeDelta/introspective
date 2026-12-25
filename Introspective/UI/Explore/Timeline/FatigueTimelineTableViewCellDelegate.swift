@@ -17,6 +17,7 @@ class FatigueTimelineTableViewCellDelegate: TimelineTableViewCellDelegate {
 
 	private static let log = Log()
 
+	@MainActor
 	func editController(for sample: Sample) -> EditViewController? {
 		guard let fatigue = sample as? Fatigue else {
 			Me.log.error(

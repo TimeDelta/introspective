@@ -1,15 +1,16 @@
 import Foundation
-import UserNotifications
+@preconcurrency import UserNotifications
 
 private final class SystemStressReminderDelivery: MoodReminderDelivery {
 	let center = UNUserNotificationCenter.current()
-	func pending(_ completion: @escaping ([UNNotificationRequest]) -> Void) { center.getPendingNotificationRequests(completionHandler: completion) }
+	func pending(_ completion: @escaping @Sendable ([UNNotificationRequest]) -> Void) { center.getPendingNotificationRequests(completionHandler: completion) }
 	func remove(_ identifiers: [String]) { center.removePendingNotificationRequests(withIdentifiers: identifiers) }
-	func add(_ request: UNNotificationRequest, completion: @escaping (Error?) -> Void) { center.add(request, withCompletionHandler: completion) }
+	func add(_ request: UNNotificationRequest, completion: @escaping @Sendable (Error?) -> Void) { center.add(request, withCompletionHandler: completion) }
 }
 
 /// Replacements are serialized through delivery callbacks; the newest waiting plan wins.
-public final class StressReminderScheduler {
+/// Unchecked because its variables are read and written only on `queue`, which the compiler can't check.
+public final class StressReminderScheduler: @unchecked Sendable {
 	public static let shared = StressReminderScheduler(delivery: SystemStressReminderDelivery())
 	public static let identifierPrefix = "stress-check-in."
 	public static let categoryIdentifier = "stress-check-in-reminder"
@@ -17,10 +18,13 @@ public final class StressReminderScheduler {
 	private let delivery: MoodReminderDelivery
 	private let queue = DispatchQueue(label: "Introspective.stress-reminder-scheduler")
 	private var running = false
-	private var pending: (dates: [Date], calendar: Calendar, completion: (Error?) -> Void)?
+	private var pending: (dates: [Date], calendar: Calendar, completion: @Sendable (Error?) -> Void)?
+	/// Requests of the running plan still waiting for their add callback, and the first error among them.
+	private var remainingAdds = 0
+	private var firstAddError: Error?
 	public init(delivery: MoodReminderDelivery) { self.delivery = delivery }
 
-	public func replace(dates: [Date], calendar: Calendar = .current, completion: @escaping (Error?) -> Void = { _ in }) {
+	public func replace(dates: [Date], calendar: Calendar = .current, completion: @escaping @Sendable (Error?) -> Void = { _ in }) {
 		queue.async {
 			guard dates.allSatisfy({ $0.timeIntervalSinceReferenceDate.isFinite }) else {
 				completion(MoodTrackingError("Choose valid reminder dates.")); return
@@ -38,8 +42,8 @@ public final class StressReminderScheduler {
 			self.queue.async {
 				self.delivery.remove(requests.map { $0.identifier }.filter { $0.hasPrefix(Self.identifierPrefix) })
 				guard !plan.dates.isEmpty else { self.finish(plan.completion, error: nil); return }
-				var remaining = plan.dates.count
-				var firstError: Error?
+				self.remainingAdds = plan.dates.count
+				self.firstAddError = nil
 				for date in plan.dates {
 					let content = UNMutableNotificationContent()
 					content.title = "Check-in reminder"; content.body = "Take a moment to check in."
@@ -50,9 +54,9 @@ public final class StressReminderScheduler {
 						content: content, trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: false))
 					self.delivery.add(request) { error in
 						self.queue.async {
-							if firstError == nil { firstError = error }
-							remaining -= 1
-							if remaining == 0 { self.finish(plan.completion, error: firstError) }
+							if self.firstAddError == nil { self.firstAddError = error }
+							self.remainingAdds -= 1
+							if self.remainingAdds == 0 { self.finish(plan.completion, error: self.firstAddError) }
 						}
 					}
 				}
