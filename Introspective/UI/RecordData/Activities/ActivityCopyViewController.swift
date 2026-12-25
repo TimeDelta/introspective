@@ -133,9 +133,9 @@ final class ActivityCopyViewController: UITableViewController {
 			saving = false
 			updateSave()
 			if let recordingError = error as? ActivityRecordingError {
-				showError(title: "Could not copy activity", message: recordingError.message)
+				showError(title: String(localized: "Could not copy activity"), message: recordingError.message)
 			} else {
-				showError(title: "Could not copy activity", error: error)
+				showError(title: String(localized: "Could not copy activity"), error: error)
 			}
 		}
 	}

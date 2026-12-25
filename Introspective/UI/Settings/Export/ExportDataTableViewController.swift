@@ -160,7 +160,7 @@ public final class ExportDataTableViewController: UITableViewController {
 			presentView(alert)
 		} catch {
 			Me.log.error("Failed to create data exporter while presenting directory picker: %@", errorInfo(error))
-			showError(title: "Unable to export", message: "You found a bug. Please report this.")
+			showError(title: String(localized: "Unable to export"), message: String(localized: "You found a bug. Please report this."))
 		}
 	}
 

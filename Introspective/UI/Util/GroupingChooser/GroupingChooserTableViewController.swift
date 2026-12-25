@@ -231,7 +231,7 @@ public final class GroupingChooserTableViewControllerImpl: UITableViewController
 		let controller: GroupDefinitionTableViewController = viewController(named: "groupDefinitionView")
 		guard let advancedGrouper = currentGrouper as? AdvancedSampleGrouper else {
 			Me.log.error("Unable to cast currentGrouper as AdvancedSampleGrouper")
-			showError(title: "You found a bug. Please report it.")
+			showError(title: String(localized: "You found a bug. Please report it."))
 			return
 		}
 		controller.groupDefinition = advancedGrouper.groupDefinitions[indexPath.row]

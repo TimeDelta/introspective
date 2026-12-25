@@ -640,7 +640,7 @@ final class ResultsViewControllerImpl: UITableViewController, ResultsViewControl
 					guard let destination = destination else { return }
 					if let controller = destination as? ResultsViewControllerImpl, controller.isClosed { return }
 					if let error = error, !(error is NoSamplesFoundQueryError) {
-						destination.showError(title: "Failed to run query", error: error)
+						destination.showError(title: String(localized: "Failed to run query"), error: error)
 					} else { destination.samples = result?.samples ?? [] }
 				}
 			}
@@ -648,7 +648,7 @@ final class ResultsViewControllerImpl: UITableViewController, ResultsViewControl
 		} catch {
 			if let displayable = error as? DisplayableError {
 				showError(title: displayable.displayableTitle, message: displayable.displayableDescription)
-			} else { showError(title: "Failed to generate query", error: error) }
+			} else { showError(title: String(localized: "Failed to generate query"), error: error) }
 		}
 	}
 
@@ -775,7 +775,7 @@ final class ResultsViewControllerImpl: UITableViewController, ResultsViewControl
 			if isViewLoaded { tableView.reloadData() }
 		} catch {
 			Me.log.error("Failed to compute information: %@", errorInfo(error))
-			showError(title: "You found a bug.", error: error)
+			showError(title: String(localized: "You found a bug."), error: error)
 		}
 	}
 
@@ -794,7 +794,7 @@ final class ResultsViewControllerImpl: UITableViewController, ResultsViewControl
 				do {
 					try StressTrackingStore.delete(checkIns)
 					self.done()
-				} catch { self.showError(title: "Failed to delete stress check-ins", error: error) }
+				} catch { self.showError(title: String(localized: "Failed to delete stress check-ins"), error: error) }
 				return
 			}
 			DispatchQueue.global(qos: .userInitiated).async {
@@ -824,7 +824,7 @@ final class ResultsViewControllerImpl: UITableViewController, ResultsViewControl
 		original.stop()
 		let fresh: Query
 		do { fresh = try ResultsQuerySnapshot.copy(original, using: injected(QueryFactory.self)) }
-		catch { showError(title: "Unable to refresh query", error: error); return }
+		catch { showError(title: String(localized: "Unable to refresh query"), error: error); return }
 		let work = ResultsWork()
 		queryWork = work
 		activeRefreshQuery = fresh
@@ -835,7 +835,7 @@ final class ResultsViewControllerImpl: UITableViewController, ResultsViewControl
 				self.queryWork = nil
 				self.activeRefreshQuery = nil
 				if let error = error, !(error is NoSamplesFoundQueryError) {
-					self.showError(title: "Refresh query failed", error: error)
+					self.showError(title: String(localized: "Refresh query failed"), error: error)
 					return
 				}
 				self.acceptSamples(result?.samples ?? [])
@@ -857,7 +857,7 @@ final class ResultsViewControllerImpl: UITableViewController, ResultsViewControl
 				return activity.objectID != first.objectID && activity.objectID != second.objectID
 			}
 			acceptSamples(remaining + [first, second])
-		} catch { showError(title: "Could not refresh split activities", error: error) }
+		} catch { showError(title: String(localized: "Could not refresh split activities"), error: error) }
 	}
 
 	private func refreshAfterActivityUndo(_ result: ActivityRecordingResult) {
@@ -872,7 +872,7 @@ final class ResultsViewControllerImpl: UITableViewController, ResultsViewControl
 				return removedIDs.contains(id) ? nil : try ActivityCatchUpService.activity(id: id)
 			}
 			acceptSamples(refreshed)
-		} catch { showError(title: "Could not refresh activities after Undo", error: error) }
+		} catch { showError(title: String(localized: "Could not refresh activities after Undo"), error: error) }
 	}
 
 	// MARK: - Display Edit Screen Functions
@@ -1105,7 +1105,7 @@ final class ResultsViewControllerImpl: UITableViewController, ResultsViewControl
 			}
 			DispatchQueue.main.async { [weak self] in
 				guard let self = self, !self.isClosed, self.sortWork == nil, self.storedSamples?.isEmpty == true else { return }
-				self.showError(title: "No results", message: nil, onDismiss: { [weak self] _ in self?.popFromNavigationController() })
+				self.showError(title: String(localized: "No results"), message: nil, onDismiss: { [weak self] _ in self?.popFromNavigationController() })
 			}
 		} else { tableView.backgroundView = nil }
 	}
@@ -1184,7 +1184,7 @@ final class ResultsViewControllerImpl: UITableViewController, ResultsViewControl
 
 
 	private final func tellUserSortFailed() {
-		showError(title: "Failed to sort")
+		showError(title: String(localized: "Failed to sort"))
 	}
 }
 

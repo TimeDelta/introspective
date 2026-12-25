@@ -190,7 +190,7 @@ final class ActivityDayReviewViewController: UITableViewController {
 			let label = UILabel(); label.text = "Could not load activities. Pull to try again."
 			label.numberOfLines = 0; label.textAlignment = .center
 			tableView.backgroundView = label
-			showError(title: "Could not load activities", error: error)
+			showError(title: String(localized: "Could not load activities"), error: error)
 		}
 		let today = calendar.startOfDay(for: Date())
 		let yesterday = calendar.date(byAdding: .day, value: -1, to: today)
@@ -372,14 +372,14 @@ final class ActivityDayReviewViewController: UITableViewController {
 				if let id = result.autoNoteActivityIDs.first { self.openEditor(activityID: id, focusNote: true) }
 			}
 			navigationController?.pushViewController(editor, animated: true)
-		} catch { showError(title: "Could not load activity copy", error: error) }
+		} catch { showError(title: String(localized: "Could not load activity copy"), error: error) }
 	}
 
 	private func openBoundary(activityID: String) {
 		do {
 			let choices = try ActivityBoundaryService.choices(activityID: activityID)
 			guard !choices.isEmpty else {
-				showError(title: "No shared time to adjust", message: "Choose neighboring records with a shared end and start. Gaps and overlaps can be edited in their individual records.")
+				showError(title: String(localized: "No shared time to adjust"), message: String(localized: "Choose neighboring records with a shared end and start. Gaps and overlaps can be edited in their individual records."))
 				return
 			}
 			if choices.count == 1 { showBoundary(choices[0]) }
@@ -387,7 +387,7 @@ final class ActivityDayReviewViewController: UITableViewController {
 				let chooser = ActivityBoundaryChoicesViewController(activityID: activityID, choices: choices) { [weak self] in self?.showBoundary($0) }
 				navigationController?.pushViewController(chooser, animated: true)
 			}
-		} catch { showError(title: "Could not load shared times", error: error) }
+		} catch { showError(title: String(localized: "Could not load shared times"), error: error) }
 	}
 
 	private func showBoundary(_ snapshot: ActivityBoundarySnapshot) {
@@ -402,7 +402,7 @@ final class ActivityDayReviewViewController: UITableViewController {
 		do {
 			let choices = try ActivityMergeService.choices(activityID: activityID)
 			guard !choices.isEmpty else {
-				showError(title: "No adjacent record to merge", message: "Choose two records of the same activity and source that meet at exactly the same time. Gaps and overlaps are kept.")
+				showError(title: String(localized: "No adjacent record to merge"), message: String(localized: "Choose two records of the same activity and source that meet at exactly the same time. Gaps and overlaps are kept."))
 				return
 			}
 			if choices.count == 1 { showMerge(choices[0]) }
@@ -410,7 +410,7 @@ final class ActivityDayReviewViewController: UITableViewController {
 				let chooser = ActivityMergeChoicesViewController(activityID: activityID, choices: choices) { [weak self] in self?.showMerge($0) }
 				navigationController?.pushViewController(chooser, animated: true)
 			}
-		} catch { showError(title: "Could not load merge choices", error: error) }
+		} catch { showError(title: String(localized: "Could not load merge choices"), error: error) }
 	}
 
 	private func showMerge(_ snapshot: ActivityMergeSnapshot) {
@@ -486,7 +486,7 @@ final class ActivityDayReviewViewController: UITableViewController {
 				self?.startNow(target)
 			}
 		} catch {
-			showError(title: "Could not load activities", error: error)
+			showError(title: String(localized: "Could not load activities"), error: error)
 		}
 	}
 
@@ -495,7 +495,7 @@ final class ActivityDayReviewViewController: UITableViewController {
 			let latest = try ActivityQuickRecorder.snapshot()
 			guard latest.running.contains(where: { $0.id == item.id }) else {
 				reloadReview()
-				showError(title: "Activity is no longer running", message: nil)
+				showError(title: String(localized: "Activity is no longer running"), message: nil)
 				return
 			}
 			showStoppedActivityChooser(latest, title: "Switch now from \(item.name)",
@@ -503,7 +503,7 @@ final class ActivityDayReviewViewController: UITableViewController {
 				self?.switchNow(from: item, to: target)
 			}
 		} catch {
-			showError(title: "Could not load activities", error: error)
+			showError(title: String(localized: "Could not load activities"), error: error)
 		}
 	}
 
@@ -512,7 +512,7 @@ final class ActivityDayReviewViewController: UITableViewController {
 		let targets = stoppedDefinitions(latest.definitions, running: latest.running)
 		guard !targets.isEmpty else {
 			reloadReview()
-			showError(title: "No stopped activities available", message: nil)
+			showError(title: String(localized: "No stopped activities available"), message: nil)
 			return
 		}
 		let chooser = ActivityDefinitionChooserViewController(definitions: targets, title: title,
@@ -534,7 +534,7 @@ final class ActivityDayReviewViewController: UITableViewController {
 			showRecordingResult(undoable.recording)
 		} catch {
 			reloadReview()
-			showError(title: "Could not start activity", error: error)
+			showError(title: String(localized: "Could not start activity"), error: error)
 		}
 	}
 
@@ -546,7 +546,7 @@ final class ActivityDayReviewViewController: UITableViewController {
 			showRecordingResult(undoable.recording)
 		} catch {
 			reloadReview()
-			showError(title: "Could not switch activities", error: error)
+			showError(title: String(localized: "Could not switch activities"), error: error)
 		}
 	}
 
@@ -563,7 +563,7 @@ final class ActivityDayReviewViewController: UITableViewController {
 			let undoable = try ActivityQuickRecorder.stopWithUndo(activityID: item.id, at: date, recordedAt: Date())
 			ActivityRecordingUndoSession.shared.record(undoable, title: "Stopped activity")
 			showRecordingResult(undoable.recording)
-		} catch { reloadReview(); showError(title: "Could not finish activity", error: error) }
+		} catch { reloadReview(); showError(title: String(localized: "Could not finish activity"), error: error) }
 	}
 
 	private func showRecordingResult(_ result: ActivityRecordingResult) {
@@ -578,7 +578,7 @@ final class ActivityDayReviewViewController: UITableViewController {
 			controller.activity = activity; controller.autoFocusNote = focusNote
 			controller.notificationToSendOnAccept = Self.recordChanged
 			navigationController?.pushViewController(controller, animated: false)
-		} catch { reloadReview(); showError(title: "Activity unavailable", error: error) }
+		} catch { reloadReview(); showError(title: String(localized: "Activity unavailable"), error: error) }
 	}
 }
 
@@ -698,7 +698,7 @@ private final class ActivityPastRecordViewController: UITableViewController {
 			definition = definitions.first { $0.id == selectedID }
 			tableView.reloadData(); updateSave()
 			guard !definitions.isEmpty else {
-				showError(title: "No activities available", message: "Create an activity in Record → Activities first.")
+				showError(title: String(localized: "No activities available"), message: String(localized: "Create an activity in Record → Activities first."))
 				return
 			}
 			let chooser: UIViewController
@@ -713,7 +713,7 @@ private final class ActivityPastRecordViewController: UITableViewController {
 			}
 			navigationController?.pushViewController(chooser, animated: true)
 		} catch {
-			showError(title: "Could not load activity choices", error: error)
+			showError(title: String(localized: "Could not load activity choices"), error: error)
 		}
 	}
 
@@ -778,7 +778,7 @@ private final class ActivityPastRecordViewController: UITableViewController {
 				self.definition = refreshed.definitions.first { $0.id == definition.id }
 			}
 			tableView.reloadData(); updateSave()
-			showError(title: "Could not record interval", error: error)
+			showError(title: String(localized: "Could not record interval"), error: error)
 		}
 	}
 }

@@ -68,7 +68,7 @@ final class ActivityMergeViewController: UITableViewController {
 			saved()
 		} catch {
 			saving = false; navigationItem.rightBarButtonItem?.isEnabled = true
-			showError(title: "Could not merge activities", error: error)
+			showError(title: String(localized: "Could not merge activities"), error: error)
 		}
 	}
 }

@@ -228,7 +228,7 @@ public final class EditMoodTableViewControllerImpl: UITableViewController, EditM
 			popFromNavigationController()
 		} catch {
 			Me.log.error("Failed to save create or save mood: %@", errorInfo(error))
-			showError(title: "Failed to save mood", error: error)
+			showError(title: String(localized: "Failed to save mood"), error: error)
 		}
 	}
 

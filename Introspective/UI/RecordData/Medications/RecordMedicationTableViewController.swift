@@ -386,7 +386,7 @@ public final class RecordMedicationTableViewController: UITableViewController {
 					self.loadMedications()
 				} catch {
 					Me.log.error("Failed to delete medication: %@", errorInfo(error))
-					self.showError(title: "Failed to delete medication", error: error)
+					self.showError(title: String(localized: "Failed to delete medication"), error: error)
 				}
 			})
 			alert.addAction(UIAlertAction(title: String(localized: "No"), style: .cancel, handler: nil))
@@ -443,8 +443,8 @@ public final class RecordMedicationTableViewController: UITableViewController {
 			Me.log.error("Failed to fetch medications: %@", errorInfo(error))
 			Me.signpost.end(name: "resetting fetched results controller")
 			showError(
-				title: "Failed to retrieve activities",
-				message: "Something went wrong while trying to retrieve the list of your activities. Sorry for the inconvenience.",
+				title: String(localized: "Failed to retrieve activities"),
+				message: String(localized: "Something went wrong while trying to retrieve the list of your activities. Sorry for the inconvenience."),
 				error: error,
 				tryAgain: loadMedications
 			)
@@ -479,8 +479,8 @@ public final class RecordMedicationTableViewController: UITableViewController {
 			} catch {
 				Me.log.error("Failed to quick create & take medication: %@", errorInfo(error))
 				showError(
-					title: "Failed to create and start",
-					message: "Something went wrong while trying to save this medication. Sorry for the inconvenience.",
+					title: String(localized: "Failed to create and start"),
+					message: String(localized: "Something went wrong while trying to save this medication. Sorry for the inconvenience."),
 					error: error
 				)
 			}

@@ -81,7 +81,7 @@ final class MoodSettingsViewController: UIViewController {
 			self.healthExchangeInProgress = false
 			self.navigationItem.rightBarButtonItems?.forEach { $0.isEnabled = true }
 			switch result {
-			case .failure(let error): self.showError(title: "Mood transfer failed", error: error)
+			case .failure(let error): self.showError(title: String(localized: "Mood transfer failed"), error: error)
 			case .success(let count):
 				let message = export ? "Exported \(count) new moods to Health." :
 					"Imported \(count) new moods. Health only returns records you allow Introspective to read. If none were imported, check State of Mind access in Health Settings."
@@ -117,15 +117,15 @@ final class MoodSettingsViewController: UIViewController {
 		guard let minMoodText = minMoodField.text else { return }
 		guard let maxMoodText = maxMoodField.text else { return }
 		guard let minRating = Double(minMoodText) else {
-			showError(title: "Invalid minimum mood", message: "'\(minMoodText)' is not a number.")
+			showError(title: String(localized: "Invalid minimum mood"), message: "'\(minMoodText)' is not a number.")
 			return
 		}
 		guard let maxRating = Double(maxMoodText) else {
-			showError(title: "Invalid maximum mood", message: "'\(maxMoodText)' is not a number.")
+			showError(title: String(localized: "Invalid maximum mood"), message: "'\(maxMoodText)' is not a number.")
 			return
 		}
 		guard minRating <= maxRating else {
-			showError(title: "Maximum mood must be greater than minimum mood.", message: nil)
+			showError(title: String(localized: "Maximum mood must be greater than minimum mood."), message: nil)
 			return
 		}
 
@@ -161,7 +161,7 @@ final class MoodSettingsViewController: UIViewController {
 			navigationController?.popViewController(animated: false)
 		} catch {
 			Me.log.error("Failed to save mood settings: %@", errorInfo(error))
-			showError(title: "Failed to save settings", error: error, tryAgain: saveAndGoBackToSettings)
+			showError(title: String(localized: "Failed to save settings"), error: error, tryAgain: saveAndGoBackToSettings)
 		}
 	}
 

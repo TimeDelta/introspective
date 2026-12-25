@@ -332,7 +332,7 @@ public final class QueryViewControllerImpl: UITableViewController, QueryViewCont
 	@IBAction final func finishedButtonPressed(_: Any) {
 		guard let query = buildQuery() else {
 			Me.log.error("buildQuery() returned nil")
-			showError(title: "Failed to build query")
+			showError(title: String(localized: "Failed to build query"))
 			return
 		}
 		if finishedButtonNotification != .runQuery {
@@ -354,7 +354,7 @@ public final class QueryViewControllerImpl: UITableViewController, QueryViewCont
 		pushToNavigationController(controller)
 		query.runQuery { [weak controller] (result: QueryResult?, error: Error?) in
 			DispatchQueue.main.async {
-				if let error = error, !(error is NoSamplesFoundQueryError) { controller?.showError(title: "Failed to run query", error: error) }
+				if let error = error, !(error is NoSamplesFoundQueryError) { controller?.showError(title: String(localized: "Failed to run query"), error: error) }
 				else { controller?.samples = result?.samples ?? [] }
 			}
 		}
@@ -386,7 +386,7 @@ public final class QueryViewControllerImpl: UITableViewController, QueryViewCont
 #if canImport(FoundationModels)
 		if #available(iOS 26.0, *) {
 			guard case .available = SystemLanguageModel.default.availability else {
-				showError(title: "On-device model unavailable", message: "This feature requires an available Apple Intelligence language model. Use the query builder on other devices. No cloud fallback is used.")
+				showError(title: String(localized: "On-device model unavailable"), message: String(localized: "This feature requires an available Apple Intelligence language model. Use the query builder on other devices. No cloud fallback is used."))
 				return
 			}
 			let alert = UIAlertController(title: String(localized: "Describe a query"), message: String(localized: "Processed on this device. The generated draft will open for review; it will not run automatically. Supported: data type, past days, rating bounds, note text, minimum duration, and active energy. Most-recent-only requests are unsupported."), preferredStyle: .alert)
@@ -403,7 +403,7 @@ public final class QueryViewControllerImpl: UITableViewController, QueryViewCont
 			return
 		}
 #endif
-		showError(title: "On-device generation requires iOS 26", message: "Use the query builder on this device. No query text is sent to an online service.")
+		showError(title: String(localized: "On-device generation requires iOS 26"), message: String(localized: "Use the query builder on this device. No query text is sent to an online service."))
 	}
 #if canImport(FoundationModels)
 	@available(iOS 26.0, *)
@@ -449,7 +449,7 @@ public final class QueryViewControllerImpl: UITableViewController, QueryViewCont
 				if let displayable = error as? DisplayableError {
 					self?.showError(title: displayable.displayableTitle, message: displayable.displayableDescription)
 				} else {
-					self?.showError(title: "Could not create draft", message: "The request was not applied. Try the query builder or a simpler description.")
+					self?.showError(title: String(localized: "Could not create draft"), message: String(localized: "The request was not applied. Try the query builder or a simpler description."))
 				}
 			}
 		}
@@ -462,12 +462,12 @@ public final class QueryViewControllerImpl: UITableViewController, QueryViewCont
 		if finishedButtonNotification == .runQuery {
 			run = { [weak self] stored in
 				do { self?.showResults(for: try stored.convert()) }
-				catch { self?.showError(title: "Failed to run saved query", error: error) }
+				catch { self?.showError(title: String(localized: "Failed to run saved query"), error: error) }
 			}
 		}
 		let controller = SavedQueriesViewController(requiredSampleType: topmostSampleType, run: run) { [weak self] stored in
 			do { try self?.load(stored) }
-			catch { self?.showError(title: "Failed to load query", error: error) }
+			catch { self?.showError(title: String(localized: "Failed to load query"), error: error) }
 		}
 		pushToNavigationController(controller)
 	}
@@ -487,7 +487,7 @@ public final class QueryViewControllerImpl: UITableViewController, QueryViewCont
 	}
 
 	@IBAction final func saveButtonPressed(_: Any) {
-		guard let query = buildQuery() else { showError(title: "Failed to build query"); return }
+		guard let query = buildQuery() else { showError(title: String(localized: "Failed to build query")); return }
 		pendingSaveQuery = query
 		guard let saved = loadedSavedQuery, !saved.isDeleted else { showQueryNamePicker(); return }
 		let alert = UIAlertController(title: String(localized: "Save query"), message: saved.name, preferredStyle: .alert)
@@ -496,7 +496,7 @@ public final class QueryViewControllerImpl: UITableViewController, QueryViewCont
 				do {
 					try injected(StoredQueriesDAO.self).update(saved, with: query)
 					self?.navigationItem.prompt = "Query saved"
-				} catch { self?.showError(title: "Could not update query", error: error) }
+				} catch { self?.showError(title: String(localized: "Could not update query"), error: error) }
 			}
 		})
 		alert.addAction(UIAlertAction(title: String(localized: "Save as new query"), style: .default) { [weak self, weak alert] _ in
@@ -521,7 +521,7 @@ public final class QueryViewControllerImpl: UITableViewController, QueryViewCont
 				navigationItem.prompt = "Query saved"
 			} catch {
 				showError(
-					title: "Failed to save query",
+					title: String(localized: "Failed to save query"),
 					error: error,
 					tryAgain: { self.queryNameChosen(notification: notification) }
 				)
@@ -734,7 +734,7 @@ public final class QueryViewControllerImpl: UITableViewController, QueryViewCont
 		do {
 			queries[queries.count - 1].parts.append(contentsOf: try expression.partsForEditing())
 			partWasAdded()
-		} catch { showError(title: "Could not restore query expression", error: error) }
+		} catch { showError(title: String(localized: "Could not restore query expression"), error: error) }
 	}
 
 	private final func addQuerySampleType(_ type: Sample.Type, _ matcher: SubQueryMatcher?) {
