@@ -35,7 +35,10 @@ public final class MedianInformation<AttributeType: Comparable>: AnyInformation 
 	}
 
 	public final override func computeGraphable(forSamples samples: [Sample]) throws -> String {
-		try compute(samples, shouldThrowOnEmptyFilter: true)
+		let filteredSamples = try filterSamples(samples, as: AttributeType.self)
+		if filteredSamples.isEmpty { throw GenericDisplayableError(title: noSamplesMessage) }
+		guard let value = try median(of: filteredSamples) else { return "" }
+		return try graphableString(for: value, from: filteredSamples)
 	}
 
 	// MARK: - Equality
@@ -54,6 +57,12 @@ public final class MedianInformation<AttributeType: Comparable>: AnyInformation 
 			}
 			return noSamplesMessage
 		}
+		let value = try median(of: filteredSamples)
+		if let value = value { return String(describing: value) }
+		return String(describing: value)
+	}
+
+	private final func median(of filteredSamples: [Sample]) throws -> Any? {
 		let sortedSamples = try filteredSamples.sorted(by: {
 			if
 				let value1 = try $0.value(of: attribute) as? AttributeType,
@@ -63,10 +72,6 @@ public final class MedianInformation<AttributeType: Comparable>: AnyInformation 
 			Log().error("Failed to compare %@ attribute of two %@ samples", attribute.name, $0.attributedName)
 			return true
 		})
-		let value = try sortedSamples[sortedSamples.count / 2].value(of: attribute)
-		if let value = value as? AttributeType {
-			return String(describing: value)
-		}
-		return String(describing: value)
+		return try sortedSamples[sortedSamples.count / 2].value(of: attribute)
 	}
 }
