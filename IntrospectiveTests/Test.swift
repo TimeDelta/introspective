@@ -43,6 +43,27 @@ final class InjectionProviderConcurrencyTests: UnitTest {
 		XCTAssertEqual(provider.requestCount(for: String.self), 1000)
 	}
 
+	func testTypesWithTheSameNameInDifferentScopesResolveToTheirOwnProviders() {
+		// Both types print as "SameName", which the registry once used as its key.
+		XCTAssertEqual(String(describing: FirstScope.SameName.self), String(describing: SecondScope.SameName.self))
+		let firstProvider = FakeInjectionProvider()
+		firstProvider.types = [FirstScope.SameName.self]
+		firstProvider.register(FirstScope.SameName(), as: FirstScope.SameName.self)
+		let secondProvider = FakeInjectionProvider()
+		secondProvider.types = [SecondScope.SameName.self]
+		secondProvider.register(SecondScope.SameName(), as: SecondScope.SameName.self)
+
+		DependencyInjector.register([firstProvider, secondProvider])
+
+		_ = injected(FirstScope.SameName.self)
+		_ = injected(SecondScope.SameName.self)
+		XCTAssertEqual(firstProvider.requestCount(for: FirstScope.SameName.self), 1)
+		XCTAssertEqual(secondProvider.requestCount(for: SecondScope.SameName.self), 1)
+	}
+
+	private enum FirstScope { struct SameName {} }
+	private enum SecondScope { struct SameName {} }
+
 	func testProviderReplacementConfiguresMocksBeforeRetiredObjectsResolveDependencies() {
 		var resolvedDuringRetirement: Database?
 		var retiring: RetiringDatabaseProvider? = RetiringDatabaseProvider(database: fakeDatabase) {
