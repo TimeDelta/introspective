@@ -66,6 +66,23 @@ public class AnyInformation: SampleGroupInformation {
 		return type(of: self) == type(of: other)
 	}
 
+	/// The graph reads each y value as a plain number. A duration is given in hours and a dosage in the
+	/// unit of the first dosage among the samples, the way `SumInformation` gives a dosage sum.
+	func graphableString(for value: Any, from samples: [Sample]) throws -> String {
+		if let duration = value as? TimeDuration {
+			return String(duration.inUnit(.hour))
+		}
+		if let dosage = value as? Dosage {
+			for sample in samples {
+				if let firstDosage = try sample.value(of: attribute) as? Dosage {
+					return String(dosage.inUnits(firstDosage.unit))
+				}
+			}
+			return String(dosage.amount)
+		}
+		return String(describing: value)
+	}
+
 	func filterSamples<Type>(_ samples: [Sample], as _: Type.Type) throws -> [Sample] {
 		let filteredSamples = injected(SampleUtil.self)
 			.getOnly(samples: samples, from: startDate, to: endDate)

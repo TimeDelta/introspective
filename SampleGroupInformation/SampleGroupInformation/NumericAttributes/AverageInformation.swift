@@ -84,7 +84,7 @@ public final class AverageInformation: AnyInformation {
 			)
 		}
 		if attribute is DosageAttribute {
-			return try averageDosage(samples)
+			return try averageDosage(samples, graphable: true)
 		}
 		if attribute is DurationAttribute {
 			return String(try averageDuration(samples).inUnit(.hour))
@@ -107,7 +107,8 @@ public final class AverageInformation: AnyInformation {
 
 	// MARK: - Helper Functions
 
-	private final func averageDosage(_ samples: [Sample]) throws -> String {
+	/// - Parameter graphable: The graph reads a plain number, so leave the unit off.
+	private final func averageDosage(_ samples: [Sample], graphable: Bool = false) throws -> String {
 		let filteredSamples = try filterSamples(samples, as: Dosage.self)
 		if filteredSamples.isEmpty { return "0" }
 
@@ -115,7 +116,7 @@ public final class AverageInformation: AnyInformation {
 		if let totalDosage = Dosage(sumString) {
 			let numberOfNonNilDosages = try numberOfSamplesWithNonNilDosage(filteredSamples)
 			let averageDosage = Dosage(totalDosage.amount / numberOfNonNilDosages, totalDosage.unit)
-			return averageDosage.description
+			return graphable ? String(averageDosage.amount) : averageDosage.description
 		} else {
 			return "0"
 		}
