@@ -89,20 +89,24 @@ public final class InSameCalendarUnitSubQueryMatcher: SubQueryMatcher, Equatable
 			by: timeUnit,
 			for: startDateAttribute
 		)
+		// The sub-query can be a different sample type from the query, so read its end date with its own
+		// attribute. A type with a single date, such as a mood, ends when it starts.
+		let aggregatedSubQuerySamplesByEndDate: [Date: [Sample]]
+		if let subQueryEndDateAttribute = getEndDateAttribute(for: applicableSubQuerySamples[0]) {
+			aggregatedSubQuerySamplesByEndDate = try injected(SampleUtil.self).aggregate(
+				samples: applicableSubQuerySamples,
+				by: timeUnit,
+				for: subQueryEndDateAttribute
+			)
+		} else {
+			aggregatedSubQuerySamplesByEndDate = aggregatedSubQuerySamplesByStartDate
+		}
 		for currentSample in querySamples {
 			let startAggregationDate = injected(CalendarUtil.self)
 				.start(of: timeUnit, in: currentSample.dates()[.start]!)
 			if aggregatedSubQuerySamplesByStartDate[startAggregationDate] != nil {
 				matchingSamples.append(currentSample)
-			} else if
-				let endDate = currentSample.dates()[.end],
-				let endDateAttribute = getEndDateAttribute(for: currentSample) {
-				let aggregatedSubQuerySamplesByEndDate = try injected(SampleUtil.self).aggregate(
-					samples: applicableSubQuerySamples,
-					by: timeUnit,
-					for: endDateAttribute
-				)
-
+			} else if let endDate = currentSample.dates()[.end] {
 				let endAggregationDate = injected(CalendarUtil.self).start(of: timeUnit, in: endDate)
 				if aggregatedSubQuerySamplesByEndDate[endAggregationDate] != nil {
 					matchingSamples.append(currentSample)
