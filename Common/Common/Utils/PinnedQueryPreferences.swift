@@ -32,7 +32,9 @@ public enum PinnedQueryPreferencesError: LocalizedError {
 
 /// Stores only ordered references. Removing a query does not automatically remove
 /// its pin: the dashboard can explain the missing query instead of changing meaning.
-public final class PinnedQueryPreferences: Sendable {
+/// Unchecked because UserDefaults, documented as thread-safe, isn't marked Sendable in this SDK; every other
+/// stored property is a constant.
+public final class PinnedQueryPreferences: @unchecked Sendable {
 	/// Limits dashboard work and keeps the ordered list small enough to review.
 	public static let maximumPins = 12
 	public static let maximumNameLength = 200

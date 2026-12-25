@@ -11,8 +11,8 @@ private final class ActivityScheduleDeliveryProbe: ActivityReminderDelivery {
 	private var additions: [String] = []
 	var beforeAdd: ((UNNotificationRequest, @escaping (Error?) -> Void) -> Void)?
 
-	func pending(_ completion: @escaping ([UNNotificationRequest]) -> Void) { completion(pendingSnapshot()) }
-	func delivered(_ completion: @escaping ([UNNotificationRequest]) -> Void) { completion(deliveredSnapshot()) }
+	func pending(_ completion: @escaping @Sendable ([UNNotificationRequest]) -> Void) { completion(pendingSnapshot()) }
+	func delivered(_ completion: @escaping @Sendable ([UNNotificationRequest]) -> Void) { completion(deliveredSnapshot()) }
 	func remove(_ identifiers: [String]) {
 		lock.lock(); defer { lock.unlock() }
 		for id in identifiers { requests.removeValue(forKey: id) }
@@ -21,7 +21,7 @@ private final class ActivityScheduleDeliveryProbe: ActivityReminderDelivery {
 		lock.lock(); defer { lock.unlock() }
 		for id in identifiers { notifications.removeValue(forKey: id) }
 	}
-	func add(_ request: UNNotificationRequest, completion: @escaping (Error?) -> Void) {
+	func add(_ request: UNNotificationRequest, completion: @escaping @Sendable (Error?) -> Void) {
 		let finish: (Error?) -> Void = { [self] error in
 			if error == nil {
 				lock.lock(); requests[request.identifier] = request; additions.append(request.identifier); lock.unlock()

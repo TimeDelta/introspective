@@ -8,7 +8,7 @@
 
 import Presentr
 import UIKit
-import UserNotifications
+@preconcurrency import UserNotifications
 
 public protocol UiUtil {
 	var defaultPresenter: Presentr { get }
@@ -347,6 +347,10 @@ public final class UiUtilImpl: UiUtil, @unchecked Sendable {
 	}
 
 	public func post(name: Notification.Name, object: Any?, userInfo: [AnyHashable: Any]?) {
+		// The object and user info go to the main queue as they always have, so callers must not change
+		// them after posting. Notification payloads are not Sendable, which the compiler can't check here.
+		nonisolated(unsafe) let object = object
+		nonisolated(unsafe) let userInfo = userInfo
 		DispatchQueue.main.async {
 			NotificationCenter.default.post(name: name, object: object, userInfo: userInfo)
 		}
@@ -397,16 +401,17 @@ public final class UiUtilImpl: UiUtil, @unchecked Sendable {
 		let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 1, repeats: repeats)
 		let request = UNNotificationRequest(identifier: id, content: content, trigger: trigger)
 		Log().debug("Sending user notification: %@", content.title)
+		let title = content.title
 		UNUserNotificationCenter.current().add(request) { (error: Error?) in
 			if let error = error {
-				Log().error("Failed to send user notification (%@): %@", content.title, errorInfo(error))
+				Log().error("Failed to send user notification (%@): %@", title, errorInfo(error))
 			}
 		}
 	}
 
 	// MARK: - Helper Functions
 
-	private final func getKeyboardToolbarWithSaveButton(target: Any?, action: Selector?) -> UIToolbar {
+	@MainActor private final func getKeyboardToolbarWithSaveButton(target: Any?, action: Selector?) -> UIToolbar {
 		let keyboardToolbar = UIToolbar()
 		keyboardToolbar.sizeToFit()
 
