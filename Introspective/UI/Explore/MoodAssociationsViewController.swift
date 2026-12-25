@@ -1,0 +1,185 @@
+import UIKit
+
+import Common
+import Samples
+
+/// Which recorded activities and medications tend to go with higher or lower mood, the same day or the
+/// next, within the user's own records.
+final class MoodAssociationsViewController: UITableViewController {
+	/// Associations at or below this adjusted p-value are listed first, as the clearer ones.
+	static let clearerAdjustedPValue = 0.10
+
+	private enum Section {
+		case notEnoughMoods
+		case clearer
+		case unclear
+		case untested
+	}
+
+	private let windowControl = UISegmentedControl(items: MoodAssociationService.windowChoices.map {
+		String(localized: "\($0) days")
+	})
+	private var analysis: MoodAssociationAnalysis?
+	private var loadError: Error?
+	private var sections = [Section]()
+	private var clearer = [MoodAssociation]()
+	private var unclear = [MoodAssociation]()
+
+	init() {
+		super.init(style: .insetGrouped)
+	}
+
+	required init?(coder: NSCoder) { fatalError("Use init()") }
+
+	override func viewDidLoad() {
+		super.viewDidLoad()
+		title = String(localized: "Mood Links")
+		tableView.accessibilityIdentifier = "moodAssociations"
+		tableView.rowHeight = UITableView.automaticDimension
+		tableView.estimatedRowHeight = 72
+		windowControl.selectedSegmentIndex = 1
+		windowControl.accessibilityLabel = String(localized: "Days to look back over")
+		windowControl.addTarget(self, action: #selector(reload), for: .valueChanged)
+		let header = UIView(frame: CGRect(x: 0, y: 0, width: 0, height: 52))
+		windowControl.translatesAutoresizingMaskIntoConstraints = false
+		header.addSubview(windowControl)
+		NSLayoutConstraint.activate([
+			windowControl.leadingAnchor.constraint(equalTo: header.layoutMarginsGuide.leadingAnchor),
+			windowControl.trailingAnchor.constraint(equalTo: header.layoutMarginsGuide.trailingAnchor),
+			windowControl.centerYAnchor.constraint(equalTo: header.centerYAnchor),
+		])
+		tableView.tableHeaderView = header
+		refreshControl = UIRefreshControl()
+		refreshControl?.addTarget(self, action: #selector(reload), for: .valueChanged)
+	}
+
+	override func viewWillAppear(_ animated: Bool) {
+		super.viewWillAppear(animated)
+		reload()
+	}
+
+	@objc private func reload() {
+		defer { refreshControl?.endRefreshing() }
+		let days = MoodAssociationService.windowChoices[max(0, windowControl.selectedSegmentIndex)]
+		do {
+			analysis = try MoodAssociationService.analyze(lastDays: days)
+			loadError = nil
+		} catch {
+			analysis = nil
+			loadError = error
+		}
+		let associations = analysis?.associations ?? []
+		clearer = associations.filter { $0.adjustedPValue <= Self.clearerAdjustedPValue }
+		unclear = associations.filter { $0.adjustedPValue > Self.clearerAdjustedPValue }
+		sections = []
+		if let analysis = analysis, analysis.moodDayCount < MoodAssociationAnalysis.minimumPairedDays {
+			sections.append(.notEnoughMoods)
+		}
+		if !clearer.isEmpty { sections.append(.clearer) }
+		if !unclear.isEmpty { sections.append(.unclear) }
+		if !(analysis?.untestedFactors.isEmpty ?? true) { sections.append(.untested) }
+		if sections.isEmpty { sections.append(.notEnoughMoods) }
+		tableView.reloadData()
+	}
+
+	// MARK: - Table View
+
+	override func numberOfSections(in _: UITableView) -> Int { sections.count }
+
+	override func tableView(_: UITableView, numberOfRowsInSection section: Int) -> Int {
+		switch sections[section] {
+		case .notEnoughMoods: return 1
+		case .clearer: return clearer.count
+		case .unclear: return unclear.count
+		case .untested: return analysis?.untestedFactors.count ?? 0
+		}
+	}
+
+	override func tableView(_: UITableView, titleForHeaderInSection section: Int) -> String? {
+		switch sections[section] {
+		case .notEnoughMoods: return nil
+		case .clearer: return String(localized: "Clearer links")
+		case .unclear: return String(localized: "Weak or unclear")
+		case .untested: return String(localized: "Not enough days to compare")
+		}
+	}
+
+	override func tableView(_: UITableView, titleForFooterInSection section: Int) -> String? {
+		guard section == sections.count - 1 else { return nil }
+		return String(localized: """
+			These links come from your own records and show what tended to happen together, not what causes what. \
+			Mood is each day's average position on its rating scale. On a day with any record, an activity or \
+			medication with nothing recorded counts as zero; days with no records at all are left out. The \
+			interval and p-values allow for how much each value carries over from one day to the next, and the \
+			p-values are adjusted for testing many links at once. "Clearer" means an adjusted p-value of 0.10 or less.
+			""")
+	}
+
+	override func tableView(_: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+		let cell = UITableViewCell(style: .subtitle, reuseIdentifier: nil)
+		cell.selectionStyle = .none
+		cell.textLabel?.numberOfLines = 0
+		cell.detailTextLabel?.numberOfLines = 0
+		cell.textLabel?.font = .preferredFont(forTextStyle: .body)
+		cell.detailTextLabel?.font = .preferredFont(forTextStyle: .footnote)
+		cell.textLabel?.adjustsFontForContentSizeCategory = true
+		cell.detailTextLabel?.adjustsFontForContentSizeCategory = true
+		cell.detailTextLabel?.textColor = .secondaryLabel
+		switch sections[indexPath.section] {
+		case .notEnoughMoods:
+			if loadError != nil {
+				cell.textLabel?.text = String(localized: "Your records couldn't be read. Pull down to try again.")
+			} else {
+				cell.textLabel?.text = String(localized: """
+					Record your mood on at least \(MoodAssociationAnalysis.minimumPairedDays) days in this period to see links.
+					""")
+			}
+		case .clearer:
+			configure(cell, with: clearer[indexPath.row])
+		case .unclear:
+			configure(cell, with: unclear[indexPath.row])
+		case .untested:
+			let factor = analysis!.untestedFactors[indexPath.row]
+			cell.textLabel?.text = factor.name
+			cell.detailTextLabel?.text = String(localized: """
+				Needs at least \(MoodAssociationAnalysis.minimumPairedDays) days with both a mood and this record, and some variation.
+				""")
+		}
+		return cell
+	}
+
+	private func configure(_ cell: UITableViewCell, with association: MoodAssociation) {
+		cell.textLabel?.text = Self.summary(for: association)
+		cell.detailTextLabel?.text = Self.details(for: association)
+	}
+
+	/// For example, "More time on Walk went with a higher mood the same day".
+	static func summary(for association: MoodAssociation) -> String {
+		let higher = association.correlation >= 0
+		let name = association.factor.name
+		switch (association.factor.kind, association.lag, higher) {
+		case (.activityMinutes, .sameDay, true): return String(localized: "More time on \(name) went with a higher mood the same day")
+		case (.activityMinutes, .sameDay, false): return String(localized: "More time on \(name) went with a lower mood the same day")
+		case (.activityMinutes, .nextDay, true): return String(localized: "More time on \(name) went with a higher mood the next day")
+		case (.activityMinutes, .nextDay, false): return String(localized: "More time on \(name) went with a lower mood the next day")
+		case (.medicationDoses, .sameDay, true): return String(localized: "More doses of \(name) went with a higher mood the same day")
+		case (.medicationDoses, .sameDay, false): return String(localized: "More doses of \(name) went with a lower mood the same day")
+		case (.medicationDoses, .nextDay, true): return String(localized: "More doses of \(name) went with a higher mood the next day")
+		case (.medicationDoses, .nextDay, false): return String(localized: "More doses of \(name) went with a lower mood the next day")
+		}
+	}
+
+	/// For example, "r = 0.58 (95% interval 0.27 to 0.78) · 30 days · adjusted p = 0.002".
+	static func details(for association: MoodAssociation) -> String {
+		let twoPlaces = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(2))
+		let correlation = association.correlation.formatted(twoPlaces)
+		let lower = association.confidenceInterval.lowerBound.formatted(twoPlaces)
+		let upper = association.confidenceInterval.upperBound.formatted(twoPlaces)
+		let pValue = association.adjustedPValue < 0.001
+			? String(localized: "< 0.001")
+			: association.adjustedPValue.formatted(.number.precision(.significantDigits(2)))
+		return String(localized: """
+			r = \(correlation) (95% interval \(lower) to \(upper)) · \(association.pairedDayCount) days · adjusted p = \(pValue)
+			""")
+	}
+}

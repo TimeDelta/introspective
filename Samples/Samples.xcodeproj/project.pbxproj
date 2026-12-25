@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		ABEC23424CE8F8E3A3DA26FC3A4A2B32 /* MoodAssociationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4053D2E270AE9627A3CDA86EA68D5A23 /* MoodAssociationService.swift */; };
 		4ED196A0F7B5DD8C66A766E00669DB5A /* ActivityQuickRecordingMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEAB75B35AF4FA28D7274D2D3A4BD471 /* ActivityQuickRecordingMenu.swift */; };
 		FBE25D2E92F0BDD6615A57C4 /* SwiftDateLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = 8295CC60FD830BF07C1346C8 /* SwiftDateLibrary */; };
 		E7403BEADA85084D3A2E51B6 /* CSVLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = 41301463F5DA240E2B1A1D6A /* CSVLibrary */; };
@@ -103,6 +104,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		4053D2E270AE9627A3CDA86EA68D5A23 /* MoodAssociationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoodAssociationService.swift; sourceTree = "<group>"; };
 		CEAB75B35AF4FA28D7274D2D3A4BD471 /* ActivityQuickRecordingMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityQuickRecordingMenu.swift; sourceTree = "<group>"; };
 		0F588CECA304713395AE9F5E /* ActivityCopyService.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ActivityCopyService.swift; sourceTree = "<group>"; };
 		1631A36D270B5450240BAD5F /* ActivityBackdate.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ActivityBackdate.swift; sourceTree = "<group>"; };
@@ -355,6 +357,7 @@
 		A2A8AFF02343E59100E883CE /* Utils */ = {
 			isa = PBXGroup;
 			children = (
+				4053D2E270AE9627A3CDA86EA68D5A23 /* MoodAssociationService.swift */,
 				CEAB75B35AF4FA28D7274D2D3A4BD471 /* ActivityQuickRecordingMenu.swift */,
 				A2A8AFF12343E59100E883CE /* MoodUtil.swift */,
 				A2A8AFF22343E59100E883CE /* CoreDataSampleUtil.swift */,
@@ -562,6 +565,7 @@
 				4ED196A0F7B5DD8C66A766E00669DB5A /* ActivityQuickRecordingMenu.swift in Sources */,
 				BC5AD1238A3080EAD8E802FF /* ActivityWidgetRefresh.swift in Sources */,
 				5C8928B4908CB627924259AA /* ActivityCatchUpService.swift in Sources */,
+				ABEC23424CE8F8E3A3DA26FC3A4A2B32 /* MoodAssociationService.swift in Sources */,
 				0BD796B66E4167CC72726F67 /* ActivityReminderService.swift in Sources */,
 				4F500C70528F125C981E02C8 /* ActivitySplitService.swift in Sources */,
 				11F432B6417CCC37E9A2FEBC /* ActivityMergeService.swift in Sources */,
