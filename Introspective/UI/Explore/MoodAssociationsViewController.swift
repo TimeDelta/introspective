@@ -24,6 +24,11 @@ final class MoodAssociationsViewController: UITableViewController {
 	private var sections = [Section]()
 	private var clearer = [MoodAssociation]()
 	private var unclear = [MoodAssociation]()
+	/// Apple Health values for the window shown, kept so that a pull to refresh doesn't drop them.
+	private var healthMeasurements = [MoodAssociationMeasurement]()
+	private var healthMeasurementsDays: Int?
+	/// Counts each load so that a slow Health read for an old window can't replace a newer one.
+	private var loadGeneration = 0
 
 	init() {
 		super.init(style: .insetGrouped)
@@ -61,8 +66,21 @@ final class MoodAssociationsViewController: UITableViewController {
 	@objc private func reload() {
 		defer { refreshControl?.endRefreshing() }
 		let days = MoodAssociationService.windowChoices[max(0, windowControl.selectedSegmentIndex)]
+		loadGeneration += 1
+		let generation = loadGeneration
+		show(days: days, measurements: healthMeasurementsDays == days ? healthMeasurements : [])
+		// Recorded data shows at once; Apple Health values join the analysis once they arrive.
+		MoodAssociationService.loadHealthMeasurements(lastDays: days) { [weak self] measurements in
+			guard let self = self, generation == self.loadGeneration else { return }
+			self.healthMeasurements = measurements
+			self.healthMeasurementsDays = days
+			self.show(days: days, measurements: measurements)
+		}
+	}
+
+	private func show(days: Int, measurements: [MoodAssociationMeasurement]) {
 		do {
-			analysis = try MoodAssociationService.analyze(lastDays: days)
+			analysis = try MoodAssociationService.analyze(lastDays: days, measurements: measurements)
 			loadError = nil
 		} catch {
 			analysis = nil
@@ -109,7 +127,9 @@ final class MoodAssociationsViewController: UITableViewController {
 		return String(localized: """
 			These links come from your own records and show what tended to happen together, not what causes what. \
 			Mood is each day's average position on its rating scale. On a day with any record, an activity or \
-			medication with nothing recorded counts as zero; days with no records at all are left out. The \
+			medication with nothing recorded counts as zero; days with no records at all are left out. Sleep and \
+			steps come from Apple Health when Introspective can read them, and only days Health measured count; \
+			a night's sleep belongs to the day it ended. The \
 			interval and p-values allow for how much each value carries over from one day to the next, and the \
 			p-values are adjusted for testing many links at once. "Clearer" means an adjusted p-value of 0.10 or less.
 			""")
@@ -166,6 +186,14 @@ final class MoodAssociationsViewController: UITableViewController {
 		case (.medicationDoses, .sameDay, false): return String(localized: "More doses of \(name) went with a lower mood the same day")
 		case (.medicationDoses, .nextDay, true): return String(localized: "More doses of \(name) went with a higher mood the next day")
 		case (.medicationDoses, .nextDay, false): return String(localized: "More doses of \(name) went with a lower mood the next day")
+		case (.sleepHours, .sameDay, true): return String(localized: "More sleep the night before went with a higher mood")
+		case (.sleepHours, .sameDay, false): return String(localized: "More sleep the night before went with a lower mood")
+		case (.sleepHours, .nextDay, true): return String(localized: "More sleep went with a higher mood a day later")
+		case (.sleepHours, .nextDay, false): return String(localized: "More sleep went with a lower mood a day later")
+		case (.steps, .sameDay, true): return String(localized: "More steps went with a higher mood the same day")
+		case (.steps, .sameDay, false): return String(localized: "More steps went with a lower mood the same day")
+		case (.steps, .nextDay, true): return String(localized: "More steps went with a higher mood the next day")
+		case (.steps, .nextDay, false): return String(localized: "More steps went with a lower mood the next day")
 		}
 	}
 

@@ -167,4 +167,50 @@ final class MoodAssociationAnalyticsTests: XCTestCase {
 			"More doses of Sertraline went with a higher mood the same day")
 		XCTAssertTrue(MoodAssociationsViewController.details(for: strong).contains("< 0.001"))
 	}
+
+	func testSleepFromTwoSourcesCountsOnceOnTheMorningItEnded() throws {
+		// A watch and a phone both record the night from 23:00 to 07:00; the phone also logs a separate nap.
+		let night = DateInterval(start: day(0, hour: 23), end: day(1, hour: 7))
+		let phoneNight = DateInterval(start: day(0, hour: 23.5), end: day(1, hour: 6.5))
+		let nap = DateInterval(start: day(1, hour: 14), end: day(1, hour: 15))
+		let hours = MoodAssociationHealth.dailySleepHours(asleep: [phoneNight, night, nap], calendar: calendar)
+		XCTAssertEqual(hours.count, 1)
+		let morning = try XCTUnwrap(hours.first)
+		XCTAssertEqual(morning.day, day(1))
+		XCTAssertEqual(morning.value, 9, accuracy: 1e-12)
+		XCTAssertEqual(morning.factor, MoodAssociationHealth.sleep)
+	}
+
+	func testMeasuredFactorsUseOnlyDaysWithAMeasurementAndAreNeverZeroFilled() throws {
+		// Moods on all 30 days; Health measured steps on only 20 of them.
+		let measuredDays = (0 ..< 30).filter { $0 % 3 != 1 }
+		let steps = measuredDays.map {
+			MoodAssociationMeasurement(factor: MoodAssociationHealth.steps, day: day($0, hour: 12), value: walkMinutes[$0] * 100)
+		}
+		let analysis = MoodAssociationAnalysis(moods: moods(moodPositions), activities: [], doses: [], measurements: steps,
+			interval: interval(days: 30), asOf: day(30), calendar: calendar)
+		let sameDay = try XCTUnwrap(analysis.associations.first { $0.lag == .sameDay })
+		XCTAssertEqual(sameDay.factor.kind, .steps)
+		XCTAssertEqual(sameDay.pairedDayCount, measuredDays.count)
+		let expected = try XCTUnwrap(MoodAssociationStatistics.pearsonCorrelation(
+			measuredDays.map { walkMinutes[$0] * 100 }, measuredDays.map { moodPositions[$0] }))
+		XCTAssertEqual(sameDay.correlation, expected, accuracy: 1e-12)
+		XCTAssertEqual(analysis.trackedDayCount, 30, "Health measurements don't make a day tracked; the moods do")
+	}
+
+	func testHealthMeasurementsAloneDoNotMakeARecordedFactorZeroForThatDay() throws {
+		// Steps exist on every day, but the walk activity and moods only on even days.
+		let evenDays = (0 ..< 40).filter { $0 % 2 == 0 }
+		let observations = evenDays.map { MoodReviewObservation(date: day($0, hour: 12), rating: moodPositions[$0 % 30], minimum: 0, maximum: 1) }
+		let records = evenDays.map { index in
+			ActivityReviewRecord(id: "walk-\(index)", definitionID: "walk", name: "Walk",
+				start: day(index, hour: 8), end: day(index, hour: 8).addingTimeInterval((walkMinutes[index % 30] + 1) * 60))
+		}
+		let steps = (0 ..< 40).map { MoodAssociationMeasurement(factor: MoodAssociationHealth.steps, day: day($0), value: Double(1_000 + $0)) }
+		let analysis = MoodAssociationAnalysis(moods: observations, activities: records, doses: [], measurements: steps,
+			interval: interval(days: 40), asOf: day(40), calendar: calendar)
+		XCTAssertEqual(analysis.trackedDayCount, 20)
+		let walk = try XCTUnwrap(analysis.associations.first { $0.factor.kind == .activityMinutes && $0.lag == .sameDay })
+		XCTAssertEqual(walk.pairedDayCount, 20)
+	}
 }
