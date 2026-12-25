@@ -64,15 +64,15 @@ final class StressorsViewController: UITableViewController {
 	@objc private func addStressor() { showNameEditor(nil) }
 	private func showNameEditor(_ definition: StressorDefinition?) {
 		let alert = UIAlertController(title: definition == nil ? "Add Personal Stressor" : "Edit Personal Stressor",
-			message: "Choose a short name that makes sense to you. Changes to the name apply to future check-ins.", preferredStyle: .alert)
+			message: String(localized: "Choose a short name that makes sense to you. Changes to the name apply to future check-ins."), preferredStyle: .alert)
 		alert.addTextField { field in field.text = definition?.name; field.placeholder = "For example, work or caregiving"; field.accessibilityIdentifier = "stressorName" }
-		alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
-		alert.addAction(UIAlertAction(title: "Save", style: .default) { [weak self, weak alert] _ in
+		alert.addAction(UIAlertAction(title: String(localized: "Cancel"), style: .cancel))
+		alert.addAction(UIAlertAction(title: String(localized: "Save"), style: .default) { [weak self, weak alert] _ in
 			guard let name = alert?.textFields?.first?.text else { return }
 			alert?.dismiss(animated: false) { [weak self] in self?.saveName(name, id: definition?.id) }
 		})
 		if let definition = definition {
-			alert.addAction(UIAlertAction(title: "Archive", style: .default) { [weak self, weak alert] _ in
+			alert.addAction(UIAlertAction(title: String(localized: "Archive"), style: .default) { [weak self, weak alert] _ in
 				alert?.dismiss(animated: false) { [weak self] in self?.setArchived(definition.id, archived: true) }
 			})
 		}

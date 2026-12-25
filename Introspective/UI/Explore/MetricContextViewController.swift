@@ -66,9 +66,9 @@ final class MetricContextViewController: UITableViewController {
 	override func tableView(_ tableView: UITableView, commit editingStyle: UITableViewCell.EditingStyle, forRowAt indexPath: IndexPath) {
 		guard editingStyle == .delete else { return }
 		let entry = entries[indexPath.row]
-		let alert = UIAlertController(title: "Delete this context entry?", message: nil, preferredStyle: .alert)
-		alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
-		alert.addAction(UIAlertAction(title: "Delete", style: .destructive) { [weak self, weak alert] _ in
+		let alert = UIAlertController(title: String(localized: "Delete this context entry?"), message: nil, preferredStyle: .alert)
+		alert.addAction(UIAlertAction(title: String(localized: "Cancel"), style: .cancel))
+		alert.addAction(UIAlertAction(title: String(localized: "Delete"), style: .destructive) { [weak self, weak alert] _ in
 			alert?.dismiss(animated: false) { [weak self] in
 				guard let self = self else { return }
 				do {

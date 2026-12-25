@@ -86,10 +86,10 @@ final class LostItemsViewController: UITableViewController {
 		}
 		guard indexPath.section == 1 else { return }
 		let event = events[indexPath.row]
-		let alert = UIAlertController(title: "Event note", message: nil, preferredStyle: .alert)
+		let alert = UIAlertController(title: String(localized: "Event note"), message: nil, preferredStyle: .alert)
 		alert.addTextField { $0.text = event.note; $0.placeholder = "What was lost or found?" }
-		alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
-		alert.addAction(UIAlertAction(title: "Save", style: .default) { [weak self, weak alert] _ in
+		alert.addAction(UIAlertAction(title: String(localized: "Cancel"), style: .cancel))
+		alert.addAction(UIAlertAction(title: String(localized: "Save"), style: .default) { [weak self, weak alert] _ in
 			guard let alert = alert else { return }
 			let note = alert.textFields?.first?.text
 			alert.dismiss(animated: false) { [weak self] in
@@ -107,9 +107,9 @@ final class LostItemsViewController: UITableViewController {
 	override func tableView(_ tableView: UITableView, commit editingStyle: UITableViewCell.EditingStyle, forRowAt indexPath: IndexPath) {
 		guard editingStyle == .delete else { return }
 		let event = events[indexPath.row]
-		let alert = UIAlertController(title: "Delete this event?", message: "This corrects the lost/found counts.", preferredStyle: .alert)
-		alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
-		alert.addAction(UIAlertAction(title: "Delete", style: .destructive) { [weak self, weak alert] _ in
+		let alert = UIAlertController(title: String(localized: "Delete this event?"), message: String(localized: "This corrects the lost/found counts."), preferredStyle: .alert)
+		alert.addAction(UIAlertAction(title: String(localized: "Cancel"), style: .cancel))
+		alert.addAction(UIAlertAction(title: String(localized: "Delete"), style: .destructive) { [weak self, weak alert] _ in
 			alert?.dismiss(animated: false) { [weak self] in
 				guard let self = self else { return }
 				do {

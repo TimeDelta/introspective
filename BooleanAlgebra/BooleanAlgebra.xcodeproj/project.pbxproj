@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		4895073CAE7919D8CAB811A2557FCFCC /* BooleanExpressionIndentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CA97962D65AB20D3A70470FEE31D934 /* BooleanExpressionIndentation.swift */; };
 		7D22630E4CA066ED4A9E6226 /* CSVLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = E0378248F5BBC0133505520F /* CSVLibrary */; };
 		1041302B896FD962255991FF /* Presentr in Frameworks */ = {isa = PBXBuildFile; productRef = 1482E756832ADB07D6FBC604 /* Presentr */; };
 		A9CBC59E5723A40067F97EAC /* SwiftDateLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = 58D0F8530D90FA3F1D7F865C /* SwiftDateLibrary */; };
@@ -31,6 +32,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		3CA97962D65AB20D3A70470FEE31D934 /* BooleanExpressionIndentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BooleanExpressionIndentation.swift; sourceTree = "<group>"; };
 		A22D62222343975F0023470F /* Common.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = Common.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		A231CF242342557B00CCE625 /* BooleanAlgebra.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = BooleanAlgebra.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		A231CF272342557B00CCE625 /* BooleanAlgebra.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = BooleanAlgebra.h; sourceTree = "<group>"; };
@@ -91,6 +93,7 @@
 		A231CF262342557B00CCE625 /* BooleanAlgebra */ = {
 			isa = PBXGroup;
 			children = (
+				3CA97962D65AB20D3A70470FEE31D934 /* BooleanExpressionIndentation.swift */,
 				A231CF3B2342563100CCE625 /* BooleanAlgebraInjectionProvider.swift */,
 				A231CF2F234255A100CCE625 /* BooleanExpression.swift */,
 				A24BE3002688E6D000E6FECF /* StoredBooleanExpression.swift */,
@@ -213,6 +216,7 @@
 				A231CF3A234255A300CCE625 /* OrExpression.swift in Sources */,
 				A231CF3C2342563100CCE625 /* BooleanAlgebraInjectionProvider.swift in Sources */,
 				A231CF39234255A300CCE625 /* BooleanExpressionParser.swift in Sources */,
+				4895073CAE7919D8CAB811A2557FCFCC /* BooleanExpressionIndentation.swift in Sources */,
 				A2776EA9268BC78000EB5BE5 /* StoredNotExpression.swift in Sources */,
 				A29CCF4324D4FE6E00218CE2 /* NotExpression.swift in Sources */,
 				A24BE3052688E7D800E6FECF /* StoredAndExpression.swift in Sources */,

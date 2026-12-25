@@ -6,7 +6,6 @@
 //  Copyright © 2018 Bryan Nova. All rights reserved.
 //
 
-import AAInfographics
 import os
 import Presentr
 import UIKit

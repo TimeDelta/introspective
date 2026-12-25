@@ -5,7 +5,6 @@ import WSTagsField
 import HealthKit
 import CoreData
 import UIKit
-import AAInfographics
 import CSV
 @testable import Common
 import DependencyInjection
@@ -84,7 +83,7 @@ private final class ChartInsertionProbeView: UIView {
 	var onChartInsertion: (() -> Void)?
 	override func didAddSubview(_ subview: UIView) {
 		super.didAddSubview(subview)
-		if subview is AAChartView { onChartInsertion?() }
+		if subview.accessibilityIdentifier == "xy chart" { onChartInsertion?() }
 	}
 }
 
@@ -1258,7 +1257,7 @@ final class SavedQueryTests: XCTestCase {
 		loadChart(controller)
 		XCTAssertTrue(controller.activityIndicator.isHidden)
 		XCTAssertTrue(controller.pleaseBePatientLabel.isHidden)
-		XCTAssertEqual(controller.view.subviews.filter { $0 is AAChartView }.count, 1)
+		XCTAssertEqual(controller.view.subviews.filter { $0.accessibilityIdentifier == "xy chart" }.count, 1)
 	}
 
 	@MainActor
@@ -1287,12 +1286,12 @@ final class SavedQueryTests: XCTestCase {
 	}
 
 	@MainActor
-	func testChartRepeatedLayoutsReuseOneWebView() throws {
+	func testChartRepeatedLayoutsReuseOneChartView() throws {
 		let controller = BasicXYChartViewControllerImpl()
 		loadChart(controller)
-		let original = try XCTUnwrap(controller.view.subviews.first { $0 is AAChartView })
+		let original = try XCTUnwrap(controller.view.subviews.first { $0.accessibilityIdentifier == "xy chart" })
 		for _ in 0..<50 { controller.viewDidLayoutSubviews() }
-		let charts = controller.view.subviews.filter { $0 is AAChartView }
+		let charts = controller.view.subviews.filter { $0.accessibilityIdentifier == "xy chart" }
 		XCTAssertEqual(charts.count, 1)
 		XCTAssertTrue(charts.first === original)
 		XCTAssertFalse(controller.activityIndicator.isHidden)
@@ -1305,12 +1304,11 @@ final class SavedQueryTests: XCTestCase {
 			let controller = BasicXYChartViewControllerImpl()
 			released = controller
 			loadChart(controller)
-			let chart = try XCTUnwrap(controller.view.subviews.compactMap { $0 as? AAChartView }.first)
+			let chart = try XCTUnwrap(controller.view.subviews.first { $0.accessibilityIdentifier == "xy chart" })
 			let frame = CGRect(x: 30, y: 40, width: 500, height: 350)
 			controller.chartViewOutline.frame = frame
 			controller.viewDidLayoutSubviews()
 			XCTAssertEqual(chart.frame, frame)
-			XCTAssertEqual(chart.contentHeight, 350)
 		}
 		XCTAssertNil(released)
 	}

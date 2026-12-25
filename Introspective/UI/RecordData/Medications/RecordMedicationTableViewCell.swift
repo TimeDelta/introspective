@@ -132,13 +132,13 @@ public final class RecordMedicationTableViewCell: UITableViewCell {
 		lastTakenOnDateButton.setTitle(lastTakenText, for: .normal)
 		lastTakenOnDateButton.accessibilityValue = lastTakenText
 		lastTakenOnDateButton.accessibilityHint = "Edit the most recent dose of \(medication.name)"
-		lastTakenOnDateButton.accessibilityLabel = "last \(medication.name) dose button"
+		lastTakenOnDateButton.accessibilityLabel = "Last \(medication.name) dose"
 		lastTakenOnDateButton.accessibilityIdentifier = "last \(medication.name) dose button"
 	}
 
 	private final func updateTakeButtonAccessibility() {
 		takeButton.accessibilityIdentifier = "take \(medication.name) button"
-		takeButton.accessibilityLabel = "take \(medication.name) button"
+		takeButton.accessibilityLabel = "Take \(medication.name)"
 		takeButton.accessibilityHint = "Take a dose of \(medication.name)"
 	}
 

@@ -293,7 +293,7 @@ public final class RecordActivityTableViewController: UITableViewController {
 			return
 		}
 		let sheet = UIAlertController(
-			title: title, message: "Choose the running activity to end. Other activities keep running.", preferredStyle: .actionSheet
+			title: title, message: String(localized: "Choose the running activity to end. Other activities keep running."), preferredStyle: .actionSheet
 		)
 		for activity in activities {
 			let started = injected(CalendarUtil.self).string(for: activity.start, dateStyle: .short, timeStyle: .short)
@@ -325,7 +325,7 @@ public final class RecordActivityTableViewController: UITableViewController {
 	) {
 		let sheet = UIAlertController(title: title, message: nil, preferredStyle: .actionSheet)
 		if includeNow {
-			sheet.addAction(UIAlertAction(title: "Now", style: .default) { [weak self] _ in
+			sheet.addAction(UIAlertAction(title: String(localized: "Now"), style: .default) { [weak self] _ in
 				let now = Date()
 				self?.performQuickRecording(operation, at: now, recordedAt: now)
 			})
@@ -346,7 +346,7 @@ public final class RecordActivityTableViewController: UITableViewController {
 			}
 			sheet.addAction(action)
 		}
-		sheet.addAction(UIAlertAction(title: "Choose time…", style: .default) { [weak self] _ in
+		sheet.addAction(UIAlertAction(title: String(localized: "Choose time…"), style: .default) { [weak self] _ in
 			self?.showQuickRecordingDatePicker(operation, earliestDate: earliestDate)
 		})
 		presentRecordingSheet(sheet, sourceRect: sourceRect)
@@ -413,7 +413,7 @@ public final class RecordActivityTableViewController: UITableViewController {
 	}
 
 	private func presentRecordingSheet(_ sheet: UIAlertController, sourceRect: CGRect) {
-		sheet.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+		sheet.addAction(UIAlertAction(title: String(localized: "Cancel"), style: .cancel))
 		if let popover = sheet.popoverPresentationController {
 			popover.sourceView = tableView
 			popover.sourceRect = sourceRect
@@ -560,7 +560,7 @@ public final class RecordActivityTableViewController: UITableViewController {
 				message: "This will only delete the most recent instance \(timeText).",
 				preferredStyle: .alert
 			)
-			alert.addAction(UIAlertAction(title: "Yes", style: .destructive) { _ in
+			alert.addAction(UIAlertAction(title: String(localized: "Yes"), style: .destructive) { _ in
 				do {
 					let transaction = injected(Database.self).transaction()
 					try transaction.delete(activity)
@@ -571,7 +571,7 @@ public final class RecordActivityTableViewController: UITableViewController {
 					self.showError(title: "Failed to delete activity instance", error: error)
 				}
 			})
-			alert.addAction(UIAlertAction(title: "No", style: .cancel, handler: nil))
+			alert.addAction(UIAlertAction(title: String(localized: "No"), style: .cancel, handler: nil))
 			self.present(alert, animated: false, completion: { completion(true) })
 		}
 		deleteAction.accessibilityLabel = "delete most recent \(activity.definition.name)"
@@ -616,17 +616,17 @@ public final class RecordActivityTableViewController: UITableViewController {
 		) { _, _, completion in
 			let alert = UIAlertController(
 				title: "Are you sure you want to delete \(activityDefinition.name)?",
-				message: "This will delete all history for this activity and cannot be undone.",
+				message: String(localized: "This will delete all history for this activity and cannot be undone."),
 				preferredStyle: .alert
 			)
-			alert.addAction(UIAlertAction(title: "Yes", style: .destructive) { [weak self, weak alert] _ in
+			alert.addAction(UIAlertAction(title: String(localized: "Yes"), style: .destructive) { [weak self, weak alert] _ in
 				guard let self = self, let alert = alert else { return }
 				let secondAlert = UIAlertController(
 					title: "Are you sure you want to delete \(activityDefinition.name)?",
-					message: "This will delete all history for this activity and cannot be undone.",
+					message: String(localized: "This will delete all history for this activity and cannot be undone."),
 					preferredStyle: .alert
 				)
-				secondAlert.addAction(UIAlertAction(title: "Yes", style: .destructive) { _ in
+				secondAlert.addAction(UIAlertAction(title: String(localized: "Yes"), style: .destructive) { _ in
 					do {
 						let transaction = injected(Database.self).transaction()
 						try transaction.delete(activityDefinition)
@@ -637,12 +637,12 @@ public final class RecordActivityTableViewController: UITableViewController {
 						self.showError(title: "Failed to delete activity", error: error)
 					}
 				})
-				secondAlert.addAction(UIAlertAction(title: "Cancel", style: .cancel, handler: nil))
+				secondAlert.addAction(UIAlertAction(title: String(localized: "Cancel"), style: .cancel, handler: nil))
 				alert.dismiss(animated: false) {
 					self.present(secondAlert, animated: false, completion: nil)
 				}
 			})
-			alert.addAction(UIAlertAction(title: "No", style: .cancel, handler: nil))
+			alert.addAction(UIAlertAction(title: String(localized: "No"), style: .cancel, handler: nil))
 			self.present(alert, animated: false, completion: { completion(true) })
 		}
 	}

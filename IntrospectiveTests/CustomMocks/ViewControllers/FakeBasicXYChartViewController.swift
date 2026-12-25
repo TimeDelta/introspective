@@ -8,7 +8,6 @@
 
 import Foundation
 import UIKit
-import AAInfographics
 @testable import Introspective
 @testable import Queries
 
@@ -20,10 +19,10 @@ final class FakeBasicXYChartViewController: UIViewController, BasicXYChartViewCo
 	}
 	private(set) var queriesSetValues = [([Query])?]()
 
-	var dataSeries: [AASeriesElement]! {
+	var dataSeries: [GraphSeries]! {
 		didSet { dataSeriesSetValues.append(dataSeries) }
 	}
-	private(set) var dataSeriesSetValues = [([AASeriesElement])?]()
+	private(set) var dataSeriesSetValues = [([GraphSeries])?]()
 
 	var displayXAxisValueLabels: Bool {
 		get { storedDisplayXAxisValueLabels! }
@@ -35,10 +34,10 @@ final class FakeBasicXYChartViewController: UIViewController, BasicXYChartViewCo
 	private var storedDisplayXAxisValueLabels: (Bool)?
 	private(set) var displayXAxisValueLabelsSetValues = [Bool]()
 
-	var chartType: AAChartType! {
+	var chartType: ChartKind! {
 		didSet { chartTypeSetValues.append(chartType) }
 	}
-	private(set) var chartTypeSetValues = [(AAChartType)?]()
+	private(set) var chartTypeSetValues = [(ChartKind)?]()
 
 	var categories: [String]? {
 		didSet { categoriesSetValues.append(categories) }

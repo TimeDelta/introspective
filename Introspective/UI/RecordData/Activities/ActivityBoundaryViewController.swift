@@ -57,7 +57,7 @@ final class ActivityBoundaryViewController: UITableViewController {
 		tableView.deselectRow(at: indexPath, animated: false)
 		guard !saving, indexPath.row == 1 else { return }
 		let now = Date()
-		let sheet = UIAlertController(title: "Shared time", message: "The first activity ends and the second begins at this time.", preferredStyle: .actionSheet)
+		let sheet = UIAlertController(title: String(localized: "Shared time"), message: String(localized: "The first activity ends and the second begins at this time."), preferredStyle: .actionSheet)
 		for minutes in [5, 15, 30] {
 			let date = try? ActivityBackdate.date(value: minutes, unit: .minute, now: now)
 			let action = UIAlertAction(title: "\(minutes) minutes ago", style: .default) { [weak self] _ in
@@ -67,12 +67,12 @@ final class ActivityBoundaryViewController: UITableViewController {
 			action.isEnabled = date.map { isInterior($0, now: now) } ?? false
 			sheet.addAction(action)
 		}
-		sheet.addAction(UIAlertAction(title: "Choose time…", style: .default) { [weak self] _ in
+		sheet.addAction(UIAlertAction(title: String(localized: "Choose time…"), style: .default) { [weak self] _ in
 			guard let self = self else { return }
 			self.dateSelection.present(initial: self.time, minimum: self.snapshot.start,
 				maximum: min(self.snapshot.end ?? now, now)) { [weak self] date in self?.setTime(date) }
 		})
-		sheet.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+		sheet.addAction(UIAlertAction(title: String(localized: "Cancel"), style: .cancel))
 		if let popover = sheet.popoverPresentationController {
 			let cell = tableView.cellForRow(at: indexPath)
 			popover.sourceView = cell ?? tableView; popover.sourceRect = cell?.bounds ?? tableView.bounds

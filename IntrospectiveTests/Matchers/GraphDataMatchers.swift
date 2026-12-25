@@ -8,11 +8,10 @@
 
 import Foundation
 import Hamcrest
-import AAInfographics
 
 @testable import Introspective
 
-func hasSeries(_ seriesMatcher: Matcher<AASeriesElement>) -> Matcher<GraphData> {
+func hasSeries(_ seriesMatcher: Matcher<GraphSeries>) -> Matcher<GraphData> {
 	return Matcher("has series \(seriesMatcher.description)") { graphData -> MatchResult in
 		for series in graphData {
 			let matchResult = seriesMatcher.matches(series)
@@ -21,132 +20,99 @@ func hasSeries(_ seriesMatcher: Matcher<AASeriesElement>) -> Matcher<GraphData> 
 			}
 		}
 		let mismatchMessage = "GOT: [\n\t"
-			+ graphData.map{ series -> String in
-				let label = series.name ?? "data"
-				let data: [String] = series.data?.map{ value -> String in
-					if let element = value as? AADataElement {
-						return element.toJSON() ?? element.toDic().description
-					}
-					return String(describing: value)
-				} ?? [""]
-				return label + ": [" + data.joined(separator: ", ") + "]"
+			+ graphData.map { series -> String in
+				series.name + ": [" + series.points.map { String(describing: $0) }.joined(separator: ", ") + "]"
 			}.joined(separator: "\n\t")
 			+ "\n]"
 		return .mismatch(mismatchMessage)
 	}
 }
 
-func with(name: String) -> Matcher<AASeriesElement> {
+func with(name: String) -> Matcher<GraphSeries> {
 	return has(name: name)
 }
 
-func with(name nameMatcher: Matcher<String>) -> Matcher<AASeriesElement> {
+func with(name nameMatcher: Matcher<String>) -> Matcher<GraphSeries> {
 	return has(name: nameMatcher)
 }
 
-func has(name: String) -> Matcher<AASeriesElement> {
+func has(name: String) -> Matcher<GraphSeries> {
 	return has(name: equalTo(name))
 }
 
-func has(name nameMatcher: Matcher<String>) -> Matcher<AASeriesElement> {
+func has(name nameMatcher: Matcher<String>) -> Matcher<GraphSeries> {
 	return Matcher("with name \(nameMatcher.description)") { series -> MatchResult in
-		guard let name = series.name else {
-			return .mismatch("Series has no name")
-		}
-		return nameMatcher.matches(name)
+		nameMatcher.matches(series.name)
 	}
 }
 
-func with<Type: Equatable>(data expectedData: [[Type]]) -> Matcher<AASeriesElement> {
+func with<Type: BinaryFloatingPoint>(data expectedData: [[Type]]) -> Matcher<GraphSeries> {
 	return has(data: expectedData)
 }
 
-func has<Type: Equatable>(data expectedData: [[Type]]) -> Matcher<AASeriesElement> {
-	return Matcher("has data: \(expectedData.debugDescription)") { series -> MatchResult in
-		if let data = series.data {
-			guard let castedData = data as? [[Type]] else {
-				return .mismatch("Unable to cast actual data as expected type")
+/// Matches a series whose points, in order, have exactly these numeric x- and y-values.
+func has<Type: BinaryFloatingPoint>(data expectedData: [[Type]]) -> Matcher<GraphSeries> {
+	return Matcher("has data: \(expectedData.map { $0.map { Double($0) } })") { series -> MatchResult in
+		var actualData = [[Double]]()
+		for point in series.points {
+			guard case let .number(x) = point.x else {
+				return .mismatch("x-value \(point.x) is not a number")
 			}
-			if castedData.elementsEqual(expectedData) {
-				return .match
-			}
-			return .mismatch(nil)
+			actualData.append([x, point.y])
 		}
-		return .mismatch("has no data")
+		if actualData == expectedData.map({ $0.map { Double($0) } }) {
+			return .match
+		}
+		return .mismatch("had \(actualData)")
 	}
 }
 
-func withNoData() -> Matcher<AASeriesElement> {
+func withNoData() -> Matcher<GraphSeries> {
 	return hasNoData()
 }
 
-func hasNoData() -> Matcher<AASeriesElement> {
+func hasNoData() -> Matcher<GraphSeries> {
 	return Matcher("has no data") { series -> MatchResult in
-		guard let data = series.data else {
-			return .match
-		}
-		if data.count == 0 {
-			return .match
-		}
-		return .mismatch("had \(data.count) data points")
+		series.points.isEmpty ? .match : .mismatch("had \(series.points.count) data points")
 	}
 }
 
-func hasSeriesWithDataInAnyOrder(_ expectedDataMatchers: [Matcher<AADataElement>]) -> Matcher<GraphData> {
+/// Matches when some series holds a point for every matcher, in any order.
+func hasSeriesWithDataInAnyOrder(_ expectedDataMatchers: [Matcher<GraphPoint>]) -> Matcher<GraphData> {
 	return Matcher("has series with data: \(expectedDataMatchers.debugDescription)") { graphData -> MatchResult in
 		if graphData.count == 0 {
 			return .mismatch("No series")
 		}
-		var matched = [Bool]()
-		for _ in 0 ..< expectedDataMatchers.count {
-			matched.append(false)
-		}
-
 		for series in graphData {
-			if let data = series.data {
-				guard let dataElements = data as? [AADataElement] else {
-					return .mismatch("Unable to cast actual data as expected type")
-				}
-
-				var matcherIndex = 0
-				for matcher in expectedDataMatchers {
-					for element in dataElements {
-						if matcher.matches(element).boolValue {
-							matched[matcherIndex] = true
-							break
-						}
-					}
-					if !matched[matcherIndex] {
-						return .mismatch("No match found for \(matcher.description)")
-					}
-					matcherIndex += 1
-				}
-				if matched.firstIndex(of: false) == nil {
-					return .match
-				}
+			let allFound = expectedDataMatchers.allSatisfy { matcher in
+				series.points.contains { matcher.matches($0).boolValue }
+			}
+			if allFound {
+				return .match
 			}
 		}
 		return .mismatch(nil)
 	}
 }
 
-func point(x: Float, y: Float) -> Matcher<AADataElement> {
+func point(x: Float, y: Float) -> Matcher<GraphPoint> {
 	return point(x: equalTo(x), y: equalTo(y))
 }
 
-func point(x xMatcher: Matcher<Float>, y yMatcher: Matcher<Float>) -> Matcher<AADataElement> {
-	return Matcher("(x: \(xMatcher.description), y: \(yMatcher.description))") { pointData -> MatchResult in
-		guard let x = pointData.x else {
-			return .mismatch("no x-value")
-		}
-		guard let y = pointData.y else {
-			return .mismatch("no y-value")
+/// Matches a point by its place along the x-axis: the number itself, or a category's position from 0 to 1.
+func point(x xMatcher: Matcher<Float>, y yMatcher: Matcher<Float>) -> Matcher<GraphPoint> {
+	return Matcher("(x: \(xMatcher.description), y: \(yMatcher.description))") { point -> MatchResult in
+		let x: Float
+		switch point.x {
+		case let .number(value): x = Float(value)
+		case let .category(_, position): x = Float(position)
+		case .text: return .mismatch("x-value has no position")
 		}
 		if !xMatcher.matches(x).boolValue {
 			return .mismatch("x-value was \(x)")
 		}
-		if !yMatcher.matches(y).boolValue {
-			return .mismatch("y-value was \(y)")
+		if !yMatcher.matches(Float(point.y)).boolValue {
+			return .mismatch("y-value was \(point.y)")
 		}
 		return .match
 	}

@@ -152,7 +152,7 @@ public final class DiscreteMoodRatingTableViewCell: UITableViewCell {
 		button.setTitle("\(rating)", for: .normal)
 		button.translatesAutoresizingMaskIntoConstraints = false
 		button.accessibilityIdentifier = "set mood to \(rating) button"
-		button.accessibilityLabel = "set mood to \(rating) button"
+		button.accessibilityLabel = "Set mood to \(rating)"
 		return button
 	}
 
