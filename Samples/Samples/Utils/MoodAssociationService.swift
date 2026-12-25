@@ -1,7 +1,9 @@
 import CoreData
 import Foundation
+import HealthKit
 
 import Common
+import DependencyInjection
 
 /// Reads the records behind `MoodAssociationAnalysis` on a private context, as plain values, so the
 /// analysis itself never touches managed objects.
@@ -9,7 +11,7 @@ public enum MoodAssociationService {
 	/// How many local calendar days, ending today, the analysis may look back over.
 	public static let windowChoices = [90, 180, 365]
 
-	public static func analyze(lastDays days: Int, asOf: Date = Date(),
+	public static func analyze(lastDays days: Int, measurements: [MoodAssociationMeasurement] = [], asOf: Date = Date(),
 		calendar: Calendar = .autoupdatingCurrent) throws -> MoodAssociationAnalysis {
 		let interval = MoodReviewSummary.dateInterval(forLastDays: days, endingOn: asOf, calendar: calendar)
 		let start = interval.start as NSDate, end = min(interval.end, asOf) as NSDate
@@ -40,7 +42,61 @@ public enum MoodAssociationService {
 			return (moods, activities, doses)
 		}
 		return MoodAssociationAnalysis(moods: records.0, activities: records.1, doses: records.2,
-			interval: interval, asOf: asOf, calendar: calendar)
+			measurements: measurements, interval: interval, asOf: asOf, calendar: calendar)
+	}
+
+	/// The Apple Health types Mood Links reads.
+	public static var healthReadPermissions: Set<HKObjectType> { Sleep.readPermissions.union(Steps.readPermissions) }
+
+	/// Reads daily sleep and steps from Apple Health for the same days as `analyze(lastDays:)`.
+	///
+	/// Sleep merges overlapping asleep samples from every source before adding them up, so a night that a
+	/// watch and a phone both recorded counts once. Steps use Health's own daily sums, which also remove
+	/// overlaps between sources. Health doesn't say whether read access was denied, so a type with no
+	/// access simply has no days. The completion runs on the main queue, with whatever could be read.
+	public static func loadHealthMeasurements(lastDays days: Int, asOf: Date = Date(),
+		calendar: Calendar = .autoupdatingCurrent,
+		completion: @escaping ([MoodAssociationMeasurement]) -> Void) {
+		let interval = MoodReviewSummary.dateInterval(forLastDays: days, endingOn: asOf, calendar: calendar)
+		let end = min(interval.end, asOf)
+		let healthKitUtil = injected(HealthKitUtil.self)
+		healthKitUtil.requestReadAuthorization(for: healthReadPermissions) { _ in
+			let lock = NSLock()
+			var measurements = [MoodAssociationMeasurement]()
+			let group = DispatchGroup()
+
+			group.enter()
+			_ = healthKitUtil.getSamples(for: Sleep.self, from: interval.start, to: end) { samples, _ in
+				let asleep = (samples ?? []).compactMap { sample -> DateInterval? in
+					guard let category = sample as? HKCategorySample, Sleep(category).isAsleep == true,
+						category.endDate > category.startDate else { return nil }
+					return DateInterval(start: category.startDate, end: category.endDate)
+				}
+				let sleep = MoodAssociationHealth.dailySleepHours(asleep: asleep, calendar: calendar)
+				lock.lock(); measurements.append(contentsOf: sleep); lock.unlock()
+				group.leave()
+			}
+
+			var dayStart = interval.start
+			while dayStart < end, let dayEnd = calendar.date(byAdding: .day, value: 1, to: dayStart) {
+				let day = dayStart
+				group.enter()
+				healthKitUtil.calculate(.cumulativeSum, Steps.self, from: day, to: min(dayEnd, end)) { value, _ in
+					if let value = value, value.isFinite {
+						lock.lock()
+						measurements.append(MoodAssociationMeasurement(factor: MoodAssociationHealth.steps, day: day, value: value))
+						lock.unlock()
+					}
+					group.leave()
+				}
+				dayStart = dayEnd
+			}
+
+			group.notify(queue: .main) {
+				lock.lock(); let result = measurements; lock.unlock()
+				completion(result)
+			}
+		}
 	}
 
 	private static func identifier(_ object: NSManagedObject) -> String {

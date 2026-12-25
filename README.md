@@ -78,7 +78,7 @@ Use custom queries to specify exactly which data points you want to graph. The f
   - Bar Chart
   - Scatter Plot
 
-Use queries to find trends between two different types of data (i.e. how your heart rate affects your mood). **Explore → Mood Links** lists which activities and medications tended to go with a higher or lower mood the same day or the next, adjusted for day-to-day carryover and for testing many links at once. See [Mood links](docs/mood-associations.md).
+Use queries to find trends between two different types of data (i.e. how your heart rate affects your mood). **Explore → Mood Links** lists which activities, medications, sleep and steps tended to go with a higher or lower mood the same day or the next, adjusted for day-to-day carryover and for testing many links at once. See [Mood links](docs/mood-associations.md).
 Show multiple values (i.e. avg mood, min mood) over time in the same graph.
 Specify how to group data into a single value for each point (i.e. avg mood per hour).
 
