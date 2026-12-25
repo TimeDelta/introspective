@@ -6,7 +6,6 @@
 //  Copyright © 2019 Bryan Nova. All rights reserved.
 //
 
-import AAInfographics
 import Foundation
 import os
 
@@ -127,12 +126,7 @@ public final class SingleSampleTypeXYGraphDataGenerator: XYGraphDataGenerator {
 				if let namePrefix = seriesNamePrefix {
 					name = "\(namePrefix): \(name)"
 				}
-				allData.append(
-					AASeriesElement()
-						.name(name)
-						.data(data)
-						.color(getNextColor())
-				)
+				allData.append(GraphSeries(name: name, points: graphPoints(fromPairs: data), colorHex: getNextColor()))
 			}
 		}
 	}

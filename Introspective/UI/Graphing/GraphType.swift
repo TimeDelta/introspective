@@ -6,7 +6,6 @@
 //  Copyright © 2018 Bryan Nova. All rights reserved.
 //
 
-import AAInfographics
 import Foundation
 
 public enum GraphType: CustomStringConvertible {
@@ -24,10 +23,10 @@ public enum GraphType: CustomStringConvertible {
 		}
 	}
 
-	public var aaChartType: AAChartType {
+	public var chartKind: ChartKind {
 		switch self {
-		case .line: return .spline
-		case .bar: return .column
+		case .line: return .line
+		case .bar: return .bar
 		case .scatter: return .scatter
 		}
 	}

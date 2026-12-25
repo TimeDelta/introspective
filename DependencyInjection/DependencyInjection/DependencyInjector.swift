@@ -17,13 +17,14 @@ public func injected<ProtocolType>(_ type: ProtocolType.Type) -> ProtocolType {
 public final class DependencyInjector {
 	private typealias Me = DependencyInjector
 
-	private static var providers = [AnyHashable: InjectionProvider]()
+	/// Keyed by the type itself, so two types with the same name in different modules stay separate.
+	private static var providers = [ObjectIdentifier: InjectionProvider]()
 	private static let registryLock = NSLock()
 
 	public static func register(_ providers: [InjectionProvider]) {
 		// Providers can resolve/register other dependencies. Never call their code
 		// while holding the registry lock or a limited pool of semaphore permits.
-		var updates = [AnyHashable: InjectionProvider]()
+		var updates = [ObjectIdentifier: InjectionProvider]()
 		for provider in providers {
 			for type in provider.types {
 				updates[getKey(type)] = provider
@@ -44,16 +45,16 @@ public final class DependencyInjector {
 		let provider = providers[key]
 		registryLock.unlock()
 		guard let provider = provider else {
-			fatalError("Tried to get injectable dependency for \(key) but has not been registered yet")
+			fatalError("Tried to get injectable dependency for \(String(reflecting: ProtocolType.self)) but has not been registered yet")
 		}
 		do {
 			return try provider.get(ProtocolType.self)
 		} catch {
-			fatalError("Failed to retrieve injectable instance of \(key): \(error.localizedDescription)")
+			fatalError("Failed to retrieve injectable instance of \(String(reflecting: ProtocolType.self)): \(error.localizedDescription)")
 		}
 	}
 
-	private static func getKey(_ type: Any.Type) -> String {
-		String(describing: type)
+	private static func getKey(_ type: Any.Type) -> ObjectIdentifier {
+		ObjectIdentifier(type)
 	}
 }

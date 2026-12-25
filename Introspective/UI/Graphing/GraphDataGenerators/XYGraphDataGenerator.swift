@@ -6,7 +6,6 @@
 //  Copyright © 2019 Bryan Nova. All rights reserved.
 //
 
-import AAInfographics
 import Foundation
 import UIKit
 
@@ -16,7 +15,6 @@ import SampleGroupers
 import SampleGroupInformation
 import Samples
 
-public typealias GraphData = [AASeriesElement]
 
 public class XYGraphDataGenerator {
 	// MARK: - Instance Variables
@@ -184,7 +182,7 @@ public class XYGraphDataGenerator {
 			populateColors(yInformation.count)
 		}
 		for yInformation in yInformation {
-			var seriesData = [Any]()
+			var seriesData = [GraphPoint]()
 			let yValues = try transform(sampleGroups: groups, information: yInformation)
 			var xValueIndex: Int = 0
 			for (xGroupValue, xSampleValue) in sortedXValuesForSeries {
@@ -210,18 +208,15 @@ public class XYGraphDataGenerator {
 						log?.debug("Skipping y-value: %@", String(describing: yValue))
 						continue
 					}
-					if let xValue = xSampleValue as? Int {
-						seriesData.append([xValue, yValueNum])
-					} else if let xValue = xSampleValue as? Double {
-						seriesData.append([xValue, yValueNum])
-					} else if let xValue = xSampleValue as? Float {
-						seriesData.append([xValue, yValueNum])
+					if xSampleValue is Int || xSampleValue is Double || xSampleValue is Float,
+						let xValue = graphNumber(xSampleValue) {
+						seriesData.append(GraphPoint(x: .number(xValue), y: Double(yValueNum)))
 					} else {
-						let dataElement = AADataElement()
-							.name(String(describing: xSampleValue))
-							.x(Float(xValueIndex + 1) / Float(allSortedXGroupValues.count))
-							.y(yValueNum)
-						seriesData.append(dataElement)
+						let position = Double(Float(xValueIndex + 1) / Float(allSortedXGroupValues.count))
+						seriesData.append(GraphPoint(
+							x: .category(name: String(describing: xSampleValue), position: position),
+							y: Double(yValueNum)
+						))
 					}
 				}
 			}
@@ -229,12 +224,7 @@ public class XYGraphDataGenerator {
 			if let prefix = seriesNamePrefix {
 				name = "\(prefix): \(name)"
 			}
-			graphData.append(
-				AASeriesElement()
-					.name(name)
-					.data(seriesData)
-					.color(getNextColor())
-			)
+			graphData.append(GraphSeries(name: name, points: seriesData, colorHex: getNextColor()))
 		}
 		return graphData
 	}

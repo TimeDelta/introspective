@@ -6,8 +6,9 @@
 //  Copyright © 2018 Bryan Nova. All rights reserved.
 //
 
-import AAInfographics
+import Charts
 import SwiftDate
+import SwiftUI
 import UIKit
 
 import Common
@@ -17,9 +18,9 @@ import UIExtensions
 
 public protocol BasicXYChartViewController: UIViewController {
 	var queries: [Query]? { get set }
-	var dataSeries: [AASeriesElement]! { get set }
+	var dataSeries: [GraphSeries]! { get set }
 	var displayXAxisValueLabels: Bool { get set }
-	var chartType: AAChartType! { get set }
+	var chartType: ChartKind! { get set }
 	var categories: [String]? { get set }
 }
 
@@ -33,23 +34,21 @@ public final class BasicXYChartViewControllerImpl: UIViewController, BasicXYChar
 	// MARK: - Instance Variables
 
 	public final var queries: [Query]?
-	public final var dataSeries: [AASeriesElement]! {
+	public final var dataSeries: [GraphSeries]! {
 		didSet {
-			dataSeries = dataSeries ?? [AASeriesElement]()
+			dataSeries = dataSeries ?? [GraphSeries]()
 			updateChartData()
 		}
 	}
 
-	public final var displayXAxisValueLabels: Bool = false
-	public final var chartType: AAChartType!
+	/// Shows the x-axis labels. Charts no longer have tooltips, so the axis is how values are read.
+	public final var displayXAxisValueLabels: Bool = true
+	public final var chartType: ChartKind!
 	public final var categories: [String]?
 	private final var finishedSetup = false
-	private final var chartView: AAChartView!
-	private final var chartModel = AAChartModel()
-		.animationType(.easeInCubic)
-		.zoomType(.xy)
-		.backgroundColor(colorToHex(.secondarySystemBackground))
-		.dataLabelsEnabled(true)
+	/// The hosted Swift Charts view, inserted below the loading label and spinner.
+	private(set) final var chartView: UIView!
+	private final var chartHost: UIHostingController<XYChartView>!
 
 	// MARK: - UIViewController Overrides
 
@@ -57,11 +56,18 @@ public final class BasicXYChartViewControllerImpl: UIViewController, BasicXYChar
 		finishedSetup = false
 		super.viewDidLoad()
 
-		chartModel = chartModel.chartType(chartType)
-		chartView = AAChartView()
-		// AAChartView 9 has no scrollEnabled property. It is a web view, so turn off its scroll view.
-		chartView.scrollView.isScrollEnabled = false
+		chartHost = UIHostingController(rootView: XYChartView(
+			series: [],
+			kind: chartType ?? .line,
+			showsXAxisLabels: displayXAxisValueLabels,
+			categoryOrder: categories
+		))
+		chartHost.view.backgroundColor = .secondarySystemBackground
+		chartHost.view.accessibilityIdentifier = "xy chart"
+		addChild(chartHost)
+		chartView = chartHost.view
 		view.insertSubview(chartView, at: 0)
+		chartHost.didMove(toParent: self)
 		updateChartFrame()
 
 		injected(UiUtil.self).setBackButton(for: self, title: "Graph Setup", action: #selector(back))
@@ -118,21 +124,17 @@ public final class BasicXYChartViewControllerImpl: UIViewController, BasicXYChar
 	private final func updateChartFrame() {
 		guard let chartView = chartView, let outline = chartViewOutline else { return }
 		chartView.frame = outline.frame
-		let height = outline.frame.height
-		if chartView.contentHeight != height { chartView.contentHeight = height }
 	}
 
 	private final func updateChartData() {
 		guard finishedSetup, isViewLoaded, chartView != nil else { return }
 		doneWaiting()
-		chartModel = chartModel
-			.xAxisVisible(displayXAxisValueLabels)
-			.legendEnabled(true)
-			.series(dataSeries)
-		if categories != nil {
-			chartModel = chartModel.categories(categories!)
-		}
-		chartView.aa_drawChartWithChartModel(chartModel)
+		chartHost.rootView = XYChartView(
+			series: dataSeries,
+			kind: chartType ?? .line,
+			showsXAxisLabels: displayXAxisValueLabels,
+			categoryOrder: categories
+		)
 	}
 
 	private final func doneWaiting() {

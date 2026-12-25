@@ -8,6 +8,8 @@
 
 /* Begin PBXBuildFile section */
 		7B43CB18BEA3998875674222D1A2AA52 /* AppLockController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F698F288F874D4BD1C945FA1FCDA626 /* AppLockController.swift */; };
+		BF02D53883F90786C4D159D02F2FB9ED /* XYChartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC990E0956D9446543863AD095F31C25 /* XYChartView.swift */; };
+		C73AC2E327C0CFA4DFCEF9289D081C3F /* GraphData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 646A7864579DE8150103591928BE7B8E /* GraphData.swift */; };
 		3C317A30FC0A6462D5E7544D /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 84CB68F528A9F081AC0E4F66 /* Localizable.xcstrings */; };
 		B28EC672636EA5B5A38A6393E26D8B97 /* QueryViewControllerCoachMarks.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8D3191CDC6D2172D9601EA0AEBDC62C /* QueryViewControllerCoachMarks.swift */; };
 		88A28094149ECB3C872DD04A3826A06C /* SavedQueriesViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A585338706F66B0840EA33EE2632E2B /* SavedQueriesViewController.swift */; };
@@ -42,7 +44,6 @@
 		677278B5BEA8E7E43FF05891 /* Presentr in Frameworks */ = {isa = PBXBuildFile; productRef = F6C34154D5A502A33C7072EB /* Presentr */; };
 		93EA4BBCEC1F571F94701D5E /* Presentr in Frameworks */ = {isa = PBXBuildFile; productRef = 5F4EDEEB42AE76F05798F4CB /* Presentr */; };
 		A507E9581D1AF70C562F59AF /* SwiftDateLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = 1E95180016EAF57D2B3FBB5C /* SwiftDateLibrary */; };
-		CC838CBA98CD6BC86FE9E907 /* AAInfographicsLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = 49A85F7542958923A8ED5FAA /* AAInfographicsLibrary */; };
 		9AEEBB2787C781D9E1B5DCA9 /* NotificationBannerLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = CAC0D2C342CCFD411DF14E96 /* NotificationBannerLibrary */; };
 		53D30B636E7AD0F7A26F8172 /* CalendarKitLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = BFAD287CD11C9F728AD88402 /* CalendarKitLibrary */; };
 		FE2B2D14F449FEB2788A29E0 /* WSTagsField in Frameworks */ = {isa = PBXBuildFile; productRef = 2781C8EB5E0D475BB4C4274D /* WSTagsField */; };
@@ -51,7 +52,6 @@
 		85D76D189591BA9DD679E02B /* SwiftDateLibrary in Embed Frameworks */ = {isa = PBXBuildFile; productRef = 971986260CC3F1BAB387256C /* SwiftDateLibrary */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		67D30140698061BBDDEFEC60 /* Presentr in Embed Frameworks */ = {isa = PBXBuildFile; productRef = D80917426CBAA1475DCAE60B /* Presentr */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		C52A92369E818425DA9C92FF /* SwiftDateLibrary in Embed Frameworks */ = {isa = PBXBuildFile; productRef = BBDF2AE56D6EBA1BE1BFC3AA /* SwiftDateLibrary */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
-		ED0D02E9EBD6B3F482043EF9 /* AAInfographicsLibrary in Embed Frameworks */ = {isa = PBXBuildFile; productRef = 449636159C09A5EDB3B94F5E /* AAInfographicsLibrary */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		FDF53650FBE998316F3ED5F4 /* NotificationBannerLibrary in Embed Frameworks */ = {isa = PBXBuildFile; productRef = 460B34C20E2C978BE7E263A0 /* NotificationBannerLibrary */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		745C96803506607536F54E2D /* CalendarKitLibrary in Embed Frameworks */ = {isa = PBXBuildFile; productRef = 78695458C59C39A4196D096A /* CalendarKitLibrary */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		242E7CB6E2E3E9E6AE1CAA1B /* WSTagsField in Embed Frameworks */ = {isa = PBXBuildFile; productRef = 6AD54E6B9F847051AB5DAB8F /* WSTagsField */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
@@ -63,7 +63,6 @@
 		1BCA0A3C2E55A3AAF650A566 /* SwiftDateLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = C3886BA486E2D01062439CD5 /* SwiftDateLibrary */; };
 		9103167DD650E11273914FC2 /* Presentr in Frameworks */ = {isa = PBXBuildFile; productRef = D80917426CBAA1475DCAE60B /* Presentr */; };
 		09CAD1719030A330CF743370 /* SwiftDateLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = BBDF2AE56D6EBA1BE1BFC3AA /* SwiftDateLibrary */; };
-		2D6AC70848625F115D3517C1 /* AAInfographicsLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = 449636159C09A5EDB3B94F5E /* AAInfographicsLibrary */; };
 		226FA74EA22A96616709202C /* NotificationBannerLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = 460B34C20E2C978BE7E263A0 /* NotificationBannerLibrary */; };
 		6CFA0B6D502B1D7542410A5F /* CalendarKitLibrary in Frameworks */ = {isa = PBXBuildFile; productRef = 78695458C59C39A4196D096A /* CalendarKitLibrary */; };
 		E95CAB95C5BE21E0F6D389CE /* WSTagsField in Frameworks */ = {isa = PBXBuildFile; productRef = 6AD54E6B9F847051AB5DAB8F /* WSTagsField */; };
@@ -700,7 +699,6 @@
 			files = (
 				67D30140698061BBDDEFEC60 /* Presentr in Embed Frameworks */,
 				C52A92369E818425DA9C92FF /* SwiftDateLibrary in Embed Frameworks */,
-				ED0D02E9EBD6B3F482043EF9 /* AAInfographicsLibrary in Embed Frameworks */,
 				FDF53650FBE998316F3ED5F4 /* NotificationBannerLibrary in Embed Frameworks */,
 				745C96803506607536F54E2D /* CalendarKitLibrary in Embed Frameworks */,
 				242E7CB6E2E3E9E6AE1CAA1B /* WSTagsField in Embed Frameworks */,
@@ -727,6 +725,8 @@
 
 /* Begin PBXFileReference section */
 		6F698F288F874D4BD1C945FA1FCDA626 /* AppLockController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLockController.swift; sourceTree = "<group>"; };
+		BC990E0956D9446543863AD095F31C25 /* XYChartView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = XYChartView.swift; sourceTree = "<group>"; };
+		646A7864579DE8150103591928BE7B8E /* GraphData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GraphData.swift; sourceTree = "<group>"; };
 		84CB68F528A9F081AC0E4F66 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		C8D3191CDC6D2172D9601EA0AEBDC62C /* QueryViewControllerCoachMarks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueryViewControllerCoachMarks.swift; sourceTree = "<group>"; };
 		0A585338706F66B0840EA33EE2632E2B /* SavedQueriesViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedQueriesViewController.swift; sourceTree = "<group>"; };
@@ -1343,7 +1343,6 @@
 			files = (
 				9103167DD650E11273914FC2 /* Presentr in Frameworks */,
 				09CAD1719030A330CF743370 /* SwiftDateLibrary in Frameworks */,
-				2D6AC70848625F115D3517C1 /* AAInfographicsLibrary in Frameworks */,
 				226FA74EA22A96616709202C /* NotificationBannerLibrary in Frameworks */,
 				6CFA0B6D502B1D7542410A5F /* CalendarKitLibrary in Frameworks */,
 				E95CAB95C5BE21E0F6D389CE /* WSTagsField in Frameworks */,
@@ -1419,7 +1418,6 @@
 			files = (
 				93EA4BBCEC1F571F94701D5E /* Presentr in Frameworks */,
 				A507E9581D1AF70C562F59AF /* SwiftDateLibrary in Frameworks */,
-				CC838CBA98CD6BC86FE9E907 /* AAInfographicsLibrary in Frameworks */,
 				9AEEBB2787C781D9E1B5DCA9 /* NotificationBannerLibrary in Frameworks */,
 				53D30B636E7AD0F7A26F8172 /* CalendarKitLibrary in Frameworks */,
 				FE2B2D14F449FEB2788A29E0 /* WSTagsField in Frameworks */,
@@ -2410,6 +2408,7 @@
 		876DFA471A78CFBE8A23B2F36401B713 /* Graphing */ = {
 			isa = PBXGroup;
 			children = (
+				646A7864579DE8150103591928BE7B8E /* GraphData.swift */,
 				544E07843205F64EB274E3D95625D9FA /* GraphDataGenerators */,
 				CBAF47469D8537FD6BB2323104B9FF90 /* GraphTypes */,
 				1DDA829A4AAEC89886C812D4186945A0 /* GraphSetup.storyboard */,
@@ -2886,6 +2885,7 @@
 		CDB576D25EE1A7710E281AD6746C091F /* BasicXYGraph */ = {
 			isa = PBXGroup;
 			children = (
+				BC990E0956D9446543863AD095F31C25 /* XYChartView.swift */,
 				609A79C0E8C1E8A7E8F7EF97CE09688C /* BasicXYGraph.storyboard */,
 				C93F285EA1182B34FB4431C83C36D363 /* QueryResultsBasicXYGraphCustomizationViewController.swift */,
 				809BEB786B6E3A771CFFA8A7ED5FA2D2 /* ChooseAttributesToGraphTableViewController.swift */,
@@ -3291,7 +3291,6 @@
 			packageProductDependencies = (
 				D80917426CBAA1475DCAE60B /* Presentr */,
 				BBDF2AE56D6EBA1BE1BFC3AA /* SwiftDateLibrary */,
-				449636159C09A5EDB3B94F5E /* AAInfographicsLibrary */,
 				460B34C20E2C978BE7E263A0 /* NotificationBannerLibrary */,
 				78695458C59C39A4196D096A /* CalendarKitLibrary */,
 				6AD54E6B9F847051AB5DAB8F /* WSTagsField */,
@@ -3319,7 +3318,6 @@
 			packageProductDependencies = (
 				5F4EDEEB42AE76F05798F4CB /* Presentr */,
 				1E95180016EAF57D2B3FBB5C /* SwiftDateLibrary */,
-				49A85F7542958923A8ED5FAA /* AAInfographicsLibrary */,
 				CAC0D2C342CCFD411DF14E96 /* NotificationBannerLibrary */,
 				BFAD287CD11C9F728AD88402 /* CalendarKitLibrary */,
 				2781C8EB5E0D475BB4C4274D /* WSTagsField */,
@@ -4012,6 +4010,7 @@
 				7E8B81DC95888D034A604DEC /* TimeCoverageViewController.swift in Sources */,
 				B908AF85D77043721F00F734D899E557 /* ActivityTableViewCell.swift in Sources */,
 				BA854AF9314FE78E97A840D63E7FF50C /* BasicXYChartViewController.swift in Sources */,
+				BF02D53883F90786C4D159D02F2FB9ED /* XYChartView.swift in Sources */,
 				DF7D1F3E86F26032005D542504A64D0D /* BasicXYGraphTypeSetupViewController.swift in Sources */,
 				B9F32DD81301106E4F915B636BD74119 /* HealthKitDataTestUtil.swift in Sources */,
 				E7F68DBE50C23B09C9A64417CC8DB4AA /* ActivitySettingTableViewCell.swift in Sources */,
@@ -4037,6 +4036,7 @@
 				5E792D42127C33302A7F6D575B23EB7D /* BodyMassIndexTimelineTableViewCellDelegate.swift in Sources */,
 				68A53581AFBD70BA773C25D20C89A674 /* SleepTableViewCell.swift in Sources */,
 				A34600A18766AE66F0324FF5AB10E114 /* GraphType.swift in Sources */,
+				C73AC2E327C0CFA4DFCEF9289D081C3F /* GraphData.swift in Sources */,
 				82A0C1C49F12566659DCF4B02C8201D2 /* MoodTableViewCell.swift in Sources */,
 				385E51196967C1E9D55687401901F134 /* MoodSettingsViewController.swift in Sources */,
 				ED26F649599AFFDF567B2F18769DDA17 /* ChooseInformationToGraphTableViewController.swift in Sources */,
@@ -4736,10 +4736,6 @@
 			isa = XCSwiftPackageProductDependency;
 			productName = SwiftDateLibrary;
 		};
-		49A85F7542958923A8ED5FAA /* AAInfographicsLibrary */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = AAInfographicsLibrary;
-		};
 		CAC0D2C342CCFD411DF14E96 /* NotificationBannerLibrary */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = NotificationBannerLibrary;
@@ -4783,10 +4779,6 @@
 		BBDF2AE56D6EBA1BE1BFC3AA /* SwiftDateLibrary */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = SwiftDateLibrary;
-		};
-		449636159C09A5EDB3B94F5E /* AAInfographicsLibrary */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = AAInfographicsLibrary;
 		};
 		460B34C20E2C978BE7E263A0 /* NotificationBannerLibrary */ = {
 			isa = XCSwiftPackageProductDependency;
