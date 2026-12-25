@@ -157,6 +157,21 @@ a,,,as needed
 		}
 	}
 
+	func testGivenStartingDateThatIsNotADate_importData_throwsInvalidFileFormatError() throws {
+		// given
+		let invalidFileContents = """
+Pill name,Notes,Dosage,Frequency,How many times per day,How many days,Starting,Ending,Completed,Doses taken,Taking consistency,Quantity per dose,Current quantity,Required quantity,Pills will last until
+a,,50mg,daily,1,ongoing,not a date,-,-,206,98%,,,,
+"""
+		useInput(invalidFileContents)
+
+		// when
+		XCTAssertThrowsError(try importer.importData(from: url)) { error in
+			// then
+			XCTAssert(error is InvalidFileFormatError)
+		}
+	}
+
 	func testGivenInvalidInputWithNothingValid_importData_throwsInvalidFileFormatError() throws {
 		let invalidFileContents = "\n\n"
 		useInput(invalidFileContents)
