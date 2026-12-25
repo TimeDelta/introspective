@@ -50,6 +50,7 @@ end
   Introspective/UI/RecordData/Mood/MoodWheelView.swift
   Introspective/UI/RecordData/Mood/MoodWheelViewController.swift
   Introspective/UI/Explore/HealthLibraryViewController.swift
+  Introspective/UI/Explore/MoodAssociationsViewController.swift
   Introspective/UI/Results/HealthRecordDetailViewController.swift
   Introspective/UI/Results/HealthRecordAttachmentsViewController.swift
   Introspective/UI/RecordData/Stress/StressCheckInViewController.swift
