@@ -152,7 +152,7 @@ public final class UnifiedDayViewController: DayViewController {
 		do {
 			let moods = try injected(Database.self).query(fetchRequest)
 			if moods.isEmpty {
-				showError(title: "You have no mood ratings during this time period")
+				showError(title: String(localized: "You have no mood ratings during this time period"))
 				return
 			}
 			let value = try operation.compute(forSamples: moods)
@@ -238,7 +238,7 @@ public final class UnifiedDayViewController: DayViewController {
 			return try injected(Database.self).query(fetchRequest)
 		} catch {
 			Me.log.error("Failed to query for activities on %@: %@", String(describing: date), errorInfo(error))
-			showError(title: "Something went wrong while loading your activity data", error: error)
+			showError(title: String(localized: "Something went wrong while loading your activity data"), error: error)
 			return []
 		}
 	}

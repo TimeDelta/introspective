@@ -146,7 +146,7 @@ final class HealthRecordDetailViewController: UITableViewController {
 				switch result {
 				case let .success(series):
 					self.navigationController?.pushViewController(HealthSeriesViewController(series: series, source: self.record), animated: true)
-				case let .failure(error): self.showError(title: "Could not read measurements", error: error)
+				case let .failure(error): self.showError(title: String(localized: "Could not read measurements"), error: error)
 				}
 			}
 		}
@@ -167,7 +167,7 @@ final class HealthRecordDetailViewController: UITableViewController {
 				switch result {
 				case .success(let value):
 					self.sections = HealthRecordDetails.sections(for: value); self.tableView.reloadData()
-				case .failure(let error): self.showError(title: "Could not read document", error: error)
+				case .failure(let error): self.showError(title: String(localized: "Could not read document"), error: error)
 				}
 			}
 		}
@@ -239,7 +239,7 @@ enum HealthRecordSharing {
 			controller.present(share, animated: true)
 		} catch {
 			try? FileManager.default.removeItem(at: directory)
-			controller.showError(title: "Could not prepare Health record", error: error)
+			controller.showError(title: String(localized: "Could not prepare Health record"), error: error)
 		}
 	}
 }

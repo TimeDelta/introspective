@@ -342,7 +342,7 @@ final class MoodWheelViewController: UIViewController {
 		} catch {
 			writing = false
 			refresh()
-			showError(title: "Could not save mood check-in", message: error.localizedDescription)
+			showError(title: String(localized: "Could not save mood check-in"), message: error.localizedDescription)
 		}
 	}
 
@@ -356,7 +356,7 @@ final class MoodWheelViewController: UIViewController {
 				try MoodWheelStore.delete(entry)
 				self.navigationController?.popViewController(animated: true)
 			} catch {
-				self.showError(title: "Could not delete mood check-in", message: error.localizedDescription)
+				self.showError(title: String(localized: "Could not delete mood check-in"), message: error.localizedDescription)
 			}
 		})
 		present(alert, animated: true)

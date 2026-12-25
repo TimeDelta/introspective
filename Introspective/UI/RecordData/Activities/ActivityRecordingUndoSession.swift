@@ -94,7 +94,7 @@ final class ActivityRecordingUndoToolbar: NSObject {
 			didUndo?(result)
 			UINotificationFeedbackGenerator().notificationOccurred(.success)
 		} catch {
-			owner?.showError(title: "Could not undo activity", message: error.localizedDescription)
+			owner?.showError(title: String(localized: "Could not undo activity"), message: error.localizedDescription)
 		}
 	}
 }

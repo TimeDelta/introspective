@@ -176,7 +176,7 @@ final class QueryResultsBasicXYGraphCustomizationViewController: BasicXYGraphTyp
 			} catch {
 				Me.log.error("Failed to update chart data: %@", errorInfo(error))
 				DispatchQueue.main.async {
-					self.chartController.showError(title: "Failed to gather required data", error: error)
+					self.chartController.showError(title: String(localized: "Failed to gather required data"), error: error)
 				}
 			}
 		}

@@ -126,7 +126,7 @@ public final class GeneralSettingsViewController: UIViewController {
 			navigationController?.popViewController(animated: false)
 		} catch {
 			Me.log.error("Failed to save mood settings: %@", errorInfo(error))
-			showError(title: "Failed to save settings", error: error, tryAgain: saveAndGoBackToSettings)
+			showError(title: String(localized: "Failed to save settings"), error: error, tryAgain: saveAndGoBackToSettings)
 		}
 	}
 

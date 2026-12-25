@@ -84,7 +84,7 @@ final class ActivitySplitViewController: UITableViewController {
 					self?.secondDefinition = definition; self?.tableView.reloadData(); self?.updateSave()
 				}
 				navigationController?.pushViewController(chooser, animated: true)
-			} catch { showError(title: "Could not load activities", error: error) }
+			} catch { showError(title: String(localized: "Could not load activities"), error: error) }
 		}
 	}
 
@@ -129,7 +129,7 @@ final class ActivitySplitViewController: UITableViewController {
 			saved(result.recording)
 		} catch {
 			saving = false; updateSave()
-			showError(title: "Could not split activity", error: error)
+			showError(title: String(localized: "Could not split activity"), error: error)
 		}
 	}
 }

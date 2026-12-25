@@ -13,7 +13,7 @@ final class MoodRemindersViewController: UITableViewController {
 		super.viewDidLoad(); title = "Mood Reminders"; tableView.accessibilityIdentifier = "moodReminders"
 		navigationItem.rightBarButtonItem = UIBarButtonItem(title: "Save", style: .done, target: self, action: #selector(save))
 		do { settings = try preferences.reminders() }
-		catch { showError(title: "Could not load reminders", error: error) }
+		catch { showError(title: String(localized: "Could not load reminders"), error: error) }
 	}
 	override func numberOfSections(in tableView: UITableView) -> Int { 4 }
 	override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
@@ -78,7 +78,7 @@ final class MoodRemindersViewController: UITableViewController {
 		settings.times.remove(at: indexPath.row); tableView.reloadData()
 	}
 	@objc private func save() {
-		do { try settings.validate() } catch { showError(title: "Check reminder times", error: error); return }
+		do { try settings.validate() } catch { showError(title: String(localized: "Check reminder times"), error: error); return }
 		guard settings.enabled else { persist(); return }
 		navigationItem.rightBarButtonItem?.isEnabled = false
 		UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { [weak self] granted, error in
@@ -86,7 +86,7 @@ final class MoodRemindersViewController: UITableViewController {
 				guard let self = self else { return }
 				self.navigationItem.rightBarButtonItem?.isEnabled = true
 				guard granted, error == nil else {
-					self.showError(title: "Notifications unavailable", message: "Allow notifications for Introspective in iOS Settings to enable reminders.")
+					self.showError(title: String(localized: "Notifications unavailable"), message: String(localized: "Allow notifications for Introspective in iOS Settings to enable reminders."))
 					return
 				}
 				self.persist()
@@ -101,11 +101,11 @@ final class MoodRemindersViewController: UITableViewController {
 				DispatchQueue.main.async {
 					guard let self = self else { return }
 					self.navigationItem.rightBarButtonItem?.isEnabled = true
-					if let error = error { self.showError(title: "Could not schedule reminders", error: error) }
+					if let error = error { self.showError(title: String(localized: "Could not schedule reminders"), error: error) }
 					else { self.navigationController?.popViewController(animated: true) }
 				}
 			}
-		} catch { showError(title: "Could not save reminders", error: error) }
+		} catch { showError(title: String(localized: "Could not save reminders"), error: error) }
 	}
 }
 

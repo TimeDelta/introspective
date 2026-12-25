@@ -166,7 +166,7 @@ public final class ActivitySettingsTableViewController: UITableViewController {
 			navigationController?.popViewController(animated: false)
 		} catch {
 			Me.log.error("Failed to save activity settings: %@", errorInfo(error))
-			showError(title: "Failed to save settins", error: error, tryAgain: saveAndGoBackToSettings)
+			showError(title: String(localized: "Failed to save settins"), error: error, tryAgain: saveAndGoBackToSettings)
 		}
 	}
 }
