@@ -9,7 +9,7 @@
 import Foundation
 import os
 
-public final class Signpost {
+public final class Signpost: Sendable {
 	private final let log: OSLog
 
 	public init(log: OSLog) {

@@ -16,7 +16,7 @@ public final class CoreDataSync: NSManagedObject, CoreDataObject {
 		NSFetchRequest<CoreDataSync>(entityName: entityName)
 	}
 
-	public static var entityName: String = "CoreDataSync"
+	public static let entityName: String = "CoreDataSync"
 
 	/// Whether or not the CoreData ManagedObjectContext was modified by a different app in current app group
 	@NSManaged var externallyModified: Bool

@@ -107,8 +107,17 @@ internal final class PersistentHistoryReader {
 
 /// Records why the shared store failed to open, so the app can tell the user and offer a way forward.
 public enum PersistentStoreLoadStatus {
-	public private(set) static var failure: Error?
-	private static var failedStoreURL: URL?
+	private static let lock = NSLock()
+	nonisolated(unsafe) private static var recordedFailure: Error?
+	nonisolated(unsafe) private static var recordedFailedStoreURL: URL?
+
+	public static var failure: Error? {
+		lock.withLock { recordedFailure }
+	}
+
+	private static var failedStoreURL: URL? {
+		lock.withLock { recordedFailedStoreURL }
+	}
 
 	/// The store files and any pre-migration copies, for the user to share when asking for help.
 	public static var supportFileURLs: [URL] {
@@ -126,8 +135,10 @@ public enum PersistentStoreLoadStatus {
 	}
 
 	internal static func record(_ error: Error, storeURL: URL?) {
-		failure = error
-		failedStoreURL = storeURL
+		lock.withLock {
+			recordedFailure = error
+			recordedFailedStoreURL = storeURL
+		}
 	}
 }
 

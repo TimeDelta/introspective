@@ -9,7 +9,7 @@
 import CoreData
 import Foundation
 
-public class SharedPersistentContainer: NSPersistentContainer {
+public class SharedPersistentContainer: NSPersistentContainer, @unchecked Sendable {
 	open class override func defaultDirectoryURL() -> URL {
 		// Existing installs keep their store under this path, so it must not change without a migration.
 		guard let appGroupURL = FileManager.default
