@@ -7,6 +7,7 @@ import Samples
 
 /// Builds the results screen's row for one sample, so that `ResultsViewControllerImpl` holds the
 /// screen's state and navigation and this file holds how each type of sample is shown.
+@MainActor
 enum ResultsSampleCells {
 	static func cell(for sample: Sample, in tableView: UITableView, at indexPath: IndexPath) -> UITableViewCell {
 		switch sample {
