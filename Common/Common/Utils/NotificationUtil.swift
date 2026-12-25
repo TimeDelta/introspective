@@ -62,7 +62,7 @@ public extension NotificationUtil {
 	}
 }
 
-public final class NotificationUtilImpl: NotificationUtil {
+public final class NotificationUtilImpl: NotificationUtil, Sendable {
 	public final func post(
 		_ name: NotificationName,
 		object: Any?,
@@ -79,6 +79,10 @@ public final class NotificationUtilImpl: NotificationUtil {
 		qos: DispatchQoS.QoSClass?
 	) {
 		if let qos = qos {
+			// The object and user info go to the posting queue as they always have, so callers must not change
+			// them after posting. Notification payloads are not Sendable, which the compiler can't check here.
+			nonisolated(unsafe) let object = object
+			nonisolated(unsafe) let userInfo = userInfo
 			DispatchQueue.global(qos: qos).async {
 				NotificationCenter.default.post(name: name, object: object, userInfo: userInfo)
 			}

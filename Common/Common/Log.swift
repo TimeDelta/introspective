@@ -9,7 +9,7 @@
 import Foundation
 import os
 
-public final class Log {
+public final class Log: Sendable {
 	// MARK: - Instance Variables
 
 	internal final let osLog: OSLog

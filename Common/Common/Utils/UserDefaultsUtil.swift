@@ -16,7 +16,7 @@ public protocol UserDefaultsUtil {
 	func bool(forKey key: UserDefaultKey) -> Bool
 }
 
-public final class UserDefaultsUtilImpl: UserDefaultsUtil {
+public final class UserDefaultsUtilImpl: UserDefaultsUtil, Sendable {
 	public final func resetInstructionPrompts() {
 		setUserDefault(false, forKey: .queryViewInstructionsShown)
 		setUserDefault(false, forKey: .recordActivitiesInstructionsShown)

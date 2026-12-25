@@ -1,31 +1,31 @@
 import Foundation
-import UserNotifications
+@preconcurrency import UserNotifications
 import Darwin
 
 public protocol ActivityReminderDelivery {
-	func pending(_ completion: @escaping ([UNNotificationRequest]) -> Void)
-	func delivered(_ completion: @escaping ([UNNotificationRequest]) -> Void)
+	func pending(_ completion: @escaping @Sendable ([UNNotificationRequest]) -> Void)
+	func delivered(_ completion: @escaping @Sendable ([UNNotificationRequest]) -> Void)
 	func remove(_ identifiers: [String])
 	func removeDelivered(_ identifiers: [String])
-	func add(_ request: UNNotificationRequest, completion: @escaping (Error?) -> Void)
+	func add(_ request: UNNotificationRequest, completion: @escaping @Sendable (Error?) -> Void)
 }
 
 private final class SystemActivityReminderDelivery: ActivityReminderDelivery {
 	private let center = UNUserNotificationCenter.current()
-	func pending(_ completion: @escaping ([UNNotificationRequest]) -> Void) {
+	func pending(_ completion: @escaping @Sendable ([UNNotificationRequest]) -> Void) {
 		center.getPendingNotificationRequests(completionHandler: completion)
 	}
-	func delivered(_ completion: @escaping ([UNNotificationRequest]) -> Void) {
+	func delivered(_ completion: @escaping @Sendable ([UNNotificationRequest]) -> Void) {
 		center.getDeliveredNotifications { completion($0.map { $0.request }) }
 	}
 	func remove(_ identifiers: [String]) { center.removePendingNotificationRequests(withIdentifiers: identifiers) }
 	func removeDelivered(_ identifiers: [String]) { center.removeDeliveredNotifications(withIdentifiers: identifiers) }
-	func add(_ request: UNNotificationRequest, completion: @escaping (Error?) -> Void) {
+	func add(_ request: UNNotificationRequest, completion: @escaping @Sendable (Error?) -> Void) {
 		center.add(request, withCompletionHandler: completion)
 	}
 }
 
-public struct ActivityReminderSchedule {
+public struct ActivityReminderSchedule: Sendable {
 	public let enabled: Bool
 	public let activeActivityIDs: Set<String>
 	public let prompts: [ActivityReminderPrompt]
@@ -37,7 +37,8 @@ public struct ActivityReminderSchedule {
 /// Fetch the plan only after obtaining the shared scheduling lock. App, widget and
 /// Siri updates therefore read the latest preferences/store rather than replaying
 /// an old captured plan after a newer user's action has finished.
-public final class ActivityReminderScheduler {
+/// Unchecked because its variables are read and written only on `queue`, which the compiler can't check.
+public final class ActivityReminderScheduler: @unchecked Sendable {
 	public static let identifierPrefix = "activity-running."
 	public static let categoryIdentifier = "activity-running-reminder"
 	public static let activityIDUserInfoKey = "activityID"
@@ -45,7 +46,9 @@ public final class ActivityReminderScheduler {
 		FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: ActivityReminderPreferences.groupIdentifier)?
 			.appendingPathComponent("activity-reminder-schedule.lock"))
 	public typealias PlanProvider = (Int, @escaping (Result<ActivityReminderSchedule, Error>) -> Void) -> Void
-	private struct Replacement {
+	/// Unchecked because the plan provider and completions aren't Sendable: the provider runs on the main queue
+	/// and the completions on the main queue, as they always have, and the struct only carries them there.
+	private struct Replacement: @unchecked Sendable {
 		let now: Date?
 		let provider: PlanProvider
 		var completions: [(Error?) -> Void]
@@ -56,6 +59,9 @@ public final class ActivityReminderScheduler {
 	private var running = false
 	private var pendingReplacement: Replacement?
 	private var lockDescriptor: Int32?
+	/// Requests of the running replacement still waiting for their add callback, and the first error among them.
+	private var remainingAdds = 0
+	private var firstAddError: Error?
 
 	public init(delivery: ActivityReminderDelivery, lockURL: URL? = nil) {
 		self.delivery = delivery; self.lockURL = lockURL
@@ -63,12 +69,14 @@ public final class ActivityReminderScheduler {
 
 	public func refresh(now: Date? = nil, plan: @escaping PlanProvider,
 		completion: @escaping (Error?) -> Void = { _ in }) {
+		let request = Replacement(now: now, provider: plan, completions: [completion])
 		queue.async {
-			if let now = now, !now.timeIntervalSinceReferenceDate.isFinite {
-				DispatchQueue.main.async { completion(ActivityReminderError("Choose a valid reminder time.")) }; return
+			if let now = request.now, !now.timeIntervalSinceReferenceDate.isFinite {
+				DispatchQueue.main.async { request.completions.forEach { $0(ActivityReminderError("Choose a valid reminder time.")) } }
+				return
 			}
 			let waiting = self.pendingReplacement?.completions ?? []
-			self.pendingReplacement = Replacement(now: now, provider: plan, completions: waiting + [completion])
+			self.pendingReplacement = Replacement(now: request.now, provider: request.provider, completions: waiting + request.completions)
 			self.drain()
 		}
 	}
@@ -121,8 +129,8 @@ public final class ActivityReminderScheduler {
 		}
 		delivery.removeDelivered(staleDelivered.map { $0.identifier })
 		guard !plan.prompts.isEmpty else { finish(replacement, error: nil); return }
-		var remaining = plan.prompts.count
-		var firstError: Error?
+		remainingAdds = plan.prompts.count
+		firstAddError = nil
 		for prompt in plan.prompts {
 			let content = UNMutableNotificationContent()
 			content.title = "Still doing this?"
@@ -135,9 +143,9 @@ public final class ActivityReminderScheduler {
 				trigger: UNTimeIntervalNotificationTrigger(timeInterval: max(1, prompt.date.timeIntervalSince(now)), repeats: false))
 			delivery.add(request) { error in
 				self.queue.async {
-					if firstError == nil { firstError = error }
-					remaining -= 1
-					if remaining == 0 { self.finish(replacement, error: firstError) }
+					if self.firstAddError == nil { self.firstAddError = error }
+					self.remainingAdds -= 1
+					if self.remainingAdds == 0 { self.finish(replacement, error: self.firstAddError) }
 				}
 			}
 		}

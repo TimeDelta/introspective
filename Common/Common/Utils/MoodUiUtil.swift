@@ -17,7 +17,7 @@ public protocol MoodUiUtil {
 	func feedbackMessage(for rating: Double, min: Double, max: Double) -> String
 }
 
-public final class MoodUiUtilImpl: MoodUiUtil {
+public final class MoodUiUtilImpl: MoodUiUtil, Sendable {
 	private typealias Me = MoodUiUtilImpl
 
 	private static let lowMoodMessages = [

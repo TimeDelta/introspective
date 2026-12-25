@@ -15,7 +15,7 @@ public protocol StringUtil {
 	func isDayOfWeek(_ str: String) -> Bool
 }
 
-public final class StringUtilImpl: StringUtil {
+public final class StringUtilImpl: StringUtil, Sendable {
 	private typealias Me = StringUtilImpl
 
 	private static let numberRegex = "[0-9]*\\.?[0-9]+"

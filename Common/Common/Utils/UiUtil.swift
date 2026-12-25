@@ -8,23 +8,23 @@
 
 import Presentr
 import UIKit
-import UserNotifications
+@preconcurrency import UserNotifications
 
 public protocol UiUtil {
 	var defaultPresenter: Presentr { get }
-	var hasTopNotch: Bool { get }
+	@MainActor var hasTopNotch: Bool { get }
 
 	func customPresenter(width: ModalSize, height: ModalSize, center: ModalCenterPosition) -> Presentr
-	func setView(_ view: UIView, enabled: Bool?, hidden: Bool?)
-	func setButton(_ button: UIButton, enabled: Bool?, hidden: Bool?)
+	@MainActor func setView(_ view: UIView, enabled: Bool?, hidden: Bool?)
+	@MainActor func setButton(_ button: UIButton, enabled: Bool?, hidden: Bool?)
 	@discardableResult
-	func setBackButton(
+	@MainActor func setBackButton(
 		for viewController: UIViewController,
 		title: String,
 		action selector: Selector
 	) -> UIBarButtonItem
-	func addSaveButtonToKeyboardFor(_ textView: UITextView, target: Any?, action: Selector?)
-	func addSaveButtonToKeyboardFor(_ textField: UITextField, target: Any?, action: Selector?)
+	@MainActor func addSaveButtonToKeyboardFor(_ textView: UITextView, target: Any?, action: Selector?)
+	@MainActor func addSaveButtonToKeyboardFor(_ textField: UITextField, target: Any?, action: Selector?)
 	/// Retrieve the value for the specified `UserInfoKey` from the given notification.
 	/// - Parameter keyIsOptional: If true, no error will be logged if the specified key does not exist in the user info.
 	/// - Note: Automatically logs when key is missing, wrong type or the notification does not have any user info.
@@ -33,36 +33,36 @@ public protocol UiUtil {
 	/// sugar so that you don't have to type out "UserInfoKey." everywhere.
 	func info(_ info: [UserInfoKey: Any]) -> [AnyHashable: Any]
 
-	func controller<Type: UIViewController>(
+	@MainActor func controller<Type: UIViewController>(
 		named controllerName: String,
 		from storyboardName: String,
 		as: Type.Type
 	) -> Type
-	func controller<Type: UIViewController>(
+	@MainActor func controller<Type: UIViewController>(
 		named controllerName: String,
 		from storyboard: UIStoryboard,
 		as: Type.Type
 	) -> Type
-	func tableViewCell<Type: UITableViewCell>(
+	@MainActor func tableViewCell<Type: UITableViewCell>(
 		from tableView: UITableView,
 		withIdentifier identifier: String,
 		for indexPath: IndexPath,
 		as: Type.Type
 	) -> Type
-	func documentPicker(docTypes: [String], in pickerMode: UIDocumentPickerMode) -> UIDocumentPickerViewController
-	func alert(title: String?, message: String?, preferredStyle: UIAlertController.Style) -> UIAlertController
-	func tableViewRowAction(
+	@MainActor func documentPicker(docTypes: [String], in pickerMode: UIDocumentPickerMode) -> UIDocumentPickerViewController
+	@MainActor func alert(title: String?, message: String?, preferredStyle: UIAlertController.Style) -> UIAlertController
+	@MainActor func tableViewRowAction(
 		style: UITableViewRowAction.Style,
 		title: String?,
 		handler: @escaping (UITableViewRowAction, IndexPath) -> Void
 	) -> UITableViewRowAction
-	func alertAction(
+	@MainActor func alertAction(
 		title: String?,
 		style: UIAlertAction.Style,
 		handler: ((UIAlertAction) -> Void)?
 	) -> UIAlertAction
-	func cancelAlertAction(handler: ((UIAlertAction) -> Void)?) -> UIAlertAction
-	func contextualAction(
+	@MainActor func cancelAlertAction(handler: ((UIAlertAction) -> Void)?) -> UIAlertAction
+	@MainActor func contextualAction(
 		style: UIContextualAction.Style,
 		title: String?,
 		handler: @escaping UIContextualAction.Handler
@@ -77,7 +77,7 @@ public protocol UiUtil {
 
 	/// Present `controllerBeingPresented` from `presentingController` then run `completion` if provided.
 	/// - Note: This is just for testability
-	func present(
+	@MainActor func present(
 		_ presentingController: UIViewController,
 		_ controllerBeingPresented: UIViewController,
 		animated: Bool,
@@ -85,7 +85,7 @@ public protocol UiUtil {
 	)
 	/// Present `viewController` from `presentingController` using `presenter`.
 	/// - Note: This is just for testability
-	func present(
+	@MainActor func present(
 		_ viewController: UIViewController,
 		on presentingController: UIViewController,
 		using presenter: Presentr,
@@ -94,13 +94,13 @@ public protocol UiUtil {
 	)
 
 	/// - Note: This is just for testability
-	func push(
+	@MainActor func push(
 		controller: UIViewController,
 		toNavigationController navigationController: UINavigationController?,
 		animated: Bool
 	)
 	/// - Note: This is just for testability
-	func popFrom(_ navigationController: UINavigationController?, animated: Bool)
+	@MainActor func popFrom(_ navigationController: UINavigationController?, animated: Bool)
 
 	func sendUserNotification(
 		withContent content: UNMutableNotificationContent,
@@ -119,15 +119,15 @@ public extension UiUtil {
 		customPresenter(width: width, height: height, center: center)
 	}
 
-	func cancelAlertAction(handler: ((UIAlertAction) -> Void)? = nil) -> UIAlertAction {
+	@MainActor func cancelAlertAction(handler: ((UIAlertAction) -> Void)? = nil) -> UIAlertAction {
 		cancelAlertAction(handler: handler)
 	}
 
-	func setView(_ view: UIView, enabled: Bool? = nil, hidden: Bool? = nil) {
+	@MainActor func setView(_ view: UIView, enabled: Bool? = nil, hidden: Bool? = nil) {
 		setView(view, enabled: enabled, hidden: hidden)
 	}
 
-	func setButton(_ button: UIButton, enabled: Bool? = nil, hidden: Bool? = nil) {
+	@MainActor func setButton(_ button: UIButton, enabled: Bool? = nil, hidden: Bool? = nil) {
 		setButton(button, enabled: enabled, hidden: hidden)
 	}
 
@@ -143,7 +143,7 @@ public extension UiUtil {
 		stopObserving(observer, name: name, object: object)
 	}
 
-	func present(
+	@MainActor func present(
 		_ presentingController: UIViewController,
 		_ controllerBeingPresented: UIViewController,
 		animated: Bool = false,
@@ -162,7 +162,9 @@ public extension UiUtil {
 	}
 }
 
-public final class UiUtilImpl: UiUtil {
+/// Unchecked because defaultPresenter is a Presentr, which isn't Sendable. It is set up once here and only used
+/// by UI code on the main thread; the methods that touch views are marked @MainActor.
+public final class UiUtilImpl: UiUtil, @unchecked Sendable {
 	private typealias Me = UiUtilImpl
 	private static let log = Log()
 
@@ -175,7 +177,7 @@ public final class UiUtilImpl: UiUtil {
 		return customPresenter
 	}()
 
-	public final var hasTopNotch: Bool {
+	@MainActor public final var hasTopNotch: Bool {
 		if #available(iOS 11.0, *) {
 			return UIApplication.shared.delegate?.window??.safeAreaInsets.top ?? 0 > 20
 		}
@@ -190,18 +192,18 @@ public final class UiUtilImpl: UiUtil {
 		return customPresenter
 	}
 
-	public func setView(_ view: UIView, enabled: Bool?, hidden: Bool?) {
+	@MainActor public func setView(_ view: UIView, enabled: Bool?, hidden: Bool?) {
 		view.isHidden = hidden ?? view.isHidden
 		view.isUserInteractionEnabled = enabled ?? view.isUserInteractionEnabled
 	}
 
-	public func setButton(_ button: UIButton, enabled: Bool? = nil, hidden: Bool? = nil) {
+	@MainActor public func setButton(_ button: UIButton, enabled: Bool? = nil, hidden: Bool? = nil) {
 		button.isEnabled = enabled ?? button.isEnabled
 		setView(button, enabled: enabled, hidden: hidden)
 	}
 
 	@discardableResult
-	public func setBackButton(
+	@MainActor public func setBackButton(
 		for viewController: UIViewController,
 		title: String,
 		action selector: Selector
@@ -227,11 +229,11 @@ public final class UiUtilImpl: UiUtil {
 		return backButton
 	}
 
-	public func addSaveButtonToKeyboardFor(_ textView: UITextView, target: Any?, action: Selector?) {
+	@MainActor public func addSaveButtonToKeyboardFor(_ textView: UITextView, target: Any?, action: Selector?) {
 		textView.inputAccessoryView = getKeyboardToolbarWithSaveButton(target: target, action: action)
 	}
 
-	public func addSaveButtonToKeyboardFor(_ textField: UITextField, target: Any?, action: Selector?) {
+	@MainActor public func addSaveButtonToKeyboardFor(_ textField: UITextField, target: Any?, action: Selector?) {
 		textField.inputAccessoryView = getKeyboardToolbarWithSaveButton(target: target, action: action)
 	}
 
@@ -271,7 +273,7 @@ public final class UiUtilImpl: UiUtil {
 		info
 	}
 
-	public func controller<Type: UIViewController>(
+	@MainActor public func controller<Type: UIViewController>(
 		named controllerName: String,
 		from storyboardName: String,
 		as _: Type.Type
@@ -280,7 +282,7 @@ public final class UiUtilImpl: UiUtil {
 			.instantiateViewController(withIdentifier: controllerName) as! Type
 	}
 
-	public func controller<Type: UIViewController>(
+	@MainActor public func controller<Type: UIViewController>(
 		named controllerName: String,
 		from storyboard: UIStoryboard,
 		as _: Type.Type
@@ -288,7 +290,7 @@ public final class UiUtilImpl: UiUtil {
 		storyboard.instantiateViewController(withIdentifier: controllerName) as! Type
 	}
 
-	public func tableViewCell<Type: UITableViewCell>(
+	@MainActor public func tableViewCell<Type: UITableViewCell>(
 		from tableView: UITableView,
 		withIdentifier identifier: String,
 		for indexPath: IndexPath,
@@ -297,18 +299,18 @@ public final class UiUtilImpl: UiUtil {
 		tableView.dequeueReusableCell(withIdentifier: identifier, for: indexPath) as! Type
 	}
 
-	public func documentPicker(
+	@MainActor public func documentPicker(
 		docTypes: [String],
 		in pickerMode: UIDocumentPickerMode
 	) -> UIDocumentPickerViewController {
 		UIDocumentPickerViewController(documentTypes: docTypes, in: pickerMode)
 	}
 
-	public func alert(title: String?, message: String?, preferredStyle: UIAlertController.Style) -> UIAlertController {
+	@MainActor public func alert(title: String?, message: String?, preferredStyle: UIAlertController.Style) -> UIAlertController {
 		UIAlertController(title: title, message: message, preferredStyle: preferredStyle)
 	}
 
-	public func tableViewRowAction(
+	@MainActor public func tableViewRowAction(
 		style: UITableViewRowAction.Style,
 		title: String?,
 		handler: @escaping (UITableViewRowAction, IndexPath) -> Void
@@ -316,7 +318,7 @@ public final class UiUtilImpl: UiUtil {
 		UITableViewRowAction(style: style, title: title, handler: handler)
 	}
 
-	public func alertAction(
+	@MainActor public func alertAction(
 		title: String?,
 		style: UIAlertAction.Style,
 		handler: ((UIAlertAction) -> Void)?
@@ -324,11 +326,11 @@ public final class UiUtilImpl: UiUtil {
 		UIAlertAction(title: title, style: style, handler: handler)
 	}
 
-	public func cancelAlertAction(handler: ((UIAlertAction) -> Void)?) -> UIAlertAction {
+	@MainActor public func cancelAlertAction(handler: ((UIAlertAction) -> Void)?) -> UIAlertAction {
 		alertAction(title: "Cancel", style: .cancel, handler: handler)
 	}
 
-	public func contextualAction(
+	@MainActor public func contextualAction(
 		style: UIContextualAction.Style,
 		title: String?,
 		handler: @escaping UIContextualAction.Handler
@@ -345,12 +347,16 @@ public final class UiUtilImpl: UiUtil {
 	}
 
 	public func post(name: Notification.Name, object: Any?, userInfo: [AnyHashable: Any]?) {
+		// The object and user info go to the main queue as they always have, so callers must not change
+		// them after posting. Notification payloads are not Sendable, which the compiler can't check here.
+		nonisolated(unsafe) let object = object
+		nonisolated(unsafe) let userInfo = userInfo
 		DispatchQueue.main.async {
 			NotificationCenter.default.post(name: name, object: object, userInfo: userInfo)
 		}
 	}
 
-	public func present(
+	@MainActor public func present(
 		_ presentingController: UIViewController,
 		_ controllerBeingPresented: UIViewController,
 		animated: Bool,
@@ -359,7 +365,7 @@ public final class UiUtilImpl: UiUtil {
 		presentingController.present(controllerBeingPresented, animated: animated, completion: completion)
 	}
 
-	public func present(
+	@MainActor public func present(
 		_ viewController: UIViewController,
 		on presentingController: UIViewController,
 		using presenter: Presentr,
@@ -374,7 +380,7 @@ public final class UiUtilImpl: UiUtil {
 		)
 	}
 
-	public func push(
+	@MainActor public func push(
 		controller: UIViewController,
 		toNavigationController navigationController: UINavigationController?,
 		animated: Bool
@@ -382,7 +388,7 @@ public final class UiUtilImpl: UiUtil {
 		navigationController?.pushViewController(controller, animated: animated)
 	}
 
-	public func popFrom(_ navigationController: UINavigationController?, animated: Bool) {
+	@MainActor public func popFrom(_ navigationController: UINavigationController?, animated: Bool) {
 		navigationController?.popViewController(animated: animated)
 	}
 
@@ -395,16 +401,17 @@ public final class UiUtilImpl: UiUtil {
 		let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 1, repeats: repeats)
 		let request = UNNotificationRequest(identifier: id, content: content, trigger: trigger)
 		Log().debug("Sending user notification: %@", content.title)
+		let title = content.title
 		UNUserNotificationCenter.current().add(request) { (error: Error?) in
 			if let error = error {
-				Log().error("Failed to send user notification (%@): %@", content.title, errorInfo(error))
+				Log().error("Failed to send user notification (%@): %@", title, errorInfo(error))
 			}
 		}
 	}
 
 	// MARK: - Helper Functions
 
-	private final func getKeyboardToolbarWithSaveButton(target: Any?, action: Selector?) -> UIToolbar {
+	@MainActor private final func getKeyboardToolbarWithSaveButton(target: Any?, action: Selector?) -> UIToolbar {
 		let keyboardToolbar = UIToolbar()
 		keyboardToolbar.sizeToFit()
 

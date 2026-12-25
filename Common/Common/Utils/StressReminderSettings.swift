@@ -22,7 +22,9 @@ public struct StressReminderSettings: Codable, Equatable {
 	public func validate() throws { try planningSettings.validate() }
 }
 
-public final class StressReminderPreferences {
+/// Unchecked because UserDefaults, documented as thread-safe, isn't marked Sendable in this SDK; every other
+/// stored property is a constant.
+public final class StressReminderPreferences: @unchecked Sendable {
 	public static let shared = StressReminderPreferences(defaults: UserDefaults(suiteName:
 		CommandLine.arguments.contains("--ui-testing") ? "com.bnova.Introspective.stress-ui-tests" : MoodTrackingPreferences.groupIdentifier)!)
 	private let defaults: UserDefaults

@@ -226,9 +226,9 @@ final class SavedQueryTests: XCTestCase {
 	}
 
 	func testCalendarFormatterCacheReusesAllTwentyFiveStylePairs() {
-		var creations = 0
+		let creations = FormatterCreationCounter()
 		let cache = CalendarStyleFormatterCache(center: NotificationCenter(), createFormatter: { date, time in
-			creations += 1
+			_ = creations.increment()
 			let formatter = DateFormatter(); formatter.dateStyle = date; formatter.timeStyle = time; formatter.timeZone = nil
 			return formatter
 		})
@@ -238,7 +238,7 @@ final class SavedQueryTests: XCTestCase {
 				for time in styles { _ = cache.formatter(dateStyle: date, timeStyle: time) }
 			}
 		}
-		XCTAssertEqual(creations, 25, "Repeated lookups must reuse the existing style formatters")
+		XCTAssertEqual(creations.value, 25, "Repeated lookups must reuse the existing style formatters")
 	}
 
 	func testCalendarFormatterCacheInvalidatesNotificationsWithoutRetainingObservers() {
@@ -305,10 +305,10 @@ final class SavedQueryTests: XCTestCase {
 		let release = DispatchSemaphore(value: 0), lock = NSLock()
 		let stale = DateFormatter(); stale.dateFormat = "'outdated'"
 		let replacement = DateFormatter(); replacement.dateFormat = "'current'"
-		var creations = 0
+		let creations = FormatterCreationCounter()
 		var result: DateFormatter?
 		let cache = CalendarStyleFormatterCache(center: center, createFormatter: { _, _ in
-			lock.lock(); creations += 1; let first = creations == 1; lock.unlock()
+			let first = creations.increment() == 1
 			if first {
 				started.fulfill()
 				XCTAssertEqual(release.wait(timeout: .now() + 5), .success)
@@ -325,7 +325,8 @@ final class SavedQueryTests: XCTestCase {
 		center.post(name: NSLocale.currentLocaleDidChangeNotification, object: nil)
 		release.signal()
 		wait(for: [finished], timeout: 5)
-		lock.lock(); let actual = result; let count = creations; lock.unlock()
+		lock.lock(); let actual = result; lock.unlock()
+		let count = creations.value
 		XCTAssertTrue(actual === replacement)
 		XCTAssertEqual(actual?.string(from: Date()), "current")
 		XCTAssertTrue(cache.formatter(dateStyle: .full, timeStyle: .full) === replacement)
@@ -3363,4 +3364,16 @@ final class KeyboardDismissalTests: XCTestCase {
 		}
 		XCTAssertEqual(root.endEditingCalls, 2)
 	}
+}
+
+/// Counts formatter creations from the cache's Sendable factory closure.
+private final class FormatterCreationCounter: @unchecked Sendable {
+	private let lock = NSLock()
+	/// Read and written only while holding lock.
+	private var count = 0
+
+	/// Adds one creation and returns the new total.
+	func increment() -> Int { lock.withLock { count += 1; return count } }
+
+	var value: Int { lock.withLock { count } }
 }

@@ -13,7 +13,7 @@ public extension Calendar.Component {
 		case unkownComponentName
 	}
 
-	static var allValues = [
+	static let allValues = [
 		era,
 		year,
 		month,
@@ -74,6 +74,8 @@ public extension Calendar.Component {
 		case .nanosecond: return 13
 		case .calendar: return 14
 		case .timeZone: return 15
+		case .dayOfYear, .isLeapMonth, .isRepeatedDay:
+			fatalError("\(self) is never stored, so it has no number")
 		@unknown default: fatalError("You forgot self")
 		}
 	}
@@ -96,6 +98,9 @@ public extension Calendar.Component {
 		case .minute: return "Minutes"
 		case .second: return "Seconds"
 		case .nanosecond: return "Nanoseconds"
+		case .dayOfYear: return "Days of Year"
+		case .isLeapMonth: return "Leap Months"
+		case .isRepeatedDay: return "Repeated Days"
 		@unknown default: fatalError("You forgot self")
 		}
 	}
@@ -118,6 +123,9 @@ public extension Calendar.Component {
 		case .minute: return "Minute"
 		case .second: return "Second"
 		case .nanosecond: return "Nanosecond"
+		case .dayOfYear: return "Day of Year"
+		case .isLeapMonth: return "Leap Month"
+		case .isRepeatedDay: return "Repeated Day"
 		@unknown default: fatalError("You forgot self")
 		}
 	}
