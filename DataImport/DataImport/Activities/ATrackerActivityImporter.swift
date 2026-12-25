@@ -176,7 +176,7 @@ public final class ATrackerActivityImporterImpl: NSManagedObject, ATrackerActivi
 	private final func getStartDate(from csv: CSVReader) throws -> Date {
 		if let startDateText = csv[Me.startDateColumn] {
 			if let startDate = injected(CalendarUtil.self)
-				.date(from: startDateText, format: "YYYY-MM-dd HH:mm") {
+				.date(from: startDateText, format: "yyyy-MM-dd HH:mm") {
 				return startDate
 			} else {
 				throw InvalidFileFormatError("Invalid format for start date / time for record \(recordNumber).")
@@ -190,7 +190,7 @@ public final class ATrackerActivityImporterImpl: NSManagedObject, ATrackerActivi
 		if let endDateText = csv[Me.endDateColumn] {
 			if !endDateText.isEmpty {
 				if let endDate = injected(CalendarUtil.self)
-					.date(from: endDateText, format: "YYYY-MM-dd HH:mm") {
+					.date(from: endDateText, format: "yyyy-MM-dd HH:mm") {
 					return endDate
 				}
 				throw InvalidFileFormatError("Invalid format for end date / time for record \(recordNumber).")
@@ -290,11 +290,13 @@ public final class ATrackerActivityImporterImpl: NSManagedObject, ATrackerActivi
 	}
 
 	private final func unfinishedActivity(at startDate: Date, for definition: ActivityDefinition) throws -> Activity? {
+		// ATracker start times keep whole minutes, so match any start within that minute.
 		let fetchRequest: NSFetchRequest<Activity> = Activity.fetchRequest()
 		fetchRequest.predicate = NSPredicate(
-			format: "definition.name ==[cd] %@ AND startDate == startDate AND endDate == nil",
+			format: "definition.name ==[cd] %@ AND startDate >= %@ AND startDate < %@ AND endDate == nil",
 			definition.name,
-			startDate as NSDate
+			startDate as NSDate,
+			startDate.addingTimeInterval(60) as NSDate
 		)
 		let unfinishedActivities = try injected(Database.self).query(fetchRequest)
 		if !unfinishedActivities.isEmpty {

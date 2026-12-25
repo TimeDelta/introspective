@@ -234,6 +234,25 @@ class IntrospectiveActivityImporterFunctionalTests: ImporterTest {
 		assertThat(activityToImport, exists(Activity.self))
 	}
 
+	func testGivenUnfinishedActivityWithSameNameAndDifferentStartDate_importData_leavesItRunningAndImportsTheRow() throws {
+		// given
+		let runningActivity = Me.activityInfo1.copy()
+		runningActivity.startDate = Me.activityInfo1.startDate - 5.hours
+		runningActivity.endDate = nil
+		let activityToImport = Me.activityInfo1.copy()
+		activityToImport.startDate = Me.activityInfo1.startDate - 2.days
+		activityToImport.endDate = Me.activityInfo1.startDate - 2.days + 1.hours
+		createActivity(runningActivity)
+		useInput(Me.inputFor([activityToImport]))
+
+		// when
+		try importer.importData(from: url)
+
+		// then
+		assertThat(runningActivity, exists(Activity.self))
+		assertThat(activityToImport, exists(Activity.self))
+	}
+
 	func testGivenOtherDefinitionsCreatedOutsideOfImport_importData_doesNotAllowDuplicateRecordScreenIndexes() throws {
 		ActivityDataTestUtil.createActivityDefinition(name: "definition 1", recordScreenIndex: 0)
 		ActivityDataTestUtil.createActivityDefinition(name: "definition 2", recordScreenIndex: 1)

@@ -136,6 +136,25 @@ final class InSameCalendarUnitSubQueryMatcherFunctionalTests: FunctionalTest {
 		}
 	}
 
+	func testGivenSubQuerySamplesWithOnlyOneDateAndQuerySampleEndingThatDay_getSamples_returnsThatQuerySample() throws {
+		// given
+		let noonToday = Calendar.autoupdatingCurrent.startOfDay(for: Date()) + 12.hours
+		let querySamples = SampleCreatorTestUtil.createSamples(withDates: [
+			(startDate: noonToday - 2.days, endDate: noonToday),
+			(startDate: noonToday - 5.days, endDate: noonToday - 4.days),
+		])
+		// Like moods, these have a start date and no end date attribute at all.
+		let subQuerySamples: [Sample] = SampleCreatorTestUtil.createSamples(withDates: [noonToday + 1.hours])
+		matcher.timeUnit = .day
+
+		// when
+		let matchingSamples = try matcher.getSamples(from: querySamples, matching: subQuerySamples)
+
+		// then
+		XCTAssertEqual(matchingSamples.count, 1)
+		XCTAssert(matchingSamples.first?.equalTo(querySamples[0]) == true)
+	}
+
 	func testGivenMostRecentOnlyIsTrueAndMultipleSubQuerySamplesAndMultipleQuerySamples_getSamples_returnsOnlyMatchingSamples() throws {
 		// given
 		let querySampleDate1 = Date() - 1.days

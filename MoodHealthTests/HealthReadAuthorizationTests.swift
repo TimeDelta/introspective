@@ -1,5 +1,7 @@
 import XCTest
 import HealthKit
+import Common
+import DependencyInjection
 import Samples
 
 private final class HealthAuthorizationStoreProbe: HealthReadAuthorizationStore {
@@ -246,6 +248,38 @@ final class HealthReadAuthorizationTests: XCTestCase {
 		XCTAssertEqual(provider.selectedTypes, [steps])
 		XCTAssertTrue(provider.selectedPredicate === predicate)
 		XCTAssertEqual(provider.authorizationCalls, 0)
+	}
+
+	func testGivenSampleRecordedInAnotherTimeZone_setTimeZoneIfApplicable_showsTheClockTimeItWasRecordedAt() throws {
+		let store = automaticAuthorizationStore(), lookup = HealthUnitLookupProbe()
+		let utility = HealthKitUtilImpl(authorizationClient: HealthReadAuthorizationClient(authorizationStore: store), preferredUnitsLookup: lookup.lookup)
+		let calendarUtil = injected(CalendarUtil.self)
+		let currentTimeZone = calendarUtil.currentTimeZone()
+		// Pick a recording time zone whose offset differs from the one the tests run in.
+		let recordedTimeZone = try XCTUnwrap(TimeZone(identifier:
+			currentTimeZone.secondsFromGMT() == 9 * 3600 ? "America/New_York" : "Asia/Tokyo"))
+		// A time near now, because the conversion uses each time zone's current offset.
+		let recordedAt = Date(timeIntervalSinceReferenceDate: (Date().timeIntervalSinceReferenceDate / 60).rounded(.down) * 60)
+		let sample = HKQuantitySample(
+			type: mass,
+			quantity: HKQuantity(unit: .gramUnit(with: .kilo), doubleValue: 70),
+			start: recordedAt,
+			end: recordedAt,
+			metadata: [HKMetadataKeyTimeZone: recordedTimeZone.identifier])
+		var shownDate = recordedAt
+
+		QueryReadScope.with(date: Date(), convertTimeZones: true) {
+			utility.setTimeZoneIfApplicable(for: &shownDate, from: sample)
+		}
+
+		var recordedCalendar = Calendar(identifier: .gregorian)
+		recordedCalendar.timeZone = recordedTimeZone
+		var currentCalendar = Calendar(identifier: .gregorian)
+		currentCalendar.timeZone = currentTimeZone
+		XCTAssertEqual(
+			currentCalendar.dateComponents([.hour, .minute], from: shownDate),
+			recordedCalendar.dateComponents([.hour, .minute], from: recordedAt),
+			"The shown time must read the same on the clock as the time recorded in its own time zone")
 	}
 
 	@MainActor func testMainQueueUnitLookupReturnsWhileItsCallbackIsPendingAndCoalescesRequests() throws {

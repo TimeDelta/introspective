@@ -40,10 +40,7 @@ public final class MaximumInformation<AttributeType: Comparable>: AnyInformation
 		if filteredSamples.isEmpty { throw GenericDisplayableError(title: "No samples matching filter") }
 		let value = try injected(NumericSampleUtil.self)
 			.max(for: attribute, over: filteredSamples, as: AttributeType.self)
-		if value is TimeDuration {
-			return String((value as! TimeDuration).inUnit(.hour))
-		}
-		return String(describing: value)
+		return try graphableString(for: value, from: filteredSamples)
 	}
 
 	// MARK: - Equality

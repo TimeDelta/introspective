@@ -96,6 +96,11 @@ public final class Dosage: NSObject, NSSecureCoding, Comparable {
 		return self == other
 	}
 
+	/// Equal dosages must hash the same way, or dictionaries and sets keep each instance apart.
+	public override var hash: Int {
+		getBaseUnitAmount().hashValue
+	}
+
 	// MARK: - Other
 
 	public final func getBaseUnitAmount() -> Double {

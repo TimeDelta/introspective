@@ -236,6 +236,23 @@ class DayOfWeekSampleGrouperUnitTests: UnitTest {
 		assertThat(groups, hasGroup(forValue: dayOfWeek3, withSamples: [samples[0], samples[1]]))
 	}
 
+	func testGivenOptionalDateAttributeWithNoValueForSample_group_leavesThatSampleOut() throws {
+		// given
+		let dayOfWeek = DayOfWeek.Friday
+		let optionalDateAttribute = DateTimeAttribute(id: 0, name: "end", optional: true)
+		grouper.groupByAttribute = optionalDateAttribute
+		let samples = SampleCreatorTestUtil.createSamples(
+			withValues: [dateForDayOfWeek(dayOfWeek), nil],
+			for: optionalDateAttribute)
+
+		// when
+		let groups = try grouper.group(samples: samples)
+
+		// then
+		assertThat(groups, hasCount(1))
+		assertThat(groups, hasGroup(forValue: dayOfWeek, withSamples: [samples[0]]))
+	}
+
 	func testGivenDateAttributeWithNonDateValueForSample_group_throwsTypeMismatchError() throws {
 		// given
 		grouper.groupByAttribute = CommonSampleAttributes.endDate
