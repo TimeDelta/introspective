@@ -9,7 +9,7 @@
 import CoreData
 import Foundation
 
-internal class FunctionalTestDatabase: DatabaseImpl {
+internal class FunctionalTestDatabase: DatabaseImpl, @unchecked Sendable {
 	private final let persistentContainer: NSPersistentContainer
 
 	public override init(_ objectModel: NSManagedObjectModel) {

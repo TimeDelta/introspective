@@ -217,13 +217,15 @@ internal enum PersistentStoreBackup {
 	}
 }
 
-internal class DatabaseImpl: Database {
+/// Holds one immutable reference to an `NSPersistentContainer`, which is itself
+/// `@unchecked Sendable`; all work on its contexts goes through their `perform` queues.
+internal class DatabaseImpl: Database, @unchecked Sendable {
 	private typealias Me = DatabaseImpl
 
 	private static let signpost = Signpost(log: OSLog(subsystem: Bundle.main.bundleIdentifier!, category: "Database"))
 	private static let log = Log()
 
-	private final var persistentContainer: NSPersistentContainer
+	private final let persistentContainer: NSPersistentContainer
 
 	// MARK: - Initializers
 
@@ -278,11 +280,14 @@ internal class DatabaseImpl: Database {
 				 Check the error message to determine what the actual problem was.
 				 */
 				Log().fault("Unresolved error while loading persistent stores: %@", errorInfo(error))
-				NotificationBanner(
-					title: "Failed to load saved data",
-					subtitle: "App functionality will be limited.",
-					style: .danger
-				).show()
+				// The completion handler can run off the main thread; banners are UI.
+				DispatchQueue.main.async {
+					NotificationBanner(
+						title: "Failed to load saved data",
+						subtitle: "App functionality will be limited.",
+						style: .danger
+					).show()
+				}
 			}
 		})
 		container.viewContext.automaticallyMergesChangesFromParent = true
@@ -448,6 +453,8 @@ internal class DatabaseImpl: Database {
 
 	public final func cleanUpManagedObjectWithStrongReferenceCycle<Type: NSManagedObject>(_ object: Type) {
 		guard let context = object.managedObjectContext else { return }
+		// performAndWait runs the block before returning, on the context that owns the object.
+		nonisolated(unsafe) let object = object
 		context.performAndWait {
 			guard !object.isInserted, !object.isDeleted else { return }
 			context.refresh(object, mergeChanges: false)
