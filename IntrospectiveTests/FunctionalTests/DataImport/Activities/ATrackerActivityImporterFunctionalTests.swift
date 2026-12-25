@@ -10,6 +10,7 @@ import XCTest
 import Hamcrest
 import CoreData
 import CSV
+import SwiftDate
 @testable import Introspective
 @testable import Common
 @testable import DataImport
@@ -20,7 +21,7 @@ import CSV
 final class ATrackerActivityImporterFunctionalTests: ImporterTest {
 
 	private typealias Me = ATrackerActivityImporterFunctionalTests
-	private static let dateFormat = "YYYY-MM-dd HH:mm"
+	private static let dateFormat = "yyyy-MM-dd HH:mm"
 
 	private static let startDate1Text = "2017-11-27 20:21"
 	private static let endDate1Text = "2017-11-27 21:19"
@@ -177,6 +178,54 @@ final class ATrackerActivityImporterFunctionalTests: ImporterTest {
 		// then
 		XCTAssert(try activity1WasImported())
 		XCTAssertFalse(try activityExists(originalActivityInfo))
+	}
+
+	func testGivenUnfinishedActivityWithSameNameAndDifferentStartDate_importData_leavesItRunningAndImportsTheRow() throws {
+		// given
+		let tag = TagDataTestUtil.createTag(name: Me.activityInfo1.tags![0])
+		let definition = ActivityDataTestUtil.createActivityDefinition(
+			name: Me.activityInfo1.name,
+			description: Me.activityInfo1.description,
+			tags: [tag])
+		var runningActivityInfo = Me.activityInfo1
+		runningActivityInfo.startDate = Me.activityInfo1.startDate + 2.days
+		runningActivityInfo.endDate = nil
+		runningActivityInfo.note = nil
+		ActivityDataTestUtil.createActivity(definition: definition, startDate: runningActivityInfo.startDate, endDate: nil, note: nil)
+
+		importer.lastImport = nil
+		importer.importOnlyNewData = false
+		useInput(Me.inputFor([Me.activityInfo1]))
+
+		// when
+		try importer.importData(from: url)
+
+		// then
+		XCTAssert(try activity1WasImported())
+		XCTAssert(try activityExists(runningActivityInfo))
+	}
+
+	func testGivenStartDateInLastDaysOfDecember_importData_keepsThatCalendarYear() throws {
+		// given
+		let startText = "2024-12-30 10:00"
+		let endText = "2024-12-30 11:00"
+		let input = "\(Me.headerRow)\n\"year end\",\"\",\"\(startText)\",\"\(endText)\",\"01:00:00\",1,\"\",\"\""
+		var components = DateComponents()
+		components.year = 2024
+		components.month = 12
+		components.day = 30
+		components.hour = 10
+		let expectedStart = Calendar.autoupdatingCurrent.date(from: components)!
+		let expectedActivity = ActivityInfo(name: "year end", startDate: expectedStart, endDate: expectedStart + 1.hours)
+		importer.lastImport = nil
+		importer.importOnlyNewData = false
+		useInput(input)
+
+		// when
+		try importer.importData(from: url)
+
+		// then
+		XCTAssert(try activityExists(expectedActivity))
 	}
 
 	func testGivenActivityWithMultipleTags_importData_correctlyImportsThatActivity() throws {
