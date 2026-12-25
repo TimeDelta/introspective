@@ -7,7 +7,10 @@ import Foundation
 
 /// Whether the app asks for Face ID, Touch ID or the device passcode before showing its screens.
 /// Kept in the app's own defaults: widgets and Siri never read it, so they keep working while the app is locked.
-public final class AppLockPreferences {
+///
+/// Unchecked because UserDefaults, documented as thread-safe, isn't marked Sendable in this SDK; its only
+/// stored property is a constant.
+public final class AppLockPreferences: @unchecked Sendable {
 	public static let shared = AppLockPreferences(defaults: .standard)
 	private static let enabledKey = "appLock.enabled.v1"
 	private let defaults: UserDefaults
@@ -24,7 +27,7 @@ public final class AppLockPreferences {
 /// A cover hides the screens (also in the app switcher); a lock also needs authentication to lift the cover.
 /// The system's Face ID and passcode prompts make the app resign and regain active state,
 /// so those transitions are ignored while authentication is under way.
-public struct AppLockSession: Equatable {
+public struct AppLockSession: Equatable, Sendable {
 	public private(set) var isLocked: Bool
 	public private(set) var isCovered: Bool
 	public private(set) var isAuthenticating = false

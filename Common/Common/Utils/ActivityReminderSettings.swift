@@ -30,7 +30,7 @@ public struct ActivityReminderRunningActivity: Equatable {
 	public init(id: String, start: Date) { self.id = id; self.start = start }
 }
 
-public struct ActivityReminderPrompt: Equatable {
+public struct ActivityReminderPrompt: Equatable, Sendable {
 	public let activityID: String
 	public let date: Date
 	public init(activityID: String, date: Date) { self.activityID = activityID; self.date = date }
@@ -42,7 +42,9 @@ public enum ActivityReminderPlan {
 }
 
 /// Only exact instance identities and reminder times are stored; names and notes are not copied.
-public final class ActivityReminderPreferences {
+/// Unchecked because UserDefaults, documented as thread-safe, isn't marked Sendable in this SDK; every other
+/// stored property is a constant.
+public final class ActivityReminderPreferences: @unchecked Sendable {
 	public static let groupIdentifier = "group.Introspective"
 	public static let shared: ActivityReminderPreferences = {
 		let suite = CommandLine.arguments.contains("--ui-testing")

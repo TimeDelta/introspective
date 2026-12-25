@@ -18,7 +18,8 @@ public final class DependencyInjector {
 	private typealias Me = DependencyInjector
 
 	/// Keyed by the type itself, so two types with the same name in different modules stay separate.
-	private static var providers = [ObjectIdentifier: InjectionProvider]()
+	/// Read and written only while holding `registryLock`.
+	nonisolated(unsafe) private static var providers = [ObjectIdentifier: InjectionProvider]()
 	private static let registryLock = NSLock()
 
 	public static func register(_ providers: [InjectionProvider]) {

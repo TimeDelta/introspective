@@ -51,11 +51,13 @@ public extension CalendarUtil {
 	}
 }
 
-public final class CalendarUtilImpl: CalendarUtil {
+/// Unchecked because the time zone override is a variable; it is read and written only while holding timeZoneLock.
+public final class CalendarUtilImpl: CalendarUtil, @unchecked Sendable {
 	private typealias Me = CalendarUtilImpl
 	private static let log = Log()
 
-	/// This is only used for testing
+	private let timeZoneLock = NSLock()
+	/// This is only used for testing. Read and written only while holding timeZoneLock.
 	private final var timeZone: TimeZone?
 
 	public enum Errors: String, Error {
@@ -179,12 +181,12 @@ public final class CalendarUtilImpl: CalendarUtil {
 
 	// need to inject this dependency for testing
 	public final func currentTimeZone() -> TimeZone {
-		timeZone ?? TimeZone.autoupdatingCurrent
+		timeZoneLock.withLock { timeZone } ?? TimeZone.autoupdatingCurrent
 	}
 
 	/// This is used only for testing
 	public final func setTimeZone(_ timeZone: TimeZone) {
-		self.timeZone = timeZone
+		timeZoneLock.withLock { self.timeZone = timeZone }
 	}
 
 	public final func ago(_ numUnits: Int, _ timeUnit: Calendar.Component) -> Date {
@@ -206,7 +208,8 @@ public final class CalendarUtilImpl: CalendarUtil {
 /// Reuses immutable style formatters for display and CSV output. Foundation supports concurrent formatting.
 /// Parsing keeps a fresh formatter: reuse made parsing slower in the macOS benchmark.
 /// The cache holds at most the 25 style pairs for one set of system defaults.
-internal final class CalendarStyleFormatterCache {
+/// Unchecked because its variables are read and written only while holding `lock`.
+internal final class CalendarStyleFormatterCache: @unchecked Sendable {
 	static let shared = CalendarStyleFormatterCache()
 
 	private struct Key: Hashable {
@@ -226,7 +229,7 @@ internal final class CalendarStyleFormatterCache {
 	private var generation: UInt = 0
 	private let center: NotificationCenter
 	private var observers = [NSObjectProtocol]()
-	private let createFormatter: (DateFormatter.Style, DateFormatter.Style) -> DateFormatter
+	private let createFormatter: @Sendable (DateFormatter.Style, DateFormatter.Style) -> DateFormatter
 
 	convenience init(center: NotificationCenter = .default) {
 		self.init(center: center, createFormatter: { dateStyle, timeStyle in
@@ -238,7 +241,7 @@ internal final class CalendarStyleFormatterCache {
 		})
 	}
 
-	init(center: NotificationCenter, createFormatter: @escaping (DateFormatter.Style, DateFormatter.Style) -> DateFormatter) {
+	init(center: NotificationCenter, createFormatter: @escaping @Sendable (DateFormatter.Style, DateFormatter.Style) -> DateFormatter) {
 		self.center = center
 		self.createFormatter = createFormatter
 		for name in [NSLocale.currentLocaleDidChangeNotification, .NSSystemTimeZoneDidChange] {

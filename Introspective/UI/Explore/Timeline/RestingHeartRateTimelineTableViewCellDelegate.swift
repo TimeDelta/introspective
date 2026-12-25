@@ -11,6 +11,7 @@ import UIKit
 import Samples
 
 class RestingHeartRateTimelineTableViewCellDelegate: TimelineTableViewCellDelegate {
+	@MainActor
 	func editController(for sample: Sample) -> EditViewController? {
 		nil
 	}

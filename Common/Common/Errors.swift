@@ -13,7 +13,7 @@ public protocol DisplayableError: Error {
 	var displayableDescription: String? { get }
 }
 
-open class GenericDisplayableError: GenericError, DisplayableError {
+open class GenericDisplayableError: GenericError, DisplayableError, @unchecked Sendable {
 	public final let displayableTitle: String
 	public final let displayableDescription: String?
 
@@ -28,7 +28,8 @@ open class GenericDisplayableError: GenericError, DisplayableError {
 	}
 }
 
-open class GenericError: Error {
+/// Unchecked because the class is open: every stored property is a constant, and subclasses must keep it that way.
+open class GenericError: Error, @unchecked Sendable {
 	private final let callStack: [String]
 	private final let message: String
 	public final var description: String {
@@ -41,7 +42,7 @@ open class GenericError: Error {
 	}
 }
 
-public final class NotOverriddenError: GenericError {
+public final class NotOverriddenError: GenericError, @unchecked Sendable {
 	public init(functionName: String) {
 		super.init("Must override \(functionName)")
 	}

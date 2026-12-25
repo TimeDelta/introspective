@@ -63,7 +63,9 @@ public struct MoodReminderSettings: Codable, Equatable {
 	}
 }
 
-public final class MoodTrackingPreferences {
+/// Unchecked because UserDefaults, documented as thread-safe, isn't marked Sendable in this SDK; every other
+/// stored property is a constant.
+public final class MoodTrackingPreferences: @unchecked Sendable {
 	public static let groupIdentifier = "group.Introspective"
 	public static let shared = MoodTrackingPreferences(defaults: UserDefaults(suiteName:
 		CommandLine.arguments.contains("--ui-testing") ? "com.bnova.Introspective.mood-ui-tests" : groupIdentifier)!)

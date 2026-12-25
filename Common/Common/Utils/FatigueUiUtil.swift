@@ -17,7 +17,7 @@ public protocol FatigueUiUtil {
 	func feedbackMessage(for rating: Double, min: Double, max: Double) -> String
 }
 
-public final class FatigueUiUtilImpl: FatigueUiUtil {
+public final class FatigueUiUtilImpl: FatigueUiUtil, Sendable {
 	private typealias Me = FatigueUiUtilImpl
 
 	private static let highFatigueMessages = [

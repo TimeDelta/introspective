@@ -324,11 +324,13 @@ public final class IntrospectiveActivityImporterImpl: NSManagedObject, Introspec
 	}
 
 	private final func unfinishedActivity(at startDate: Date, for definition: ActivityDefinition) throws -> Activity? {
+		// Exported start times keep whole seconds, so match any start within that second.
 		let fetchRequest: NSFetchRequest<Activity> = Activity.fetchRequest()
 		fetchRequest.predicate = NSPredicate(
-			format: "definition.name ==[cd] %@ AND startDate == startDate AND endDate == nil",
+			format: "definition.name ==[cd] %@ AND startDate >= %@ AND startDate < %@ AND endDate == nil",
 			definition.name,
-			startDate as NSDate
+			startDate as NSDate,
+			startDate.addingTimeInterval(1) as NSDate
 		)
 		let unfinishedActivities = try injected(Database.self).query(fetchRequest)
 		if !unfinishedActivities.isEmpty {
