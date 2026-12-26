@@ -181,7 +181,9 @@ public extension HealthKitUtil {
 	}
 }
 
-public final class HealthKitUtilImpl: HealthKitUtil, HealthReadAuthorizationProviding, Sendable {
+/// Unchecked because the preferred-unit caches are mutable; they are read and written only while holding
+/// `preferredUnitsLock`. The other stored properties are constants.
+public final class HealthKitUtilImpl: HealthKitUtil, HealthReadAuthorizationProviding, @unchecked Sendable {
 	private typealias Me = HealthKitUtilImpl
 	private final class PreferredUnitResult {
 		let group = DispatchGroup()

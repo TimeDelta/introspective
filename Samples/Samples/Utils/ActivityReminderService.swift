@@ -36,6 +36,8 @@ public enum ActivityReminderService {
 		scheduler: ActivityReminderScheduler = .shared,
 		completion: @escaping (Error?) -> Void = { _ in }) {
 		guard Thread.isMainThread else {
+			// The completion is called only on the main queue, after this hop.
+			nonisolated(unsafe) let completion = completion
 			DispatchQueue.main.async { refresh(now: now, preferences: preferences, scheduler: scheduler, completion: completion) }
 			return
 		}
@@ -68,6 +70,9 @@ public enum ActivityReminderService {
 		scheduler: ActivityReminderScheduler = .shared,
 		completion: @escaping (Result<ActivityReminderActionResult, Error>) -> Void) {
 		guard Thread.isMainThread else {
+			// The notification's user info is a property list that nothing mutates, and the completion is
+			// called only on the main queue, after this hop.
+			nonisolated(unsafe) let userInfo = userInfo, completion = completion
 			DispatchQueue.main.async {
 				handleResponse(actionIdentifier: actionIdentifier, userInfo: userInfo, now: now,
 					preferences: preferences, scheduler: scheduler, completion: completion)

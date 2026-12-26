@@ -5,13 +5,13 @@ import DependencyInjection
 public enum MoodReminderService {
 	/// Extension entry points keep their work alive until notification replacement finishes.
 	/// Notification failure never invalidates a successfully saved check-in.
-	public static func refreshIfEnabled(completion: @escaping () -> Void = {}) {
+	public static func refreshIfEnabled(completion: @escaping @Sendable () -> Void = {}) {
 		guard !CommandLine.arguments.contains("--testing"), !CommandLine.arguments.contains("--ui-testing"),
 			(try? MoodTrackingPreferences.shared.reminders().enabled) == true else { completion(); return }
 		refresh { _ in completion() }
 	}
 	public static func refresh(now: Date = Date(), preferences: MoodTrackingPreferences = .shared,
-		scheduler: MoodReminderScheduler = .shared, completion: @escaping (Error?) -> Void = { _ in }) {
+		scheduler: MoodReminderScheduler = .shared, completion: @escaping @Sendable (Error?) -> Void = { _ in }) {
 		guard Thread.isMainThread else {
 			DispatchQueue.main.async { refresh(now: now, preferences: preferences, scheduler: scheduler, completion: completion) }
 			return
