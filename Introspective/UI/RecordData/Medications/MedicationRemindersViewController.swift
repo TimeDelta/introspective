@@ -1,6 +1,7 @@
 import UIKit
 import UserNotifications
 import Common
+import Samples
 import UIExtensions
 
 /// Daily reminders to take and record medications. One set of times covers every medication.
@@ -24,7 +25,7 @@ final class MedicationRemindersViewController: UITableViewController {
 	override func numberOfSections(in tableView: UITableView) -> Int { 2 }
 
 	override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-		section == 0 ? 1 : settings.times.count + (settings.times.count < MedicationReminderSettings.maximumTimes ? 1 : 0)
+		section == 0 ? 2 : settings.times.count + (settings.times.count < MedicationReminderSettings.maximumTimes ? 1 : 0)
 	}
 
 	override func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
@@ -33,7 +34,7 @@ final class MedicationRemindersViewController: UITableViewController {
 
 	override func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
 		section == 0
-			? "Local notifications with generic text that never names a medication. Changes apply when you tap Save."
+			? "Local notifications with generic text that never names a medication. With skipping on, a dose of any medication recorded in the 2 hours before a reminder time skips that day's reminder. If you then don't open the app for a few days, that time's reminders can stop until you open it again. Changes apply when you tap Save."
 			: "Up to four daily times, shared by all medications. Reminders repeat every day at the same local time, including after a time-zone change, and keep coming without opening the app. Tapping one opens Medications."
 	}
 
@@ -47,18 +48,27 @@ final class MedicationRemindersViewController: UITableViewController {
 		if indexPath.section == 1 {
 			cell.textLabel?.text = indexPath.row < settings.times.count ? time(settings.times[indexPath.row]) : "Add time"
 			cell.accessoryType = .disclosureIndicator
-		} else {
+		} else if indexPath.row == 0 {
 			let toggle = UISwitch()
 			toggle.isOn = settings.enabled
 			toggle.accessibilityLabel = "Enable reminders"
 			toggle.addTarget(self, action: #selector(enabledChanged), for: .valueChanged)
 			cell.textLabel?.text = "Enable reminders"
 			cell.accessoryView = toggle
+		} else {
+			let toggle = UISwitch()
+			toggle.isOn = settings.skipAfterRecordedDose
+			toggle.accessibilityLabel = "Skip after a recorded dose"
+			toggle.accessibilityIdentifier = "skipAfterRecordedDoseSwitch"
+			toggle.addTarget(self, action: #selector(skipChanged), for: .valueChanged)
+			cell.textLabel?.text = "Skip after a recorded dose"
+			cell.accessoryView = toggle
 		}
 		return cell
 	}
 
 	@objc private func enabledChanged(_ toggle: UISwitch) { settings.enabled = toggle.isOn }
+	@objc private func skipChanged(_ toggle: UISwitch) { settings.skipAfterRecordedDose = toggle.isOn }
 
 	override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
 		tableView.deselectRow(at: indexPath, animated: false)
@@ -106,7 +116,7 @@ final class MedicationRemindersViewController: UITableViewController {
 		do {
 			try preferences.save(settings: settings)
 			navigationItem.rightBarButtonItem?.isEnabled = false
-			scheduler.replace(settings: settings) { [weak self] error in
+			MedicationReminderService.refresh(preferences: preferences, scheduler: scheduler) { [weak self] error in
 				DispatchQueue.main.async {
 					guard let self = self else { return }
 					self.navigationItem.rightBarButtonItem?.isEnabled = true

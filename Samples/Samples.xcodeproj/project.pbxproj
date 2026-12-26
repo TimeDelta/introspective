@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0A999A467F079951700435E2AEAA3988 /* MedicationReminderService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 790D860181B11123F01A29F32BAE0E6A /* MedicationReminderService.swift */; };
 		794AC24C0B91E6996BF6301FF6CE630E /* DoseScheduleService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E26AF9FF9ABA281A10DF245688DC0E6 /* DoseScheduleService.swift */; };
 		ABEC23424CE8F8E3A3DA26FC3A4A2B32 /* MoodAssociationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4053D2E270AE9627A3CDA86EA68D5A23 /* MoodAssociationService.swift */; };
 		4ED196A0F7B5DD8C66A766E00669DB5A /* ActivityQuickRecordingMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEAB75B35AF4FA28D7274D2D3A4BD471 /* ActivityQuickRecordingMenu.swift */; };
@@ -105,6 +106,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		790D860181B11123F01A29F32BAE0E6A /* MedicationReminderService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MedicationReminderService.swift; sourceTree = "<group>"; };
 		7E26AF9FF9ABA281A10DF245688DC0E6 /* DoseScheduleService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoseScheduleService.swift; sourceTree = "<group>"; };
 		4053D2E270AE9627A3CDA86EA68D5A23 /* MoodAssociationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoodAssociationService.swift; sourceTree = "<group>"; };
 		CEAB75B35AF4FA28D7274D2D3A4BD471 /* ActivityQuickRecordingMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityQuickRecordingMenu.swift; sourceTree = "<group>"; };
@@ -359,6 +361,7 @@
 		A2A8AFF02343E59100E883CE /* Utils */ = {
 			isa = PBXGroup;
 			children = (
+				790D860181B11123F01A29F32BAE0E6A /* MedicationReminderService.swift */,
 				7E26AF9FF9ABA281A10DF245688DC0E6 /* DoseScheduleService.swift */,
 				4053D2E270AE9627A3CDA86EA68D5A23 /* MoodAssociationService.swift */,
 				CEAB75B35AF4FA28D7274D2D3A4BD471 /* ActivityQuickRecordingMenu.swift */,
@@ -571,6 +574,7 @@
 				ABEC23424CE8F8E3A3DA26FC3A4A2B32 /* MoodAssociationService.swift in Sources */,
 				794AC24C0B91E6996BF6301FF6CE630E /* DoseScheduleService.swift in Sources */,
 				0BD796B66E4167CC72726F67 /* ActivityReminderService.swift in Sources */,
+				0A999A467F079951700435E2AEAA3988 /* MedicationReminderService.swift in Sources */,
 				4F500C70528F125C981E02C8 /* ActivitySplitService.swift in Sources */,
 				11F432B6417CCC37E9A2FEBC /* ActivityMergeService.swift in Sources */,
 				DA9537C37875DF68EC5EEF8E /* ActivityBoundaryService.swift in Sources */,
