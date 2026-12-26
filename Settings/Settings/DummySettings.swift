@@ -25,7 +25,7 @@ import Common
 ///         loading, which accesses the Settings object, requiring an
 ///         instantiation of Database in order to create a settings object.
 public final class DummySettings: Settings {
-	public static var entityName: String = "Settings"
+	public static let entityName: String = "Settings"
 
 	private final let log = Log()
 
