@@ -209,30 +209,43 @@ public final class SameTimeUnitSampleGrouper: SampleGrouper {
 
 	// MARK: - Helper Functions
 
+	/// The most empty periods to add between the first and last group. Filling every second or nanosecond
+	/// of a long span would hang the screen, so larger gaps are left unfilled.
+	internal static let maximumFilledPeriods = 10_000
+
+	/// Adds an empty group for every period with no samples between the first and last group. Periods are
+	/// stepped in the user's calendar and time zone, so each empty group starts at the same local time as
+	/// the groups that `SampleUtil.aggregate` makes, including across daylight-saving changes.
 	private final func addMissingTimeUnits(
 		_ sortedSamplesByTimeUnit: [(key: Date, value: [Sample])]
 	) -> [(key: Date, value: [Sample])] {
-		guard !sortedSamplesByTimeUnit.isEmpty else { return [] }
-		var results = sortedSamplesByTimeUnit
-		let minDate = sortedSamplesByTimeUnit[0].key
-		let maxDate = sortedSamplesByTimeUnit[sortedSamplesByTimeUnit.count - 1].key
-
-		var currentDate = minDate
-		var index = 0
-		let lessThanDayComponents: Set<Calendar.Component> = Set([.hour, .minute, .second, .nanosecond])
-		while currentDate.isBeforeDate(maxDate, granularity: timeUnit) {
-			if results[index].key.compare(toDate: currentDate, granularity: timeUnit) != .orderedSame {
-				let dstOffset = TimeZone.autoupdatingCurrent.daylightSavingTimeOffset(for: currentDate)
-				var dateToAdd = currentDate
-				if !lessThanDayComponents.contains(timeUnit) && dstOffset == 0 {
-					dateToAdd = currentDate.addingTimeInterval(TimeZone.autoupdatingCurrent.daylightSavingTimeOffset())
-				}
-				results.insert((key: dateToAdd, value: []), at: index)
-			}
-			currentDate = currentDate.dateByAdding(1, timeUnit).date
-			index += 1
+		guard let firstKey = sortedSamplesByTimeUnit.first?.key, let lastKey = sortedSamplesByTimeUnit.last?.key else {
+			return []
 		}
-
+		let calendarUtil = injected(CalendarUtil.self)
+		let calendar = Calendar.autoupdatingCurrent
+		var results: [(key: Date, value: [Sample])] = []
+		var index = 0
+		var periodStart = firstKey
+		while periodStart <= lastKey {
+			// Keep any group whose key isn't on the stepped grid rather than dropping it.
+			while index < sortedSamplesByTimeUnit.count && sortedSamplesByTimeUnit[index].key < periodStart {
+				results.append(sortedSamplesByTimeUnit[index]); index += 1
+			}
+			if index < sortedSamplesByTimeUnit.count && sortedSamplesByTimeUnit[index].key == periodStart {
+				results.append(sortedSamplesByTimeUnit[index]); index += 1
+			} else {
+				results.append((key: periodStart, value: []))
+			}
+			guard results.count <= sortedSamplesByTimeUnit.count + Me.maximumFilledPeriods,
+				let next = calendar.date(byAdding: timeUnit, value: 1, to: periodStart) else {
+				return sortedSamplesByTimeUnit
+			}
+			let nextStart = calendarUtil.start(of: timeUnit, in: next)
+			guard nextStart > periodStart else { return sortedSamplesByTimeUnit }
+			periodStart = nextStart
+		}
+		results.append(contentsOf: sortedSamplesByTimeUnit[index...])
 		return results
 	}
 }
