@@ -14,7 +14,7 @@ import Samples
 public final class SplitByListElementSampleGrouper: SampleGrouper {
 	// MARK: - Display Information
 
-	public static var userVisibleDescription: String = "Group by same list element"
+	public static let userVisibleDescription: String = "Group by same list element"
 	public let attributedName: String = "Group by same list element"
 	public var description: String {
 		guard let groupByAttribute = groupByAttribute else {

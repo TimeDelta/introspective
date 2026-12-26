@@ -62,7 +62,7 @@ public extension QueryFactory {
 	}
 }
 
-public final class QueryFactoryImpl: QueryFactory {
+public final class QueryFactoryImpl: QueryFactory, Sendable {
 	public final func activityQuery() -> ActivityQuery {
 		ActivityQueryImpl()
 	}

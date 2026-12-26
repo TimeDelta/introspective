@@ -6,16 +6,18 @@
 //  Copyright © 2019 Bryan Nova. All rights reserved.
 //
 
-import NotificationBannerSwift
+@preconcurrency import NotificationBannerSwift
 import UIKit
-import UserNotifications
+@preconcurrency import UserNotifications
 
 import Common
 import DependencyInjection
 import Queries
 import Samples
 
-public final class UserNotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
+/// Unchecked because UIKit state (the window and its tab bar) is touched only on the main queue,
+/// which the compiler can't see for delegate callbacks that may arrive on another queue.
+public final class UserNotificationDelegate: NSObject, UNUserNotificationCenterDelegate, @unchecked Sendable {
 	// MARK: - Static Variables
 
 	private typealias Me = UserNotificationDelegate
@@ -117,10 +119,12 @@ public final class UserNotificationDelegate: NSObject, UNUserNotificationCenterD
 		}
 		if content.categoryIdentifier != Me.timeExpired.identifier {
 			let bannerStyle: BannerStyle = isSuccessfulNotification(notification) ? .success : .danger
-			NotificationBanner(title: content.title, subtitle: content.body, style: bannerStyle).show()
+			let title = content.title, body = content.body
+			// The banner is UIKit; the callback may arrive on another queue.
+			DispatchQueue.main.async { NotificationBanner(title: title, subtitle: body, style: bannerStyle).show() }
 			completionHandler([])
 		} else {
-			completionHandler([.alert, .sound])
+			completionHandler([.banner, .list, .sound])
 		}
 	}
 
@@ -143,7 +147,10 @@ public final class UserNotificationDelegate: NSObject, UNUserNotificationCenterD
 					}
 				} catch {
 					Me.log.error("Could not handle activity reminder: %@", errorInfo(error))
-					NotificationBanner(title: "Could not update activity", subtitle: error.localizedDescription, style: .danger).show()
+					let message = error.localizedDescription
+					DispatchQueue.main.async {
+						NotificationBanner(title: "Could not update activity", subtitle: message, style: .danger).show()
+					}
 				}
 			}
 			return
@@ -273,6 +280,14 @@ public final class UserNotificationDelegate: NSObject, UNUserNotificationCenterD
 	}
 
 	private final func setTabBarIndex(_ index: Int) {
+		guard Thread.isMainThread else {
+			DispatchQueue.main.async { [weak self] in self?.setTabBarIndex(index) }
+			return
+		}
+		MainActor.assumeIsolated { selectTab(index) }
+	}
+
+	@MainActor private final func selectTab(_ index: Int) {
 		if let tabController = window?.rootViewController as? UITabBarController {
 			tabController.selectedIndex = index
 		} else {

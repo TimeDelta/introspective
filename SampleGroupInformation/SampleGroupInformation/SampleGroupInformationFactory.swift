@@ -22,21 +22,21 @@ public protocol SampleGroupInformationFactory {
 	) -> SampleGroupInformation
 }
 
-public final class SampleGroupInformationFactoryImpl: SampleGroupInformationFactory {
+public final class SampleGroupInformationFactoryImpl: SampleGroupInformationFactory, Sendable {
 	private typealias Me = SampleGroupInformationFactoryImpl
 
-	private static let genericInformationTypes: [SampleGroupInformation.Type] = [
+	nonisolated(unsafe) private static let genericInformationTypes: [SampleGroupInformation.Type] = [
 		ModeInformation.self,
 		CountInformation.self,
 	]
 
-	private static let numericInformationTypes: [SampleGroupInformation.Type] = [
+	nonisolated(unsafe) private static let numericInformationTypes: [SampleGroupInformation.Type] = [
 		AverageInformation.self,
 		SumInformation.self,
 		StandardDeviationInformation.self,
 	]
 
-	private static let dateInformationTypes: [SampleGroupInformation.Type] = [
+	nonisolated(unsafe) private static let dateInformationTypes: [SampleGroupInformation.Type] = [
 		OldestDateInformation.self,
 		MostRecentDateInformation.self,
 		EstimatedDatesInformation.self,

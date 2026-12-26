@@ -8,7 +8,10 @@
 
 import Foundation
 
-public class AttributeError: Error {
+/// Unchecked only because the class is open to subclasses in this file; every stored property is a constant
+/// of a Sendable type. Errors keep the attributed object's name rather than the object, which may be a
+/// Core Data object bound to one context's queue.
+public class AttributeError: Error, @unchecked Sendable {
 	final fileprivate let attribute: Attribute
 
 	fileprivate init(_ attribute: Attribute) {
@@ -16,48 +19,48 @@ public class AttributeError: Error {
 	}
 }
 
-public final class TypeMismatchError: AttributeError {
-	final fileprivate let attributedObject: Attributed?
-	private final var valueType: Any.Type
+public final class TypeMismatchError: AttributeError, @unchecked Sendable {
+	private final let attributedName: String?
+	private final let valueTypeName: String
 	public final var localizedDescription: String {
-		if let attributedObject = attributedObject {
-			return "Type mismatch for '\(attribute.name)' of '\(attributedObject.attributedName)': was a \(String(describing: valueType))"
+		if let attributedName = attributedName {
+			return "Type mismatch for '\(attribute.name)' of '\(attributedName)': was a \(valueTypeName)"
 		}
-		return "Type mismatch for attribute named '\(attribute.name)': was a \(String(describing: valueType))"
+		return "Type mismatch for attribute named '\(attribute.name)': was a \(valueTypeName)"
 	}
 
 	public init(attribute: Attribute, of attributedObject: Attributed? = nil, wasA valueType: Any.Type) {
-		self.valueType = valueType
-		self.attributedObject = attributedObject
+		valueTypeName = String(describing: valueType)
+		attributedName = attributedObject?.attributedName
 		super.init(attribute)
 	}
 }
 
-public final class UnsupportedValueError: AttributeError {
-	private final let attributedObject: Attributed?
-	private final var value: Any?
+public final class UnsupportedValueError: AttributeError, @unchecked Sendable {
+	private final let attributedName: String?
+	private final let valueDescription: String
 	public final var localizedDescription: String {
-		if let attributedObject = attributedObject {
-			return "Unsupported value for '\(attribute.name)' of '\(attributedObject.attributedName)': \(String(describing: value ?? "nil"))"
+		if let attributedName = attributedName {
+			return "Unsupported value for '\(attribute.name)' of '\(attributedName)': \(valueDescription)"
 		}
-		return "Unsupported value for '\(attribute.name)': \(String(describing: value ?? "nil"))"
+		return "Unsupported value for '\(attribute.name)': \(valueDescription)"
 	}
 
 	public init(attribute: Attribute, of attributedObject: Attributed? = nil, is value: Any?) {
-		self.value = value
-		self.attributedObject = attributedObject
+		valueDescription = String(describing: value ?? "nil")
+		attributedName = attributedObject?.attributedName
 		super.init(attribute)
 	}
 }
 
-public final class UnknownAttributeError: AttributeError {
-	private final let attributedObject: Attributed
+public final class UnknownAttributeError: AttributeError, @unchecked Sendable {
+	private final let attributedName: String
 	public final var localizedDescription: String {
-		"'\(attributedObject.attributedName)' does not have an attribute named '\(attribute.name)'"
+		"'\(attributedName)' does not have an attribute named '\(attribute.name)'"
 	}
 
 	public init(attribute: Attribute, for attributedObject: Attributed) {
-		self.attributedObject = attributedObject
+		attributedName = attributedObject.attributedName
 		super.init(attribute)
 	}
 }

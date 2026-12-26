@@ -38,7 +38,7 @@ public final class InThePastXTimeUnitsDateAttributeRestriction: DateAttributeRes
 			.nanosecond,
 		]
 	)
-	public static var attributes: [Attribute] = [
+	public static let attributes: [Attribute] = [
 		numberOfTimeUnitsAttribute,
 		timeUnitAttribute,
 	]

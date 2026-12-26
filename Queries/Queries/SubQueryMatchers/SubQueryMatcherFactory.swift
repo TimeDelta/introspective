@@ -18,8 +18,8 @@ public protocol SubQueryMatcherFactory {
 	func sameEndDatesSubQueryMatcher() -> SameEndDatesSubQueryMatcher
 }
 
-public final class SubQueryMatcherFactoryImpl: SubQueryMatcherFactory {
-	public static var allMatcherTypes: [SubQueryMatcher.Type] = [
+public final class SubQueryMatcherFactoryImpl: SubQueryMatcherFactory, Sendable {
+	nonisolated(unsafe) public static let allMatcherTypes: [SubQueryMatcher.Type] = [
 		WithinXCalendarUnitsSubQueryMatcher.self,
 		WithinXCalendarUnitsBeforeSubQueryMatcher.self,
 		WithinXCalendarUnitsAfterSubQueryMatcher.self,

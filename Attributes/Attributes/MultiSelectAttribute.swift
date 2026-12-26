@@ -20,7 +20,7 @@ public protocol MultiSelectAttribute: SelectAttribute {
 
 // MARK: - TypedMultiSelectAttribute
 
-open class TypedMultiSelectAttribute<ValueType: Hashable>: AttributeBase<ValueType>, MultiSelectAttribute {
+open class TypedMultiSelectAttribute<ValueType: Hashable>: AttributeBase<ValueType>, MultiSelectAttribute, @unchecked Sendable {
 	// MARK: Instance Variables
 
 	private final let _typedPossibleValues: [ValueType]?
@@ -187,7 +187,7 @@ open class TypedMultiSelectAttribute<ValueType: Hashable>: AttributeBase<ValueTy
 
 // MARK: - ComparableTypedMultiSelectAttribute
 
-public class ComparableTypedMultiSelectAttribute<Type: Hashable & Comparable>: TypedMultiSelectAttribute<Type> {
+public class ComparableTypedMultiSelectAttribute<Type: Hashable & Comparable>: TypedMultiSelectAttribute<Type>, @unchecked Sendable {
 	public override init(
 		id: Int16,
 		name: String,

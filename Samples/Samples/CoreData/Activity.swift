@@ -99,7 +99,7 @@ public class Activity: NSManagedObject, CoreDataSample, SearchableSample {
 		sourceAttribute,
 	]
 	public final let attributes: [Attribute] = Me.attributes
-	public static var dateAttributes: [DateType: DateAttribute] = [
+	public static let dateAttributes: [DateType: DateAttribute] = [
 		.start: CommonSampleAttributes.startDate,
 		.end: CommonSampleAttributes.endDate,
 	]

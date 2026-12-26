@@ -10,7 +10,7 @@ import Foundation
 
 import Common
 
-public final class DayOfWeekAttribute: TypedSelectOneAttribute<DayOfWeek>, ComparableAttribute {
+public final class DayOfWeekAttribute: TypedSelectOneAttribute<DayOfWeek>, ComparableAttribute, @unchecked Sendable {
 	public init(
 		id: Int16,
 		name: String = "Day of the week",

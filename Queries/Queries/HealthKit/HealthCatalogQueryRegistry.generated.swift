@@ -3,7 +3,7 @@ import Samples
 
 /// Builders preserve a distinct concrete query metatype per saved sample ID.
 enum HealthCatalogQueryRegistry {
-    private static let builders: [ObjectIdentifier: () -> Query] = {
+    nonisolated(unsafe) private static let builders: [ObjectIdentifier: () -> Query] = {
         var values: [ObjectIdentifier: () -> Query] = [:]
         values[ObjectIdentifier(HealthQuantity<HealthQuantityAppleSleepingWristTemperatureDefinition>.self)] = { CatalogHealthKitQuery<HealthQuantity<HealthQuantityAppleSleepingWristTemperatureDefinition>>() }
         values[ObjectIdentifier(HealthQuantity<HealthQuantityBodyFatPercentageDefinition>.self)] = { CatalogHealthKitQuery<HealthQuantity<HealthQuantityBodyFatPercentageDefinition>>() }

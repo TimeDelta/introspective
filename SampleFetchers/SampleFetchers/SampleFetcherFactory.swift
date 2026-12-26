@@ -26,7 +26,7 @@ public protocol SampleFetcherFactory {
 	func weightSampleFetcher() -> SampleFetcher
 }
 
-public final class SampleFetcherFactoryImpl: SampleFetcherFactory {
+public final class SampleFetcherFactoryImpl: SampleFetcherFactory, Sendable {
 	public func activitySampleFetcher() -> SampleFetcher {
 		ActivitySampleFetcher()
 	}

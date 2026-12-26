@@ -193,7 +193,8 @@ public enum StressTrackingStore {
 		}
 		context.persistentStoreCoordinator = coordinator
 		defer { context.reset() }
-		var saveNotification: Notification?
+		// With no queue, the observer runs synchronously inside save() on this thread.
+		nonisolated(unsafe) var saveNotification: Notification?
 		let observer = NotificationCenter.default.addObserver(forName: .NSManagedObjectContextDidSave,
 			object: context, queue: nil) { notification in saveNotification = notification }
 		defer { NotificationCenter.default.removeObserver(observer) }

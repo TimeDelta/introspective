@@ -70,7 +70,8 @@ public enum HealthSeriesReadError: LocalizedError, Equatable {
 /// Reads the underlying records through public async HealthKit descriptors.
 /// Cancelling their task also cancels the underlying HealthKit query. No Health
 /// store is constructed for unsupported samples or until a supported read starts.
-public final class HealthSpecializedSeriesReader {
+/// Unchecked because the lazily created store is mutable; it is read and written only while holding `storeLock`.
+public final class HealthSpecializedSeriesReader: @unchecked Sendable {
 	private let storeLock = NSLock()
 	private var backingStore: HKHealthStore?
 	public init(store: HKHealthStore? = nil) { backingStore = store }
@@ -142,7 +143,8 @@ public final class HealthSpecializedSeriesReader {
 
 /// This state machine owns only value snapshots. Its short lock protects the
 /// cancellation/result race and is never held while calling client code.
-final class HealthSeriesReadState {
+/// Unchecked because its state is mutable; every read and write happens while holding `lock`.
+final class HealthSeriesReadState: @unchecked Sendable {
 	enum Kind { case ecg, route, heartbeat, quantity }
 	private enum Status { case active, completed, failed, cancelled }
 	private let kind: Kind

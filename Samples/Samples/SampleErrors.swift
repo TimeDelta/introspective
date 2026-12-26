@@ -10,7 +10,7 @@ import Foundation
 
 import Common
 
-public final class UnknownSampleTypeError: GenericError {
+public final class UnknownSampleTypeError: GenericError, @unchecked Sendable {
 	public init(_ sampleType: Sample.Type) {
 		super.init("Unknown sample type: \(sampleType.name)")
 	}

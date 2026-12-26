@@ -154,7 +154,7 @@ def render(data: dict) -> tuple[str, str]:
                     f'    public static var catalogEntry: HealthTypeDescriptor {{ HealthCatalogGenerated.descriptor(for: {entry["id"]}) }}\n}}\n')
     query = [header, 'import Samples\n\n/// Builders preserve a distinct concrete query metatype per saved sample ID.\n'
              'enum HealthCatalogQueryRegistry {\n'
-             '    private static let builders: [ObjectIdentifier: () -> Query] = {\n'
+             '    nonisolated(unsafe) private static let builders: [ObjectIdentifier: () -> Query] = {\n'
              '        var values: [ObjectIdentifier: () -> Query] = [:]\n']
     query.extend(f'        values[ObjectIdentifier({sample_type(entry)}.self)] = {{ CatalogHealthKitQuery<{sample_type(entry)}>() }}\n'
                  for entry in queryable if entry['id'] >= 21)

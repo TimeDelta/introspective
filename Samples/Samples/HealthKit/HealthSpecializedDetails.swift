@@ -18,7 +18,8 @@ public struct HealthRecordSection: Equatable {
 /// only when a detail is opened, not whenever a results cell is reused.
 public enum HealthRecordDetails {
 	private static let dateLock = NSLock()
-	private static let dates: ISO8601DateFormatter = {
+	/// Used only while holding `dateLock`.
+	nonisolated(unsafe) private static let dates: ISO8601DateFormatter = {
 		let formatter = ISO8601DateFormatter()
 		formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
 		return formatter

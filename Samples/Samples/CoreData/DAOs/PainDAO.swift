@@ -42,7 +42,7 @@ extension PainDAO {
 	}
 }
 
-public final class PainDAOImpl: SingleDateSampleDAO<PainImpl>, PainDAO {
+public final class PainDAOImpl: SingleDateSampleDAO<PainImpl>, PainDAO, @unchecked Sendable {
 	private typealias Me = PainDAOImpl
 
 	private static let signpost =

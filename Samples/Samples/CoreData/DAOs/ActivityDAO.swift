@@ -122,7 +122,7 @@ extension ActivityDAO {
 	}
 }
 
-public class ActivityDAOImpl: ActivityDAO {
+public class ActivityDAOImpl: ActivityDAO, @unchecked Sendable {
 	private typealias Me = ActivityDAOImpl
 
 	private static let log = Log()

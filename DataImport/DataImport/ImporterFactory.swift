@@ -29,7 +29,7 @@ public protocol ImporterFactory {
 	func introspectiveActivityImporter() throws -> IntrospectiveActivityImporter
 }
 
-public final class ImporterFactoryImpl: ImporterFactory {
+public final class ImporterFactoryImpl: ImporterFactory, Sendable {
 	// MARK: - Moods
 
 	public final func wellnessMoodImporter() throws -> WellnessMoodImporter {

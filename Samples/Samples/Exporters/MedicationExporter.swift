@@ -12,7 +12,7 @@ import DataExport
 
 public protocol MedicationExporter: Exporter {}
 
-public final class MedicationExporterImpl: RecordCSVExporter<MedicationDose>, MedicationExporter {
+public final class MedicationExporterImpl: RecordCSVExporter<MedicationDose>, MedicationExporter, @unchecked Sendable {
 	public override var dataTypePluralName: String { "Medications" }
 	public override class var prefetchedRelationships: [String] { ["medication"] }
 	internal override class var usesConvertedDates: Bool { true }

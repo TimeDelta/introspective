@@ -12,7 +12,7 @@ import Common
 
 public protocol SelectOneAttribute: SelectAttribute {}
 
-open class TypedSelectOneAttribute<Type>: AttributeBase<Type>, SelectOneAttribute {
+open class TypedSelectOneAttribute<Type>: AttributeBase<Type>, SelectOneAttribute, @unchecked Sendable {
 	// MARK: - Instance Variables
 
 	private final let _typedPossibleValues: [Type]?
@@ -138,7 +138,7 @@ open class TypedSelectOneAttribute<Type>: AttributeBase<Type>, SelectOneAttribut
 	}
 }
 
-public class TypedEquatableSelectOneAttribute<Type: Equatable>: TypedSelectOneAttribute<Type> {
+public class TypedEquatableSelectOneAttribute<Type: Equatable>: TypedSelectOneAttribute<Type>, @unchecked Sendable {
 	public init(
 		id: Int16,
 		name: String,

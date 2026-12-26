@@ -33,7 +33,7 @@ public final class BeforeTimeOfDayAttributeRestriction:
 		pluralName: "Times",
 		description: "The time of day before which a date must occur to pass this restriction"
 	)
-	public static var attributes: [Attribute] = [
+	public static let attributes: [Attribute] = [
 		timeAttribute,
 	]
 

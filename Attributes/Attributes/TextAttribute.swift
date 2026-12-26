@@ -13,7 +13,7 @@ public protocol TextAttributeDelegate {
 	func errorMessageFor(invalidValue: String?) -> String
 }
 
-public final class TextAttribute: AttributeBase<String>, ComparableAttribute {
+public final class TextAttribute: AttributeBase<String>, ComparableAttribute, @unchecked Sendable {
 	public final override var typeName: String {
 		"Text"
 	}

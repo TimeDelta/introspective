@@ -83,7 +83,7 @@ public final class MoodImpl: NSManagedObject, Mood {
 		maxRating,
 	]
 	public final let attributes: [Attribute] = Me.attributes
-	public static var dateAttributes: [DateType: DateAttribute] = [
+	public static let dateAttributes: [DateType: DateAttribute] = [
 		.start: CommonSampleAttributes.timestamp,
 	]
 
@@ -293,7 +293,7 @@ public extension MoodImpl {
 		NSFetchRequest<MoodImpl>(entityName: "Mood")
 	}
 
-	@NSManaged public var healthKitUUID: String?
+	@NSManaged var healthKitUUID: String?
 	@NSManaged var note: String?
 	@NSManaged var rating: Double
 	@NSManaged fileprivate var timestamp: Date

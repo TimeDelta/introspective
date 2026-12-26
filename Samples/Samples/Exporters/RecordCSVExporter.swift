@@ -12,12 +12,14 @@ public typealias MetricContextExporter = RecordCSVExporter<MetricContextEntry>
 public typealias LostItemExporter = RecordCSVExporter<LostItemEvent>
 public typealias StressCheckInExporter = RecordCSVExporter<StressCheckIn>
 
-public final class StressorResponseExporter: RecordCSVExporter<StressorResponse> {
+public final class StressorResponseExporter: RecordCSVExporter<StressorResponse>, @unchecked Sendable {
 	public override class var prefetchedRelationships: [String] { ["checkIn"] }
 }
 
 /// Streams a pinned SQLite snapshot without retaining the complete set of managed records.
-public class RecordCSVExporter<Record: NSManagedObject & CoreDataSample>: Exporter {
+/// Unchecked because export state is mutable: progress and completion flags are used only while holding
+/// `state`, and the reader context, writer and start state only while holding `execution`.
+public class RecordCSVExporter<Record: NSManagedObject & CoreDataSample>: Exporter, @unchecked Sendable {
 	public var dataTypePluralName: String { Record.exportFileDescription.localizedCapitalized }
 	public class var prefetchedRelationships: [String] { [] }
 	internal class var usesConvertedDates: Bool { false }
@@ -110,36 +112,32 @@ public class RecordCSVExporter<Record: NSManagedObject & CoreDataSample>: Export
 			guard let context = context else { return }
 			while !isPaused && !isCancelled {
 				try prepareWriter()
-				var failure: Error?
-				var exhausted = false
-				context.performAndWait {
-					do {
-						try autoreleasepool {
-							// Fault relationships as well as root records to break inverse-reference cycles.
-							defer {
-								for object in context.registeredObjects where !object.isFault {
-									context.refresh(object, mergeChanges: false)
-								}
-							}
-							let request = NSFetchRequest<Record>(entityName: Record.entityName)
-							request.sortDescriptors = [NSSortDescriptor(key: Self.sortKey, ascending: true)]
-							request.fetchLimit = Self.batchSize
-							request.returnsObjectsAsFaults = false
-							request.relationshipKeyPathsForPrefetching = type(of: self).prefetchedRelationships
-							state.lock(); request.fetchOffset = completed; state.unlock()
-							let records = try context.fetch(request)
-							exhausted = records.isEmpty
-							guard let csv = csv else { throw GenericError("Missing CSV writer.") }
-							for record in records {
-								guard shouldWriteNextRecord() else { break }
-								try export(record, to: csv)
-								csv.beginNewRow()
-								state.lock(); completed += 1; state.unlock()
+				// The value-returning performAndWait runs the block before returning and passes its errors on.
+				let exhausted: Bool = try context.performAndWait {
+					try autoreleasepool { () throws -> Bool in
+						// Fault relationships as well as root records to break inverse-reference cycles.
+						defer {
+							for object in context.registeredObjects where !object.isFault {
+								context.refresh(object, mergeChanges: false)
 							}
 						}
-					} catch { failure = error }
+						let request = NSFetchRequest<Record>(entityName: Record.entityName)
+						request.sortDescriptors = [NSSortDescriptor(key: Self.sortKey, ascending: true)]
+						request.fetchLimit = Self.batchSize
+						request.returnsObjectsAsFaults = false
+						request.relationshipKeyPathsForPrefetching = type(of: self).prefetchedRelationships
+						state.lock(); request.fetchOffset = completed; state.unlock()
+						let records = try context.fetch(request)
+						guard let csv = csv else { throw GenericError("Missing CSV writer.") }
+						for record in records {
+							guard shouldWriteNextRecord() else { break }
+							try export(record, to: csv)
+							csv.beginNewRow()
+							state.lock(); completed += 1; state.unlock()
+						}
+						return records.isEmpty
+					}
 				}
-				if let error = failure { throw error }
 				state.lock()
 				let allCompleted = completed == total
 				if allCompleted { finished = true; paused = false }
@@ -167,21 +165,17 @@ public class RecordCSVExporter<Record: NSManagedObject & CoreDataSample>: Export
 		self.coordinator = nil // The active reader owns the store until export finishes.
 		reader.undoManager = nil
 		context = reader
-		var failure: Error?
-		reader.performAndWait {
-			do {
-				// Keep offsets and values stable even if the user adds, edits, or deletes records.
-				// Query generations are a SQLite feature. In-memory functional fixtures
-				// still use a private reader, but cannot pin a persistent generation.
-				if !coordinator.persistentStores.allSatisfy({ $0.type == NSInMemoryStoreType }) {
-					try reader.setQueryGenerationFrom(.current)
-				}
-				let count = try reader.count(for: NSFetchRequest<Record>(entityName: Record.entityName))
-				guard count > 0 else { throw GenericDisplayableError(title: "Nothing to export") }
-				state.lock(); total = count; state.unlock()
-			} catch { failure = error }
+		try reader.performAndWait { () throws -> Void in
+			// Keep offsets and values stable even if the user adds, edits, or deletes records.
+			// Query generations are a SQLite feature. In-memory functional fixtures
+			// still use a private reader, but cannot pin a persistent generation.
+			if !coordinator.persistentStores.allSatisfy({ $0.type == NSInMemoryStoreType }) {
+				try reader.setQueryGenerationFrom(.current)
+			}
+			let count = try reader.count(for: NSFetchRequest<Record>(entityName: Record.entityName))
+			guard count > 0 else { throw GenericDisplayableError(title: "Nothing to export") }
+			state.lock(); total = count; state.unlock()
 		}
-		if let error = failure { throw error }
 	}
 
 	private func prepareWriter() throws {

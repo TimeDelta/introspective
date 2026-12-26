@@ -15,7 +15,8 @@ public protocol HealthCatalogDefinition {
     static var catalogEntry: HealthTypeDescriptor { get }
 }
 
-public struct HealthCatalogRegistration {
+/// Unchecked only because a metatype isn't Sendable here; both properties are constants.
+public struct HealthCatalogRegistration: @unchecked Sendable {
     public let descriptor: HealthTypeDescriptor
     public let sampleType: Sample.Type
     public init(descriptor: HealthTypeDescriptor, sampleType: Sample.Type) {
@@ -50,7 +51,7 @@ public enum HealthCatalog {
     private static let descriptorsByID = Dictionary(uniqueKeysWithValues: descriptors.map { ($0.id, $0) })
     private static let descriptorsByIdentifier = Dictionary(uniqueKeysWithValues: descriptors.map { ($0.identifier, $0) })
     private static let descriptorsByType = Dictionary(uniqueKeysWithValues: registrations.map { (ObjectIdentifier($0.sampleType), $0.descriptor) })
-    private static let availableByID = Dictionary(uniqueKeysWithValues: availableEntries.map { ($0.descriptor.id, $0.sampleType) })
+    nonisolated(unsafe) private static let availableByID = Dictionary(uniqueKeysWithValues: availableEntries.map { ($0.descriptor.id, $0.sampleType) })
     public static func descriptor(for id: Int16) -> HealthTypeDescriptor? {
         descriptorsByID[id]
     }

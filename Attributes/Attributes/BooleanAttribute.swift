@@ -8,7 +8,7 @@
 
 import Foundation
 
-public final class BooleanAttribute: AttributeBase<Bool> {
+public final class BooleanAttribute: AttributeBase<Bool>, @unchecked Sendable {
 	public final override var typeName: String {
 		"On / Off"
 	}

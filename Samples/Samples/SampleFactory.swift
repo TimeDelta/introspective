@@ -28,9 +28,9 @@ public protocol SampleFactory {
 	func mood(using transaction: Transaction) throws -> Mood
 }
 
-public final class SampleFactoryImpl: SampleFactory {
+public final class SampleFactoryImpl: SampleFactory, Sendable {
 	private typealias Me = SampleFactoryImpl
-	private static let allTypes: [Sample.Type] = [
+	nonisolated(unsafe) private static let allTypes: [Sample.Type] = [
 		Activity.self,
 		BloodPressure.self,
 		BodyMassIndex.self,
@@ -53,7 +53,7 @@ public final class SampleFactoryImpl: SampleFactory {
 		StressCheckIn.self,
 		StressorResponse.self,
 	]
-	private static let healthKitTypes: [HealthKitSample.Type] = [
+	nonisolated(unsafe) private static let healthKitTypes: [HealthKitSample.Type] = [
 		BloodPressure.self,
 		BodyMassIndex.self,
 		DietarySugar.self,
@@ -68,10 +68,10 @@ public final class SampleFactoryImpl: SampleFactory {
 		Workout.self,
 	]
 	// Catalog availability is fixed for the life of this process.
-	private static let availableTypes = allTypes + HealthCatalog.availableEntries.filter {
+	nonisolated(unsafe) private static let availableTypes = allTypes + HealthCatalog.availableEntries.filter {
 		$0.descriptor.id >= 21
 	}.map { $0.sampleType }
-	private static let availableHealthKitTypes = healthKitTypes + HealthCatalog.availableEntries.filter {
+	nonisolated(unsafe) private static let availableHealthKitTypes = healthKitTypes + HealthCatalog.availableEntries.filter {
 		$0.descriptor.id >= 21
 	}.compactMap { $0.sampleType as? HealthKitSample.Type }
 
@@ -100,7 +100,7 @@ public final class SampleFactoryImpl: SampleFactory {
 		case stressorResponse = 20
 
 		/// Ordered by enum value
-		static fileprivate let sampleTypes: [Sample.Type] = [
+		nonisolated(unsafe) static fileprivate let sampleTypes: [Sample.Type] = [
 			Activity.self,
 			BloodPressure.self,
 			BodyMassIndex.self,

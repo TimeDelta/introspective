@@ -10,4 +10,4 @@ import DataExport
 
 public protocol MoodExporter: Exporter {}
 
-public final class MoodExporterImpl: RecordCSVExporter<MoodImpl>, MoodExporter {}
+public final class MoodExporterImpl: RecordCSVExporter<MoodImpl>, MoodExporter, @unchecked Sendable {}

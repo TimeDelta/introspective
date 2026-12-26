@@ -13,7 +13,7 @@ import os
 import Attributes
 import Common
 
-public enum DateType {
+public enum DateType: Sendable {
 	case start
 	case end
 }

@@ -11,7 +11,7 @@ import Foundation
 import Common
 import DependencyInjection
 
-public final class DateOnlyAttribute: DateAttributeBase {
+public final class DateOnlyAttribute: DateAttributeBase, @unchecked Sendable {
 	public final override var typeName: String {
 		"Date"
 	}

@@ -22,7 +22,8 @@ public final class HeartRate: HealthKitQuantitySample {
 	public static let sampleType: HKSampleType = quantityType
 	public static let readPermissions: Set<HKObjectType> = Set([sampleType])
 	public static let writePermissions: Set<HKSampleType> = Set([sampleType])
-	public static var unit: HKUnit = HKUnit(from: "count/min")
+	/// The app never changes this; tests change it to check that samples keep the unit they were built with.
+	nonisolated(unsafe) public static var unit: HKUnit = HKUnit(from: "count/min")
 	public final var unitString: String {
 		valueUnit.unitString
 	}
@@ -47,7 +48,7 @@ public final class HeartRate: HealthKitQuantitySample {
 		variableName: HKPredicateKeyPathQuantity
 	)
 	public static let attributes: [Attribute] = [CommonSampleAttributes.healthKitTimestamp, heartRate]
-	public static var dateAttributes: [DateType: DateAttribute] = [
+	public static let dateAttributes: [DateType: DateAttribute] = [
 		.start: CommonSampleAttributes.healthKitTimestamp,
 	]
 	public static let defaultDependentAttribute: Attribute = heartRate

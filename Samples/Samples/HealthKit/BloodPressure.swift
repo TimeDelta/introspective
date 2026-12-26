@@ -25,10 +25,11 @@ public final class BloodPressure: HealthKitCorrelationSample {
 	public static let correlationType: HKCorrelationType = HKCorrelationType
 		.correlationType(forIdentifier: .bloodPressure)!
 	public static let sampleType: HKSampleType = correlationType
-	public static var readPermissions: Set<HKObjectType> = Set([systolicQuantityType, diastolicQuantityType])
-	public static var writePermissions: Set<HKSampleType> = Set([systolicQuantityType, diastolicQuantityType])
-	public static var systolicUnit: HKUnit = HKUnit.millimeterOfMercury()
-	public static var diastolicUnit: HKUnit = HKUnit.millimeterOfMercury()
+	public static let readPermissions: Set<HKObjectType>  = Set([systolicQuantityType, diastolicQuantityType])
+	public static let writePermissions: Set<HKSampleType>  = Set([systolicQuantityType, diastolicQuantityType])
+	/// The app never changes these; tests change them to check that samples keep the unit they were built with.
+	nonisolated(unsafe) public static var systolicUnit: HKUnit = HKUnit.millimeterOfMercury()
+	nonisolated(unsafe) public static var diastolicUnit: HKUnit = HKUnit.millimeterOfMercury()
 
 	public static func initUnits() {
 		systolicUnit = injected(HealthKitUtil.self).preferredUnitFor(.bloodPressureSystolic) ?? HKUnit
@@ -61,7 +62,7 @@ public final class BloodPressure: HealthKitCorrelationSample {
 	public static let defaultDependentAttribute: Attribute = diastolic
 	public static let defaultIndependentAttribute: Attribute = CommonSampleAttributes.healthKitTimestamp
 	public final var attributes: [Attribute] { Me.attributes }
-	public static var dateAttributes: [DateType: DateAttribute] = [
+	public static let dateAttributes: [DateType: DateAttribute] = [
 		.start: CommonSampleAttributes.healthKitTimestamp,
 	]
 
