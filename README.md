@@ -62,6 +62,10 @@ Check each medication's recorded doses against its set frequency, one full day,
 week or month at a time, over the last 4, 13 or 52 weeks. Extra doses in one
 period don't make up for missed ones in another. See [Dose schedule](docs/dose-schedule.md).
 
+### Medication reminders
+Get a daily notification at up to four times you choose. The text never names a
+medication, and tapping it opens Medications. See [Medication reminders](docs/medication-reminders.md).
+
 ### Custom queries
 Explore your data in a unique way by querying for exactly the records in which you're interested. Specify complex conditions on any attribute for any supported data type by combining them using "and", "or", and condition groups (full boolean algebra support with grouping). Even better, you can limit your query further by looking at other data types within the query. For example, you can find all moods that were recorded within a half hour of socializing.
 

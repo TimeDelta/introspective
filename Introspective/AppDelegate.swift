@@ -75,6 +75,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 			try? MoodTrackingPreferences.shared.save(presets: [])
 			try? MoodTrackingPreferences.shared.save(reminders: MoodReminderSettings())
 			try? StressReminderPreferences.shared.save(reminders: StressReminderSettings())
+			try? MedicationReminderPreferences.shared.save(settings: MedicationReminderSettings())
 			try? ActivityReminderPreferences.shared.save(settings: ActivityReminderSettings())
 			_ = ActivityCatchUpRouting.shared.takePending()
 		}

@@ -82,7 +82,11 @@ public final class RecordMedicationTableViewController: UITableViewController {
 			longPress: #selector(longPressAddButton)
 		)
 		sortButton = barButton(title: "⇅", action: #selector(sortButtonPressed))
-		navigationItem.rightBarButtonItems = [addButton, sortButton]
+		let remindersButton = UIBarButtonItem(image: UIImage(systemName: "bell"), style: .plain,
+			target: self, action: #selector(showMedicationReminders))
+		remindersButton.accessibilityLabel = "Medication Reminders"
+		remindersButton.accessibilityIdentifier = "medicationRemindersButton"
+		navigationItem.rightBarButtonItems = [addButton, sortButton, remindersButton]
 
 		searchController.searchResultsUpdater = self
 		searchController.obscuresBackgroundDuringPresentation = false
@@ -298,6 +302,10 @@ public final class RecordMedicationTableViewController: UITableViewController {
 
 	@IBAction final func longPressAddButton() {
 		quickCreateAndTake()
+	}
+
+	@objc private final func showMedicationReminders() {
+		navigationController?.pushViewController(MedicationRemindersViewController(style: .insetGrouped), animated: true)
 	}
 
 	@IBAction final func sortButtonPressed() {

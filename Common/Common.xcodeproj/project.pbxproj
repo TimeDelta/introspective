@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		9839EE1A8F1405F10674FF30E122FD70 /* MedicationReminderScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43A7F183A65321AF5C68C0D1BA8266B9 /* MedicationReminderScheduler.swift */; };
 		81946DC1A00420B10A617145D15D3754 /* DoseScheduleAnalysis.swift in Sources */ = {isa = PBXBuildFile; fileRef = A06D80221D318FD3AEB1FA965A6E1A2B /* DoseScheduleAnalysis.swift */; };
 		63E40A1A39B27B8E8CC1227A87950D76 /* MoodAssociationAnalytics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4452C81352468D91D2FE2437BDEA4273 /* MoodAssociationAnalytics.swift */; };
 		E5BB567AEB11342A3F48055C178827D0 /* AppLock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6AA23C76B5ADBC0C67816AF79B2054B1 /* AppLock.swift */; };
@@ -64,6 +65,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		43A7F183A65321AF5C68C0D1BA8266B9 /* MedicationReminderScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MedicationReminderScheduler.swift; sourceTree = "<group>"; };
 		A06D80221D318FD3AEB1FA965A6E1A2B /* DoseScheduleAnalysis.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoseScheduleAnalysis.swift; sourceTree = "<group>"; };
 		4452C81352468D91D2FE2437BDEA4273 /* MoodAssociationAnalytics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoodAssociationAnalytics.swift; sourceTree = "<group>"; };
 		6AA23C76B5ADBC0C67816AF79B2054B1 /* AppLock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLock.swift; sourceTree = "<group>"; };
@@ -137,6 +139,7 @@
 		A29F6893233EA48E00B8DFDB /* Utils */ = {
 			isa = PBXGroup;
 			children = (
+				43A7F183A65321AF5C68C0D1BA8266B9 /* MedicationReminderScheduler.swift */,
 				A06D80221D318FD3AEB1FA965A6E1A2B /* DoseScheduleAnalysis.swift */,
 				4452C81352468D91D2FE2437BDEA4273 /* MoodAssociationAnalytics.swift */,
 				6AA23C76B5ADBC0C67816AF79B2054B1 /* AppLock.swift */,
@@ -365,6 +368,7 @@
 				BAA3C095D86D7A7B2D17E529 /* MoodReviewAnalytics.swift in Sources */,
 				63E40A1A39B27B8E8CC1227A87950D76 /* MoodAssociationAnalytics.swift in Sources */,
 				81946DC1A00420B10A617145D15D3754 /* DoseScheduleAnalysis.swift in Sources */,
+				9839EE1A8F1405F10674FF30E122FD70 /* MedicationReminderScheduler.swift in Sources */,
 				724339AF6FCD212F4289FB79 /* PinnedQueryPreferences.swift in Sources */,
 				42A985DE7B78D2C4E214664C /* PinnedQuerySummary.swift in Sources */,
 				FD8395A3992F9AD446444791 /* QueryReadScope.swift in Sources */,
