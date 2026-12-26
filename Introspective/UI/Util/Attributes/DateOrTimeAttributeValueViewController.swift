@@ -59,7 +59,8 @@ public final class DateOrTimeAttributeValueViewController: AttributeValueTypeVie
 		} else if let time = currentValue as? TimeOfDay {
 			datePicker.setDate(Date(time), animated: false)
 		} else {
-			Me.log.error("Unknown value type: %@", String(describing: currentValue))
+			// With no value yet the picker shows its default date. Record that date so Save stores what is shown.
+			if timeOfDayAttribute != nil || dateAttribute != nil { dateValueChanged(datePicker as Any) }
 		}
 	}
 

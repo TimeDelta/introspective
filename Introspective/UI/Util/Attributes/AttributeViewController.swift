@@ -143,7 +143,8 @@ final class AttributeViewController: UIViewController {
 
 	@objc private final func valueChanged(notification: Notification) {
 		if let newValue: Any? = value(for: .attributeValue, from: notification) {
-			attributeValue = newValue!
+			// An optional attribute can come back empty; keep it empty rather than force-unwrapping it.
+			attributeValue = newValue
 		}
 		updateDisplay()
 	}

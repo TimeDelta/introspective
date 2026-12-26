@@ -111,7 +111,7 @@ final class AttributedChooserViewController: UIViewController {
 			do {
 				let attribute = attributeViewControllers[controllerIndex].attribute!
 				if let newValue: Any? = value(for: .attributeValue, from: notification) {
-					try currentValue.set(attribute: attribute, to: newValue!)
+					try currentValue.set(attribute: attribute, to: newValue)
 					updateAcceptButtonStatus()
 					sendValueChangeNotification()
 				}
@@ -126,7 +126,8 @@ final class AttributedChooserViewController: UIViewController {
 	@objc final func saveButtonPressed() {
 		for controller in attributeViewControllers {
 			let attribute = controller.attribute!
-			let attributeValue = controller.attributeValue!
+			// Optional attributes can be empty, so pass the value on as an optional.
+			let attributeValue: Any? = controller.attributeValue
 			do {
 				try currentValue.set(attribute: attribute, to: attributeValue)
 			} catch {
