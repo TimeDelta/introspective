@@ -83,7 +83,7 @@ public final class MoodImpl: NSManagedObject, Mood {
 		maxRating,
 	]
 	public final let attributes: [Attribute] = Me.attributes
-	public static var dateAttributes: [DateType: DateAttribute] = [
+	public static let dateAttributes: [DateType: DateAttribute] = [
 		.start: CommonSampleAttributes.timestamp,
 	]
 

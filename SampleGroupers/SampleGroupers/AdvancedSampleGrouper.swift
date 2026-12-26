@@ -15,7 +15,7 @@ import Samples
 public final class AdvancedSampleGrouper: SampleGrouper {
 	// MARK: - Display Information
 
-	public static var userVisibleDescription: String = "Advanced"
+	public static let userVisibleDescription: String = "Advanced"
 	public final let attributedName: String = "Advanced"
 	public var description: String {
 		groupDefinitions.map { $0.name }.joined(separator: ", ")

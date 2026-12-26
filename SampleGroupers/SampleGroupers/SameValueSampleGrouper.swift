@@ -15,7 +15,7 @@ import Samples
 public final class SameValueSampleGrouper: SampleGrouper {
 	// MARK: - Display Information
 
-	public static var userVisibleDescription: String = "Group By Same Value"
+	public static let userVisibleDescription: String = "Group By Same Value"
 	public let attributedName: String = "Group By Same Value"
 	public var description: String {
 		guard let groupByAttribute = groupByAttribute else {

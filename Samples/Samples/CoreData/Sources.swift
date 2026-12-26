@@ -13,7 +13,7 @@ public final class Sources {
 	// MARK: - Source Enums
 
 	// ! Only add to the end of this list
-	public enum ActivitySourceNum: Int16 {
+	public enum ActivitySourceNum: Int16, Sendable {
 		public typealias RawValue = Int16
 
 		public static let values: [ActivitySourceNum] = [
@@ -33,7 +33,7 @@ public final class Sources {
 	}
 
 	// ! Only add to the end of this list
-	public enum MedicationSourceNum: Int16 {
+	public enum MedicationSourceNum: Int16, Sendable {
 		public typealias RawValue = Int16
 
 		public static let values: [MedicationSourceNum] = [
@@ -53,7 +53,7 @@ public final class Sources {
 	}
 
 	// ! Only add to the end of this list
-	public enum MoodSourceNum: Int16 {
+	public enum MoodSourceNum: Int16, Sendable {
 		public typealias RawValue = Int16
 
 		public static let values: [MoodSourceNum] = [

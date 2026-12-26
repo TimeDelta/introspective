@@ -181,7 +181,7 @@ public extension HealthKitUtil {
 	}
 }
 
-public final class HealthKitUtilImpl: HealthKitUtil, HealthReadAuthorizationProviding {
+public final class HealthKitUtilImpl: HealthKitUtil, HealthReadAuthorizationProviding, Sendable {
 	private typealias Me = HealthKitUtilImpl
 	private final class PreferredUnitResult {
 		let group = DispatchGroup()

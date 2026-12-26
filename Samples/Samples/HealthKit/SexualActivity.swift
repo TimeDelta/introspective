@@ -21,7 +21,7 @@ public final class SexualActivity: HealthKitCategorySample, SearchableSample {
 		case used
 		case unspecified
 
-		public static var allValues: [Protection] = [unspecified, notUsed, used]
+		public static let allValues: [Protection] = [unspecified, notUsed, used]
 
 		public var description: String {
 			switch self {
@@ -63,7 +63,7 @@ public final class SexualActivity: HealthKitCategorySample, SearchableSample {
 	public static let defaultDependentAttribute: Attribute = protectionUsed
 	public static let defaultIndependentAttribute: Attribute = CommonSampleAttributes.healthKitTimestamp
 	public final var attributes: [Attribute] { Me.attributes }
-	public static var dateAttributes: [DateType: DateAttribute] = [
+	public static let dateAttributes: [DateType: DateAttribute] = [
 		.start: CommonSampleAttributes.healthKitTimestamp,
 	]
 

@@ -17,7 +17,8 @@ public protocol QueryError: DisplayableError {
 	init(sampleType: Sample.Type)
 }
 
-public class NoSamplesFoundQueryError: QueryError {
+/// Unchecked only because the class is open to subclasses; its stored properties are constants.
+public class NoSamplesFoundQueryError: QueryError, @unchecked Sendable {
 	public final let sampleType: Sample.Type
 	public final let displayableTitle: String
 	public var displayableDescription: String? { "" }
@@ -35,7 +36,7 @@ public class NoSamplesFoundQueryError: QueryError {
 	}
 }
 
-public final class NoHealthKitSamplesFoundQueryError: NoSamplesFoundQueryError {
+public final class NoHealthKitSamplesFoundQueryError: NoSamplesFoundQueryError, @unchecked Sendable {
 	public final override var displayableDescription: String? {
 		"Are you sure you authorized this app to read \(sampleType.name.lowercased()) data?"
 	}

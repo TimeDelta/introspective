@@ -20,7 +20,7 @@ public protocol MoodUtil {
 	func scaleMood(_ mood: inout Mood)
 }
 
-public final class MoodUtilImpl: MoodUtil {
+public final class MoodUtilImpl: MoodUtil, Sendable {
 	private typealias Me = MoodUtilImpl
 
 	private static let log = Log()

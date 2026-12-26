@@ -29,7 +29,7 @@ public final class Sleep: HealthKitCategorySample, SearchableSample {
 		case unknown(Int)
 
 		// Keep the original positions: stored query selections use these indexes.
-		public static var allValues: [State] = [awake, inBed, asleep, asleepCore, asleepDeep, asleepREM]
+		public static let allValues: [State] = [awake, inBed, asleep, asleepCore, asleepDeep, asleepREM]
 
 		public init(rawValue: Int) {
 			switch rawValue {
@@ -113,7 +113,7 @@ public final class Sleep: HealthKitCategorySample, SearchableSample {
 	public static let defaultDependentAttribute: Attribute = durationAttribute
 	public static let defaultIndependentAttribute: Attribute = CommonSampleAttributes.healthKitStartDate
 	public final var attributes: [Attribute] { Me.attributes }
-	public static var dateAttributes: [DateType: DateAttribute] = [
+	public static let dateAttributes: [DateType: DateAttribute] = [
 		.start: CommonSampleAttributes.healthKitStartDate,
 		.end: CommonSampleAttributes.healthKitEndDate,
 	]

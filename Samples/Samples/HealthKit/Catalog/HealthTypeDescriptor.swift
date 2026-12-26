@@ -2,7 +2,7 @@ import Foundation
 
 /// Families exposed by the public HealthKit SDK. Some are profile or document
 /// records rather than dated samples and use dedicated readers.
-public enum HealthTypeFamily: String, Codable, CaseIterable {
+public enum HealthTypeFamily: String, Codable, CaseIterable, Sendable {
     case quantity, category, correlation, clinical, document, characteristic
     case activitySummary, workout, workoutRoute, heartbeatSeries
     case electrocardiogram, audiogram, visionPrescription, stateOfMind
@@ -12,7 +12,7 @@ public enum HealthTypeFamily: String, Codable, CaseIterable {
 
 /// Stable catalog metadata. IDs are persisted in saved queries: never renumber
 /// them, derive them from display order, or compact them for an older OS.
-public struct HealthTypeDescriptor: Codable, Equatable {
+public struct HealthTypeDescriptor: Codable, Equatable, Sendable {
     public let id: Int16
     public let identifier: String
     public let name: String

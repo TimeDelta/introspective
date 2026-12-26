@@ -10,7 +10,8 @@ import Foundation
 
 import Attributes
 
-public class SingleDateSampleDAO<SampleType: CoreDataSample> {
+/// Unchecked because subclasses can't be checked; the only stored property is a constant Sendable attribute.
+public class SingleDateSampleDAO<SampleType: CoreDataSample>: @unchecked Sendable {
 	private let dateAttribute: DateAttribute
 
 	internal init(dateAttribute: DateAttribute) {

@@ -20,28 +20,28 @@ public protocol SampleGrouperFactory {
 	func groupDefinition(_ sampleType: Sample.Type) -> GroupDefinition
 }
 
-public final class SampleGrouperFactoryImpl: SampleGrouperFactory {
+public final class SampleGrouperFactoryImpl: SampleGrouperFactory, Sendable {
 	private typealias Me = SampleGrouperFactoryImpl
 
-	private static let dateTypes: [SampleGrouper.Type] = [
+	nonisolated(unsafe) private static let dateTypes: [SampleGrouper.Type] = [
 		SameTimeUnitSampleGrouper.self,
 		DayOfWeekSampleGrouper.self,
 	]
 
-	private static let dayOfWeekTypes: [SampleGrouper.Type] = [
+	nonisolated(unsafe) private static let dayOfWeekTypes: [SampleGrouper.Type] = [
 		DayOfWeekSampleGrouper.self,
 	]
 
-	private static let tagTypes: [SampleGrouper.Type] = [
+	nonisolated(unsafe) private static let tagTypes: [SampleGrouper.Type] = [
 		PerTagSampleGrouper.self,
 	]
 
-	private static let genericTypes: [SampleGrouper.Type] = [
+	nonisolated(unsafe) private static let genericTypes: [SampleGrouper.Type] = [
 		SameValueSampleGrouper.self,
 		AdvancedSampleGrouper.self,
 	]
 
-	private static let textTypes: [SampleGrouper.Type] = [
+	nonisolated(unsafe) private static let textTypes: [SampleGrouper.Type] = [
 		SplitByListElementSampleGrouper.self,
 	]
 

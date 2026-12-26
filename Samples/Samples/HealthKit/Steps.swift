@@ -22,7 +22,8 @@ public final class Steps: HealthKitQuantitySample {
 	public static let sampleType: HKSampleType = quantityType
 	public static let readPermissions: Set<HKObjectType> = Set([sampleType])
 	public static let writePermissions: Set<HKSampleType> = Set([sampleType])
-	public static var unit: HKUnit = HKUnit(from: "count")
+	/// The app never changes this; tests change it to check that samples keep the unit they were built with.
+	nonisolated(unsafe) public static var unit: HKUnit = HKUnit(from: "count")
 	public final var unitString: String {
 		valueUnit.unitString
 	}
@@ -53,7 +54,7 @@ public final class Steps: HealthKitQuantitySample {
 		CommonSampleAttributes.healthKitStartDate,
 		CommonSampleAttributes.healthKitEndDate,
 	]
-	public static var dateAttributes: [DateType: DateAttribute] = [
+	public static let dateAttributes: [DateType: DateAttribute] = [
 		.start: CommonSampleAttributes.healthKitStartDate,
 		.end: CommonSampleAttributes.healthKitEndDate,
 	]

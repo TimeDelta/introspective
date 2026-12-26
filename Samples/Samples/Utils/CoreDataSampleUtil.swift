@@ -18,7 +18,7 @@ public protocol CoreDataSampleUtil {
 	func convertTimeZoneIfApplicable(for date: Date, timeZoneId: String?) -> Date
 }
 
-public final class CoreDataSampleUtilImpl: CoreDataSampleUtil {
+public final class CoreDataSampleUtilImpl: CoreDataSampleUtil, Sendable {
 	/// This will convert the given date from the time zone for the specified id
 	/// if available and the user has convert time zones enabled.
 	public func convertTimeZoneIfApplicable(for date: Date, timeZoneId: String?) -> Date {

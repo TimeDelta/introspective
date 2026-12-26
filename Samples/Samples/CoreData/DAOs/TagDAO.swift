@@ -25,7 +25,7 @@ extension TagDAO {
 	}
 }
 
-public final class TagDAOImpl: TagDAO {
+public final class TagDAOImpl: TagDAO, Sendable {
 	private typealias Me = TagDAOImpl
 
 	private static let log = Log()

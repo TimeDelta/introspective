@@ -27,9 +27,10 @@ public enum ActivityReminderService {
 	public static let openReviewNotification = Notification.Name("openActivityCatchUp")
 	public static let openAutoNoteNotification = Notification.Name("openActivityAutoNote")
 	private static let observerLock = NSLock()
-	private static var observer: NSObjectProtocol?
+	/// Read and written only while holding `observerLock`.
+	nonisolated(unsafe) private static var observer: NSObjectProtocol?
 	/// Accessed only on the main queue; bulk imports need one fresh reconciliation.
-	private static var pendingRefresh: DispatchWorkItem?
+	nonisolated(unsafe) private static var pendingRefresh: DispatchWorkItem?
 
 	public static func refresh(now: Date? = nil, preferences: ActivityReminderPreferences = .shared,
 		scheduler: ActivityReminderScheduler = .shared,

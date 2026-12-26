@@ -17,10 +17,10 @@ public protocol AttributeRestrictionFactory {
 	func initialize(type: AttributeRestriction.Type, forAttribute attribute: Attribute) -> AttributeRestriction
 }
 
-public final class AttributeRestrictionFactoryImpl: AttributeRestrictionFactory {
+public final class AttributeRestrictionFactoryImpl: AttributeRestrictionFactory, Sendable {
 	private typealias Me = AttributeRestrictionFactoryImpl
 
-	private static let textTypes: [AttributeRestriction.Type] = [
+	nonisolated(unsafe) private static let textTypes: [AttributeRestriction.Type] = [
 		ContainsStringAttributeRestriction.self,
 		StartsWithStringAttributeRestriction.self,
 		EndsWithStringAttributeRestriction.self,
@@ -30,7 +30,7 @@ public final class AttributeRestrictionFactoryImpl: AttributeRestrictionFactory 
 		NotEmptyStringAttributeRestriction.self,
 	]
 
-	private static let doubleTypes: [AttributeRestriction.Type] = [
+	nonisolated(unsafe) private static let doubleTypes: [AttributeRestriction.Type] = [
 		LessThanDoubleAttributeRestriction.self,
 		LessThanOrEqualToDoubleAttributeRestriction.self,
 		EqualToDoubleAttributeRestriction.self,
@@ -39,7 +39,7 @@ public final class AttributeRestrictionFactoryImpl: AttributeRestrictionFactory 
 		NotEqualToDoubleAttributeRestriction.self,
 	]
 
-	private static let integerTypes: [AttributeRestriction.Type] = [
+	nonisolated(unsafe) private static let integerTypes: [AttributeRestriction.Type] = [
 		LessThanIntegerAttributeRestriction.self,
 		LessThanOrEqualToIntegerAttributeRestriction.self,
 		EqualToIntegerAttributeRestriction.self,
@@ -61,12 +61,12 @@ public final class AttributeRestrictionFactoryImpl: AttributeRestrictionFactory 
 		OnDateAttributeRestriction.self,
 	]
 
-	private static let selectOneTypes: [AttributeRestriction.Type] = [
+	nonisolated(unsafe) private static let selectOneTypes: [AttributeRestriction.Type] = [
 		EqualToSelectOneAttributeRestriction.self,
 		NotEqualToSelectOneAttributeRestriction.self,
 	]
 
-	private static let dosageTypes: [AttributeRestriction.Type] = [
+	nonisolated(unsafe) private static let dosageTypes: [AttributeRestriction.Type] = [
 		LessThanDosageAttributeRestriction.self,
 		LessThanOrEqualToDosageAttributeRestriction.self,
 		EqualToDosageAttributeRestriction.self,
@@ -75,7 +75,7 @@ public final class AttributeRestrictionFactoryImpl: AttributeRestrictionFactory 
 		NotEqualToDosageAttributeRestriction.self,
 	]
 
-	private static let frequencyTypes: [AttributeRestriction.Type] = [
+	nonisolated(unsafe) private static let frequencyTypes: [AttributeRestriction.Type] = [
 		LessThanFrequencyAttributeRestriction.self,
 		LessThanOrEqualToFrequencyAttributeRestriction.self,
 		EqualToFrequencyAttributeRestriction.self,
@@ -84,28 +84,28 @@ public final class AttributeRestrictionFactoryImpl: AttributeRestrictionFactory 
 		NotEqualToFrequencyAttributeRestriction.self,
 	]
 
-	private static let tagTypes: [AttributeRestriction.Type] = [
+	nonisolated(unsafe) private static let tagTypes: [AttributeRestriction.Type] = [
 		HasOneOfTagAttributeRestriction.self,
 		DoesNotHaveOneOfTagAttributeRestriction.self,
 		HasTagAttributeRestriction.self,
 		DoesNotHaveTagAttributeRestriction.self,
 	]
 
-	private static let tagsTypes: [AttributeRestriction.Type] = [
+	nonisolated(unsafe) private static let tagsTypes: [AttributeRestriction.Type] = [
 		HasOneOfTagAttributeRestriction.self,
 		DoesNotHaveOneOfTagAttributeRestriction.self,
 		HasTagAttributeRestriction.self,
 		DoesNotHaveTagAttributeRestriction.self,
 	]
 
-	private static let activityTagsTypes: [AttributeRestriction.Type] = [
+	nonisolated(unsafe) private static let activityTagsTypes: [AttributeRestriction.Type] = [
 		ActivityHasOneOfTagAttributeRestriction.self,
 		ActivityDoesNotHaveOneOfTagAttributeRestriction.self,
 		ActivityHasTagAttributeRestriction.self,
 		ActivityDoesNotHaveTagAttributeRestriction.self,
 	]
 
-	private static let durationTypes: [AttributeRestriction.Type] = [
+	nonisolated(unsafe) private static let durationTypes: [AttributeRestriction.Type] = [
 		LessThanOrEqualToDurationAttributeRestriction.self,
 		LessThanOrEqualToDurationAttributeRestriction.self,
 		EqualToDurationAttributeRestriction.self,

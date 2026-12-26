@@ -33,7 +33,7 @@ public final class AfterTimeOfDayAttributeRestriction:
 		pluralName: "Times",
 		description: "The time of day after which a date must occur to pass this constraint"
 	)
-	public static var attributes: [Attribute] = [
+	public static let attributes: [Attribute] = [
 		timeAttribute,
 	]
 
