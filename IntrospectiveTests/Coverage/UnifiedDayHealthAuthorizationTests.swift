@@ -56,7 +56,7 @@ final class UnifiedDayHealthAuthorizationTests: UnitTest {
 	private func finishMainQueueCallbacks() {
 		let finished = expectation(description: "Authorization completion and calendar reload finished")
 		DispatchQueue.main.async { finished.fulfill() }
-		wait(for: [finished], timeout: 5)
+		wait(for: [finished], timeout: Test.uiKitTimeout)
 	}
 
 	private func show(_ controller: UnifiedDayViewController) -> UINavigationController {
@@ -79,7 +79,7 @@ final class UnifiedDayHealthAuthorizationTests: UnitTest {
 		window.layoutIfNeeded()
 		// Let UIKit finish the actual root appearance before pushing. Starting
 		// an appearance transition on an offscreen container does not forward it.
-		wait(for: [appeared], timeout: 5)
+		wait(for: [appeared], timeout: Test.uiKitTimeout)
 		XCTAssertTrue(root.didAppear, "The navigation container must finish appearing before a push")
 		navigation.pushViewController(controller, animated: false)
 		return navigation
@@ -168,7 +168,7 @@ final class UnifiedDayHealthAuthorizationTests: UnitTest {
 			probe.completeRequest(0)
 			callbackReturned.fulfill()
 		}
-		wait(for: [callbackReturned], timeout: 5)
+		wait(for: [callbackReturned], timeout: Test.uiKitTimeout)
 		finishMainQueueCallbacks()
 
 		XCTAssertFalse(health.reads.isEmpty)
@@ -191,7 +191,7 @@ final class UnifiedDayHealthAuthorizationTests: UnitTest {
 		XCTAssertEqual(events.count, 1)
 		XCTAssertTrue(events.first?.text.hasPrefix("Activity\n") == true)
 		XCTAssertTrue(health.reads.isEmpty, "The synchronous calendar read must not wait for the permission callback")
-		wait(for: [finished], timeout: 5)
+		wait(for: [finished], timeout: Test.uiKitTimeout)
 		XCTAssertFalse(health.reads.isEmpty, "Sleep reads can begin after main processes the permission callback")
 	}
 
