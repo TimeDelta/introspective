@@ -64,7 +64,8 @@ period don't make up for missed ones in another. See [Dose schedule](docs/dose-s
 
 ### Medication reminders
 Get a daily notification at up to four times you choose. The text never names a
-medication, and tapping it opens Medications. See [Medication reminders](docs/medication-reminders.md).
+medication, and tapping it opens Medications. You can also have a reminder skipped when a dose was
+recorded in the 2 hours before it. See [Medication reminders](docs/medication-reminders.md).
 
 ### Custom queries
 Explore your data in a unique way by querying for exactly the records in which you're interested. Specify complex conditions on any attribute for any supported data type by combining them using "and", "or", and condition groups (full boolean algebra support with grouping). Even better, you can limit your query further by looking at other data types within the query. For example, you can find all moods that were recorded within a half hour of socializing.

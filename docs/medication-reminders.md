@@ -16,11 +16,24 @@ Medications** and tap the bell to set them.
   slots. Activity reminders take whatever is left, up to 8, so with every kind of
   reminder on and four medication times, activity reminders get 4 slots.
 
-Reminders don't check whether a dose was already recorded, and they don't follow a
-medication's set frequency. [Dose schedule](dose-schedule.md) compares recorded
+- **Skip after a recorded dose:** off by default. When it's on, a dose of any
+  medication recorded in the 2 hours before a reminder time skips that day's
+  reminder. A dose at 11:00 PM skips a 12:30 AM reminder the next day. Because the
+  times are shared, a dose of one medication skips the reminder for all of them.
+- **How a skip is scheduled:** iOS can't skip one day of a repeating notification,
+  so a skipped time is scheduled as one-time notifications for the following days,
+  in the slots the other times leave free: four days with one time, one day with
+  four. The app puts the repeating notification back the next time it opens after
+  the skipped time, and checks again whenever a dose is saved, changed or deleted.
+  If the app isn't opened before those days run out, that time's reminders stop
+  until the app is opened again. Medication reminders still use at most four
+  notification slots.
+
+Reminders don't follow a medication's set frequency. [Dose schedule](dose-schedule.md) compares recorded
 doses with each frequency after the fact. A reminder isn't medical advice; follow
 your prescriber's instructions for when to take a medication.
 
-The code is in `Common/Common/Utils/MedicationReminderScheduler.swift` and
+The code is in `Common/Common/Utils/MedicationReminderScheduler.swift`,
+`Samples/Samples/Utils/MedicationReminderService.swift` and
 `Introspective/UI/RecordData/Medications/MedicationRemindersViewController.swift`.
 Tests are in `MoodHealthTests/MedicationReminderTests.swift`.

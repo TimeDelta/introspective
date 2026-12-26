@@ -118,6 +118,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 		appLock.appWindow = window
 		appLock.applicationDidFinishLaunching()
 		moodTracking.start()
+		MedicationReminderService.observeDoseChanges()
 		activityNoteObserver = NotificationCenter.default.addObserver(
 			forName: ActivityNoteRouting.notification, object: nil, queue: .main
 		) { [weak self] _ in self?.openPendingActivityNote() }
@@ -193,6 +194,8 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 			openPendingActivityNote()
 			openPendingActivityCatchUp()
 			ActivityReminderService.refresh()
+			// Puts back the repeating reminder for a time skipped earlier today once that time has passed.
+			MedicationReminderService.refresh()
 		}
 	}
 
