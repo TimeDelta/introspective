@@ -148,7 +148,7 @@ public final class SameTimeUnitSampleGrouper: SampleGrouper {
 		// swiftformat:enable all
 
 		let firstStr = String(describing: first)
-		let secondStr = String(describing: first)
+		let secondStr = String(describing: second)
 		throw GenericError("Expected either date or string for group values but got '\(firstStr)' and '\(secondStr)'")
 	}
 
