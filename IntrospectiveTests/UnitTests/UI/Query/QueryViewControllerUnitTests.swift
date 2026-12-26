@@ -2257,7 +2257,7 @@ final class QueryEditorContainmentTests: UnitTest {
 		let appeared = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
 			navigation.hasAppeared && row.viewIfLoaded?.window === window
 		}, object: nil)
-		XCTAssertEqual(XCTWaiter.wait(for: [appeared], timeout: 5), .completed)
+		XCTAssertEqual(XCTWaiter.wait(for: [appeared], timeout: Test.uiKitTimeout), .completed)
 		XCTAssertEqual(editor.children.count, 1, "Displaying the initialized fixture must not load another chooser")
 		XCTAssertTrue(row.navigationController === navigation)
 		XCTAssertTrue(row.view.window === window)
@@ -2273,7 +2273,7 @@ final class QueryEditorContainmentTests: UnitTest {
 			guard let modal = presentedEditor() else { return false }
 			return !modal.isBeingPresented && modal.viewIfLoaded?.window === window
 		}, object: nil)
-		XCTAssertEqual(XCTWaiter.wait(for: [visible], timeout: 5), .completed)
+		XCTAssertEqual(XCTWaiter.wait(for: [visible], timeout: Test.uiKitTimeout), .completed)
 		let modal = try XCTUnwrap(presentedEditor())
 		XCTAssertNotNil(modal.presentingViewController)
 		XCTAssertTrue(modal.view.window === window)

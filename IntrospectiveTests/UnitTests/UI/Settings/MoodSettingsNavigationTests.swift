@@ -137,7 +137,7 @@ final class MoodSettingsNavigationTests: UnitTest {
 			return !alert.isBeingPresented && alert.viewIfLoaded?.window != nil
 		}
 		let expectation = XCTNSPredicateExpectation(predicate: visible, object: nil)
-		XCTAssertEqual(XCTWaiter.wait(for: [expectation], timeout: 3), .completed,
+		XCTAssertEqual(XCTWaiter.wait(for: [expectation], timeout: Test.uiKitTimeout), .completed,
 			"Mood settings must finish presenting the alert before its choice can be made")
 		return try XCTUnwrap((controller.presentedViewController ?? navigation.presentedViewController) as? UIAlertController)
 	}
