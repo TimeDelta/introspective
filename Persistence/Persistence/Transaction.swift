@@ -90,7 +90,8 @@ internal final class TransactionImpl: Transaction {
 
 	public final func reset() {
 		for transaction in childTransactions { transaction.reset() }
-		myContext.performAndWait { myContext.rollback() }
+		let context = myContext
+		context.performAndWait { context.rollback() }
 	}
 
 	// MARK: - Fetching
@@ -199,21 +200,14 @@ internal final class TransactionImpl: Transaction {
 
 	private final func saveContext(_ context: NSManagedObjectContext) throws {
 		Me.signpost.begin(name: "Save", idObject: context)
-		var errorToThrow: Error?
-		context.performAndWait {
+		defer { Me.signpost.end(name: "Save", idObject: context) }
+		// The throwing overload rethrows the save error after the block finishes on the context's queue.
+		try context.performAndWait {
 			// NOTE: if getting an error here that this coordinator has no persistent stores,
 			//       probably just pressed "Delete all CoreData" button and need to re-run app
 			if context.hasChanges {
-				do {
-					try context.save()
-				} catch {
-					errorToThrow = error
-				}
+				try context.save()
 			}
-		}
-		Me.signpost.end(name: "Save", idObject: context)
-		if let error = errorToThrow {
-			throw error
 		}
 	}
 

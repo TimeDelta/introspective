@@ -14,9 +14,13 @@ import Persistence
 
 public class SettingsInjectionProvider: InjectionProvider {
 	private typealias Me = SettingsInjectionProvider
-	private static var settings: Settings!
+	// Recursive, in case loading Settings asks the injector for Settings again on the same thread.
+	private static let settingsLock = NSRecursiveLock()
+	/// Loaded on first request; `settingsLock` guards every read and write.
+	nonisolated(unsafe) private static var settings: Settings?
 
-	public static var functionalTesting = false
+	/// Nothing assigns this, so it stays false; a constant keeps that behavior without shared mutable state.
+	public static let functionalTesting = false
 
 	public final let types: [Any.Type] = [
 		Settings.self,
@@ -28,6 +32,8 @@ public class SettingsInjectionProvider: InjectionProvider {
 		switch type {
 		case is Settings.Protocol:
 			guard !Me.functionalTesting else { return DummySettings() as! Type }
+			Me.settingsLock.lock()
+			defer { Me.settingsLock.unlock() }
 			if Me.settings == nil {
 				do {
 					let existingSettings = try database().query(SettingsImpl.fetchRequest())

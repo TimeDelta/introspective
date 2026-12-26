@@ -107,8 +107,17 @@ internal final class PersistentHistoryReader {
 
 /// Records why the shared store failed to open, so the app can tell the user and offer a way forward.
 public enum PersistentStoreLoadStatus {
-	public private(set) static var failure: Error?
-	private static var failedStoreURL: URL?
+	private static let lock = NSLock()
+	nonisolated(unsafe) private static var recordedFailure: Error?
+	nonisolated(unsafe) private static var recordedFailedStoreURL: URL?
+
+	public static var failure: Error? {
+		lock.withLock { recordedFailure }
+	}
+
+	private static var failedStoreURL: URL? {
+		lock.withLock { recordedFailedStoreURL }
+	}
 
 	/// The store files and any pre-migration copies, for the user to share when asking for help.
 	public static var supportFileURLs: [URL] {
@@ -126,8 +135,10 @@ public enum PersistentStoreLoadStatus {
 	}
 
 	internal static func record(_ error: Error, storeURL: URL?) {
-		failure = error
-		failedStoreURL = storeURL
+		lock.withLock {
+			recordedFailure = error
+			recordedFailedStoreURL = storeURL
+		}
 	}
 }
 
@@ -206,13 +217,15 @@ internal enum PersistentStoreBackup {
 	}
 }
 
-internal class DatabaseImpl: Database {
+/// Holds one immutable reference to an `NSPersistentContainer`, which is itself
+/// `@unchecked Sendable`; all work on its contexts goes through their `perform` queues.
+internal class DatabaseImpl: Database, @unchecked Sendable {
 	private typealias Me = DatabaseImpl
 
 	private static let signpost = Signpost(log: OSLog(subsystem: Bundle.main.bundleIdentifier!, category: "Database"))
 	private static let log = Log()
 
-	private final var persistentContainer: NSPersistentContainer
+	private final let persistentContainer: NSPersistentContainer
 
 	// MARK: - Initializers
 
@@ -267,11 +280,14 @@ internal class DatabaseImpl: Database {
 				 Check the error message to determine what the actual problem was.
 				 */
 				Log().fault("Unresolved error while loading persistent stores: %@", errorInfo(error))
-				NotificationBanner(
-					title: "Failed to load saved data",
-					subtitle: "App functionality will be limited.",
-					style: .danger
-				).show()
+				// The completion handler can run off the main thread; banners are UI.
+				DispatchQueue.main.async {
+					NotificationBanner(
+						title: "Failed to load saved data",
+						subtitle: "App functionality will be limited.",
+						style: .danger
+					).show()
+				}
 			}
 		})
 		container.viewContext.automaticallyMergesChangesFromParent = true
@@ -437,6 +453,8 @@ internal class DatabaseImpl: Database {
 
 	public final func cleanUpManagedObjectWithStrongReferenceCycle<Type: NSManagedObject>(_ object: Type) {
 		guard let context = object.managedObjectContext else { return }
+		// performAndWait runs the block before returning, on the context that owns the object.
+		nonisolated(unsafe) let object = object
 		context.performAndWait {
 			guard !object.isInserted, !object.isDeleted else { return }
 			context.refresh(object, mergeChanges: false)

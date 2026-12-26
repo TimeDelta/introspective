@@ -17,7 +17,9 @@ public class PersistenceInjectionProvider: InjectionProvider {
 	private typealias Me = PersistenceInjectionProvider
 
 	private static let codableStorage = CodableStorageImpl()
-	private static var database: Database!
+	private static let databaseLock = NSLock()
+	/// Created on first request; `databaseLock` guards every read and write.
+	nonisolated(unsafe) private static var database: Database?
 
 	public let types: [Any.Type] = [
 		CodableStorage.self,
@@ -35,10 +37,14 @@ public class PersistenceInjectionProvider: InjectionProvider {
 		case is CodableStorage.Protocol:
 			return Me.codableStorage as! Type
 		case is Database.Protocol:
-			if Me.database == nil {
-				Me.database = DatabaseImpl(objectModel, resetPersistentStores: Globals.uiTesting)
+			// Two first requests on different threads must not open the store twice.
+			let database = Me.databaseLock.withLock { () -> Database in
+				if let existing = Me.database { return existing }
+				let created = DatabaseImpl(objectModel, resetPersistentStores: Globals.uiTesting)
+				Me.database = created
+				return created
 			}
-			return Me.database as! Type
+			return database as! Type
 		default:
 			throw GenericError("Unknown type: " + String(describing: type))
 		}
