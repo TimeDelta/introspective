@@ -283,14 +283,18 @@ public final class ImportDataTableViewController: UITableViewController {
 			}
 
 			do {
-				if !self.backgroundImportOrder.contains(backgroundTask) {
-					self.backgroundImportOrder.append(backgroundTask)
-					DispatchQueue.main.async { self.tableView.reloadData() }
-				}
 				self.backgroundImportsAccessQueue.sync(flags: .barrier) {
 					self._backgroundImports[backgroundTask] = importer
 				}
-				self.taskIds[uuid] = backgroundTask
+				// The table reads the import order and the expiration handler reads the task ids on the main
+				// queue, so both change there. Waiting keeps the import from starting before they're recorded.
+				DispatchQueue.main.sync {
+					self.taskIds[uuid] = backgroundTask
+					if !self.backgroundImportOrder.contains(backgroundTask) {
+						self.backgroundImportOrder.append(backgroundTask)
+						self.tableView.reloadData()
+					}
+				}
 				if let url = url {
 					Me.log.info("Starting background import for %@ from %@", dataType, source)
 					try importer.importData(from: url)
@@ -310,9 +314,12 @@ public final class ImportDataTableViewController: UITableViewController {
 				self.backgroundImportsAccessQueue.sync(flags: .barrier) {
 					self._backgroundImports[backgroundTask] = nil
 				}
-				self.backgroundImportOrder.removeAll(where: { $0 == backgroundTask })
-				self.endBackgroundTask(id: backgroundTask)
-				DispatchQueue.main.async { self.tableView.reloadData() }
+				DispatchQueue.main.async {
+					self.backgroundImportOrder.removeAll(where: { $0 == backgroundTask })
+					self.taskIds[uuid] = nil
+					self.endBackgroundTask(id: backgroundTask)
+					self.tableView.reloadData()
+				}
 			}
 		}
 	}
