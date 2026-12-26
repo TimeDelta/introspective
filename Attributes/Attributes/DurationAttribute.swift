@@ -10,7 +10,7 @@ import Foundation
 
 import Common
 
-public final class DurationAttribute: AttributeBase<TimeDuration>, ComparableAttribute, GraphableAttribute {
+public final class DurationAttribute: AttributeBase<TimeDuration>, ComparableAttribute, GraphableAttribute, @unchecked Sendable {
 	public final override var typeName: String {
 		"Duration"
 	}

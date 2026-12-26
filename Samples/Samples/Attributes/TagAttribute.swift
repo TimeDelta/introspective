@@ -14,7 +14,7 @@ import Common
 import DependencyInjection
 import Persistence
 
-public final class TagAttribute: TypedSelectOneAttribute<Tag> {
+public final class TagAttribute: TypedSelectOneAttribute<Tag>, @unchecked Sendable {
 	// MARK: - Initializers
 
 	public init(

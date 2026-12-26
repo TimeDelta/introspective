@@ -10,7 +10,7 @@ import Foundation
 
 import Common
 
-public final class DateTimeAttribute: DateAttributeBase {
+public final class DateTimeAttribute: DateAttributeBase, @unchecked Sendable {
 	public final override var typeName: String {
 		"Date & Time"
 	}

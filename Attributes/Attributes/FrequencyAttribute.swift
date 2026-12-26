@@ -10,7 +10,7 @@ import Foundation
 
 import Common
 
-public final class FrequencyAttribute: AttributeBase<Frequency>, ComparableAttribute {
+public final class FrequencyAttribute: AttributeBase<Frequency>, ComparableAttribute, @unchecked Sendable {
 	public final override var typeName: String {
 		"Frequency"
 	}

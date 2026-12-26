@@ -8,7 +8,7 @@
 
 import Foundation
 
-public final class CalendarComponentAttribute: TypedEquatableSelectOneAttribute<Calendar.Component> {
+public final class CalendarComponentAttribute: TypedEquatableSelectOneAttribute<Calendar.Component>, @unchecked Sendable {
 	public static let supportedComponents: [Calendar.Component] = [
 		.year,
 		.quarter,

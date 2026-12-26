@@ -10,7 +10,7 @@ import Foundation
 
 import Common
 
-public final class DosageAttribute: AttributeBase<Dosage>, ComparableAttribute, GraphableAttribute {
+public final class DosageAttribute: AttributeBase<Dosage>, ComparableAttribute, GraphableAttribute, @unchecked Sendable {
 	public final override var typeName: String {
 		"Dosage"
 	}
