@@ -59,10 +59,14 @@ private final class SystemHealthReadAuthorizationStore: HealthReadAuthorizationS
 	func requestReadAuthorization(for types: Set<HKObjectType>, completion: @escaping (Bool, Error?) -> Void) {
 		// New Health catalog entries are read-only. Never request writing access as
 		// an incidental side effect of exploring a data type.
-		store.requestAuthorization(toShare: nil, read: types, completion: completion)
+		// HealthKit calls this back on its own queue, which callers of this API already expect.
+		nonisolated(unsafe) let completion = completion
+		store.requestAuthorization(toShare: nil, read: types) { completion($0, $1) }
 	}
 	func requestPerObjectReadAuthorization(for type: HKObjectType, predicate: NSPredicate?, completion: @escaping (Bool, Error?) -> Void) {
-		store.requestPerObjectReadAuthorization(for: type, predicate: predicate, completion: completion)
+		// HealthKit calls this back on its own queue, which callers of this API already expect.
+		nonisolated(unsafe) let completion = completion
+		store.requestPerObjectReadAuthorization(for: type, predicate: predicate) { completion($0, $1) }
 	}
 }
 
@@ -218,7 +222,9 @@ public final class HealthKitUtilImpl: HealthKitUtil, HealthReadAuthorizationProv
 		self.healthStore = healthStore
 		self.authorizationClient = authorizationClient ?? HealthReadAuthorizationClient(store: healthStore)
 		self.preferredUnitsLookup = preferredUnitsLookup ?? { types, completion in
-			healthStore.preferredUnits(for: types, completion: completion)
+			// HealthKit calls this back on its own queue, which callers of this API already expect.
+			nonisolated(unsafe) let completion = completion
+			healthStore.preferredUnits(for: types) { completion($0, $1) }
 		}
 	}
 
@@ -246,6 +252,8 @@ public final class HealthKitUtilImpl: HealthKitUtil, HealthReadAuthorizationProv
 		to endDate: Date,
 		callback: @escaping (Double?, Error?) -> Void
 	) {
+		// HealthKit calls this back on its own queue, which callers of this API already expect.
+		nonisolated(unsafe) let callback = callback
 		let predicate = HKQuery.predicateForSamples(withStart: startDate, end: endDate, options: [])
 		requestReadAuthorization(for: type.readPermissions, predicate: predicate) { error in
 			guard error == nil else { callback(nil, error); return }
@@ -286,6 +294,8 @@ public final class HealthKitUtilImpl: HealthKitUtil, HealthReadAuthorizationProv
 		predicate: NSPredicate?,
 		callback: @escaping ([HKSample]?, Error?) -> Void
 	) -> (() -> Void) {
+		// HealthKit calls this back on its own queue, which callers of this API already expect.
+		nonisolated(unsafe) let callback = callback
 		let datePredicate: NSPredicate? = (startDate != nil || endDate != nil)
 			? HKQuery.predicateForSamples(withStart: startDate, end: endDate, options: []) : nil
 		let predicates = [predicate, datePredicate].compactMap { $0 }

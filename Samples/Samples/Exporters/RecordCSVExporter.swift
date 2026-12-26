@@ -12,12 +12,14 @@ public typealias MetricContextExporter = RecordCSVExporter<MetricContextEntry>
 public typealias LostItemExporter = RecordCSVExporter<LostItemEvent>
 public typealias StressCheckInExporter = RecordCSVExporter<StressCheckIn>
 
-public final class StressorResponseExporter: RecordCSVExporter<StressorResponse> {
+public final class StressorResponseExporter: RecordCSVExporter<StressorResponse>, @unchecked Sendable {
 	public override class var prefetchedRelationships: [String] { ["checkIn"] }
 }
 
 /// Streams a pinned SQLite snapshot without retaining the complete set of managed records.
-public class RecordCSVExporter<Record: NSManagedObject & CoreDataSample>: Exporter {
+/// Unchecked because export state is mutable: progress and completion flags are used only while holding
+/// `state`, and the reader context, writer and start state only while holding `execution`.
+public class RecordCSVExporter<Record: NSManagedObject & CoreDataSample>: Exporter, @unchecked Sendable {
 	public var dataTypePluralName: String { Record.exportFileDescription.localizedCapitalized }
 	public class var prefetchedRelationships: [String] { [] }
 	internal class var usesConvertedDates: Bool { false }

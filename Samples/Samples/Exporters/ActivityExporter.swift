@@ -12,7 +12,7 @@ import DataExport
 
 public protocol ActivityExporter: Exporter {}
 
-public final class ActivityExporterImpl: RecordCSVExporter<Activity>, ActivityExporter {
+public final class ActivityExporterImpl: RecordCSVExporter<Activity>, ActivityExporter, @unchecked Sendable {
 	public override class var prefetchedRelationships: [String] { ["definition", "definition.tags", "tags"] }
 	internal override class var usesConvertedDates: Bool { true }
 	internal override func export(_ record: Activity, to csv: CSVWriter) throws {

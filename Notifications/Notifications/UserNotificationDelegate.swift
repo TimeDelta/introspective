@@ -6,7 +6,7 @@
 //  Copyright © 2019 Bryan Nova. All rights reserved.
 //
 
-import NotificationBannerSwift
+@preconcurrency import NotificationBannerSwift
 import UIKit
 @preconcurrency import UserNotifications
 

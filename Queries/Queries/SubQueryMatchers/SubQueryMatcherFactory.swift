@@ -19,7 +19,7 @@ public protocol SubQueryMatcherFactory {
 }
 
 public final class SubQueryMatcherFactoryImpl: SubQueryMatcherFactory, Sendable {
-	public static let allMatcherTypes: [SubQueryMatcher.Type]  = [
+	nonisolated(unsafe) public static let allMatcherTypes: [SubQueryMatcher.Type] = [
 		WithinXCalendarUnitsSubQueryMatcher.self,
 		WithinXCalendarUnitsBeforeSubQueryMatcher.self,
 		WithinXCalendarUnitsAfterSubQueryMatcher.self,

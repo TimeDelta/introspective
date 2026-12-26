@@ -16,7 +16,7 @@ import DependencyInjection
 public final class SexualActivity: HealthKitCategorySample, SearchableSample {
 	private typealias Me = SexualActivity
 
-	public enum Protection: CustomStringConvertible {
+	public enum Protection: CustomStringConvertible, Sendable {
 		case notUsed
 		case used
 		case unspecified

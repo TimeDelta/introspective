@@ -19,7 +19,7 @@ public final class Sleep: HealthKitCategorySample, SearchableSample {
 
 	private static let log = Log()
 
-	public enum State: Equatable, CustomStringConvertible {
+	public enum State: Equatable, CustomStringConvertible, Sendable {
 		case awake
 		case inBed
 		case asleep
