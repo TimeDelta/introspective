@@ -64,6 +64,8 @@ public final class UserNotificationDelegate: NSObject, UNUserNotificationCenterD
 		actions: [], intentIdentifiers: [], options: [])
 	public static let stressCheckInReminder = UNNotificationCategory(identifier: StressReminderScheduler.categoryIdentifier,
 		actions: [], intentIdentifiers: [], options: [])
+	public static let medicationDoseReminder = UNNotificationCategory(identifier: MedicationReminderScheduler.categoryIdentifier,
+		actions: [], intentIdentifiers: [], options: [])
 	public static let activityReminder = UNNotificationCategory(identifier: ActivityReminderService.categoryIdentifier,
 		actions: [
 			UNNotificationAction(identifier: ActivityReminderService.continueActionIdentifier, title: "Continue", options: [.authenticationRequired]),
@@ -86,6 +88,7 @@ public final class UserNotificationDelegate: NSObject, UNUserNotificationCenterD
 		finishedImportingMoods,
 		moodCheckInReminder,
 		stressCheckInReminder,
+		medicationDoseReminder,
 		activityReminder,
 		finishedExportingRecords,
 	])
@@ -202,6 +205,8 @@ public final class UserNotificationDelegate: NSObject, UNUserNotificationCenterD
 			NotificationCenter.default.post(name: MoodReminderScheduler.openCheckInNotification, object: nil)
 		case StressReminderScheduler.categoryIdentifier:
 			openStressCheckIn()
+		case MedicationReminderScheduler.categoryIdentifier:
+			openRecordMedications()
 		default:
 			Me.log.debug("Unhandled default action category: %@", category)
 		}
@@ -216,6 +221,15 @@ public final class UserNotificationDelegate: NSObject, UNUserNotificationCenterD
 		}
 		showRecordDataScreen()
 		NotificationCenter.default.post(name: StressReminderScheduler.openCheckInNotification, object: nil)
+	}
+
+	/// Notification responses can arrive off-main; UIKit navigation must happen on the main queue.
+	internal final func openRecordMedications() {
+		guard Thread.isMainThread else {
+			DispatchQueue.main.async { [weak self] in self?.openRecordMedications() }
+			return
+		}
+		showMedicationHistory()
 	}
 
 	private final func showActivityHistory() {
