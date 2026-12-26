@@ -61,12 +61,12 @@ public final class AdvancedSampleGrouper: SampleGrouper {
 
 	public final func groupValuesAreEqual(_ first: Any, _ second: Any) throws -> Bool {
 		guard let name1 = first as? String else {
-			let valueType = String(describing: type(of: value))
+			let valueType = String(describing: type(of: first))
 			let value = String(describing: first)
 			throw GenericError("Group value was expected to be group definition name but got a \(valueType): \(value)")
 		}
 		guard let name2 = second as? String else {
-			let valueType = String(describing: type(of: value))
+			let valueType = String(describing: type(of: second))
 			let value = String(describing: second)
 			throw GenericError("Group value was expected to be group definition name but got a \(valueType): \(value)")
 		}

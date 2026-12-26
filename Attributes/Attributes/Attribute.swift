@@ -98,7 +98,7 @@ open class AttributeBase<ValueType>: Attribute, @unchecked Sendable {
 			return false
 		}
 		guard let castedSecond = second as? ValueType else {
-			Log().error("Failed to cast second value when testing equality: %@", String(describing: first))
+			Log().error("Failed to cast second value when testing equality: %@", String(describing: second))
 			return false
 		}
 		return typedValuesAreEqual(castedFirst, castedSecond)
