@@ -293,7 +293,7 @@ public extension MoodImpl {
 		NSFetchRequest<MoodImpl>(entityName: "Mood")
 	}
 
-	@NSManaged public var healthKitUUID: String?
+	@NSManaged var healthKitUUID: String?
 	@NSManaged var note: String?
 	@NSManaged var rating: Double
 	@NSManaged fileprivate var timestamp: Date

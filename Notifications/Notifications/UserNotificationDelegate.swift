@@ -121,7 +121,7 @@ public final class UserNotificationDelegate: NSObject, UNUserNotificationCenterD
 			DispatchQueue.main.async { NotificationBanner(title: title, subtitle: body, style: bannerStyle).show() }
 			completionHandler([])
 		} else {
-			completionHandler([.alert, .sound])
+			completionHandler([.banner, .list, .sound])
 		}
 	}
 

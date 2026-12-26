@@ -189,7 +189,6 @@ public final class MoodHealthExchange: @unchecked Sendable {
 				let samples = try moods.map(Self.exportSample)
 				// The moods belong to a main-queue context and are touched again only after the hop to main.
 				nonisolated(unsafe) let exportedMoods = moods
-				nonisolated(unsafe) let exportContext = context
 				guard !samples.isEmpty else { completion(.success(0)); return }
 				self.store.save(samples) { success, error in
 					DispatchQueue.main.async {
@@ -197,7 +196,7 @@ public final class MoodHealthExchange: @unchecked Sendable {
 						guard success else { completion(.failure(ExchangeError.saveFailed)); return }
 						do {
 							for (mood, sample) in zip(exportedMoods, samples) { mood.healthKitUUID = sample.uuid.uuidString }
-							try self.save(exportContext)
+							try self.save(context)
 							completion(.success(samples.count))
 						} catch { completion(.failure(error)) }
 					}
