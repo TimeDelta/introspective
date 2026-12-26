@@ -557,6 +557,11 @@ final class GrouperEditorContainmentTests: UnitTest {
 
 class Test: XCTestCase {
 
+	/// How long a test waits for UIKit to finish presenting, appearing or running queued main-queue work.
+	/// It takes milliseconds locally, but a busy CI simulator has taken more than 5 seconds, so the
+	/// same assertions failed or passed depending on the runner. A passing test never spends this budget.
+	static let uiKitTimeout: TimeInterval = 20
+
 	public final var injectionProvider: FakeInjectionProvider!
 
 	override func record(_ issue: XCTIssue) {
