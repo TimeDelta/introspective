@@ -442,7 +442,7 @@ class GroupDefinitionTableViewControllerUnitTests: UnitTest {
 		let indexPath = IndexPath(row: 0, section: 0)
 
 		// when
-		let editActions = controller.tableView(tableView, editActionsForRowAt: indexPath)
+		let editActions = controller.tableView(tableView, trailingSwipeActionsConfigurationForRowAt: indexPath)?.actions
 
 		// then
 		guard let actions = editActions else {
@@ -464,17 +464,17 @@ class GroupDefinitionTableViewControllerUnitTests: UnitTest {
 		let createdDefinition = FakeGroupDefinition()
 		createdDefinition.isValidAnswer = false
 		fakeSampleGrouperFactory.groupDefinitionToReturn = createdDefinition
-		fakeUiUtil.stubTableViewRowAction(UITableViewRowAction())
+		fakeUiUtil.stubContextualAction(UIContextualAction())
 
 		// when
-		let actions = controller.tableView(tableView, editActionsForRowAt: indexPath)
-		let handlerCaptor = CapturedValues<(UITableViewRowAction, IndexPath) -> Void>()
-		handlerCaptor.record(assertCalls(fakeUiUtil.tableViewRowActionCalls.filter { call in call.style == .destructive }).map { $0.handler })
+		let actions = controller.tableView(tableView, trailingSwipeActionsConfigurationForRowAt: indexPath)?.actions
+		let handlerCaptor = CapturedValues<UIContextualAction.Handler>()
+		handlerCaptor.record(assertCalls(fakeUiUtil.contextualActionCalls.filter { call in call.style == .destructive }).map { $0.handler })
 		guard let handler = handlerCaptor.value else {
 			XCTFail("handler was nil")
 			return
 		}
-		handler(actions![0], indexPath)
+		handler(actions![0], UIView(), { _ in })
 
 		// then
 		guard let definition = controller.groupDefinition else {

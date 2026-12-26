@@ -144,17 +144,18 @@ public final class GroupDefinitionTableViewController: UITableViewController {
 
 	public final override func tableView(
 		_ tableView: UITableView,
-		editActionsForRowAt indexPath: IndexPath
-	) -> [UITableViewRowAction]? {
-		guard indexPath.section == 1 else { return [] }
+		trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath
+	) -> UISwipeActionsConfiguration? {
+		guard indexPath.section == 1 else { return UISwipeActionsConfiguration(actions: []) }
 		let delete = injected(UiUtil.self)
-			.tableViewRowAction(style: .destructive, title: "🗑️") { _, indexPath in
+			.contextualAction(style: .destructive, title: "🗑️") { _, _, completion in
 				self.expressionParts.remove(at: indexPath.row)
 				self.validate()
 				tableView.deleteRows(at: [indexPath], with: .fade)
 				tableView.reloadData()
+				completion(true)
 			}
-		return [delete]
+		return UISwipeActionsConfiguration(actions: [delete])
 	}
 
 	public final override func tableView(_: UITableView, canMoveRowAt indexPath: IndexPath) -> Bool {

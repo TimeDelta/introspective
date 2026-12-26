@@ -159,15 +159,15 @@ public final class MedicationDosesTableViewController: UITableViewController {
 
 	public final override func tableView(
 		_ tableView: UITableView,
-		editActionsForRowAt indexPath: IndexPath
-	) -> [UITableViewRowAction]? {
+		trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath
+	) -> UISwipeActionsConfiguration? {
 		guard indexPath.section != Me.informationSectionIndex else { return nil }
 
 		let dose = filteredDoses[indexPath.row]
-		let delete = injected(UiUtil.self).tableViewRowAction(
+		let delete = injected(UiUtil.self).contextualAction(
 			style: .destructive,
 			title: "🗑️"
-		) { _, indexPath in
+		) { _, _, completion in
 			let alert = injected(UiUtil.self).alert(
 				title: "Are you sure you want to delete this dose?",
 				message: self.getTextForDoseAt(indexPath.row),
@@ -197,6 +197,8 @@ public final class MedicationDosesTableViewController: UITableViewController {
 				handler: nil
 			))
 			self.present(alert, animated: false, completion: nil)
+			// The alert asks for confirmation, so close the swipe now; Yes deletes the row itself.
+			completion(false)
 		}
 		delete.accessibilityLabel = "Delete dose"
 		let dateText = injected(CalendarUtil.self)
@@ -207,7 +209,7 @@ public final class MedicationDosesTableViewController: UITableViewController {
 		}
 		delete.accessibilityHint = "Delete the \(dosageText)dose of \(medication.name) taken on \(dateText)"
 
-		return [delete]
+		return UISwipeActionsConfiguration(actions: [delete])
 	}
 
 	public final override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {

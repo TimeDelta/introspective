@@ -150,17 +150,18 @@ public final class GroupingChooserTableViewControllerImpl: UITableViewController
 
 	public final override func tableView(
 		_ tableView: UITableView,
-		editActionsForRowAt indexPath: IndexPath
-	) -> [UITableViewRowAction]? {
-		guard indexPath.section == 1 else { return [] }
+		trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath
+	) -> UISwipeActionsConfiguration? {
+		guard indexPath.section == 1 else { return UISwipeActionsConfiguration(actions: []) }
 		guard let advancedGrouper = currentGrouper as? AdvancedSampleGrouper else { return nil }
-		let delete = UITableViewRowAction(style: .destructive, title: "🗑️") { _, indexPath in
+		let delete = injected(UiUtil.self).contextualAction(style: .destructive, title: "🗑️") { _, _, completion in
 			advancedGrouper.groupDefinitions.remove(at: indexPath.row)
 			self.updateDoneButtonState()
 			tableView.deleteRows(at: [indexPath], with: .fade)
 			tableView.reloadData()
+			completion(true)
 		}
-		return [delete]
+		return UISwipeActionsConfiguration(actions: [delete])
 	}
 
 	// MARK: - Button Actions

@@ -134,12 +134,6 @@ final class FakeUiUtil: UiUtil {
 		let handler: ((UIAlertAction) -> Void)?
 	}
 
-	struct TableViewRowActionCall {
-		let style: UITableViewRowAction.Style
-		let title: String?
-		let handler: (UITableViewRowAction, IndexPath) -> Void
-	}
-
 	struct ContextualActionCall {
 		let style: UIContextualAction.Style
 		let title: String?
@@ -215,7 +209,6 @@ final class FakeUiUtil: UiUtil {
 	private var tableViewCellAnswers = [(identifier: String?, answers: StubAnswers<UITableViewCell>)]()
 	private var alertAnswers = StubAnswers<UIAlertController>()
 	private var alertActionAnswers = [(title: String?, answers: StubAnswers<UIAlertAction>)]()
-	private var tableViewRowActionAnswers = StubAnswers<UITableViewRowAction>()
 	private var contextualActionAnswers = StubAnswers<UIContextualAction>()
 
 	// MARK: - Hooks run when the matching method is called
@@ -234,7 +227,6 @@ final class FakeUiUtil: UiUtil {
 	private(set) var controllerCalls = [ControllerCall]()
 	private(set) var alertCalls = [AlertCall]()
 	private(set) var alertActionCalls = [AlertActionCall]()
-	private(set) var tableViewRowActionCalls = [TableViewRowActionCall]()
 	private(set) var contextualActionCalls = [ContextualActionCall]()
 	private(set) var stopObservingCalls = [StopObservingCall]()
 	private(set) var postCalls = [PostCall]()
@@ -253,7 +245,6 @@ final class FakeUiUtil: UiUtil {
 		controllerCalls.removeAll()
 		alertCalls.removeAll()
 		alertActionCalls.removeAll()
-		tableViewRowActionCalls.removeAll()
 		contextualActionCalls.removeAll()
 		stopObservingCalls.removeAll()
 		postCalls.removeAll()
@@ -277,7 +268,6 @@ final class FakeUiUtil: UiUtil {
 		tableViewCellAnswers.removeAll()
 		alertAnswers.set([])
 		alertActionAnswers.removeAll()
-		tableViewRowActionAnswers.set([])
 		contextualActionAnswers.set([])
 		onSetBackButton = nil
 		onAlertAction = nil
@@ -319,10 +309,6 @@ final class FakeUiUtil: UiUtil {
 		var stubAnswers = StubAnswers<UIAlertAction>()
 		stubAnswers.set(actions)
 		alertActionAnswers.append((title: title, answers: stubAnswers))
-	}
-
-	func stubTableViewRowAction(_ actions: UITableViewRowAction...) {
-		tableViewRowActionAnswers.set(actions)
 	}
 
 	func stubContextualAction(_ actions: UIContextualAction...) {
@@ -418,15 +404,6 @@ final class FakeUiUtil: UiUtil {
 	func alert(title: String?, message: String?, preferredStyle: UIAlertController.Style) -> UIAlertController {
 		alertCalls.append(AlertCall(title: title, message: message, preferredStyle: preferredStyle))
 		return alertAnswers.next() ?? realUiUtil.alert(title: title, message: message, preferredStyle: preferredStyle)
-	}
-
-	func tableViewRowAction(
-		style: UITableViewRowAction.Style,
-		title: String?,
-		handler: @escaping (UITableViewRowAction, IndexPath) -> Void
-	) -> UITableViewRowAction {
-		tableViewRowActionCalls.append(TableViewRowActionCall(style: style, title: title, handler: handler))
-		return tableViewRowActionAnswers.next() ?? realUiUtil.tableViewRowAction(style: style, title: title, handler: handler)
 	}
 
 	func alertAction(title: String?, style: UIAlertAction.Style, handler: ((UIAlertAction) -> Void)?) -> UIAlertAction {
