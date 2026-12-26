@@ -284,11 +284,11 @@ public final class QueryViewControllerImpl: UITableViewController, QueryViewCont
 
 	public final override func tableView(
 		_ tableView: UITableView,
-		editActionsForRowAt indexPath: IndexPath
-	) -> [UITableViewRowAction]? {
+		trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath
+	) -> UISwipeActionsConfiguration? {
 		guard indexPath.section > 0 || indexPath.row > 0 else { return nil }
 		let delete = injected(UiUtil.self)
-			.tableViewRowAction(style: .destructive, title: "🗑️") { _, indexPath in
+			.contextualAction(style: .destructive, title: "🗑️") { _, _, completion in
 				if indexPath.row == 0 {
 					let orphanedParts = self.queries[indexPath.section].parts
 					self.queries.remove(at: indexPath.section)
@@ -300,9 +300,10 @@ public final class QueryViewControllerImpl: UITableViewController, QueryViewCont
 				}
 				tableView.reloadData()
 				self.validate()
+				completion(true)
 			}
 
-		return [delete]
+		return UISwipeActionsConfiguration(actions: [delete])
 	}
 
 	public final override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {

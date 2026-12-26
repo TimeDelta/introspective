@@ -51,11 +51,6 @@ public protocol UiUtil {
 	) -> Type
 	@MainActor func documentPicker(docTypes: [String], in pickerMode: UIDocumentPickerMode) -> UIDocumentPickerViewController
 	@MainActor func alert(title: String?, message: String?, preferredStyle: UIAlertController.Style) -> UIAlertController
-	@MainActor func tableViewRowAction(
-		style: UITableViewRowAction.Style,
-		title: String?,
-		handler: @escaping (UITableViewRowAction, IndexPath) -> Void
-	) -> UITableViewRowAction
 	@MainActor func alertAction(
 		title: String?,
 		style: UIAlertAction.Style,
@@ -308,14 +303,6 @@ public final class UiUtilImpl: UiUtil, @unchecked Sendable {
 
 	@MainActor public func alert(title: String?, message: String?, preferredStyle: UIAlertController.Style) -> UIAlertController {
 		UIAlertController(title: title, message: message, preferredStyle: preferredStyle)
-	}
-
-	@MainActor public func tableViewRowAction(
-		style: UITableViewRowAction.Style,
-		title: String?,
-		handler: @escaping (UITableViewRowAction, IndexPath) -> Void
-	) -> UITableViewRowAction {
-		UITableViewRowAction(style: style, title: title, handler: handler)
 	}
 
 	@MainActor public func alertAction(

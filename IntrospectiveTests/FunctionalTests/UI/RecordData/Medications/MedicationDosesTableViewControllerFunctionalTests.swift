@@ -121,10 +121,10 @@ final class MedicationDosesTableViewControllerFunctionalTests: FunctionalTest {
 		let indexPath = IndexPath(row: 0, section: 1)
 
 		// when
-		let actions = controller.tableView(tableView, editActionsForRowAt: indexPath)
-		let deleteHandlerCaptor = CapturedValues<((UITableViewRowAction, IndexPath) -> Void)>()
-		deleteHandlerCaptor.record(assertCalls(uiUtil.tableViewRowActionCalls).map { $0.handler })
-		deleteHandlerCaptor.value!(actions![0], indexPath)
+		let actions = controller.tableView(tableView, trailingSwipeActionsConfigurationForRowAt: indexPath)?.actions
+		let deleteHandlerCaptor = CapturedValues<UIContextualAction.Handler>()
+		deleteHandlerCaptor.record(assertCalls(uiUtil.contextualActionCalls).map { $0.handler })
+		deleteHandlerCaptor.value!(actions![0], UIView(), { _ in })
 		let noHandlerCaptor = CapturedValues<((UIAlertAction) -> Void)?>()
 		noHandlerCaptor.record(assertCalls(uiUtil.alertActionCalls.filter { call in call.title == "No" }).map { $0.handler })
 
@@ -147,10 +147,10 @@ final class MedicationDosesTableViewControllerFunctionalTests: FunctionalTest {
 		let indexPath = IndexPath(row: 0, section: 1)
 
 		// when
-		let actions = controller.tableView(tableView, editActionsForRowAt: indexPath)
-		let deleteHandlerCaptor = CapturedValues<((UITableViewRowAction, IndexPath) -> Void)>()
-		deleteHandlerCaptor.record(assertCalls(uiUtil.tableViewRowActionCalls).map { $0.handler })
-		deleteHandlerCaptor.value!(actions![0], indexPath)
+		let actions = controller.tableView(tableView, trailingSwipeActionsConfigurationForRowAt: indexPath)?.actions
+		let deleteHandlerCaptor = CapturedValues<UIContextualAction.Handler>()
+		deleteHandlerCaptor.record(assertCalls(uiUtil.contextualActionCalls).map { $0.handler })
+		deleteHandlerCaptor.value!(actions![0], UIView(), { _ in })
 		let yesHandlerCaptor = CapturedValues<((UIAlertAction) -> Void)?>()
 		yesHandlerCaptor.record(assertCalls(uiUtil.alertActionCalls.filter { call in call.title == "Yes" }).map { $0.handler })
 		guard yesHandlerCaptor.allValues.count > 0 else {
@@ -193,10 +193,10 @@ final class MedicationDosesTableViewControllerFunctionalTests: FunctionalTest {
 		let indexPath = IndexPath(row: 1, section: 1)
 
 		// when
-		let actions = controller.tableView(tableView, editActionsForRowAt: indexPath)
-		let deleteHandlerCaptor = CapturedValues<((UITableViewRowAction, IndexPath) -> Void)>()
-		deleteHandlerCaptor.record(assertCalls(uiUtil.tableViewRowActionCalls).map { $0.handler })
-		deleteHandlerCaptor.value!(actions![0], indexPath)
+		let actions = controller.tableView(tableView, trailingSwipeActionsConfigurationForRowAt: indexPath)?.actions
+		let deleteHandlerCaptor = CapturedValues<UIContextualAction.Handler>()
+		deleteHandlerCaptor.record(assertCalls(uiUtil.contextualActionCalls).map { $0.handler })
+		deleteHandlerCaptor.value!(actions![0], UIView(), { _ in })
 		let yesHandlerCaptor = CapturedValues<((UIAlertAction) -> Void)?>()
 		yesHandlerCaptor.record(assertCalls(uiUtil.alertActionCalls.filter { call in call.title == "Yes" }).map { $0.handler })
 		guard yesHandlerCaptor.allValues.count > 0 else {
@@ -958,7 +958,7 @@ final class MedicationDosesTableViewControllerFunctionalTests: FunctionalTest {
 	func mockDeleteActionRequirements() {
 		uiUtil.stubAlert(UIAlertController())
 		uiUtil.stubAlertAction(UIAlertAction())
-		uiUtil.stubTableViewRowAction(UITableViewRowAction())
+		uiUtil.stubContextualAction(UIContextualAction())
 	}
 
 	func dateString(_ date: Date, dateStyle: DateFormatter.Style, timeStyle: DateFormatter.Style) -> String {
