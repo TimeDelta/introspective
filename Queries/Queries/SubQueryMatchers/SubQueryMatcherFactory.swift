@@ -19,7 +19,7 @@ public protocol SubQueryMatcherFactory {
 }
 
 public final class SubQueryMatcherFactoryImpl: SubQueryMatcherFactory {
-	public static var allMatcherTypes: [SubQueryMatcher.Type] = [
+	public static let allMatcherTypes: [SubQueryMatcher.Type]  = [
 		WithinXCalendarUnitsSubQueryMatcher.self,
 		WithinXCalendarUnitsBeforeSubQueryMatcher.self,
 		WithinXCalendarUnitsAfterSubQueryMatcher.self,

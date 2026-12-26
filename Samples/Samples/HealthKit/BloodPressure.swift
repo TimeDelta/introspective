@@ -25,8 +25,8 @@ public final class BloodPressure: HealthKitCorrelationSample {
 	public static let correlationType: HKCorrelationType = HKCorrelationType
 		.correlationType(forIdentifier: .bloodPressure)!
 	public static let sampleType: HKSampleType = correlationType
-	public static var readPermissions: Set<HKObjectType> = Set([systolicQuantityType, diastolicQuantityType])
-	public static var writePermissions: Set<HKSampleType> = Set([systolicQuantityType, diastolicQuantityType])
+	public static let readPermissions: Set<HKObjectType>  = Set([systolicQuantityType, diastolicQuantityType])
+	public static let writePermissions: Set<HKSampleType>  = Set([systolicQuantityType, diastolicQuantityType])
 	public static var systolicUnit: HKUnit = HKUnit.millimeterOfMercury()
 	public static var diastolicUnit: HKUnit = HKUnit.millimeterOfMercury()
 

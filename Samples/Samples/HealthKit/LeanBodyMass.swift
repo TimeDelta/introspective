@@ -20,8 +20,8 @@ public final class LeanBodyMass: HealthKitQuantitySample {
 
 	public static let quantityType: HKQuantityType = HKQuantityType.quantityType(forIdentifier: .leanBodyMass)!
 	public static let sampleType: HKSampleType = quantityType
-	public static var readPermissions: Set<HKObjectType> = Set([sampleType])
-	public static var writePermissions: Set<HKSampleType> = Set([sampleType])
+	public static let readPermissions: Set<HKObjectType>  = Set([sampleType])
+	public static let writePermissions: Set<HKSampleType>  = Set([sampleType])
 	public static var unit: HKUnit = HKUnit(from: .pound)
 	public final var unitString: String {
 		valueUnit.unitString
