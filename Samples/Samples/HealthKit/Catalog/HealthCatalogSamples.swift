@@ -7,8 +7,9 @@ import Common
 /// intentionally do not depend on the number or order of available Health types.
 private enum CatalogAttributes {
     static let lock = NSLock()
-    static var values: [Int16: DoubleAttribute] = [:]
-    static var units: [Int16: HKUnit] = [:]
+    // Both caches are read and written only while holding `lock`.
+    nonisolated(unsafe) static var values: [Int16: DoubleAttribute] = [:]
+    nonisolated(unsafe) static var units: [Int16: HKUnit] = [:]
     static let quantityDuration = DurationAttribute(id: 1)
     static let unit = TextAttribute(id: 2, name: "Display Unit")
     static let category = TextAttribute(id: 0, name: "Category", pluralName: "Categories")

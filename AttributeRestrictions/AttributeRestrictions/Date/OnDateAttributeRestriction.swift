@@ -27,7 +27,7 @@ public final class OnDateAttributeRestriction: DateAttributeRestriction, Equatab
 	// MARK: - Attributes
 
 	public static let dateAttribute = DateOnlyAttribute(id: 0)
-	public static var attributes: [Attribute] = [
+	public static let attributes: [Attribute] = [
 		dateAttribute,
 	]
 

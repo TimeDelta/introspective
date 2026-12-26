@@ -16,7 +16,9 @@ public struct HealthExternalRecord {
 /// Read-only adapters for characteristics, daily activity summaries, the
 /// medication list, and user-selected verifiable records. Only the selected
 /// family's permission is requested. The store is created on first real read.
-public final class HealthExternalRecordReader {
+/// Unchecked because the lazily created store is mutable; it is read and written only while holding `lock`.
+/// The injected closures are constants supplied by tests or the app at creation.
+public final class HealthExternalRecordReader: @unchecked Sendable {
 	public typealias Authorization = (Set<HKObjectType>, @escaping (Error?) -> Void) -> Void
 	public typealias ProfileRead = (HealthTypeDescriptor) throws -> HealthExternalRecord
 	private let lock = NSLock()

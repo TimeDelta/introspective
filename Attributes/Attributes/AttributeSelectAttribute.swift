@@ -8,7 +8,7 @@
 
 import Foundation
 
-public final class AttributeSelectAttribute: TypedSelectOneAttribute<Attribute> {
+public final class AttributeSelectAttribute: TypedSelectOneAttribute<Attribute>, @unchecked Sendable {
 	public init(
 		id: Int16,
 		name: String = "Attribute",

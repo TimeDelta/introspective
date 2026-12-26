@@ -6,7 +6,9 @@ import Samples
 
 /// A read-only query tree uses one managed-object queue and one captured clock.
 /// The caller owns the context and must not transfer its managed objects to UI.
-public final class QueryReadContext {
+/// Unchecked because its caches are mutable: every method other than `perform` is used only on the
+/// context's owning queue, as the notes on each say, which the compiler can't check.
+public final class QueryReadContext: @unchecked Sendable {
 	public let context: NSManagedObjectContext
 	private let date: Date
 	private let convertTimeZones: Bool
@@ -85,6 +87,8 @@ public final class QueryReadContext {
 	}
 
 	public func perform(_ action: @escaping () -> Void) {
+		// The action runs on the context's queue, the only queue that uses the objects it captures.
+		nonisolated(unsafe) let action = action
 		context.perform { self.execute(action) }
 	}
 

@@ -5,7 +5,8 @@ import WidgetKit
 /// Covers existing app editors and Siri actions as well as the new recording controls.
 public enum ActivityWidgetRefresh {
 	private static let lock = NSLock()
-	private static var observer: NSObjectProtocol?
+	/// Read and written only while holding `lock`.
+	nonisolated(unsafe) private static var observer: NSObjectProtocol?
 
 	public static func startObserving() {
 		lock.lock()

@@ -10,7 +10,7 @@ import Foundation
 
 import Common
 
-public protocol Attribute {
+public protocol Attribute: Sendable {
 	/// An unchanging value that can be used to differentiate this attribute from the other attributes for a given sample type in the persistence layer
 	var id: Int16 { get }
 	/// This is a name that should be understandable by the user
@@ -42,9 +42,11 @@ public extension Attribute {
 	}
 }
 
-open class AttributeBase<ValueType>: Attribute {
+/// Unchecked because the class is open: the compiler can't check subclasses. Every stored property here is a
+/// constant, and subclasses must keep theirs constant too, so shared attribute instances are safe to read anywhere.
+open class AttributeBase<ValueType>: Attribute, @unchecked Sendable {
 	/// An unchanging value that can be used to differentiate this attribute from the other attributes for a given sample type in the persistence layer
-	public final var id: Int16
+	public final let id: Int16
 	/// This is a name that should be understandable by the user
 	public final let name: String
 	public final let pluralName: String

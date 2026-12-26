@@ -8,7 +8,7 @@ public enum StressReminderService {
 	/// Reminders use their own completed days; recording a mood does not complete a stress check-in.
 	public static func refresh(now: Date = Date(), calendar: Calendar = .current,
 		preferences: StressReminderPreferences = .shared, scheduler: StressReminderScheduler = .shared,
-		completion: @escaping (Error?) -> Void = { _ in }) {
+		completion: @escaping @Sendable (Error?) -> Void = { _ in }) {
 		guard Thread.isMainThread else {
 			DispatchQueue.main.async { refresh(now: now, calendar: calendar, preferences: preferences, scheduler: scheduler, completion: completion) }
 			return

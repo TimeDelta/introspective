@@ -10,7 +10,7 @@ import Foundation
 
 import Common
 
-public final class TimeOfDayAttribute: AttributeBase<TimeOfDay>, ComparableAttribute {
+public final class TimeOfDayAttribute: AttributeBase<TimeOfDay>, ComparableAttribute, @unchecked Sendable {
 	public final override var typeName: String {
 		"Time Unit"
 	}

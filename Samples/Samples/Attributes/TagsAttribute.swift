@@ -14,7 +14,7 @@ import Common
 import DependencyInjection
 import Persistence
 
-public class TagsAttribute: TypedMultiSelectAttribute<Tag> {
+public class TagsAttribute: TypedMultiSelectAttribute<Tag>, @unchecked Sendable {
 	public final override var typeName: String {
 		"Tags"
 	}
@@ -54,4 +54,4 @@ public class TagsAttribute: TypedMultiSelectAttribute<Tag> {
 /// Just to be able to identify it for tag attribute restrictions
 /// because it has to be treated differently since a tag can come from
 /// the activity definition as well as the activity's tags variable
-public final class ActivityTagsAttribute: TagsAttribute {}
+public final class ActivityTagsAttribute: TagsAttribute, @unchecked Sendable {}

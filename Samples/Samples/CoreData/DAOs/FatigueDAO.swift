@@ -34,7 +34,7 @@ extension FatigueDAO {
 	}
 }
 
-public final class FatigueDAOImpl: SingleDateSampleDAO<FatigueImpl>, FatigueDAO {
+public final class FatigueDAOImpl: SingleDateSampleDAO<FatigueImpl>, FatigueDAO, @unchecked Sendable {
 	private typealias Me = FatigueDAOImpl
 
 	private static let signpost =

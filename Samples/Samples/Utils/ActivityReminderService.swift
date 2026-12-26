@@ -27,14 +27,17 @@ public enum ActivityReminderService {
 	public static let openReviewNotification = Notification.Name("openActivityCatchUp")
 	public static let openAutoNoteNotification = Notification.Name("openActivityAutoNote")
 	private static let observerLock = NSLock()
-	private static var observer: NSObjectProtocol?
+	/// Read and written only while holding `observerLock`.
+	nonisolated(unsafe) private static var observer: NSObjectProtocol?
 	/// Accessed only on the main queue; bulk imports need one fresh reconciliation.
-	private static var pendingRefresh: DispatchWorkItem?
+	nonisolated(unsafe) private static var pendingRefresh: DispatchWorkItem?
 
 	public static func refresh(now: Date? = nil, preferences: ActivityReminderPreferences = .shared,
 		scheduler: ActivityReminderScheduler = .shared,
 		completion: @escaping (Error?) -> Void = { _ in }) {
 		guard Thread.isMainThread else {
+			// The completion is called only on the main queue, after this hop.
+			nonisolated(unsafe) let completion = completion
 			DispatchQueue.main.async { refresh(now: now, preferences: preferences, scheduler: scheduler, completion: completion) }
 			return
 		}
@@ -67,6 +70,9 @@ public enum ActivityReminderService {
 		scheduler: ActivityReminderScheduler = .shared,
 		completion: @escaping (Result<ActivityReminderActionResult, Error>) -> Void) {
 		guard Thread.isMainThread else {
+			// The notification's user info is a property list that nothing mutates, and the completion is
+			// called only on the main queue, after this hop.
+			nonisolated(unsafe) let userInfo = userInfo, completion = completion
 			DispatchQueue.main.async {
 				handleResponse(actionIdentifier: actionIdentifier, userInfo: userInfo, now: now,
 					preferences: preferences, scheduler: scheduler, completion: completion)

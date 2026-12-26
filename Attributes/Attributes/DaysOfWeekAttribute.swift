@@ -10,7 +10,7 @@ import Foundation
 
 import Common
 
-public final class DaysOfWeekAttribute: ComparableTypedMultiSelectAttribute<DayOfWeek> {
+public final class DaysOfWeekAttribute: ComparableTypedMultiSelectAttribute<DayOfWeek>, @unchecked Sendable {
 	public final override var typeName: String {
 		"Days of the Week"
 	}

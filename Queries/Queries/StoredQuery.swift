@@ -79,7 +79,7 @@ public final class StoredQuery: NSManagedObject, CoreDataObject {
 /// Stable identifiers and scalar values; never archive arbitrary matcher classes.
 private struct SavedMatcher: Codable {
 	// Append only: these positions are persisted.
-	private static let types: [SubQueryMatcher.Type] = [WithinXCalendarUnitsSubQueryMatcher.self,
+	nonisolated(unsafe) private static let types: [SubQueryMatcher.Type] = [WithinXCalendarUnitsSubQueryMatcher.self,
 		WithinXCalendarUnitsBeforeSubQueryMatcher.self, WithinXCalendarUnitsAfterSubQueryMatcher.self,
 		InSameCalendarUnitSubQueryMatcher.self, SameDatesSubQueryMatcher.self,
 		SameStartDatesSubQueryMatcher.self, SameEndDatesSubQueryMatcher.self]

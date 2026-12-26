@@ -22,7 +22,8 @@ func samplesMatch(_ first: [Sample], _ second: [Sample]) -> Bool {
 	first.elementsEqual(second, by: { $0.equalTo($1) })
 }
 
-final class FakeAttribute: Attribute {
+/// Tests set these properties before the fake is shared, so unchecked is safe here.
+final class FakeAttribute: Attribute, @unchecked Sendable {
 	var id: Int16 = 0
 	var name = "Fake attribute"
 	var pluralName = "Fake attributes"

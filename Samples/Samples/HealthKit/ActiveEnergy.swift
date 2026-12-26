@@ -51,7 +51,7 @@ public final class ActiveEnergy: HealthKitQuantitySample {
 		CommonSampleAttributes.healthKitStartDate,
 		CommonSampleAttributes.healthKitEndDate,
 	]
-	public static var dateAttributes: [DateType: DateAttribute] = [
+	public static let dateAttributes: [DateType: DateAttribute] = [
 		.start: CommonSampleAttributes.healthKitStartDate,
 		.end: CommonSampleAttributes.healthKitEndDate,
 	]

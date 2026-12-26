@@ -20,7 +20,7 @@ public protocol MoodUtil {
 	func scaleMood(_ mood: inout Mood)
 }
 
-public final class MoodUtilImpl: MoodUtil {
+public final class MoodUtilImpl: MoodUtil, Sendable {
 	private typealias Me = MoodUtilImpl
 
 	private static let log = Log()
@@ -56,7 +56,9 @@ public final class MoodUtilImpl: MoodUtil {
 
 /// Manual, additive exchange. Existing records and deletions are not synchronized.
 @available(iOS 18.0, *)
-public final class MoodHealthExchange {
+/// Unchecked because Health callbacks capture it; its stored properties are constants, and every
+/// completion and managed object it touches is used only on the main queue, after a hop.
+public final class MoodHealthExchange: @unchecked Sendable {
 	public enum ExchangeError: LocalizedError {
 		case unavailable, authorizationFailed, writeDenied, invalidRating, saveFailed
 		public var errorDescription: String? {
@@ -71,7 +73,7 @@ public final class MoodHealthExchange {
 	}
 
 	internal static let exportMarker = "com.bnova.Introspective.moodExport"
-	private lazy var store = SharedHealthStore.store
+	private let store = SharedHealthStore.store
 	private let type = HKObjectType.stateOfMindType()
 
 	public init() {}
@@ -86,6 +88,7 @@ public final class MoodHealthExchange {
 	}
 
 	private func authorize(write: Bool, completion: @escaping (Error?) -> Void) {
+		nonisolated(unsafe) let completion = completion
 		guard HKHealthStore.isHealthDataAvailable() else {
 			completion(ExchangeError.unavailable)
 			return
@@ -104,6 +107,7 @@ public final class MoodHealthExchange {
 	}
 
 	public func importMoods(completion: @escaping (Result<Int, Error>) -> Void) {
+		nonisolated(unsafe) let completion = completion
 		authorize(write: false) { error in
 			if let error = error { completion(.failure(error)); return }
 			let query = HKSampleQuery(sampleType: self.type, predicate: nil,
@@ -173,6 +177,7 @@ public final class MoodHealthExchange {
 	}
 
 	public func exportMoods(completion: @escaping (Result<Int, Error>) -> Void) {
+		nonisolated(unsafe) let completion = completion
 		authorize(write: true) { error in
 			if let error = error { completion(.failure(error)); return }
 			do {
@@ -182,13 +187,15 @@ public final class MoodHealthExchange {
 				}
 				// Validate the entire batch before making any Health writes.
 				let samples = try moods.map(Self.exportSample)
+				// The moods belong to a main-queue context and are touched again only after the hop to main.
+				nonisolated(unsafe) let exportedMoods = moods
 				guard !samples.isEmpty else { completion(.success(0)); return }
 				self.store.save(samples) { success, error in
 					DispatchQueue.main.async {
 						if let error = error { completion(.failure(error)); return }
 						guard success else { completion(.failure(ExchangeError.saveFailed)); return }
 						do {
-							for (mood, sample) in zip(moods, samples) { mood.healthKitUUID = sample.uuid.uuidString }
+							for (mood, sample) in zip(exportedMoods, samples) { mood.healthKitUUID = sample.uuid.uuidString }
 							try self.save(context)
 							completion(.success(samples.count))
 						} catch { completion(.failure(error)) }

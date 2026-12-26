@@ -21,7 +21,7 @@ public final class PerTagSampleGrouper: SampleGrouper {
 
 	// MARK: - Display Information
 
-	public static var userVisibleDescription: String = "Group By Tag"
+	public static let userVisibleDescription: String = "Group By Tag"
 	public let attributedName: String = "Group By Tag"
 	public var description: String {
 		guard let groupByAttribute = groupByAttribute else {

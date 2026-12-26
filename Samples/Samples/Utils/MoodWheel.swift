@@ -5,7 +5,7 @@ import Common
 import DependencyInjection
 import Persistence
 
-public enum MoodWheelEmotion: String, CaseIterable, Codable {
+public enum MoodWheelEmotion: String, CaseIterable, Codable, Sendable {
 	case joy, interest, calm, sadness, fear, anger, disgust, surprise
 	case confidence, boredom, anticipation, attraction, neutral
 

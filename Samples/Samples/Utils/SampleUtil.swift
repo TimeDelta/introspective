@@ -89,7 +89,7 @@ public extension SampleUtil {
 	}
 }
 
-public final class SampleUtilImpl: SampleUtil {
+public final class SampleUtilImpl: SampleUtil, Sendable {
 	private final let signpost = Signpost(log: OSLog(subsystem: Bundle.main.bundleIdentifier!, category: "SampleUtil"))
 
 	// need this because protocols don't conform to themselves

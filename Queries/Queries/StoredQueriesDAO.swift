@@ -14,7 +14,7 @@ public protocol StoredQueriesDAO {
 	func delete(_ query: StoredQuery) throws
 }
 
-public final class StoredQueriesDAOImpl: StoredQueriesDAO {
+public final class StoredQueriesDAOImpl: StoredQueriesDAO, Sendable {
 	public init() {}
 
 	public static func validName(_ value: String) throws -> String {

@@ -25,7 +25,7 @@ public final class OnDayOfWeekAttributeRestriction: DateAttributeRestriction, Eq
 	// MARK: - Attributes
 
 	public static let daysOfWeekAttribute = DaysOfWeekAttribute(id: 0)
-	public static var attributes: [Attribute] = [
+	public static let attributes: [Attribute] = [
 		daysOfWeekAttribute,
 	]
 

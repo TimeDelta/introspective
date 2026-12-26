@@ -354,7 +354,7 @@ public enum QueryExplanationBuilder {
 		}
 
 		private static let supportedRestrictions = Set(supportedRestrictionTypes.map { ObjectIdentifier($0) })
-		private static let supportedRestrictionTypes: [AttributeRestriction.Type] = [
+		nonisolated(unsafe) private static let supportedRestrictionTypes: [AttributeRestriction.Type] = [
 			ContainsStringAttributeRestriction.self, StartsWithStringAttributeRestriction.self, EndsWithStringAttributeRestriction.self,
 			EqualToStringAttributeRestriction.self, NotEqualToStringAttributeRestriction.self, EmptyStringAttributeRestriction.self, NotEmptyStringAttributeRestriction.self,
 			LessThanDoubleAttributeRestriction.self, LessThanOrEqualToDoubleAttributeRestriction.self, EqualToDoubleAttributeRestriction.self, GreaterThanOrEqualToDoubleAttributeRestriction.self, GreaterThanDoubleAttributeRestriction.self, NotEqualToDoubleAttributeRestriction.self,

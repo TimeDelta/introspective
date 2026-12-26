@@ -34,7 +34,7 @@ extension MoodDAO {
 	}
 }
 
-public final class MoodDAOImpl: SingleDateSampleDAO<MoodImpl>, MoodDAO {
+public final class MoodDAOImpl: SingleDateSampleDAO<MoodImpl>, MoodDAO, @unchecked Sendable {
 	private typealias Me = MoodDAOImpl
 
 	private static let signpost =

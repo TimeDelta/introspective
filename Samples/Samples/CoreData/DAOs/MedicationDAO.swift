@@ -94,7 +94,7 @@ extension MedicationDAO {
 	}
 }
 
-public final class MedicationDAOImpl: SingleDateSampleDAO<MedicationDose>, MedicationDAO {
+public final class MedicationDAOImpl: SingleDateSampleDAO<MedicationDose>, MedicationDAO, @unchecked Sendable {
 	private typealias Me = MedicationDAOImpl
 
 	private static let signpost =

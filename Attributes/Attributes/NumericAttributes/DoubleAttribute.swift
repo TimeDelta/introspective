@@ -10,7 +10,7 @@ import Foundation
 
 import Common
 
-public final class DoubleAttribute: AttributeBase<Double>, NumericAttribute {
+public final class DoubleAttribute: AttributeBase<Double>, NumericAttribute, @unchecked Sendable {
 	public final override var typeName: String {
 		"Number"
 	}

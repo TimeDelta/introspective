@@ -11,12 +11,12 @@ import Foundation
 import Common
 import DependencyInjection
 
-public class DateAttributeBase: AttributeBase<Date>, DateAttribute {
+public class DateAttributeBase: AttributeBase<Date>, DateAttribute, @unchecked Sendable {
 	public final let includeTime: Bool
 	public final let earliestDate: Date?
 	public final let latestDate: Date?
 
-	private final var dateFormat: String
+	private final let dateFormat: String
 
 	public init(
 		id: Int16,

@@ -73,7 +73,7 @@ public extension NumericSampleUtil {
 	}
 }
 
-public final class NumericSampleUtilImpl: NumericSampleUtil {
+public final class NumericSampleUtilImpl: NumericSampleUtil, Sendable {
 	/// - Note: It is the caller's job to make sure that the specified attribute can be cast to a `Double`
 	/// - Precondition: The provided samples array is not empty.
 	public final func average(

@@ -22,7 +22,7 @@ public final class DayOfWeekSampleGrouper: SampleGrouper {
 
 	// MARK: - Display Information
 
-	public static var userVisibleDescription: String = "Group By Day Of Week"
+	public static let userVisibleDescription: String = "Group By Day Of Week"
 	public let attributedName: String = "Group By Day Of Week"
 	public var description: String {
 		guard let groupByAttribute = groupByAttribute else {

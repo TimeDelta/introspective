@@ -19,7 +19,8 @@ public enum HealthExternalReadError: LocalizedError, Equatable {
 /// One-shot result ownership shared by the dedicated readers. Cancellation
 /// releases buffered values and the client closure, and never reports partial
 /// results as a successful read. Client code is always called outside the lock.
-final class HealthExternalCollectionState<Value> {
+/// Unchecked because its state is mutable; every read and write happens while holding `lock`.
+final class HealthExternalCollectionState<Value>: @unchecked Sendable {
 	private enum Status { case active, completed, failed, cancelled }
 	private let lock = NSLock()
 	private var status: Status = .active
