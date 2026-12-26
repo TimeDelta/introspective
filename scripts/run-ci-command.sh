@@ -20,8 +20,6 @@ for line in sys.stdin:
   fi
 }
 if run_logged_command "$@"; then
-  # PROBE ONLY (feature/strict-concurrency-3): list compiler warnings. Revert before the PR.
-  grep -E '\.swift:[0-9]+:[0-9]+: warning:' "$ci_command_log" | sort -u | head -n 3000 || true
   tail -n 40 "$ci_command_log"
 else
   ci_command_status=$?
