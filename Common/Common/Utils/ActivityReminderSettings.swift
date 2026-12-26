@@ -37,7 +37,8 @@ public struct ActivityReminderPrompt: Equatable, Sendable {
 }
 
 public enum ActivityReminderPlan {
-	/// Mood and stress can use 56 of iOS's 64 pending notification slots.
+	/// Mood and stress can use 56 of iOS's 64 pending notification slots, and medication reminders up to 4;
+	/// the scheduler gives activity reminders only the slots left.
 	public static let maximumPending = 8
 }
 

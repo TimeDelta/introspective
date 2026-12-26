@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		27258988DED0A63AD6B31C98E857D7FF /* MedicationRemindersViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FF65622BEAB017997DF6ED591F59887 /* MedicationRemindersViewController.swift */; };
 		7357BA6BB9B129A70A6A51C00490FBE3 /* DoseScheduleViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C052D17EDF6AE5D233037B07663DC56B /* DoseScheduleViewController.swift */; };
 		81BDDCAD1C36F51FD438A6426EAAD6CA /* MoodAssociationsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 246174121127E5EAC72717915E80692C /* MoodAssociationsViewController.swift */; };
 		6CED5B395C8D0DFAA1DCF8DBAE0B5729 /* ResultsSampleCells.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AA5F114D0B403721BC662CC66DB6941 /* ResultsSampleCells.swift */; };
@@ -727,6 +728,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		3FF65622BEAB017997DF6ED591F59887 /* MedicationRemindersViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MedicationRemindersViewController.swift; sourceTree = "<group>"; };
 		C052D17EDF6AE5D233037B07663DC56B /* DoseScheduleViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoseScheduleViewController.swift; sourceTree = "<group>"; };
 		246174121127E5EAC72717915E80692C /* MoodAssociationsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoodAssociationsViewController.swift; sourceTree = "<group>"; };
 		4AA5F114D0B403721BC662CC66DB6941 /* ResultsSampleCells.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResultsSampleCells.swift; sourceTree = "<group>"; };
@@ -2946,6 +2948,7 @@
 		D2CA5721E87BAFF1C6DB6D38557175FD /* Medications */ = {
 			isa = PBXGroup;
 			children = (
+				3FF65622BEAB017997DF6ED591F59887 /* MedicationRemindersViewController.swift */,
 				ACCDB2BD28C6ADB5A2956FFCAF74BC3B /* RecordMedicationTableViewController.swift */,
 				192AEAC095591D2156D2C1C6D7B79989 /* RecordMedicationTableViewCell.swift */,
 				949F55BA108C7F3F9253144543B9DA85 /* EditMedicationViewController.swift */,
@@ -3967,6 +3970,7 @@
 				7B43CB18BEA3998875674222D1A2AA52 /* AppLockController.swift in Sources */,
 				07280AE3579BA0D0B769591F /* MigratedSiriIntents.swift in Sources */,
 				90C1EFAE6284F47DC18431BE6B1028B3 /* MedicationDoseEditorViewController.swift in Sources */,
+				27258988DED0A63AD6B31C98E857D7FF /* MedicationRemindersViewController.swift in Sources */,
 				6F90C7DFED5E34346EF8C3635F46D94E /* ContainerView.swift in Sources */,
 				E82C2B66601BF7E2A088AE1017887B31 /* RecordActivityDefinitionTableViewCell.swift in Sources */,
 				7DB57004D2DDDE944DB3351DF027007D /* ActivityDefinitionTagsTableViewCell.swift in Sources */,

@@ -210,6 +210,8 @@ final class RecordDataTableViewController: UITableViewController, UIPopoverPrese
 	}
 
 	@objc private final func showRecordMedicationsScreen(notification _: Notification) {
+		// A medication reminder tapped while Medications is already showing shouldn't stack a second copy.
+		guard !(navigationController?.topViewController is RecordMedicationTableViewController) else { return }
 		let controller: RecordMedicationTableViewController = viewController(named: "medicationsTable")
 		if let navigationController = navigationController {
 			navigationController.pushViewController(controller, animated: false)
