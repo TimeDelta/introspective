@@ -97,17 +97,23 @@ final class PinnedQueryDashboardViewController: UITableViewController {
 			}
 		})
 		observers.append(center.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in
-			self?.inBackground = true
-			self?.cancelWork(); self?.cancelHealthObservation()
+			MainActor.assumeIsolated {
+				self?.inBackground = true
+				self?.cancelWork(); self?.cancelHealthObservation()
+			}
 		})
 		observers.append(center.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
-			self?.inBackground = false
-			self?.scheduleRefresh()
+			MainActor.assumeIsolated {
+				self?.inBackground = false
+				self?.scheduleRefresh()
+			}
 		})
 		for name in [UIApplication.significantTimeChangeNotification,
 			Notification.Name.NSCalendarDayChanged, .NSSystemTimeZoneDidChange, NSLocale.currentLocaleDidChangeNotification] {
 			observers.append(center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
-				self?.scheduleRefresh()
+				MainActor.assumeIsolated {
+					self?.scheduleRefresh()
+				}
 			})
 		}
 	}

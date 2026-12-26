@@ -11,9 +11,10 @@ import Common
 /// Covers the app's screens with a separate window while the optional app lock is on, and lifts the cover
 /// after Face ID, Touch ID or the device passcode. The cover sits above alerts and presented screens,
 /// and it also hides the app's content in the app switcher. Widgets and Siri are not affected.
+@MainActor
 final class AppLockController {
 	private typealias Me = AppLockController
-	private static let log = Log(category: "AppLock")
+	private nonisolated static let log = Log(category: "AppLock")
 
 	private let preferences: AppLockPreferences
 	private var session: AppLockSession
@@ -89,8 +90,10 @@ final class AppLockController {
 		}
 		context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Unlock Introspective") { [weak self] succeeded, _ in
 			DispatchQueue.main.async {
-				self?.session.authenticationFinished(succeeded: succeeded)
-				self?.render()
+				MainActor.assumeIsolated {
+					self?.session.authenticationFinished(succeeded: succeeded)
+					self?.render()
+				}
 			}
 		}
 	}

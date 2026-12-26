@@ -67,7 +67,9 @@ final class MoodWeeklyReviewViewController: UITableViewController {
 		tableView.tableHeaderView = header
 		for name in [UIApplication.didBecomeActiveNotification, .NSCalendarDayChanged, .NSSystemTimeZoneDidChange] {
 			observers.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
-				if self?.viewIfLoaded?.window != nil { self?.load() }
+				MainActor.assumeIsolated {
+					if self?.viewIfLoaded?.window != nil { self?.load() }
+				}
 			})
 		}
 		refreshControl = UIRefreshControl(); refreshControl?.addTarget(self, action: #selector(load), for: .valueChanged)

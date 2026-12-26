@@ -6,6 +6,7 @@ import UIExtensions
 
 /// One successful in-app recording can be undone during this app session.
 /// The recorder validates the token against current saved and pending data.
+@MainActor
 final class ActivityRecordingUndoSession {
 	enum Action { case recording, split }
 	static let shared = ActivityRecordingUndoSession()
@@ -40,9 +41,11 @@ final class ActivityRecordingUndoSession {
 }
 
 /// Share the same last action between the activity recorder and day review.
+@MainActor
 final class ActivityRecordingUndoToolbar: NSObject {
 	private weak var owner: UIViewController?
-	private var observer: NSObjectProtocol?
+	/// Set once in init and read in deinit, which can't be main-actor isolated.
+	nonisolated(unsafe) private var observer: NSObjectProtocol?
 	private var active = false
 	private var undoing = false
 	private let action: ActivityRecordingUndoSession.Action?
@@ -55,7 +58,7 @@ final class ActivityRecordingUndoToolbar: NSObject {
 		self.didUndo = didUndo
 		super.init()
 		observer = NotificationCenter.default.addObserver(forName: ActivityRecordingUndoSession.changed,
-			object: nil, queue: .main) { [weak self] _ in self?.update() }
+			object: nil, queue: .main) { [weak self] _ in MainActor.assumeIsolated { self?.update() } }
 	}
 	deinit { if let observer = observer { NotificationCenter.default.removeObserver(observer) } }
 

@@ -43,7 +43,7 @@ struct MigratedIntentError: Error, CustomLocalizedStringResourceConvertible {
 /// A recorded activity, returned by the activity actions in place of the old ActivityIntentInfo
 /// output. It keeps that type's property names.
 struct ActivityIntentInfoEntity: TransientAppEntity {
-	static var typeDisplayRepresentation: TypeDisplayRepresentation = "Activity"
+	static let typeDisplayRepresentation: TypeDisplayRepresentation = "Activity"
 
 	@Property(title: "Name") var displayString: String
 	@Property(title: "Start date") var startDate: Date
@@ -121,10 +121,10 @@ private func listText(_ names: [String]) -> String {
 
 struct StartActivitiesAppIntent: AppIntent, CustomIntentMigratedAppIntent {
 	static let intentClassName = "StartActivitiesIntent"
-	static var title: LocalizedStringResource = "Start Multiple Activities"
-	static var description = IntentDescription("Start an instance of each specified activity")
-	static var openAppWhenRun = false
-	static var authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
+	static let title: LocalizedStringResource = "Start Multiple Activities"
+	static let description = IntentDescription("Start an instance of each specified activity")
+	static let openAppWhenRun = false
+	static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 
 	@Parameter(title: "Activity Names", optionsProvider: ActivityNameOptionsProvider())
 	var activityNames: [String]
@@ -144,10 +144,10 @@ struct StartActivitiesAppIntent: AppIntent, CustomIntentMigratedAppIntent {
 
 struct StopActivitiesAppIntent: AppIntent, CustomIntentMigratedAppIntent {
 	static let intentClassName = "StopActivitiesIntent"
-	static var title: LocalizedStringResource = "Stop Specific Activities"
-	static var description = IntentDescription("Stop all instances of the specified activities")
-	static var openAppWhenRun = false
-	static var authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
+	static let title: LocalizedStringResource = "Stop Specific Activities"
+	static let description = IntentDescription("Stop all instances of the specified activities")
+	static let openAppWhenRun = false
+	static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 
 	@Parameter(title: "Activity Names", optionsProvider: ActivityNameOptionsProvider())
 	var activityNames: [String]
@@ -168,10 +168,10 @@ struct StopActivitiesAppIntent: AppIntent, CustomIntentMigratedAppIntent {
 
 struct StopAllActivitiesAppIntent: AppIntent, CustomIntentMigratedAppIntent {
 	static let intentClassName = "StopAllActivitiesIntent"
-	static var title: LocalizedStringResource = "Stop All Activities"
-	static var description = IntentDescription("Stop all currently running activities")
-	static var openAppWhenRun = false
-	static var authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
+	static let title: LocalizedStringResource = "Stop All Activities"
+	static let description = IntentDescription("Stop all currently running activities")
+	static let openAppWhenRun = false
+	static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 
 	@MainActor func perform() async throws -> some IntentResult & ProvidesDialog {
 		do {
@@ -184,10 +184,10 @@ struct StopAllActivitiesAppIntent: AppIntent, CustomIntentMigratedAppIntent {
 
 struct StopLastStartedActivityAppIntent: AppIntent, CustomIntentMigratedAppIntent {
 	static let intentClassName = "StopLastStartedActivityIntent"
-	static var title: LocalizedStringResource = "Stop Most Recently Started Activity"
-	static var description = IntentDescription("Stop the most recently started activity")
-	static var openAppWhenRun = false
-	static var authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
+	static let title: LocalizedStringResource = "Stop Most Recently Started Activity"
+	static let description = IntentDescription("Stop the most recently started activity")
+	static let openAppWhenRun = false
+	static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 
 	@MainActor func perform() async throws -> some IntentResult & ReturnsValue<ActivityIntentInfoEntity> & ProvidesDialog {
 		do {
@@ -200,10 +200,10 @@ struct StopLastStartedActivityAppIntent: AppIntent, CustomIntentMigratedAppInten
 
 struct StartActivityAppIntent: AppIntent, CustomIntentMigratedAppIntent {
 	static let intentClassName = "StartActivityIntent"
-	static var title: LocalizedStringResource = "Start Activity"
-	static var description = IntentDescription("Start an instance of the specified activity")
-	static var openAppWhenRun = false
-	static var authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
+	static let title: LocalizedStringResource = "Start Activity"
+	static let description = IntentDescription("Start an instance of the specified activity")
+	static let openAppWhenRun = false
+	static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 
 	@Parameter(title: "Activity Name", optionsProvider: ActivityNameOptionsProvider())
 	var activityName: String
@@ -238,10 +238,10 @@ struct StartActivityAppIntent: AppIntent, CustomIntentMigratedAppIntent {
 
 struct StartActivityFromEndOfLastAppIntent: AppIntent, CustomIntentMigratedAppIntent {
 	static let intentClassName = "StartActivityFromEndOfLastIntent"
-	static var title: LocalizedStringResource = "Start Activity From End Of Last"
-	static var description = IntentDescription("Start a specific activity at the end of the most recently stopped activity.")
-	static var openAppWhenRun = false
-	static var authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
+	static let title: LocalizedStringResource = "Start Activity From End Of Last"
+	static let description = IntentDescription("Start a specific activity at the end of the most recently stopped activity.")
+	static let openAppWhenRun = false
+	static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 
 	@Parameter(title: "Activity Name", optionsProvider: ActivityNameOptionsProvider())
 	var activityName: String
@@ -265,10 +265,10 @@ struct StartActivityFromEndOfLastAppIntent: AppIntent, CustomIntentMigratedAppIn
 
 struct StartActivityXAgoAppIntent: AppIntent, CustomIntentMigratedAppIntent {
 	static let intentClassName = "StartActivityXAgoIntent"
-	static var title: LocalizedStringResource = "Start Activity ___ Ago"
-	static var description = IntentDescription("Start a specific activity x time units (hours, minutes, seconds, etc.) ago.")
-	static var openAppWhenRun = false
-	static var authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
+	static let title: LocalizedStringResource = "Start Activity ___ Ago"
+	static let description = IntentDescription("Start a specific activity x time units (hours, minutes, seconds, etc.) ago.")
+	static let openAppWhenRun = false
+	static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 
 	@Parameter(title: "Activity Name", optionsProvider: ActivityNameOptionsProvider())
 	var activityName: String
@@ -303,10 +303,10 @@ struct StartActivityXAgoAppIntent: AppIntent, CustomIntentMigratedAppIntent {
 
 struct TakeMedicationAppIntent: AppIntent, CustomIntentMigratedAppIntent {
 	static let intentClassName = "TakeMedicationIntent"
-	static var title: LocalizedStringResource = "Take Medications"
-	static var description = IntentDescription("Take a medication using the default dosage.")
-	static var openAppWhenRun = false
-	static var authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
+	static let title: LocalizedStringResource = "Take Medications"
+	static let description = IntentDescription("Take a medication using the default dosage.")
+	static let openAppWhenRun = false
+	static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 
 	@Parameter(title: "Medications", optionsProvider: MedicationNameOptionsProvider())
 	var medications: [String]
@@ -329,10 +329,10 @@ struct TakeMedicationAppIntent: AppIntent, CustomIntentMigratedAppIntent {
 
 struct TakeMedicationWithDosageAppIntent: AppIntent, CustomIntentMigratedAppIntent {
 	static let intentClassName = "TakeMedicationWithDosageIntent"
-	static var title: LocalizedStringResource = "Take Medication With Dosage"
-	static var description = IntentDescription("Take a medication using the specified dosage.")
-	static var openAppWhenRun = false
-	static var authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
+	static let title: LocalizedStringResource = "Take Medication With Dosage"
+	static let description = IntentDescription("Take a medication using the specified dosage.")
+	static let openAppWhenRun = false
+	static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 
 	@Parameter(title: "Medication", optionsProvider: MedicationNameOptionsProvider())
 	var medication: String
@@ -368,10 +368,10 @@ private let moodFailureMessage = "Something went wrong while trying to mark your
 
 struct RecordIntegerMoodAppIntent: AppIntent, CustomIntentMigratedAppIntent {
 	static let intentClassName = "RecordIntegerMoodIntent"
-	static var title: LocalizedStringResource = "Record Mood (integer)"
-	static var description = IntentDescription("Record a mood rating")
-	static var openAppWhenRun = false
-	static var authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
+	static let title: LocalizedStringResource = "Record Mood (integer)"
+	static let description = IntentDescription("Record a mood rating")
+	static let openAppWhenRun = false
+	static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 
 	@Parameter(title: "Rating")
 	var rating: Int
@@ -385,10 +385,10 @@ struct RecordIntegerMoodAppIntent: AppIntent, CustomIntentMigratedAppIntent {
 
 struct RecordDecimalMoodAppIntent: AppIntent, CustomIntentMigratedAppIntent {
 	static let intentClassName = "RecordDecimalMoodIntent"
-	static var title: LocalizedStringResource = "Record Mood (decimal)"
-	static var description = IntentDescription("Record a mood rating")
-	static var openAppWhenRun = false
-	static var authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
+	static let title: LocalizedStringResource = "Record Mood (decimal)"
+	static let description = IntentDescription("Record a mood rating")
+	static let openAppWhenRun = false
+	static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 
 	/// A fraction from 0 to 1 of the way from the minimum to the maximum mood rating.
 	@Parameter(title: "Rating", requestValueDialog: "How are you feeling?")
@@ -407,9 +407,9 @@ struct RecordDecimalMoodAppIntent: AppIntent, CustomIntentMigratedAppIntent {
 
 struct IsWeekdayAppIntent: AppIntent, CustomIntentMigratedAppIntent {
 	static let intentClassName = "IsWeekdayIntent"
-	static var title: LocalizedStringResource = "Is __ a weekday?"
-	static var description = IntentDescription("Because Calendar doesn't provide this.")
-	static var openAppWhenRun = false
+	static let title: LocalizedStringResource = "Is __ a weekday?"
+	static let description = IntentDescription("Because Calendar doesn't provide this.")
+	static let openAppWhenRun = false
 
 	@Parameter(title: "Date", requestValueDialog: "Which date?")
 	var date: DateComponents

@@ -56,8 +56,10 @@ final class ActivityDayReviewViewController: UITableViewController {
 		configureHeader()
 		for name in [Notification.Name.activityRecordingChanged, NotificationName.persistenceLayerDidRefresh.toName(), Self.recordChanged] {
 			observers.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
-				guard let self = self, self.isViewLoaded, self.view.window != nil else { return }
-				self.reloadReview()
+				MainActor.assumeIsolated {
+					guard let self = self, self.isViewLoaded, self.view.window != nil else { return }
+					self.reloadReview()
+				}
 			})
 		}
 		refreshControl = UIRefreshControl()
@@ -881,22 +883,26 @@ private final class ActivityReviewDefinitionChooser: UITableViewController, UISe
 
 /// Shared picker adapter: accept unchanged/Now values exactly, and let the
 /// existing picker apply its manual lower-unit precision rule.
+@MainActor
 final class ActivityReviewDateSelection {
 	private weak var owner: UIViewController?
 	private weak var picker: UIViewController?
 	private var accept: ((Date) -> Void)?
-	private var observer: NSObjectProtocol?
+	/// Set once in init and read in deinit, which can't be main-actor isolated.
+	nonisolated(unsafe) private var observer: NSObjectProtocol?
 	private let notification = Notification.Name("activityReviewDate-" + UUID().uuidString)
 	init(owner: UIViewController) {
 		self.owner = owner
 		observer = NotificationCenter.default.addObserver(forName: notification, object: nil, queue: .main) { [weak self] value in
-			guard let self = self, let owner = self.owner, let picker = self.picker,
-				value.object as AnyObject? === picker, let date: Date = owner.value(for: .date, from: value),
-				let accept = self.accept else { return }
-			self.accept = nil; self.picker = nil
-			DispatchQueue.main.async { [weak owner] in
-				guard let owner = owner, owner.viewIfLoaded?.window != nil else { return }
-				accept(date)
+			MainActor.assumeIsolated {
+				guard let self = self, let owner = self.owner, let picker = self.picker,
+					value.object as AnyObject? === picker, let date: Date = owner.value(for: .date, from: value),
+					let accept = self.accept else { return }
+				self.accept = nil; self.picker = nil
+				DispatchQueue.main.async { [weak owner] in
+					guard let owner = owner, owner.viewIfLoaded?.window != nil else { return }
+					accept(date)
+				}
 			}
 		}
 	}
