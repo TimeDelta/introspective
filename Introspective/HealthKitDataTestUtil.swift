@@ -20,7 +20,8 @@ public class HealthKitDataTestUtil {
 	private static let healthStore = HKHealthStore()
 
 	private static let log = Log()
-	public typealias AuthorizationRequest = (Set<HKSampleType>, Set<HKObjectType>, @escaping (Bool, Error?) -> Void) -> Void
+	/// The completion is Sendable because HealthKit calls it on a queue of its own.
+	public typealias AuthorizationRequest = (Set<HKSampleType>, Set<HKObjectType>, @escaping @Sendable (Bool, Error?) -> Void) -> Void
 	public struct FixturePermissions {
 		public let write: Set<HKSampleType>
 		public let read: Set<HKObjectType>
@@ -40,7 +41,7 @@ public class HealthKitDataTestUtil {
 		authorizationRequest: AuthorizationRequest? = nil, completion: @escaping (Error?) -> Void) {
 		let permissions = fixturePermissions(for: types)
 		guard !permissions.write.isEmpty else { completion(nil); return }
-		let request = authorizationRequest ?? { write, read, finish in
+		let request: AuthorizationRequest = authorizationRequest ?? { write, read, finish in
 			Me.healthStore.requestAuthorization(toShare: write, read: read, completion: finish)
 		}
 		request(permissions.write, permissions.read) { success, error in
