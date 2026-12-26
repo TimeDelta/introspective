@@ -23,6 +23,7 @@ final class ExploreCollectionViewController: UICollectionViewController {
 	private static let dashboardCellReuseIdentifier = "pinnedQueries"
 	private static let healthDataCellReuseIdentifier = "healthData"
 	private static let moodLinksCellReuseIdentifier = "moodLinks"
+	private static let doseScheduleCellReuseIdentifier = "doseSchedule"
 
 	private static let log = Log()
 
@@ -33,6 +34,7 @@ final class ExploreCollectionViewController: UICollectionViewController {
 		collectionView.register(PinnedQueryExploreCell.self, forCellWithReuseIdentifier: Me.dashboardCellReuseIdentifier)
 		collectionView.register(HealthDataExploreCell.self, forCellWithReuseIdentifier: Me.healthDataCellReuseIdentifier)
 		collectionView.register(MoodLinksExploreCell.self, forCellWithReuseIdentifier: Me.moodLinksCellReuseIdentifier)
+		collectionView.register(DoseScheduleExploreCell.self, forCellWithReuseIdentifier: Me.doseScheduleCellReuseIdentifier)
 		navigationItem.rightBarButtonItem = UIBarButtonItem(title: "Time Coverage", style: .plain, target: self, action: #selector(showTimeCoverage))
 		navigationItem.rightBarButtonItems = [navigationItem.rightBarButtonItem!, UIBarButtonItem(title: "Activity Levels", style: .plain, target: self, action: #selector(showActivityLevels))]
 		observe(selector: #selector(showResultsScreen), name: .showResultsScreen)
@@ -55,7 +57,7 @@ final class ExploreCollectionViewController: UICollectionViewController {
 	}
 
 	final override func collectionView(_: UICollectionView, numberOfItemsInSection _: Int) -> Int {
-		6
+		7
 	}
 
 	final override func collectionView(
@@ -83,6 +85,9 @@ final class ExploreCollectionViewController: UICollectionViewController {
 		if indexPath.row == 5 {
 			return collectionView.dequeueReusableCell(withReuseIdentifier: Me.moodLinksCellReuseIdentifier, for: indexPath)
 		}
+		if indexPath.row == 6 {
+			return collectionView.dequeueReusableCell(withReuseIdentifier: Me.doseScheduleCellReuseIdentifier, for: indexPath)
+		}
 
 		Me.log.error("Unknown row when trying to create UICollectionViewCell: %d", indexPath.row)
 		return UICollectionViewCell()
@@ -97,6 +102,10 @@ final class ExploreCollectionViewController: UICollectionViewController {
 		}
 		if indexPath.row == 5 {
 			pushToNavigationController(MoodAssociationsViewController())
+			return
+		}
+		if indexPath.row == 6 {
+			pushToNavigationController(DoseScheduleViewController())
 			return
 		}
 		guard indexPath.row == 3 else { return }
@@ -219,6 +228,27 @@ private final class MoodLinksExploreCell: UICollectionViewCell {
 			label.bottomAnchor.constraint(lessThanOrEqualTo: contentView.bottomAnchor, constant: -1)])
 		isAccessibilityElement = true; accessibilityLabel = String(localized: "Mood Links"); accessibilityTraits = .button
 		accessibilityIdentifier = "moodLinksExplore"
+	}
+	required init?(coder: NSCoder) { fatalError("Use init(frame:)") }
+}
+
+private final class DoseScheduleExploreCell: UICollectionViewCell {
+	override init(frame: CGRect) {
+		super.init(frame: frame)
+		contentView.backgroundColor = .secondarySystemBackground
+		let icon = UIImageView(image: UIImage(systemName: "pills"))
+		icon.contentMode = .scaleAspectFit; icon.tintColor = .label
+		let label = UILabel(); label.text = String(localized: "Dose Schedule"); label.font = .systemFont(ofSize: 11)
+		label.numberOfLines = 2; label.textAlignment = .center; label.textColor = .label
+		icon.translatesAutoresizingMaskIntoConstraints = false; label.translatesAutoresizingMaskIntoConstraints = false
+		contentView.addSubview(icon); contentView.addSubview(label)
+		NSLayoutConstraint.activate([icon.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 3),
+			icon.centerXAnchor.constraint(equalTo: contentView.centerXAnchor), icon.heightAnchor.constraint(equalToConstant: 32),
+			icon.widthAnchor.constraint(equalToConstant: 32), label.topAnchor.constraint(equalTo: icon.bottomAnchor, constant: 2),
+			label.leadingAnchor.constraint(equalTo: contentView.leadingAnchor), label.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
+			label.bottomAnchor.constraint(lessThanOrEqualTo: contentView.bottomAnchor, constant: -1)])
+		isAccessibilityElement = true; accessibilityLabel = String(localized: "Dose Schedule"); accessibilityTraits = .button
+		accessibilityIdentifier = "doseScheduleExplore"
 	}
 	required init?(coder: NSCoder) { fatalError("Use init(frame:)") }
 }
