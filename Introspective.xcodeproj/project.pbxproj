@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		7357BA6BB9B129A70A6A51C00490FBE3 /* DoseScheduleViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C052D17EDF6AE5D233037B07663DC56B /* DoseScheduleViewController.swift */; };
 		81BDDCAD1C36F51FD438A6426EAAD6CA /* MoodAssociationsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 246174121127E5EAC72717915E80692C /* MoodAssociationsViewController.swift */; };
 		6CED5B395C8D0DFAA1DCF8DBAE0B5729 /* ResultsSampleCells.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AA5F114D0B403721BC662CC66DB6941 /* ResultsSampleCells.swift */; };
 		7B43CB18BEA3998875674222D1A2AA52 /* AppLockController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F698F288F874D4BD1C945FA1FCDA626 /* AppLockController.swift */; };
@@ -726,6 +727,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		C052D17EDF6AE5D233037B07663DC56B /* DoseScheduleViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoseScheduleViewController.swift; sourceTree = "<group>"; };
 		246174121127E5EAC72717915E80692C /* MoodAssociationsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoodAssociationsViewController.swift; sourceTree = "<group>"; };
 		4AA5F114D0B403721BC662CC66DB6941 /* ResultsSampleCells.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResultsSampleCells.swift; sourceTree = "<group>"; };
 		6F698F288F874D4BD1C945FA1FCDA626 /* AppLockController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLockController.swift; sourceTree = "<group>"; };
@@ -2713,6 +2715,7 @@
 		B1EA2DA94233C05D457CB28001515FEA /* Explore */ = {
 			isa = PBXGroup;
 			children = (
+				C052D17EDF6AE5D233037B07663DC56B /* DoseScheduleViewController.swift */,
 				246174121127E5EAC72717915E80692C /* MoodAssociationsViewController.swift */,
 				60B78A2C632B922EA1990AAE8BAB1D5A /* UnifiedView */,
 				FA9BDBBE86B58A0695737C9DFE09315D /* Explore.storyboard */,
@@ -4103,6 +4106,7 @@
 				F0419DB24F1C9A0C386A342D /* StressRemindersViewController.swift in Sources */,
 				B4CFFBBC361AF45512A96966 /* HealthLibraryViewController.swift in Sources */,
 				81BDDCAD1C36F51FD438A6426EAAD6CA /* MoodAssociationsViewController.swift in Sources */,
+				7357BA6BB9B129A70A6A51C00490FBE3 /* DoseScheduleViewController.swift in Sources */,
 				942458D6493E773C506514C5 /* HealthRecordDetailViewController.swift in Sources */,
 				17859EF61392DE120205FCA1 /* HealthRecordAttachmentsViewController.swift in Sources */,
 				53DC2BA6F89C81DA25BCC65D /* OpenActivityNoteIntent.swift in Sources */,
