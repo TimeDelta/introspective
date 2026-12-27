@@ -239,7 +239,8 @@ final class RecordMedicationsUITests: UITest {
 
 		// when
 		app.tables.staticTexts[dose3Description].swipeLeft()
-		app.tables.buttons["🗑️"].tap()
+		// The swipe action's accessibility label names what it deletes.
+		app.tables.buttons["Delete dose"].tap()
 		app.buttons["Yes"].tap()
 		XCTAssertEqual(app.alerts.allElementsBoundByIndex.count, 0, "Failed to delete dose")
 		filterDoseDates()
@@ -278,7 +279,8 @@ final class RecordMedicationsUITests: UITest {
 
 		// when
 		app.tables.staticTexts[dose2Description].swipeLeft()
-		app.tables.buttons["🗑️"].tap()
+		// The swipe action's accessibility label names what it deletes.
+		app.tables.buttons["Delete dose"].tap()
 		app.buttons["Yes"].tap()
 
 		// then

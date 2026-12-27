@@ -1305,7 +1305,7 @@ final class QueryViewControllerUnitTests: UnitTest {
 		let indexPath = IndexPath(row: 0, section: 0)
 
 		// when
-		let actions = controller.tableView(tableView, editActionsForRowAt: indexPath)
+		let actions = controller.tableView(tableView, trailingSwipeActionsConfigurationForRowAt: indexPath)?.actions
 
 		// then
 		assertThat(actions, nilValue())
@@ -1328,17 +1328,17 @@ final class QueryViewControllerUnitTests: UnitTest {
 			(sampleTypeInfo: SampleTypeInfo(section2Type), parts: copyArray(section2Parts)),
 		]
 		controller.queries = copyArray(initialState)
-		fakeUiUtil.stubTableViewRowAction(UITableViewRowAction())
+		fakeUiUtil.stubContextualAction(UIContextualAction())
 
 		// when
-		let actions = controller.tableView(tableView, editActionsForRowAt: indexPath)
-		let handlerCaptor = CapturedValues<(UITableViewRowAction, IndexPath) -> Void>()
-		handlerCaptor.record(assertCalls(fakeUiUtil.tableViewRowActionCalls.filter { call in call.style == .destructive }).map { $0.handler })
+		let actions = controller.tableView(tableView, trailingSwipeActionsConfigurationForRowAt: indexPath)?.actions
+		let handlerCaptor = CapturedValues<UIContextualAction.Handler>()
+		handlerCaptor.record(assertCalls(fakeUiUtil.contextualActionCalls.filter { call in call.style == .destructive }).map { $0.handler })
 		guard let handler = handlerCaptor.value else {
 			XCTFail("handler was nil")
 			return
 		}
-		handler(actions![0], indexPath)
+		handler(actions![0], UIView(), { _ in })
 
 		// then
 		let expectedState = [
@@ -1372,17 +1372,17 @@ final class QueryViewControllerUnitTests: UnitTest {
 		]
 		controller.queries = copyArray(initialState)
 		let expectedRestriction = mockDefaultAttributeRestrictionFor(section1Type)
-		fakeUiUtil.stubTableViewRowAction(UITableViewRowAction())
+		fakeUiUtil.stubContextualAction(UIContextualAction())
 
 		// when
-		let actions = controller.tableView(tableView, editActionsForRowAt: indexPath)
-		let handlerCaptor = CapturedValues<(UITableViewRowAction, IndexPath) -> Void>()
-		handlerCaptor.record(assertCalls(fakeUiUtil.tableViewRowActionCalls.filter { call in call.style == .destructive }).map { $0.handler })
+		let actions = controller.tableView(tableView, trailingSwipeActionsConfigurationForRowAt: indexPath)?.actions
+		let handlerCaptor = CapturedValues<UIContextualAction.Handler>()
+		handlerCaptor.record(assertCalls(fakeUiUtil.contextualActionCalls.filter { call in call.style == .destructive }).map { $0.handler })
 		guard let handler = handlerCaptor.value else {
 			XCTFail("handler was nil")
 			return
 		}
-		handler(actions![0], indexPath)
+		handler(actions![0], UIView(), { _ in })
 
 		// then
 		let expectedState = [
@@ -1404,17 +1404,17 @@ final class QueryViewControllerUnitTests: UnitTest {
 		]
 		controller.finishedButton.isEnabled = false
 		setValidation(true)
-		fakeUiUtil.stubTableViewRowAction(UITableViewRowAction())
+		fakeUiUtil.stubContextualAction(UIContextualAction())
 
 		// when
-		let actions = controller.tableView(tableView, editActionsForRowAt: indexPath)
-		let handlerCaptor = CapturedValues<(UITableViewRowAction, IndexPath) -> Void>()
-		handlerCaptor.record(assertCalls(fakeUiUtil.tableViewRowActionCalls.filter { call in call.style == .destructive }).map { $0.handler })
+		let actions = controller.tableView(tableView, trailingSwipeActionsConfigurationForRowAt: indexPath)?.actions
+		let handlerCaptor = CapturedValues<UIContextualAction.Handler>()
+		handlerCaptor.record(assertCalls(fakeUiUtil.contextualActionCalls.filter { call in call.style == .destructive }).map { $0.handler })
 		guard let handler = handlerCaptor.value else {
 			XCTFail("handler was nil")
 			return
 		}
-		handler(actions![0], indexPath)
+		handler(actions![0], UIView(), { _ in })
 
 		// then
 		assertThat(controller.finishedButton, isEnabled())
@@ -1429,17 +1429,17 @@ final class QueryViewControllerUnitTests: UnitTest {
 		]
 		controller.finishedButton.isEnabled = true
 		setValidation(false)
-		fakeUiUtil.stubTableViewRowAction(UITableViewRowAction())
+		fakeUiUtil.stubContextualAction(UIContextualAction())
 
 		// when
-		let actions = controller.tableView(tableView, editActionsForRowAt: indexPath)
-		let handlerCaptor = CapturedValues<(UITableViewRowAction, IndexPath) -> Void>()
-		handlerCaptor.record(assertCalls(fakeUiUtil.tableViewRowActionCalls.filter { call in call.style == .destructive }).map { $0.handler })
+		let actions = controller.tableView(tableView, trailingSwipeActionsConfigurationForRowAt: indexPath)?.actions
+		let handlerCaptor = CapturedValues<UIContextualAction.Handler>()
+		handlerCaptor.record(assertCalls(fakeUiUtil.contextualActionCalls.filter { call in call.style == .destructive }).map { $0.handler })
 		guard let handler = handlerCaptor.value else {
 			XCTFail("handler was nil")
 			return
 		}
-		handler(actions![0], indexPath)
+		handler(actions![0], UIView(), { _ in })
 
 		// then
 		assertThat(controller.finishedButton, not(isEnabled()))
@@ -1456,17 +1456,17 @@ final class QueryViewControllerUnitTests: UnitTest {
 			(sampleTypeInfo: SampleTypeInfo(), parts: copyArray(sectionParts)),
 		]
 		controller.queries = copyArray(initialState)
-		fakeUiUtil.stubTableViewRowAction(UITableViewRowAction())
+		fakeUiUtil.stubContextualAction(UIContextualAction())
 
 		// when
-		let actions = controller.tableView(tableView, editActionsForRowAt: indexPath)
-		let handlerCaptor = CapturedValues<(UITableViewRowAction, IndexPath) -> Void>()
-		handlerCaptor.record(assertCalls(fakeUiUtil.tableViewRowActionCalls.filter { call in call.style == .destructive }).map { $0.handler })
+		let actions = controller.tableView(tableView, trailingSwipeActionsConfigurationForRowAt: indexPath)?.actions
+		let handlerCaptor = CapturedValues<UIContextualAction.Handler>()
+		handlerCaptor.record(assertCalls(fakeUiUtil.contextualActionCalls.filter { call in call.style == .destructive }).map { $0.handler })
 		guard let handler = handlerCaptor.value else {
 			XCTFail("handler was nil")
 			return
 		}
-		handler(actions![0], indexPath)
+		handler(actions![0], UIView(), { _ in })
 
 		// then
 		let expectedState = [
@@ -1486,19 +1486,19 @@ final class QueryViewControllerUnitTests: UnitTest {
 				(type: .or, expression: nil),
 			] as [BooleanExpressionPart]),
 		]
-		fakeUiUtil.stubTableViewRowAction(UITableViewRowAction())
+		fakeUiUtil.stubContextualAction(UIContextualAction())
 		controller.finishedButton.isEnabled = false
 		setValidation(true)
 
 		// when
-		let actions = controller.tableView(tableView, editActionsForRowAt: indexPath)
-		let handlerCaptor = CapturedValues<(UITableViewRowAction, IndexPath) -> Void>()
-		handlerCaptor.record(assertCalls(fakeUiUtil.tableViewRowActionCalls.filter { call in call.style == .destructive }).map { $0.handler })
+		let actions = controller.tableView(tableView, trailingSwipeActionsConfigurationForRowAt: indexPath)?.actions
+		let handlerCaptor = CapturedValues<UIContextualAction.Handler>()
+		handlerCaptor.record(assertCalls(fakeUiUtil.contextualActionCalls.filter { call in call.style == .destructive }).map { $0.handler })
 		guard let handler = handlerCaptor.value else {
 			XCTFail("handler was nil")
 			return
 		}
-		handler(actions![0], indexPath)
+		handler(actions![0], UIView(), { _ in })
 
 		// then
 		assertThat(controller.finishedButton, isEnabled())
@@ -1513,19 +1513,19 @@ final class QueryViewControllerUnitTests: UnitTest {
 				(type: .or, expression: nil),
 			] as [BooleanExpressionPart]),
 		]
-		fakeUiUtil.stubTableViewRowAction(UITableViewRowAction())
+		fakeUiUtil.stubContextualAction(UIContextualAction())
 		controller.finishedButton.isEnabled = true
 		setValidation(false)
 
 		// when
-		let actions = controller.tableView(tableView, editActionsForRowAt: indexPath)
-		let handlerCaptor = CapturedValues<(UITableViewRowAction, IndexPath) -> Void>()
-		handlerCaptor.record(assertCalls(fakeUiUtil.tableViewRowActionCalls.filter { call in call.style == .destructive }).map { $0.handler })
+		let actions = controller.tableView(tableView, trailingSwipeActionsConfigurationForRowAt: indexPath)?.actions
+		let handlerCaptor = CapturedValues<UIContextualAction.Handler>()
+		handlerCaptor.record(assertCalls(fakeUiUtil.contextualActionCalls.filter { call in call.style == .destructive }).map { $0.handler })
 		guard let handler = handlerCaptor.value else {
 			XCTFail("handler was nil")
 			return
 		}
-		handler(actions![0], indexPath)
+		handler(actions![0], UIView(), { _ in })
 
 		// then
 		assertThat(controller.finishedButton, not(isEnabled()))

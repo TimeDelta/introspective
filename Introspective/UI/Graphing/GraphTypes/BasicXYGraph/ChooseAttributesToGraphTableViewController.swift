@@ -103,15 +103,16 @@ final class ChooseAttributesToGraphTableViewControllerImpl: UITableViewControlle
 
 	final override func tableView(
 		_ tableView: UITableView,
-		editActionsForRowAt indexPath: IndexPath
-	) -> [UITableViewRowAction]? {
-		let delete = UITableViewRowAction(style: .destructive, title: "🗑️") { _, indexPath in
+		trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath
+	) -> UISwipeActionsConfiguration? {
+		let delete = injected(UiUtil.self).contextualAction(style: .destructive, title: "🗑️") { _, _, completion in
 			self.selectedAttributes.remove(at: indexPath.row)
 			self.addButton.isEnabled = true
 			tableView.deleteRows(at: [indexPath], with: .fade)
 			tableView.reloadData()
+			completion(true)
 		}
-		return [delete]
+		return UISwipeActionsConfiguration(actions: [delete])
 	}
 
 	// MARK: - Button Actions
