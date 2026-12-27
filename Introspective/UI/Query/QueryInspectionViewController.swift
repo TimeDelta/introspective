@@ -129,7 +129,7 @@ final class QueryInspectionViewController: UITableViewController {
 					self.updateButton(); self.rebuildRows()
 					UIAccessibility.post(notification: .announcement, argument: self.statusText)
 				}
-				if Thread.isMainThread { publish() } else { DispatchQueue.main.async(execute: publish) }
+				onMainThread(publish)
 			}
 			if generation == token, isInspecting { task = requested }
 			else { requested.cancel() }

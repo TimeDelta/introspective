@@ -13,16 +13,16 @@ private final class QueryInspectionLoaderProbe: QueryInspectionLoading {
 	struct Request {
 		let definition: QueryInspectionDefinition
 		let selectedRecord: QueryInspectionRecordID?
-		let completion: (Result<QueryInspectionReport, Error>) -> Void
+		let completion: QueryInspectionCompletion
 		let task: QueryInspectionTask
 	}
 	var requests: [Request] = []
 	var synchronousReport: QueryInspectionReport?
 	func inspect(_ definition: QueryInspectionDefinition, selectedRecord: QueryInspectionRecordID?,
-		completion: @escaping (Result<QueryInspectionReport, Error>) -> Void) -> QueryInspectionTask {
+		completion: @escaping QueryInspectionCompletion) -> QueryInspectionTask {
 		let task = QueryInspectionTask()
 		requests.append(Request(definition: definition, selectedRecord: selectedRecord, completion: completion, task: task))
-		if let report = synchronousReport { completion(.success(report)) }
+		if let report = synchronousReport { MainActor.assumeIsolated { completion(.success(report)) } }
 		return task
 	}
 }

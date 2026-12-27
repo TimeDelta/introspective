@@ -47,7 +47,8 @@ struct QueryInspectionReport {
 }
 
 /// Cancelling releases the worker through its own managed-object queue.
-final class QueryInspectionTask {
+/// Its state is guarded by `lock`, so any queue may use it.
+final class QueryInspectionTask: @unchecked Sendable {
 	private let lock = NSLock()
 	private var cancelled = false
 	private var cancellation: (() -> Void)?
@@ -65,15 +66,19 @@ final class QueryInspectionTask {
 	deinit { cancel() }
 }
 
+/// The inspector calls this back on the main thread.
+typealias QueryInspectionCompletion = @MainActor (Result<QueryInspectionReport, Error>) -> Void
+
 protocol QueryInspectionLoading: AnyObject {
 	@discardableResult func inspect(_ definition: QueryInspectionDefinition, selectedRecord: QueryInspectionRecordID?,
-		completion: @escaping (Result<QueryInspectionReport, Error>) -> Void) -> QueryInspectionTask
+		completion: @escaping QueryInspectionCompletion) -> QueryInspectionTask
 }
 
 /// The user explicitly requests these wider diagnostic reads. Each count is an
 /// independent execution of an actual condition/group, never a sum of children
 /// or a guessed complement. The original query and Results are never mutated.
-final class QueryInspectionService: QueryInspectionLoading {
+/// Its stored values are set once in `init`.
+final class QueryInspectionService: QueryInspectionLoading, @unchecked Sendable {
 	private let suppliedContext: NSManagedObjectContext?
 	private let suppliedConversion: Bool?
 	private let clock: () -> Date
@@ -85,9 +90,9 @@ final class QueryInspectionService: QueryInspectionLoading {
 	}
 
 	func inspect(_ definition: QueryInspectionDefinition, selectedRecord: QueryInspectionRecordID?,
-		completion: @escaping (Result<QueryInspectionReport, Error>) -> Void) -> QueryInspectionTask {
+		completion: @escaping QueryInspectionCompletion) -> QueryInspectionTask {
 		let task = QueryInspectionTask()
-		let start = { [self, weak task] in
+		let start: @MainActor () -> Void = { [self, weak task] in
 			guard let task = task, !task.isCancelled else { return }
 			do {
 				let root = suppliedContext ?? injected(Database.self).fetchedResultsController(type: StoredQuery.self,
@@ -108,12 +113,13 @@ final class QueryInspectionService: QueryInspectionLoading {
 				completion(.failure(error)); task.finish()
 			}
 		}
-		if Thread.isMainThread { start() } else { DispatchQueue.main.async(execute: start) }
+		onMainThread(start)
 		return task
 	}
 }
 
-private final class QueryInspectionWorker {
+/// Its mutable state is only read or changed inside `environment.perform`.
+private final class QueryInspectionWorker: @unchecked Sendable {
 	private struct Point {
 		let path: String
 		let query: Query
@@ -126,7 +132,7 @@ private final class QueryInspectionWorker {
 	private let calendarSignature: [String]
 	private let selectedRecord: QueryInspectionRecordID?
 	private weak var task: QueryInspectionTask?
-	private let completion: (Result<QueryInspectionReport, Error>) -> Void
+	private let completion: QueryInspectionCompletion
 	private var rootQuery: Query?
 	private var points: [Point] = []
 	private var index = 0
@@ -136,7 +142,7 @@ private final class QueryInspectionWorker {
 
 	init(context: NSManagedObjectContext, definition: QueryInspectionDefinition, conversion: Bool, date: Date,
 		selectedRecord: QueryInspectionRecordID?, task: QueryInspectionTask,
-		completion: @escaping (Result<QueryInspectionReport, Error>) -> Void) {
+		completion: @escaping QueryInspectionCompletion) {
 		self.definition = definition; self.conversion = conversion; self.date = date
 		calendarSignature = Self.calendarSignature(at: date)
 		self.selectedRecord = selectedRecord; self.task = task; self.completion = completion
@@ -276,10 +282,12 @@ private final class QueryInspectionWorker {
 	private func finish(_ result: Result<QueryInspectionReport, Error>) {
 		guard !finished else { return }
 		finished = true; cleanup()
-		DispatchQueue.main.async { [weak task, completion] in
+		// The report holds only values the worker copied, and the worker stops using it here.
+		let handoff = MainThreadHandoff(value: (completion: completion, result: result))
+		DispatchQueue.main.async { [weak task] in MainActor.assumeIsolated {
 			guard let task = task, !task.isCancelled else { return }
-			completion(result); task.finish()
-		}
+			handoff.value.completion(handoff.value.result); task.finish()
+		} }
 	}
 
 	private func cleanup() {
