@@ -3,6 +3,7 @@
 //  Common
 //
 
+import CryptoKit
 import Foundation
 
 /// Which activity tags make an activity's time count as restful or as mindful.
@@ -107,5 +108,45 @@ public struct MindfulSession: Equatable, Sendable {
 			coveredUntil = activity.end
 		}
 		return sessions
+	}
+}
+
+extension MindfulSession {
+	/// Changes whenever any session is added, removed or moved, so an unchanged set needn't be saved again.
+	public static func fingerprint(of sessions: [MindfulSession]) -> String {
+		let text = sessions.map {
+			"\($0.activityID)|\($0.start.timeIntervalSinceReferenceDate)|\($0.end.timeIntervalSinceReferenceDate)"
+		}.joined(separator: "\n")
+		return SHA256.hash(data: Data(text.utf8)).map { String(format: "%02x", $0) }.joined()
+	}
+}
+
+/// Whether mindful time goes to Apple Health by itself, and what was last saved there.
+///
+/// Unchecked because UserDefaults, documented as thread-safe, isn't marked Sendable in this SDK; its only
+/// stored property is a constant.
+public final class MindfulHealthSyncPreferences: @unchecked Sendable {
+	public static let shared = MindfulHealthSyncPreferences(defaults: .standard)
+	private static let automaticKey = "mindfulHealthSync.automatic.v1"
+	private static let fingerprintKey = "mindfulHealthSync.lastSavedFingerprint.v1"
+	private let defaults: UserDefaults
+
+	public init(defaults: UserDefaults) { self.defaults = defaults }
+
+	/// Off until the person turns it on.
+	public var isAutomatic: Bool {
+		get { defaults.bool(forKey: Self.automaticKey) }
+		set { defaults.set(newValue, forKey: Self.automaticKey) }
+	}
+
+	/// The fingerprint of the sessions last saved to Apple Health, if any.
+	public var lastSavedFingerprint: String? {
+		get { defaults.string(forKey: Self.fingerprintKey) }
+		set { defaults.set(newValue, forKey: Self.fingerprintKey) }
+	}
+
+	/// Whether these sessions differ from the ones last saved.
+	public func needsSaving(_ sessions: [MindfulSession]) -> Bool {
+		lastSavedFingerprint != MindfulSession.fingerprint(of: sessions)
 	}
 }

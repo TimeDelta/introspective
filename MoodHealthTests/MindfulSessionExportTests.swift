@@ -57,4 +57,39 @@ final class MindfulSessionExportTests: XCTestCase {
 			"Saved 12 mindful sessions as Mindful Minutes in Apple Health.")
 		XCTAssertTrue(MoodAssociationsViewController.mindfulSaveMessage(count: 0).hasPrefix("No finished activities"))
 	}
+
+	func testFingerprintChangesWithAnySession() {
+		let sessions = [session("a", 7, 8), session("b", 9, 10)]
+
+		XCTAssertEqual(MindfulSession.fingerprint(of: sessions), MindfulSession.fingerprint(of: sessions))
+		XCTAssertNotEqual(MindfulSession.fingerprint(of: sessions), MindfulSession.fingerprint(of: [session("a", 7, 8)]))
+		XCTAssertNotEqual(MindfulSession.fingerprint(of: sessions),
+			MindfulSession.fingerprint(of: [session("a", 7, 8), session("b", 9, 10.5)]))
+		XCTAssertNotEqual(MindfulSession.fingerprint(of: sessions), MindfulSession.fingerprint(of: []))
+	}
+
+	func testSyncPreferencesStartOffAndRememberTheLastSave() throws {
+		let suiteName = "MindfulSessionExportTests"
+		let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+		defaults.removePersistentDomain(forName: suiteName)
+		defer { defaults.removePersistentDomain(forName: suiteName) }
+		let preferences = MindfulHealthSyncPreferences(defaults: defaults)
+		let sessions = [session("a", 7, 8)]
+
+		XCTAssertFalse(preferences.isAutomatic)
+		XCTAssertTrue(preferences.needsSaving(sessions))
+		XCTAssertTrue(preferences.needsSaving([]))
+
+		preferences.lastSavedFingerprint = MindfulSession.fingerprint(of: sessions)
+		XCTAssertFalse(preferences.needsSaving(sessions))
+		XCTAssertTrue(preferences.needsSaving([session("a", 7, 9)]))
+
+		preferences.isAutomatic = true
+		XCTAssertTrue(MindfulHealthSyncPreferences(defaults: defaults).isAutomatic)
+	}
+
+	func testTurningOnAutomaticSavingSaysWhenItSaves() {
+		XCTAssertEqual(MoodAssociationsViewController.automaticSavingOnMessage,
+			"From now on, mindful time goes to Apple Health each time you leave Introspective.")
+	}
 }

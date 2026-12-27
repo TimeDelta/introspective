@@ -57,12 +57,10 @@ final class MoodAssociationsViewController: UITableViewController {
 			windowControl.centerYAnchor.constraint(equalTo: header.centerYAnchor),
 		])
 		tableView.tableHeaderView = header
+		// Built each time it opens, so the automatic-saving item shows whether it's on.
 		let tagsButton = UIBarButtonItem(title: String(localized: "Tags"), menu: UIMenu(children: [
-			UIAction(title: String(localized: "Choose Restful and Mindful Tags"), image: UIImage(systemName: "tag")) { [weak self] _ in
-				self?.editRestfulMindfulTags()
-			},
-			UIAction(title: String(localized: "Save Mindful Time to Health"), image: UIImage(systemName: "heart.text.square")) {
-				[weak self] _ in self?.saveMindfulTimeToHealth()
+			UIDeferredMenuElement.uncached { [weak self] provide in
+				MainActor.assumeIsolated { provide(self?.tagsMenuItems() ?? []) }
 			},
 		]))
 		tagsButton.accessibilityIdentifier = "restful and mindful tags"
@@ -108,16 +106,46 @@ final class MoodAssociationsViewController: UITableViewController {
 		present(alert, animated: true)
 	}
 
+	private func tagsMenuItems() -> [UIMenuElement] {
+		let automatic = UIAction(title: String(localized: "Add Mindful Time to Health Automatically"),
+			image: UIImage(systemName: "heart.text.square")) { [weak self] _ in
+			self?.setAutomaticMindfulSaving(!MindfulHealthSyncPreferences.shared.isAutomatic)
+		}
+		automatic.state = MindfulHealthSyncPreferences.shared.isAutomatic ? .on : .off
+		return [
+			UIAction(title: String(localized: "Choose Restful and Mindful Tags"), image: UIImage(systemName: "tag")) {
+				[weak self] _ in self?.editRestfulMindfulTags()
+			},
+			automatic,
+			UIAction(title: String(localized: "Save Mindful Time to Health Now"), image: UIImage(systemName: "arrow.clockwise")) {
+				[weak self] _ in self?.saveMindfulTimeToHealth(turningOnAutomaticSaving: false)
+			},
+		]
+	}
+
+	/// Turning it on saves at once, which asks for permission the first time; it stays off if that fails. Turning it
+	/// off leaves what was already saved in Apple Health.
+	private func setAutomaticMindfulSaving(_ on: Bool) {
+		if on {
+			saveMindfulTimeToHealth(turningOnAutomaticSaving: true)
+		} else {
+			MindfulHealthSyncPreferences.shared.isAutomatic = false
+		}
+	}
+
 	/// Replaces the mindful sessions this app saved to Apple Health with the current mindful-tagged activities.
-	private func saveMindfulTimeToHealth() {
+	private func saveMindfulTimeToHealth(turningOnAutomaticSaving: Bool) {
 		mindfulExport.save { [weak self] result in
 			MainActor.assumeIsolated {
+				if turningOnAutomaticSaving, case .success = result { MindfulHealthSyncPreferences.shared.isAutomatic = true }
 				guard let self = self else { return }
 				let alert: UIAlertController
 				switch result {
 				case let .success(count):
+					let message = Self.mindfulSaveMessage(count: count)
 					alert = UIAlertController(title: String(localized: "Saved to Health"),
-						message: Self.mindfulSaveMessage(count: count), preferredStyle: .alert)
+						message: turningOnAutomaticSaving ? message + " " + Self.automaticSavingOnMessage : message,
+						preferredStyle: .alert)
 				case let .failure(error):
 					alert = UIAlertController(title: String(localized: "Couldn't save to Health"),
 						message: error.localizedDescription, preferredStyle: .alert)
@@ -127,6 +155,10 @@ final class MoodAssociationsViewController: UITableViewController {
 			}
 		}
 	}
+
+	static let automaticSavingOnMessage = String(localized: """
+		From now on, mindful time goes to Apple Health each time you leave Introspective.
+		""")
 
 	/// For example, "Saved 12 mindful sessions as Mindful Minutes in Apple Health."
 	static func mindfulSaveMessage(count: Int) -> String {
