@@ -79,8 +79,8 @@ final class RestfulMindfulTimeTests: XCTestCase {
 		let reading = MoodAssociationFactor(id: "activity:Reading", name: "Reading", kind: .activityMinutes)
 		let bath = MoodAssociationFactor(id: "activity:Bath", name: "Bath", kind: .activityMinutes)
 
-		let bathDays = analysis.pairedDays(for: try sameDay(bath, in: analysis))
-		XCTAssertEqual(bathDays.map(\.factorValue), (0 ..< 20).map { bathDays.contains($0) ? 60 : 0 })
+		let days = analysis.pairedDays(for: try sameDay(bath, in: analysis))
+		XCTAssertEqual(days.map(\.factorValue), (0 ..< 20).map { bathDays.contains($0) ? 60 : 0 })
 		XCTAssertTrue(analysis.associations.contains { $0.factor == reading } || analysis.untestedFactors.contains(reading))
 	}
 
