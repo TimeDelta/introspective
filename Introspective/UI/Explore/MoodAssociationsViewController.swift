@@ -301,11 +301,6 @@ struct MoodAssociationDetailView: View {
 					"""))
 					.font(.footnote)
 					.foregroundStyle(.secondary)
-			}
-			.padding()
-		}
-		.toolbar {
-			ToolbarItem(placement: .primaryAction) {
 				ShareLink(
 					item: days.csv(
 						factorColumn: MoodAssociationsViewController.valueAxisTitle(for: association),
@@ -318,6 +313,7 @@ struct MoodAssociationDetailView: View {
 				}
 				.accessibilityIdentifier("share mood link days")
 			}
+			.padding()
 		}
 	}
 }
