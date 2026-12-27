@@ -571,6 +571,91 @@ final class MultipleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: 
 		assertThat(presentedController.chartType, equalTo(expectedChartType))
 	}
 
+	// MARK: - Graph runs
+
+	func testGivenOnlyTheXAxisQueryFinished_showMeTheGraphButtonPressed_doesNotDrawOrShowAnError() {
+		// given
+		let chart = mockXYChartViewController()
+		let xQuery = FakeHeartRateQuery()
+		let yQuery = FakeHeartRateQuery()
+		setXAxisQuery(xQuery)
+		setYAxisQuery(yQuery)
+		controller.showMeTheGraphButtonPressed(self)
+
+		// when
+		xQuery.runQueryCallbacks.last?(SampleQueryResult<HeartRate>([HeartRate(70, Date())]), nil)
+
+		// then
+		XCTAssertTrue(chart.dataSeriesSetValues.isEmpty)
+		XCTAssertTrue(chart.showErrorCalls.isEmpty)
+	}
+
+	func testGivenBothQueriesFinished_showMeTheGraphButtonPressed_buildsTheGraphFromThatRun() {
+		// given
+		// No y-axis information is chosen, so building this run's graph reports that on its chart.
+		let chart = mockXYChartViewController()
+		let xQuery = FakeHeartRateQuery()
+		let yQuery = FakeHeartRateQuery()
+		setXAxisQuery(xQuery)
+		setYAxisQuery(yQuery)
+		controller.showMeTheGraphButtonPressed(self)
+
+		// when
+		xQuery.runQueryCallbacks.last?(SampleQueryResult<HeartRate>([HeartRate(70, Date())]), nil)
+		yQuery.runQueryCallbacks.last?(SampleQueryResult<HeartRate>([HeartRate(80, Date())]), nil)
+
+		// then
+		XCTAssertEqual(chart.showErrorCalls.map { $0.title }, ["Failed to gather the required data"])
+	}
+
+	func testGivenAnEarlierRunFinishesLast_showMeTheGraphButtonPressed_eachRunReachesOnlyItsOwnChart() {
+		// given
+		let xQuery = FakeHeartRateQuery()
+		let yQuery = FakeHeartRateQuery()
+		setXAxisQuery(xQuery)
+		setYAxisQuery(yQuery)
+		let firstChart = mockXYChartViewController()
+		controller.showMeTheGraphButtonPressed(self)
+		let secondChart = mockXYChartViewController()
+		controller.showMeTheGraphButtonPressed(self)
+		XCTAssertEqual(xQuery.runQueryCallbacks.count, 2)
+		XCTAssertEqual(yQuery.runQueryCallbacks.count, 2)
+
+		// when
+		// The second run's x-axis result and the first run's y-axis result arrive first.
+		xQuery.runQueryCallbacks[1](SampleQueryResult<HeartRate>([HeartRate(70, Date())]), nil)
+		yQuery.runQueryCallbacks[0](SampleQueryResult<HeartRate>([HeartRate(80, Date())]), nil)
+
+		// then
+		// Neither run has both of its own results yet, so neither chart is built.
+		XCTAssertTrue(firstChart.showErrorCalls.isEmpty)
+		XCTAssertTrue(secondChart.showErrorCalls.isEmpty)
+
+		// when
+		xQuery.runQueryCallbacks[0](SampleQueryResult<HeartRate>([HeartRate(71, Date())]), nil)
+
+		// then
+		XCTAssertEqual(firstChart.showErrorCalls.count, 1)
+		XCTAssertTrue(secondChart.showErrorCalls.isEmpty)
+	}
+
+	func testGivenTheXAxisQueryFails_showMeTheGraphButtonPressed_showsOneErrorAndIgnoresTheOtherResult() {
+		// given
+		let chart = mockXYChartViewController()
+		let xQuery = FakeHeartRateQuery()
+		let yQuery = FakeHeartRateQuery()
+		setXAxisQuery(xQuery)
+		setYAxisQuery(yQuery)
+		controller.showMeTheGraphButtonPressed(self)
+
+		// when
+		xQuery.runQueryCallbacks.last?(nil, GenericError("x-axis read failed"))
+		yQuery.runQueryCallbacks.last?(SampleQueryResult<HeartRate>([HeartRate(80, Date())]), nil)
+
+		// then
+		XCTAssertEqual(chart.showErrorCalls.map { $0.title }, ["Failed to run the x-axis query"])
+	}
+
 	// MARK: - updateShowGraphButtonState()
 
 	func testGivenAllRequirementsSet_updateShowGraphButtonState_enablesShowGraphButton() {
