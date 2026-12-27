@@ -225,7 +225,7 @@ enum HealthRecordSharing {
 		}]
 		return try JSONSerialization.data(withJSONObject: object, options: [.prettyPrinted, .sortedKeys])
 	}
-	static func present(title: String, sections: [HealthRecordSection], from controller: UIViewController,
+	@MainActor static func present(title: String, sections: [HealthRecordSection], from controller: UIViewController,
 		anchor: UIBarButtonItem) {
 		guard controller.presentedViewController == nil, controller.viewIfLoaded?.window != nil else { return }
 		let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)

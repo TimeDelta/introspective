@@ -26,7 +26,7 @@ public protocol ChooseGroupersForXYGraphViewController: UIViewController {
 }
 
 public final class ChooseGroupersForXYGraphViewControllerImpl: UIViewController,
-	ChooseGroupersForXYGraphViewController {
+	@preconcurrency ChooseGroupersForXYGraphViewController {
 	private typealias Me = ChooseGroupersForXYGraphViewControllerImpl
 
 	private static let log = Log()

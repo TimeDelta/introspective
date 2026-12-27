@@ -82,8 +82,10 @@ final class StressReviewViewController: UITableViewController {
 		refreshControl = UIRefreshControl(); refreshControl?.addTarget(self, action: #selector(reloadReview), for: .valueChanged)
 		for name in [UIApplication.didBecomeActiveNotification, .NSCalendarDayChanged, .NSSystemTimeZoneDidChange] {
 			observers.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
-				guard let self = self, self.viewIfLoaded?.window != nil else { return }
-				self.reloadReview()
+				MainActor.assumeIsolated {
+					guard let self = self, self.viewIfLoaded?.window != nil else { return }
+					self.reloadReview()
+				}
 			})
 		}
 	}
@@ -406,7 +408,7 @@ private final class StressReviewFormatter {
 		return response.name + ": " + value
 	}
 }
-private func stressReviewCell() -> UITableViewCell {
+@MainActor private func stressReviewCell() -> UITableViewCell {
 	let cell = UITableViewCell(style: .subtitle, reuseIdentifier: nil)
 	cell.textLabel?.numberOfLines = 0; cell.detailTextLabel?.numberOfLines = 0
 	cell.textLabel?.font = .preferredFont(forTextStyle: .body); cell.textLabel?.adjustsFontForContentSizeCategory = true

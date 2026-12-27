@@ -1,7 +1,7 @@
 import Foundation
 
 /// Values copied on a sample's owning queue before dashboard calculation.
-public struct PinnedQuerySummaryRecord {
+public struct PinnedQuerySummaryRecord: Sendable {
 	public let start: Date?
 	public let end: Date?
 	public let rating: Double?
@@ -16,7 +16,7 @@ public struct PinnedQuerySummaryRecord {
 }
 
 /// Describes matching records, not the date restrictions or coverage of a query.
-public struct PinnedQuerySummary {
+public struct PinnedQuerySummary: Sendable {
 	public let count: Int
 	public let earliestDate: Date?
 	public let latestDate: Date?

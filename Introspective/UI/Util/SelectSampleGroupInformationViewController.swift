@@ -24,7 +24,7 @@ protocol SelectSampleGroupInformationViewController: UIViewController {
 }
 
 final class SelectSampleGroupInformationViewControllerImpl: UIViewController,
-	SelectSampleGroupInformationViewController {
+	@preconcurrency SelectSampleGroupInformationViewController {
 	// MARK: - Static Variables
 
 	private typealias Me = SelectSampleGroupInformationViewControllerImpl

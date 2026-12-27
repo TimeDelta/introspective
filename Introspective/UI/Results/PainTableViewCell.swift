@@ -16,7 +16,7 @@ public protocol PainTableViewCell: UITableViewCell {
 	var pain: Pain! { get set }
 }
 
-final class PainTableViewCellImpl: UITableViewCell, PainTableViewCell {
+final class PainTableViewCellImpl: UITableViewCell, @preconcurrency PainTableViewCell {
 	public final var pain: Pain! {
 		didSet {
 			guard let pain = pain else { return }

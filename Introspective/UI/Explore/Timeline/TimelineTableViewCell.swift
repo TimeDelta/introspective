@@ -23,7 +23,7 @@ protocol TimelineTableViewCell: UITableViewCell {
 	var descriptions: [String] { get set }
 }
 
-final class TimelineTableViewCellImpl: UITableViewCell, TimelineTableViewCell {
+final class TimelineTableViewCellImpl: UITableViewCell, @preconcurrency TimelineTableViewCell {
 	@IBOutlet var leftStack: UIStackView!
 	@IBOutlet var timeLabel: UILabel!
 	@IBOutlet var descriptionsLabel: UILabel!

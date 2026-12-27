@@ -8,7 +8,8 @@ import Queries
 import Samples
 
 /// Cancellation is shared with a worker; controller state remains on main.
-internal final class ResultsWork {
+/// Its state is guarded by `lock`, so any queue may use it.
+internal final class ResultsWork: @unchecked Sendable {
 	private let lock = NSLock()
 	private var cancelled = false
 	var isCancelled: Bool {
@@ -23,7 +24,8 @@ internal final class ResultsWork {
 
 /// Read each attribute once on its owning context's queue. Workers compare only
 /// copied values and return indices, never access managed objects or UIKit.
-internal struct ResultsSortSnapshot {
+/// It holds only copied values and closures over them, so any queue may sort with it.
+internal struct ResultsSortSnapshot: @unchecked Sendable {
 	private let orderedIndices: (ResultsWork) throws -> [Int]?
 
 	init(samples: [Sample], attribute: Attribute?, order: ComparisonResult) throws {
@@ -146,7 +148,6 @@ internal enum ResultsQuerySnapshot {
 	}
 }
 
-internal func resultsOnMain(_ action: @escaping () -> Void) {
-	if Thread.isMainThread { action() }
-	else { DispatchQueue.main.async(execute: action) }
+internal func resultsOnMain(_ action: @escaping @MainActor () -> Void) {
+	onMainThread(action)
 }

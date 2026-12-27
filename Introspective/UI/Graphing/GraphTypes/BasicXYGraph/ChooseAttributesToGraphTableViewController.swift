@@ -19,7 +19,7 @@ public protocol ChooseAttributesToGraphTableViewController: UITableViewControlle
 }
 
 final class ChooseAttributesToGraphTableViewControllerImpl: UITableViewController,
-	ChooseAttributesToGraphTableViewController {
+	@preconcurrency ChooseAttributesToGraphTableViewController {
 	// MARK: - IBOutlets
 
 	@IBOutlet final var addButton: UIBarButtonItem!

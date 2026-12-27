@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		E56882D554902C0B285D41BEE6174F05 /* MainThreadHandoff.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E6B77A27B12608A6919B06D0CD594E7 /* MainThreadHandoff.swift */; };
 		27258988DED0A63AD6B31C98E857D7FF /* MedicationRemindersViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FF65622BEAB017997DF6ED591F59887 /* MedicationRemindersViewController.swift */; };
 		7357BA6BB9B129A70A6A51C00490FBE3 /* DoseScheduleViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C052D17EDF6AE5D233037B07663DC56B /* DoseScheduleViewController.swift */; };
 		81BDDCAD1C36F51FD438A6426EAAD6CA /* MoodAssociationsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 246174121127E5EAC72717915E80692C /* MoodAssociationsViewController.swift */; };
@@ -728,6 +729,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		0E6B77A27B12608A6919B06D0CD594E7 /* MainThreadHandoff.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainThreadHandoff.swift; sourceTree = "<group>"; };
 		3FF65622BEAB017997DF6ED591F59887 /* MedicationRemindersViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MedicationRemindersViewController.swift; sourceTree = "<group>"; };
 		C052D17EDF6AE5D233037B07663DC56B /* DoseScheduleViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoseScheduleViewController.swift; sourceTree = "<group>"; };
 		246174121127E5EAC72717915E80692C /* MoodAssociationsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoodAssociationsViewController.swift; sourceTree = "<group>"; };
@@ -2441,6 +2443,7 @@
 		88D738058DD23A08CDABA76536FC02F2 /* Util */ = {
 			isa = PBXGroup;
 			children = (
+				0E6B77A27B12608A6919B06D0CD594E7 /* MainThreadHandoff.swift */,
 				71F3E52E1E602FF325C4ED0ACBA4AC24 /* SimpleChoosers */,
 				C82D8ABEAFF413F5ED4FB2EDB0280571 /* GroupingChooser */,
 				DB44D510C013DA23C97FDBEE1EF38169 /* Attributes */,
@@ -4042,6 +4045,7 @@
 				68B4B55ED8815075BDE06B400081DA2A /* ResultsViewController.swift in Sources */,
 				1CD6C5086BC882629C89BC2DD1AD36DC /* XAxisSetupViewController.swift in Sources */,
 				4E8C20B10861F76B9F2210919746C6F6 /* DefaultCoachMarksDataSourceAndDelegate.swift in Sources */,
+				E56882D554902C0B285D41BEE6174F05 /* MainThreadHandoff.swift in Sources */,
 				A76E2BCC850DFC4E2F8BD3FE0B86C73B /* SingleSampleTypeBasicXYGraphCustomizationViewController.swift in Sources */,
 				08C9E3FFCDA2C30A6096EF48895EC91A /* EditMedicationViewController.swift in Sources */,
 				336E51858A076185B497AC9EAB446AB4 /* SelectAttributeOrInformationViewController.swift in Sources */,

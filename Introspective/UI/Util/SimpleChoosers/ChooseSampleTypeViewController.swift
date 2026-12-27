@@ -17,7 +17,7 @@ protocol ChooseSampleTypeViewController: UIViewController {
 	var notificationToSendOnAccept: NotificationName! { get set }
 }
 
-final class ChooseSampleTypeViewControllerImpl: UIViewController, ChooseSampleTypeViewController {
+final class ChooseSampleTypeViewControllerImpl: UIViewController, @preconcurrency ChooseSampleTypeViewController {
 	// MARK: - Static Variables
 
 	private typealias Me = ChooseSampleTypeViewControllerImpl

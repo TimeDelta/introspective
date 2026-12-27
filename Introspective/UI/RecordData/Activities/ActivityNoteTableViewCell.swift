@@ -15,7 +15,7 @@ public protocol ActivityNoteTableViewCell: UITableViewCell {
 	var autoFocus: Bool! { get set }
 }
 
-public final class ActivityNoteTableViewCellImpl: UITableViewCell, ActivityNoteTableViewCell {
+public final class ActivityNoteTableViewCellImpl: UITableViewCell, @preconcurrency ActivityNoteTableViewCell {
 	// MARK: - IBOutlets
 
 	@IBOutlet final var noteView: UITextView! {

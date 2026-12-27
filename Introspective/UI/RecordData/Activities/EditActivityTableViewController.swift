@@ -26,7 +26,7 @@ public protocol EditActivityTableViewController: UITableViewController, EditView
 	var definition: ActivityDefinition? { get set }
 }
 
-public final class EditActivityTableViewControllerImpl: UITableViewController, EditActivityTableViewController {
+public final class EditActivityTableViewControllerImpl: UITableViewController, @preconcurrency EditActivityTableViewController {
 	// MARK: - Static Variables
 
 	private typealias Me = EditActivityTableViewControllerImpl

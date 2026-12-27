@@ -16,7 +16,7 @@ public protocol ActivityEndDateTableViewCell: UITableViewCell {
 	var endDate: Date? { get set }
 }
 
-public final class ActivityEndDateTableViewCellImpl: UITableViewCell, ActivityEndDateTableViewCell {
+public final class ActivityEndDateTableViewCellImpl: UITableViewCell, @preconcurrency ActivityEndDateTableViewCell {
 	// MARK: - IBOutlets
 
 	@IBOutlet final var endDateLabel: UILabel!

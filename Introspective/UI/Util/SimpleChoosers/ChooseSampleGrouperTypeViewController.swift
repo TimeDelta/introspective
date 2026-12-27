@@ -17,7 +17,7 @@ public protocol ChooseSampleGrouperTypeViewController: UIViewController {
 	var selectedGrouperType: SampleGrouper.Type? { get set }
 }
 
-public final class ChooseSampleGrouperTypeViewControllerImpl: UIViewController, ChooseSampleGrouperTypeViewController {
+public final class ChooseSampleGrouperTypeViewControllerImpl: UIViewController, @preconcurrency ChooseSampleGrouperTypeViewController {
 	// MARK: - Static Variables
 
 	private typealias Me = ChooseSampleGrouperTypeViewControllerImpl

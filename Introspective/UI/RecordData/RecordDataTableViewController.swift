@@ -417,8 +417,10 @@ final class MoodHistoryViewController: UITableViewController, UISearchResultsUpd
 		refreshControl?.addTarget(self, action: #selector(reloadMoods), for: .valueChanged)
 		for name in [UIApplication.didBecomeActiveNotification, .NSCalendarDayChanged, .NSSystemTimeZoneDidChange] {
 			observers.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
-				guard let self = self, self.viewIfLoaded?.window != nil else { return }
-				self.reloadMoods()
+				MainActor.assumeIsolated {
+					guard let self = self, self.viewIfLoaded?.window != nil else { return }
+					self.reloadMoods()
+				}
 			})
 		}
 	}
@@ -526,12 +528,14 @@ final class MoodHistoryViewController: UITableViewController, UISearchResultsUpd
 		controller.notificationToSendOnAccept = name
 		dayPicker = controller
 		pickerObserver = NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self, weak expectedPicker = controller] notification in
-			guard let self = self, let expectedPicker = expectedPicker,
-				self.dayPicker === expectedPicker, (notification.object as? UIViewController) === expectedPicker,
-				let date: Date = self.value(for: .date, from: notification) else { return }
-			if let observer = self.pickerObserver { NotificationCenter.default.removeObserver(observer) }
-			self.pickerObserver = nil; self.dayPicker = nil
-			self.selectDay(date)
+			MainActor.assumeIsolated {
+				guard let self = self, let expectedPicker = expectedPicker,
+					self.dayPicker === expectedPicker, (notification.object as? UIViewController) === expectedPicker,
+					let date: Date = self.value(for: .date, from: notification) else { return }
+				if let observer = self.pickerObserver { NotificationCenter.default.removeObserver(observer) }
+				self.pickerObserver = nil; self.dayPicker = nil
+				self.selectDay(date)
+			}
 		}
 		customPresentViewController(SelectDateViewControllerImpl.presenter, viewController: controller, animated: false)
 	}

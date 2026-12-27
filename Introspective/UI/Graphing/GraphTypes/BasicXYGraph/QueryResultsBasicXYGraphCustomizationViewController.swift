@@ -18,7 +18,7 @@ import SampleGroupInformation
 import Samples
 
 final class QueryResultsBasicXYGraphCustomizationViewController: BasicXYGraphTypeSetupViewController,
-	QueryResultsGraphCustomizationViewController {
+	@preconcurrency QueryResultsGraphCustomizationViewController {
 	// MARK: - Static Variables
 
 	private typealias Me = QueryResultsBasicXYGraphCustomizationViewController

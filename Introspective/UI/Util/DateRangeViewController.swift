@@ -22,7 +22,7 @@ public protocol DateRangeViewController: UIViewController {
 	var notificationToSendOnAccept: Notification.Name! { get set }
 }
 
-public final class DateRangeViewControllerImpl: UIViewController, DateRangeViewController {
+public final class DateRangeViewControllerImpl: UIViewController, @preconcurrency DateRangeViewController {
 	public static let preferredHeight: CGFloat = 600
 
 	// MARK: - IBOutlets

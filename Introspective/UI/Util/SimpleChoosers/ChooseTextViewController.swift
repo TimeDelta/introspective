@@ -16,7 +16,7 @@ public protocol ChooseTextViewController: UIViewController {
 	var selectedText: String? { get set }
 }
 
-public final class ChooseTextViewControllerImpl: UIViewController, ChooseTextViewController {
+public final class ChooseTextViewControllerImpl: UIViewController, @preconcurrency ChooseTextViewController {
 	// MARK: - Static Variables
 
 	private typealias Me = ChooseTextViewControllerImpl

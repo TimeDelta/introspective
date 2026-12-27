@@ -16,7 +16,7 @@ public protocol FatigueTableViewCell: UITableViewCell {
 	var fatigue: Fatigue! { get set }
 }
 
-final class FatigueTableViewCellImpl: UITableViewCell, FatigueTableViewCell {
+final class FatigueTableViewCellImpl: UITableViewCell, @preconcurrency FatigueTableViewCell {
 	public final var fatigue: Fatigue! {
 		didSet {
 			guard let fatigue = fatigue else { return }

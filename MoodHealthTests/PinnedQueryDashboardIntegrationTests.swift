@@ -26,25 +26,25 @@ private final class DashboardTestProvider: InjectionProvider {
 private final class DashboardLoaderProbe: PinnedQueryDashboardLoading {
 	struct Refresh {
 		let pins: [PinnedQueryReference]
-		let onCard: (PinnedQueryCard) -> Void
-		let completion: () -> Void
+		let onCard: PinnedQueryCardHandler
+		let completion: PinnedQueryDashboardCompletion
 		let task: PinnedQueryDashboardTask
 	}
 	struct Opening {
 		let pin: PinnedQueryReference
-		let completion: (Result<PinnedQueryDashboardRecords, Error>) -> Void
+		let completion: PinnedQueryRecordsHandler
 		let task: PinnedQueryDashboardTask
 	}
 	var refreshes: [Refresh] = []
 	var openings: [Opening] = []
-	func refresh(_ pins: [PinnedQueryReference], onCard: @escaping (PinnedQueryCard) -> Void,
-		completion: @escaping () -> Void) -> PinnedQueryDashboardTask {
+	func refresh(_ pins: [PinnedQueryReference], onCard: @escaping PinnedQueryCardHandler,
+		completion: @escaping PinnedQueryDashboardCompletion) -> PinnedQueryDashboardTask {
 		let task = PinnedQueryDashboardTask()
 		refreshes.append(Refresh(pins: pins, onCard: onCard, completion: completion, task: task))
 		return task
 	}
 	func openResults(_ pin: PinnedQueryReference,
-		completion: @escaping (Result<PinnedQueryDashboardRecords, Error>) -> Void) -> PinnedQueryDashboardTask {
+		completion: @escaping PinnedQueryRecordsHandler) -> PinnedQueryDashboardTask {
 		let task = PinnedQueryDashboardTask()
 		openings.append(Opening(pin: pin, completion: completion, task: task))
 		return task
@@ -55,7 +55,7 @@ private final class DashboardHealthObserverProbe: DashboardHealthObserving {
 	var observedTypes: [Set<HKSampleType>] = []
 	var notifications: [() -> Void] = []
 	var stopCount = 0
-	func observe(_ types: Set<HKSampleType>, changed: @escaping () -> Void) -> (() -> Void) {
+	func observe(_ types: Set<HKSampleType>, changed: @escaping @Sendable () -> Void) -> (() -> Void) {
 		XCTAssertTrue(Thread.isMainThread)
 		observedTypes.append(types); notifications.append(changed)
 		return { [weak self] in self?.stopCount += 1 }

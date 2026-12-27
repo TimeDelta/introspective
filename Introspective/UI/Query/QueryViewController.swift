@@ -28,7 +28,7 @@ public protocol QueryViewController: UITableViewController {
 	var initialQuery: Query? { get set }
 }
 
-public final class QueryViewControllerImpl: UITableViewController, QueryViewController {
+public final class QueryViewControllerImpl: UITableViewController, @preconcurrency QueryViewController {
 	// MARK: - Structs
 
 	struct SampleTypeInfo {

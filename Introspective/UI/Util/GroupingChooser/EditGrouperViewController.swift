@@ -18,7 +18,7 @@ public protocol EditGrouperViewController: UIViewController {
 }
 
 /// Note: doesn't render properly unless wrapping the AtrtributedChooserViewController in this class
-public final class EditGrouperViewControllerImpl: UIViewController, EditGrouperViewController {
+public final class EditGrouperViewControllerImpl: UIViewController, @preconcurrency EditGrouperViewController {
 	public final var currentGrouper: SampleGrouper!
 	public final var availableGroupers: [SampleGrouper]!
 	public final var notificationToSendWhenAccepted: NotificationName!

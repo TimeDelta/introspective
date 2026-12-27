@@ -24,7 +24,7 @@ public protocol BasicXYChartViewController: UIViewController {
 	var categories: [String]? { get set }
 }
 
-public final class BasicXYChartViewControllerImpl: UIViewController, BasicXYChartViewController {
+public final class BasicXYChartViewControllerImpl: UIViewController, @preconcurrency BasicXYChartViewController {
 	// MARK: - IBOutlets
 
 	@IBOutlet final var pleaseBePatientLabel: UILabel!

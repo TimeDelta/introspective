@@ -25,7 +25,7 @@ public protocol TimelineTableViewController: UITableViewController {
 	var maxDate: Date? { get set }
 }
 
-public final class TimelineTableViewControllerImpl: UITableViewController, TimelineTableViewController {
+public final class TimelineTableViewControllerImpl: UITableViewController, @preconcurrency TimelineTableViewController {
 	// MARK: - Static Variables
 
 	private typealias Me = TimelineTableViewControllerImpl
@@ -149,7 +149,8 @@ public final class TimelineTableViewControllerImpl: UITableViewController, Timel
 		}
 	}
 
-	private static let valueFormatter: NumberFormatter = {
+	// NumberFormatter is safe to use from any thread since iOS 7, and this one is never changed after setup.
+	private nonisolated(unsafe) static let valueFormatter: NumberFormatter = {
 		let formatter = NumberFormatter()
 		formatter.numberStyle = .decimal
 		return formatter
@@ -668,7 +669,7 @@ public final class TimelineTableViewControllerImpl: UITableViewController, Timel
 		events.append(WeightEvent(for: weight))
 	}
 
-	private static func formatValue(_ value: Double) -> String {
+	private nonisolated static func formatValue(_ value: Double) -> String {
 		Me.valueFormatter.string(from: NSNumber(value: value))!
 	}
 

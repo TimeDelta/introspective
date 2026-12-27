@@ -23,7 +23,7 @@ public protocol XAxisSetupViewController: UIViewController {
 	var notificationToSendWhenFinished: NotificationName! { get set }
 }
 
-final class XAxisSetupViewControllerImpl: UIViewController, XAxisSetupViewController {
+final class XAxisSetupViewControllerImpl: UIViewController, @preconcurrency XAxisSetupViewController {
 	// MARK: - Static Variables
 
 	private typealias Me = XAxisSetupViewControllerImpl

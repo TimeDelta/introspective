@@ -21,7 +21,7 @@ public protocol ActivityTagsTableViewCell: UITableViewCell {
 	var tagNames: Set<String> { get set }
 }
 
-public final class ActivityTagsTableViewCellImpl: UITableViewCell, ActivityTagsTableViewCell {
+public final class ActivityTagsTableViewCellImpl: UITableViewCell, @preconcurrency ActivityTagsTableViewCell {
 	private typealias Me = ActivityTagsTableViewCellImpl
 
 	private static let log = Log()
