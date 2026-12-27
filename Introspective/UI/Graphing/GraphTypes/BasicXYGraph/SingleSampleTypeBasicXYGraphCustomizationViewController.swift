@@ -169,10 +169,8 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewController: BasicXYGrap
 			chartController = (viewController(named: "BasicXYChartViewController") as! BasicXYChartViewController)
 			chartController.chartType = chartType
 			chartController.queries = [query!]
-			DispatchQueue.global(qos: .userInitiated).async {
-				self.runQuery()
-			}
 			realNavigationController?.pushViewController(chartController, animated: false)
+			runQuery(for: chartController)
 		} catch {
 			Me.log.error("Failed to get %@ query: %@", sampleType.name, errorInfo(error))
 			showError(title: String(localized: "You found a bug"), error: error)
@@ -288,37 +286,12 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewController: BasicXYGrap
 		}
 	}
 
-	private final func runQuery() {
+	/// Runs on the main thread. Core Data queries read the main thread's context, so they
+	/// must start here; Health queries finish on their own queue and come back here.
+	private final func runQuery(for chart: BasicXYChartViewController) {
+		guard let query = query else { Me.log.error("Query was unexpectedly nil"); return }
 		Me.signpost.begin(name: "Query")
-		if query == nil { Me.log.error("Query was unexpectedly nil") }
-		query?.resetStoppedState()
-		query?.runQuery { result, error in
-			Me.signpost.end(name: "Query")
-			if let error = error {
-				Me.log.error("Query run failed: %@", errorInfo(error))
-				DispatchQueue.main.async {
-					self.chartController.showError(title: String(localized: "Failed to run the query"), error: error)
-				}
-				return
-			}
-			if let samples = result?.samples {
-				do {
-					try self.updateChartData(samples)
-				} catch {
-					Me.log.error("Failed to update chart data: %@", errorInfo(error))
-					DispatchQueue.main.async {
-						self.chartController.showError(title: String(localized: "Failed to gather the required data"), error: error)
-					}
-				}
-			} else {
-				Me.log.error("Query run did not return an error or any results")
-			}
-		}
-	}
-
-	private final func updateChartData(_ samples: [Sample]) throws {
-		Me.signpost.begin(name: "Update Chart Data", "Number of samples: %d", samples.count)
-
+		// Copy the settings now, so later changes on this screen don't reach a graph already shown.
 		let dataGenerator = SingleSampleTypeXYGraphDataGenerator(
 			seriesGrouper: seriesGrouper,
 			pointGrouper: pointGrouper,
@@ -326,15 +299,42 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewController: BasicXYGrap
 			yAxis: yAxis,
 			usePointGroupValueForXAxis: usePointGroupValueForXAxis
 		)
-
-		// leave this outside of DispatchQueue.main because it can take a while
-		let allData = try dataGenerator.generateData(samples: samples)
-
-		DispatchQueue.main.async {
-			self.chartController.dataSeries = allData
+		query.resetStoppedState()
+		query.runQuery { [weak chart] result, error in
+			// Only the main thread uses these from here on.
+			let delivery = MainThreadHandoff(value: (chart: chart, samples: result?.samples, generator: dataGenerator))
+			onMainThread {
+				Me.signpost.end(name: "Query")
+				guard let chart = delivery.value.chart else { return }
+				if let error = error {
+					Me.log.error("Query run failed: %@", errorInfo(error))
+					chart.showError(title: String(localized: "Failed to run the query"), error: error)
+					return
+				}
+				guard let samples = delivery.value.samples else {
+					Me.log.error("Query run did not return an error or any results")
+					return
+				}
+				Me.updateChartData(chart, samples, using: delivery.value.generator)
+			}
 		}
+	}
 
-		Me.signpost.end(name: "Update Chart Data", "Number of samples: %d", samples.count)
+	private static func updateChartData(
+		_ chart: BasicXYChartViewController,
+		_ samples: [Sample],
+		using dataGenerator: SingleSampleTypeXYGraphDataGenerator
+	) {
+		Me.signpost.begin(name: "Update Chart Data", "Number of samples: %d", samples.count)
+		buildGraphData(reading: samples, using: { try dataGenerator.generateData(samples: samples) }) { [weak chart] result in
+			Me.signpost.end(name: "Update Chart Data", "Number of samples: %d", samples.count)
+			switch result {
+			case let .success(allData): chart?.dataSeries = allData
+			case let .failure(error):
+				Me.log.error("Failed to update chart data: %@", errorInfo(error))
+				chart?.showError(title: String(localized: "Failed to gather the required data"), error: error)
+			}
+		}
 	}
 
 	private final func showGrouperEditController(

@@ -95,8 +95,6 @@ final class MultipleSampleTypeBasicXYGraphCustomizationViewController: BasicXYGr
 		didSet { yAxisInformationSet() }
 	}
 
-	private final var xAxisSamples: [Sample]! { didSet { samplesAssigned() } }
-	private final var yAxisSamples: [Sample]! { didSet { samplesAssigned() } }
 	private final var chartController: BasicXYChartViewController!
 
 	// MARK: - UIViewController Overloads
@@ -246,10 +244,8 @@ final class MultipleSampleTypeBasicXYGraphCustomizationViewController: BasicXYGr
 
 			chartController.queries = [xAxisQuery!, yAxisQuery!]
 			chartController.chartType = chartType
-			DispatchQueue.global(qos: .userInteractive).async {
-				self.runQueries()
-			}
 			realNavigationController?.pushViewController(chartController, animated: false)
+			runQueries(for: chartController)
 		} catch {
 			Me.log.error("Failed to get query: %@", errorInfo(error))
 			showError(title: String(localized: "You found a bug"), error: error)
@@ -344,102 +340,115 @@ final class MultipleSampleTypeBasicXYGraphCustomizationViewController: BasicXYGr
 		}
 	}
 
-	private final func runQueries() {
-		xAxisQuery?.resetStoppedState()
-		xAxisQuery!.runQuery { result, error in
-			if let error = error {
-				Me.log.error("X-axis query run failed: %@", errorInfo(error))
-				DispatchQueue.main.async {
-					self.chartController.showError(title: String(localized: "Failed to run the x-axis query"), error: error)
-				}
-				return
-			}
-			if let samples = result?.samples {
-				self.xAxisSamples = samples
-			} else {
-				Me.log.error("X-axis query run did not return an error or any results")
-			}
+	/// Runs on the main thread. Core Data queries read the main thread's context, so they
+	/// must start here; Health queries finish on their own queue and come back here.
+	private final func runQueries(for chart: BasicXYChartViewController) {
+		guard let xAxisQuery = xAxisQuery, let yAxisQuery = yAxisQuery else {
+			Me.log.error("Graph queries were unexpectedly nil")
+			return
 		}
-
-		yAxisQuery?.resetStoppedState()
-		yAxisQuery!.runQuery { result, error in
-			if let error = error {
-				Me.log.error("Y-axis query run failed: %@", errorInfo(error))
-				DispatchQueue.main.async {
-					self.chartController.showError(title: String(localized: "Failed to run the y-axis query"), error: error)
-				}
-				return
-			}
-			if let samples = result?.samples {
-				self.yAxisSamples = samples
-			} else {
-				Me.log.error("Y-axis query run did not return an error or any results")
-			}
+		// Copy the settings now, so later changes on this screen don't reach a graph already shown.
+		let run = GraphRun(chart: chart, generator: Result { try makeDataGenerator() })
+		xAxisQuery.resetStoppedState()
+		xAxisQuery.runQuery { result, error in
+			let delivery = MainThreadHandoff(value: (run: run, samples: result?.samples))
+			onMainThread { delivery.value.run.received(delivery.value.samples, error, forXAxis: true) }
+		}
+		yAxisQuery.resetStoppedState()
+		yAxisQuery.runQuery { result, error in
+			let delivery = MainThreadHandoff(value: (run: run, samples: result?.samples))
+			onMainThread { delivery.value.run.received(delivery.value.samples, error, forXAxis: false) }
 		}
 	}
 
-	private final func samplesAssigned() {
-		do {
-			try updateChartData()
-		} catch {
-			Me.log.error("Failed to update chart data: %@", errorInfo(error))
-			DispatchQueue.main.async {
-				self.chartController.showError(title: String(localized: "Failed to gather the required data"), error: error)
-			}
-		}
-	}
-
-	private final func updateChartData() throws {
-		guard let xAxisSamples = xAxisSamples, let yAxisSamples = yAxisSamples else { return }
-		if xAxisSamples.isEmpty {
-			DispatchQueue.main.async {
-				self.chartController.showError(title: String(localized: "No data returned for x-axis query"))
-			}
-			return
-		}
-		if yAxisSamples.isEmpty {
-			DispatchQueue.main.async {
-				self.chartController.showError(title: String(localized: "No data returned for y-axis query"))
-			}
-			return
-		}
-
-		Me.signpost.begin(
-			name: "Update Chart Data", "Number of samples: (x-axis: %d, y-axis: %d)",
-			xAxisSamples.count,
-			yAxisSamples.count
-		)
-
+	private final func makeDataGenerator() throws -> MultipleSampleTypeXYGraphDataGenerator {
 		guard let yInformation = yAxisInformation else {
 			throw GenericDisplayableError(title: "Must choose y-axis information")
 		}
-
 		guard let pointGroupers = pointGroupers else {
 			throw GenericDisplayableError(
 				title: "Unable to graph",
 				description: "Must choose point grouping or there is no way to correlate x-axis to y-axis"
 			)
 		}
-
-		let dataGenerator = MultipleSampleTypeXYGraphDataGenerator(
+		return MultipleSampleTypeXYGraphDataGenerator(
 			seriesGroupers: seriesGroupers,
 			pointGroupers: pointGroupers,
 			xInformation: xAxisInformation,
 			yInformation: yInformation,
 			usePointGroupValueForXAxis: usePointGroupValueForXAxis
 		)
-		// leave this outside of DispatchQueue.main.async because it can take a while
-		let allData = try dataGenerator.generateData(xSamples: xAxisSamples, ySamples: yAxisSamples)
+	}
 
-		DispatchQueue.main.async {
-			self.chartController.dataSeries = allData
+	/// Collects both queries' samples for one graph, so a graph is drawn only from
+	/// the results of the same run. Only used on the main thread.
+	@MainActor private final class GraphRun {
+		private weak var chart: BasicXYChartViewController?
+		private let generator: Result<MultipleSampleTypeXYGraphDataGenerator, Error>
+		private var xAxisSamples: [Sample]?
+		private var yAxisSamples: [Sample]?
+		private var failed = false
+
+		init(chart: BasicXYChartViewController, generator: Result<MultipleSampleTypeXYGraphDataGenerator, Error>) {
+			self.chart = chart
+			self.generator = generator
 		}
 
-		Me.signpost.end(
-			name: "Update Chart Data", "Number of samples: (x-axis: %d, y-axis: %d)",
-			xAxisSamples.count,
-			yAxisSamples.count
-		)
+		func received(_ samples: [Sample]?, _ error: Error?, forXAxis: Bool) {
+			guard !failed, let chart = chart else { return }
+			let axis = forXAxis ? "x-axis" : "y-axis"
+			if let error = error {
+				failed = true
+				Me.log.error("%@ query run failed: %@", axis, errorInfo(error))
+				chart.showError(
+					title: forXAxis ? String(localized: "Failed to run the x-axis query") : String(localized: "Failed to run the y-axis query"),
+					error: error
+				)
+				return
+			}
+			guard let samples = samples else {
+				Me.log.error("%@ query run did not return an error or any results", axis)
+				return
+			}
+			if forXAxis { xAxisSamples = samples } else { yAxisSamples = samples }
+			guard let xAxisSamples = xAxisSamples, let yAxisSamples = yAxisSamples else { return }
+			if xAxisSamples.isEmpty {
+				chart.showError(title: String(localized: "No data returned for x-axis query"))
+				return
+			}
+			if yAxisSamples.isEmpty {
+				chart.showError(title: String(localized: "No data returned for y-axis query"))
+				return
+			}
+			let dataGenerator: MultipleSampleTypeXYGraphDataGenerator
+			do { dataGenerator = try generator.get() }
+			catch {
+				Me.log.error("Failed to update chart data: %@", errorInfo(error))
+				chart.showError(title: String(localized: "Failed to gather the required data"), error: error)
+				return
+			}
+			Me.signpost.begin(
+				name: "Update Chart Data", "Number of samples: (x-axis: %d, y-axis: %d)",
+				xAxisSamples.count,
+				yAxisSamples.count
+			)
+			buildGraphData(
+				reading: xAxisSamples + yAxisSamples,
+				using: { try dataGenerator.generateData(xSamples: xAxisSamples, ySamples: yAxisSamples) }
+			) { [weak chart] result in
+				Me.signpost.end(
+					name: "Update Chart Data", "Number of samples: (x-axis: %d, y-axis: %d)",
+					xAxisSamples.count,
+					yAxisSamples.count
+				)
+				switch result {
+				case let .success(allData): chart?.dataSeries = allData
+				case let .failure(error):
+					Me.log.error("Failed to update chart data: %@", errorInfo(error))
+					chart?.showError(title: String(localized: "Failed to gather the required data"), error: error)
+				}
+			}
+		}
 	}
 
 	// MARK: Did Set Functions

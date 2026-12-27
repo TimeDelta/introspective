@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0F65D2ADC7C48A91560FD9348758606C /* GraphDataBuilding.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FFFA30466A788789B434BAB12AAF058 /* GraphDataBuilding.swift */; };
 		E56882D554902C0B285D41BEE6174F05 /* MainThreadHandoff.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E6B77A27B12608A6919B06D0CD594E7 /* MainThreadHandoff.swift */; };
 		27258988DED0A63AD6B31C98E857D7FF /* MedicationRemindersViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FF65622BEAB017997DF6ED591F59887 /* MedicationRemindersViewController.swift */; };
 		7357BA6BB9B129A70A6A51C00490FBE3 /* DoseScheduleViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C052D17EDF6AE5D233037B07663DC56B /* DoseScheduleViewController.swift */; };
@@ -729,6 +730,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		2FFFA30466A788789B434BAB12AAF058 /* GraphDataBuilding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GraphDataBuilding.swift; sourceTree = "<group>"; };
 		0E6B77A27B12608A6919B06D0CD594E7 /* MainThreadHandoff.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainThreadHandoff.swift; sourceTree = "<group>"; };
 		3FF65622BEAB017997DF6ED591F59887 /* MedicationRemindersViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MedicationRemindersViewController.swift; sourceTree = "<group>"; };
 		C052D17EDF6AE5D233037B07663DC56B /* DoseScheduleViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoseScheduleViewController.swift; sourceTree = "<group>"; };
@@ -2419,6 +2421,7 @@
 		876DFA471A78CFBE8A23B2F36401B713 /* Graphing */ = {
 			isa = PBXGroup;
 			children = (
+				2FFFA30466A788789B434BAB12AAF058 /* GraphDataBuilding.swift */,
 				646A7864579DE8150103591928BE7B8E /* GraphData.swift */,
 				544E07843205F64EB274E3D95625D9FA /* GraphDataGenerators */,
 				CBAF47469D8537FD6BB2323104B9FF90 /* GraphTypes */,
@@ -4054,6 +4057,7 @@
 				68A53581AFBD70BA773C25D20C89A674 /* SleepTableViewCell.swift in Sources */,
 				A34600A18766AE66F0324FF5AB10E114 /* GraphType.swift in Sources */,
 				C73AC2E327C0CFA4DFCEF9289D081C3F /* GraphData.swift in Sources */,
+				0F65D2ADC7C48A91560FD9348758606C /* GraphDataBuilding.swift in Sources */,
 				82A0C1C49F12566659DCF4B02C8201D2 /* MoodTableViewCell.swift in Sources */,
 				385E51196967C1E9D55687401901F134 /* MoodSettingsViewController.swift in Sources */,
 				ED26F649599AFFDF567B2F18769DDA17 /* ChooseInformationToGraphTableViewController.swift in Sources */,

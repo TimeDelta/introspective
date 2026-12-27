@@ -170,17 +170,8 @@ final class QueryResultsBasicXYGraphCustomizationViewController: BasicXYGraphTyp
 	@IBAction final func showGraph(_: Any) {
 		chartController = (viewController(named: "BasicXYChartViewController") as! BasicXYChartViewController)
 		chartController.chartType = chartType
-		DispatchQueue.global(qos: .userInitiated).async {
-			do {
-				try self.updateChartData()
-			} catch {
-				Me.log.error("Failed to update chart data: %@", errorInfo(error))
-				DispatchQueue.main.async {
-					self.chartController.showError(title: String(localized: "Failed to gather required data"), error: error)
-				}
-			}
-		}
 		realNavigationController?.pushViewController(chartController, animated: false)
+		updateChartData(for: chartController)
 	}
 
 	// MARK: - Received Notifications
@@ -259,7 +250,9 @@ final class QueryResultsBasicXYGraphCustomizationViewController: BasicXYGraphTyp
 		}
 	}
 
-	private final func updateChartData() throws {
+	/// Builds the graph from a copy of this screen's settings, so later changes here don't
+	/// reach a graph already shown. Core Data results are read on the main thread.
+	private final func updateChartData(for chart: BasicXYChartViewController) {
 		let dataGenerator = SingleSampleTypeXYGraphDataGenerator(
 			seriesGrouper: seriesGrouper,
 			pointGrouper: pointGrouper,
@@ -267,12 +260,14 @@ final class QueryResultsBasicXYGraphCustomizationViewController: BasicXYGraphTyp
 			yAxis: yAxis,
 			usePointGroupValueForXAxis: usePointGroupValueForXAxis
 		)
-
-		// leave this outside of DispatchQueue.main because it can take a while
-		let allData = try dataGenerator.generateData(samples: samples)
-
-		DispatchQueue.main.async {
-			self.chartController.dataSeries = allData
+		let samples = self.samples ?? []
+		buildGraphData(reading: samples, using: { try dataGenerator.generateData(samples: samples) }) { [weak chart] result in
+			switch result {
+			case let .success(allData): chart?.dataSeries = allData
+			case let .failure(error):
+				Me.log.error("Failed to update chart data: %@", errorInfo(error))
+				chart?.showError(title: String(localized: "Failed to gather required data"), error: error)
+			}
 		}
 	}
 

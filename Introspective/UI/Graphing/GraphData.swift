@@ -6,14 +6,14 @@
 import Foundation
 
 /// How a chart draws its series.
-public enum ChartKind: Equatable {
+public enum ChartKind: Equatable, Sendable {
 	case line
 	case bar
 	case scatter
 }
 
 /// Where a point sits along the x-axis.
-public enum GraphXValue: Equatable {
+public enum GraphXValue: Equatable, Sendable {
 	/// A numeric value on a numeric axis.
 	case number(Double)
 	/// A grouped value drawn as a category, with its place among all the chart's categories (0 to 1).
@@ -30,7 +30,7 @@ public enum GraphXValue: Equatable {
 	}
 }
 
-public struct GraphPoint: Equatable {
+public struct GraphPoint: Equatable, Sendable {
 	public let x: GraphXValue
 	public let y: Double
 
@@ -40,7 +40,7 @@ public struct GraphPoint: Equatable {
 	}
 }
 
-public struct GraphSeries: Equatable {
+public struct GraphSeries: Equatable, Sendable {
 	public var name: String
 	public var points: [GraphPoint]
 	/// The series color as `#RRGGBB`, or nil to use the chart's default.
