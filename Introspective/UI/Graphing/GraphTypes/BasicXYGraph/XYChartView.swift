@@ -10,7 +10,8 @@ import UIKit
 /// Draws graph series with Swift Charts. Numeric x-values share a numeric axis; when any point's x-value is
 /// a category or text, every point is drawn on a category axis in the order the categories come.
 /// Swift Charts gives VoiceOver a description of each chart and an Audio Graph of its series.
-/// Touching or dragging across the chart shows each series' value at that place.
+/// Touching or dragging across the chart shows each series' value at that place. Pinching zooms the x-axis, and a
+/// zoomed chart scrolls sideways.
 struct XYChartView: View {
 	let series: [GraphSeries]
 	let kind: ChartKind
@@ -23,6 +24,7 @@ struct XYChartView: View {
 
 	@State private var selectedNumber: Double?
 	@State private var selectedCategory: String?
+	@State private var zoom = ChartZoom()
 
 	private var usesNumericXAxis: Bool {
 		series.allSatisfy { $0.points.allSatisfy { if case .number = $0.x { return true }; return false } }
@@ -56,6 +58,16 @@ struct XYChartView: View {
 		}
 	}
 
+	/// The distance between the smallest and largest numeric x-values.
+	private var numericSpan: Double {
+		let values = series.flatMap(\.points).compactMap { point -> Double? in
+			if case let .number(x) = point.x { return x }
+			return nil
+		}
+		guard let smallest = values.min(), let largest = values.max() else { return 0 }
+		return largest - smallest
+	}
+
 	var body: some View {
 		Group {
 			if series.allSatisfy({ $0.points.isEmpty }) {
@@ -63,12 +75,59 @@ struct XYChartView: View {
 					.font(.body)
 					.foregroundStyle(.secondary)
 			} else if usesNumericXAxis {
-				numericChart
+				zoomable(numericChart, visibleLength: zoom.visibleLength(ofSpan: numericSpan), canZoom: numericSpan > 0)
 			} else {
-				categoryChart
+				zoomable(
+					categoryChart,
+					visibleLength: zoom.visibleCategoryCount(of: orderedCategories.count),
+					canZoom: orderedCategories.count > 2
+				)
 			}
 		}
 		.padding()
+		.onChange(of: series) { zoom.reset() }
+	}
+
+	/// Adds pinch zoom to a chart. While zoomed in, the chart scrolls sideways and a button shows the whole axis again.
+	@ViewBuilder
+	private func zoomable<Content: View, Length: Plottable & Numeric>(
+		_ chart: Content,
+		visibleLength: Length,
+		canZoom: Bool
+	) -> some View {
+		if canZoom {
+			Group {
+				if zoom.isZoomedIn {
+					chart
+						.chartScrollableAxes(.horizontal)
+						.chartXVisibleDomain(length: visibleLength)
+				} else {
+					chart
+				}
+			}
+			.simultaneousGesture(
+				MagnifyGesture()
+					.onChanged { zoom.pinchChanged(magnification: $0.magnification) }
+					.onEnded { _ in zoom.pinchEnded() }
+			)
+			.accessibilityZoomAction { action in
+				switch action.direction {
+				case .zoomIn: zoom.zoomIn()
+				case .zoomOut: zoom.zoomOut()
+				@unknown default: break
+				}
+			}
+			.overlay(alignment: .topTrailing) {
+				if zoom.isZoomedIn {
+					Button("Show all") { zoom.reset() }
+						.font(.caption)
+						.buttonStyle(.bordered)
+						.accessibilityIdentifier("show whole chart")
+				}
+			}
+		} else {
+			chart
+		}
 	}
 
 	private var numericChart: some View {

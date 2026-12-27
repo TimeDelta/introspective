@@ -115,3 +115,57 @@ extension Array where Element == GraphReadout {
 		}.min { abs($0 - selectedX) < abs($1 - selectedX) }
 	}
 }
+
+/// How much of a chart's x-axis is in view, as a fraction of the whole axis, where 1 shows all of it.
+struct ChartZoom: Equatable {
+	/// The narrowest view shows a tenth of the axis.
+	static let minimumVisibleFraction = 0.1
+	/// Each VoiceOver zoom step halves or doubles the part in view.
+	static let accessibilityStep = 2.0
+
+	private(set) var visibleFraction = 1.0
+	private var fractionAtPinchStart: Double?
+
+	var isZoomedIn: Bool { visibleFraction < 1 }
+
+	/// Follows a pinch: a magnification of 2 shows half of what was in view when the pinch started.
+	mutating func pinchChanged(magnification: Double) {
+		guard magnification.isFinite, magnification > 0 else { return }
+		let startingFraction = fractionAtPinchStart ?? visibleFraction
+		fractionAtPinchStart = startingFraction
+		visibleFraction = Self.clamped(startingFraction / magnification)
+	}
+
+	mutating func pinchEnded() {
+		fractionAtPinchStart = nil
+	}
+
+	mutating func zoomIn() {
+		visibleFraction = Self.clamped(visibleFraction / Self.accessibilityStep)
+	}
+
+	mutating func zoomOut() {
+		visibleFraction = Self.clamped(visibleFraction * Self.accessibilityStep)
+	}
+
+	mutating func reset() {
+		visibleFraction = 1
+		fractionAtPinchStart = nil
+	}
+
+	/// The length of numeric axis in view, for an axis whose values span `span`.
+	func visibleLength(ofSpan span: Double) -> Double {
+		span * visibleFraction
+	}
+
+	/// How many of `categoryCount` categories are in view: at least two, or all of them when there are fewer.
+	func visibleCategoryCount(of categoryCount: Int) -> Int {
+		guard categoryCount > 0 else { return 0 }
+		let inView = Int((Double(categoryCount) * visibleFraction).rounded(.up))
+		return min(categoryCount, max(min(2, categoryCount), inView))
+	}
+
+	private static func clamped(_ fraction: Double) -> Double {
+		min(1, max(minimumVisibleFraction, fraction))
+	}
+}
