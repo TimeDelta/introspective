@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		2BED9B93AF94BF2731E0BAAB1089C042 /* RestfulMindfulTags.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BB54605C7E930D2EAB93F579FD963F8 /* RestfulMindfulTags.swift */; };
 		9839EE1A8F1405F10674FF30E122FD70 /* MedicationReminderScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43A7F183A65321AF5C68C0D1BA8266B9 /* MedicationReminderScheduler.swift */; };
 		81946DC1A00420B10A617145D15D3754 /* DoseScheduleAnalysis.swift in Sources */ = {isa = PBXBuildFile; fileRef = A06D80221D318FD3AEB1FA965A6E1A2B /* DoseScheduleAnalysis.swift */; };
 		63E40A1A39B27B8E8CC1227A87950D76 /* MoodAssociationAnalytics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4452C81352468D91D2FE2437BDEA4273 /* MoodAssociationAnalytics.swift */; };
@@ -65,6 +66,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		8BB54605C7E930D2EAB93F579FD963F8 /* RestfulMindfulTags.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestfulMindfulTags.swift; sourceTree = "<group>"; };
 		43A7F183A65321AF5C68C0D1BA8266B9 /* MedicationReminderScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MedicationReminderScheduler.swift; sourceTree = "<group>"; };
 		A06D80221D318FD3AEB1FA965A6E1A2B /* DoseScheduleAnalysis.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoseScheduleAnalysis.swift; sourceTree = "<group>"; };
 		4452C81352468D91D2FE2437BDEA4273 /* MoodAssociationAnalytics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoodAssociationAnalytics.swift; sourceTree = "<group>"; };
@@ -139,6 +141,7 @@
 		A29F6893233EA48E00B8DFDB /* Utils */ = {
 			isa = PBXGroup;
 			children = (
+				8BB54605C7E930D2EAB93F579FD963F8 /* RestfulMindfulTags.swift */,
 				43A7F183A65321AF5C68C0D1BA8266B9 /* MedicationReminderScheduler.swift */,
 				A06D80221D318FD3AEB1FA965A6E1A2B /* DoseScheduleAnalysis.swift */,
 				4452C81352468D91D2FE2437BDEA4273 /* MoodAssociationAnalytics.swift */,
@@ -364,6 +367,7 @@
 				A2B88B66233EA04F00E37728 /* Log.swift in Sources */,
 				4AFB4A8DF3817E1044556D2D /* MoodTrackingPreferences.swift in Sources */,
 				E5BB567AEB11342A3F48055C178827D0 /* AppLock.swift in Sources */,
+				2BED9B93AF94BF2731E0BAAB1089C042 /* RestfulMindfulTags.swift in Sources */,
 				7B68F76ECCDE871BFD4674EC /* MoodReminderScheduler.swift in Sources */,
 				BAA3C095D86D7A7B2D17E529 /* MoodReviewAnalytics.swift in Sources */,
 				63E40A1A39B27B8E8CC1227A87950D76 /* MoodAssociationAnalytics.swift in Sources */,

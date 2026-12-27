@@ -56,6 +56,11 @@ final class MoodAssociationsViewController: UITableViewController {
 			windowControl.centerYAnchor.constraint(equalTo: header.centerYAnchor),
 		])
 		tableView.tableHeaderView = header
+		let tagsButton = UIBarButtonItem(title: String(localized: "Tags"), style: .plain, target: self,
+			action: #selector(editRestfulMindfulTags))
+		tagsButton.accessibilityIdentifier = "restful and mindful tags"
+		tagsButton.accessibilityHint = String(localized: "Sets which activity tags count as restful or mindful time")
+		navigationItem.rightBarButtonItem = tagsButton
 		refreshControl = UIRefreshControl()
 		refreshControl?.addTarget(self, action: #selector(reload), for: .valueChanged)
 	}
@@ -63,6 +68,37 @@ final class MoodAssociationsViewController: UITableViewController {
 	override func viewWillAppear(_ animated: Bool) {
 		super.viewWillAppear(animated)
 		reload()
+	}
+
+	/// Asks which tags count as restful and as mindful, as comma-separated lists, and saves them.
+	@objc private func editRestfulMindfulTags() {
+		let current = RestfulMindfulTagPreferences.shared.tags
+		let alert = UIAlertController(title: String(localized: "Restful and mindful tags"),
+			message: String(localized: """
+				Time on activities with any of these tags, on the activity or its type, counts as restful or mindful \
+				time. Separate tags with commas.
+				"""), preferredStyle: .alert)
+		alert.addTextField { field in
+			field.placeholder = String(localized: "Restful tags")
+			field.text = RestfulMindfulTags.list(of: current.restfulTags)
+			field.accessibilityIdentifier = "restful tags"
+			field.autocapitalizationType = .none
+		}
+		alert.addTextField { field in
+			field.placeholder = String(localized: "Mindful tags")
+			field.text = RestfulMindfulTags.list(of: current.mindfulTags)
+			field.accessibilityIdentifier = "mindful tags"
+			field.autocapitalizationType = .none
+		}
+		alert.addAction(UIAlertAction(title: String(localized: "Cancel"), style: .cancel))
+		alert.addAction(UIAlertAction(title: String(localized: "Save"), style: .default) { [weak self, weak alert] _ in
+			let restful = alert?.textFields?.first?.text ?? ""
+			let mindful = alert?.textFields?.last?.text ?? ""
+			RestfulMindfulTagPreferences.shared.tags = RestfulMindfulTags(
+				restfulTags: RestfulMindfulTags.tags(fromList: restful), mindfulTags: RestfulMindfulTags.tags(fromList: mindful))
+			self?.reload()
+		})
+		present(alert, animated: true)
 	}
 
 	@objc private func reload() {
@@ -129,7 +165,9 @@ final class MoodAssociationsViewController: UITableViewController {
 		return String(localized: """
 			These links come from your own records and show what tended to happen together, not what causes what. \
 			Mood is each day's average position on its rating scale. On a day with any record, an activity or \
-			medication with nothing recorded counts as zero; days with no records at all are left out. Sleep, steps, \
+			medication with nothing recorded counts as zero; days with no records at all are left out. Restful and \
+			mindful time add up activities with a restful or mindful tag, on the activity or its type, counting \
+			overlapping activities once; the Tags button at the top of this screen sets which tags count. Sleep, steps, \
 			exercise, resting heart rate and heart rate variability come from Apple Health when Introspective can \
 			read them, and only days Health measured count; a night's sleep belongs to the day it ended. The \
 			interval and p-values allow for how much each value carries over from one day to the next, and the \
@@ -216,6 +254,10 @@ final class MoodAssociationsViewController: UITableViewController {
 			return sameDay
 				? String(localized: "Heart rate variability (ms)")
 				: String(localized: "Heart rate variability the day before (ms)")
+		case .restfulMinutes:
+			return sameDay ? String(localized: "Minutes of restful time") : String(localized: "Minutes of restful time the day before")
+		case .mindfulMinutes:
+			return sameDay ? String(localized: "Minutes of mindful time") : String(localized: "Minutes of mindful time the day before")
 		}
 	}
 
@@ -252,6 +294,14 @@ final class MoodAssociationsViewController: UITableViewController {
 		case (.heartRateVariability, .sameDay, false): return String(localized: "Higher heart rate variability went with a lower mood the same day")
 		case (.heartRateVariability, .nextDay, true): return String(localized: "Higher heart rate variability went with a higher mood the next day")
 		case (.heartRateVariability, .nextDay, false): return String(localized: "Higher heart rate variability went with a lower mood the next day")
+		case (.restfulMinutes, .sameDay, true): return String(localized: "More restful time went with a higher mood the same day")
+		case (.restfulMinutes, .sameDay, false): return String(localized: "More restful time went with a lower mood the same day")
+		case (.restfulMinutes, .nextDay, true): return String(localized: "More restful time went with a higher mood the next day")
+		case (.restfulMinutes, .nextDay, false): return String(localized: "More restful time went with a lower mood the next day")
+		case (.mindfulMinutes, .sameDay, true): return String(localized: "More mindful time went with a higher mood the same day")
+		case (.mindfulMinutes, .sameDay, false): return String(localized: "More mindful time went with a lower mood the same day")
+		case (.mindfulMinutes, .nextDay, true): return String(localized: "More mindful time went with a higher mood the next day")
+		case (.mindfulMinutes, .nextDay, false): return String(localized: "More mindful time went with a lower mood the next day")
 		}
 	}
 
