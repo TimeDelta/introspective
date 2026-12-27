@@ -7,9 +7,9 @@
 
 import Foundation
 
-/// Carries a value to the main thread: a main-actor callback, or a value that
-/// the sender stops using once it hands the value over. The receiver must only
-/// use the value on the main thread.
+/// Carries a value between queues when only one of them uses it at a time: a
+/// main-actor callback that the receiver calls on the main thread, or a value that
+/// the sender stops using once it hands the value over.
 struct MainThreadHandoff<Value>: @unchecked Sendable {
 	let value: Value
 }
