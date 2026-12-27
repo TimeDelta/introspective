@@ -8,7 +8,7 @@
 
 import Foundation
 
-public enum GraphType: CustomStringConvertible {
+public enum GraphType: CustomStringConvertible, Sendable {
 	case line
 	case bar
 	case scatter

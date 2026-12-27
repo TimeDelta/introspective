@@ -65,7 +65,7 @@ final class AppLockController {
 	}
 
 	/// Asks for authentication once before the lock is turned on, so the person knows it works.
-	static func confirmTurningOn(_ completion: @escaping (Bool) -> Void) {
+	static func confirmTurningOn(_ completion: @escaping @MainActor @Sendable (Bool) -> Void) {
 		LAContext().evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Turn on the lock for Introspective") { succeeded, error in
 			if let error = error { Me.log.info("App lock was not turned on: %@", errorInfo(error)) }
 			DispatchQueue.main.async { completion(succeeded) }

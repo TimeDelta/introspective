@@ -83,12 +83,14 @@ public final class RecordActivityDefinitionTableViewCell: UITableViewCell {
 	private func startDurationTimerIfVisible() {
 		guard window != nil, activityDefinition != nil else { return }
 		durationRefreshTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] timer in
-			MainActor.assumeIsolated {
-				guard let self = self, self.window != nil, self.activityDefinition != nil else {
-					timer.invalidate()
-					return
-				}
+			// The timer stays outside the main-actor closure; only whether to stop it comes back out.
+			let cellIsHidden = MainActor.assumeIsolated { () -> Bool in
+				guard let self = self, self.window != nil, self.activityDefinition != nil else { return true }
 				self.updateDurationLabels()
+				return false
+			}
+			if cellIsHidden {
+				timer.invalidate()
 			}
 		}
 	}

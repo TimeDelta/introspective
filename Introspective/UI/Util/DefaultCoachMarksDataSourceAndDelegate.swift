@@ -15,6 +15,9 @@ import UIExtensions
 
 public protocol CoachMarksDataSourceAndDelegate: CoachMarksControllerDataSource, CoachMarksControllerDelegate {}
 
+/// Main-actor isolated because it runs the coach mark closures and builds views. Instructions calls its data source and
+/// delegate on the main thread, so each protocol method below is nonisolated and asserts that before doing any work.
+@MainActor
 public final class DefaultCoachMarksDataSourceAndDelegate: CoachMarksDataSourceAndDelegate {
 	// MARK: - Static Variables
 
@@ -47,7 +50,7 @@ public final class DefaultCoachMarksDataSourceAndDelegate: CoachMarksDataSourceA
 
 	private final let _coachMarksInfo: [WeakRef<CoachMarkInfo>]
 	private final let instructionsShownKey: UserDefaultKey
-	private final let cleanup: (() -> Void)?
+	private final let cleanup: (@MainActor () -> Void)?
 	private final let skipViewLayoutConstraints: [CoachMarkSkipViewConstraint]?
 
 	// MARK: - Initializers
@@ -57,7 +60,7 @@ public final class DefaultCoachMarksDataSourceAndDelegate: CoachMarksDataSourceA
 	public init(
 		_ coachMarksInfo: [CoachMarkInfo],
 		instructionsShownKey: UserDefaultKey,
-		cleanup: (() -> Void)? = nil,
+		cleanup: (@MainActor () -> Void)? = nil,
 		skipViewLayoutConstraints: [CoachMarkSkipViewConstraint]? = nil
 	) {
 		_coachMarksInfo = coachMarksInfo.map { WeakRef($0) }
@@ -68,62 +71,93 @@ public final class DefaultCoachMarksDataSourceAndDelegate: CoachMarksDataSourceA
 
 	// MARK: - CoachMarksControllerDataSource
 
-	public final func coachMarksController(
+	public nonisolated final func coachMarksController(
 		_ coachMarksController: CoachMarksController,
 		coachMarkViewsAt index: Int,
 		madeFrom coachMark: CoachMark
 	) -> (bodyView: UIView & CoachMarkBodyView, arrowView: (UIView & CoachMarkArrowView)?) {
+		let controllerAndCoachMark = MainThreadHandoff(value: (coachMarksController, coachMark))
+		return MainActor.assumeIsolated {
+			let (coachMarksController, coachMark) = controllerAndCoachMark.value
+			return MainThreadHandoff(value: coachMarkViews(from: coachMarksController, at: index, madeFrom: coachMark))
+		}.value
+	}
+
+	public nonisolated final func coachMarksController(
+		_ coachMarksController: CoachMarksController,
+		coachMarkAt index: Int
+	) -> CoachMark {
+		let controllerHandoff = MainThreadHandoff(value: coachMarksController)
+		return MainActor.assumeIsolated {
+			MainThreadHandoff(value: coachMark(from: controllerHandoff.value, at: index))
+		}.value
+	}
+
+	public nonisolated final func numberOfCoachMarks(for _: CoachMarksController) -> Int {
+		MainActor.assumeIsolated {
+			_coachMarksInfo.count
+		}
+	}
+
+	public nonisolated final func coachMarksController(
+		_: CoachMarksController,
+		constraintsForSkipView skipView: UIView,
+		inParent parentView: UIView
+	) -> [NSLayoutConstraint]? {
+		let views = MainThreadHandoff(value: (skipView, parentView))
+		return MainActor.assumeIsolated {
+			let (skipView, parentView) = views.value
+			return MainThreadHandoff(value: skipViewLayoutConstraints?.map {
+				$0.constraint(skipView: skipView, parentView: parentView)
+			})
+		}.value
+	}
+
+	// MARK: - CoachMarksControllerDelegate
+
+	public nonisolated final func coachMarksController(
+		_: CoachMarksController,
+		didEndShowingBySkipping skipped: Bool
+	) {
+		MainActor.assumeIsolated {
+			if skipped {
+				injected(UserDefaultsUtil.self).setUserDefault(true, forKey: instructionsShownKey)
+			}
+			if let cleanup = cleanup {
+				cleanup()
+			}
+		}
+	}
+
+	// MARK: - Helper Functions
+
+	private final func coachMarkViews(
+		from coachMarksController: CoachMarksController,
+		at index: Int,
+		madeFrom coachMark: CoachMark
+	) -> (bodyView: UIView & CoachMarkBodyView, arrowView: (UIView & CoachMarkArrowView)?) {
+		let info = coachMarksInfo(index)
 		let coachViews = coachMarksController.helper.makeDefaultCoachViews(
-			withArrow: coachMarksInfo(index).useArrow,
+			withArrow: info.useArrow,
 			arrowOrientation: coachMark.arrowOrientation
 		)
 
-		coachViews.bodyView.hintLabel.text = coachMarksInfo(index).hintText
-		coachViews.bodyView.nextLabel.text = coachMarksInfo(index).nextText
+		coachViews.bodyView.hintLabel.text = info.hintText
+		coachViews.bodyView.nextLabel.text = info.nextText
 
 		return (bodyView: coachViews.bodyView, arrowView: coachViews.arrowView)
 	}
 
-	public final func coachMarksController(
-		_ coachMarksController: CoachMarksController,
-		coachMarkAt index: Int
-	) -> CoachMark {
-		if let runSetup = coachMarksInfo(index).setup {
+	private final func coachMark(from coachMarksController: CoachMarksController, at index: Int) -> CoachMark {
+		let info = coachMarksInfo(index)
+		if let runSetup = info.setup {
 			runSetup()
 		}
 		if index == _coachMarksInfo.count - 1 {
 			injected(UserDefaultsUtil.self).setUserDefault(true, forKey: instructionsShownKey)
 		}
-		return coachMarksController.helper.makeCoachMark(for: coachMarksInfo(index).view)
+		return coachMarksController.helper.makeCoachMark(for: info.view)
 	}
-
-	public final func numberOfCoachMarks(for _: CoachMarksController) -> Int {
-		_coachMarksInfo.count
-	}
-
-	public final func coachMarksController(
-		_: CoachMarksController,
-		constraintsForSkipView skipView: UIView,
-		inParent parentView: UIView
-	) -> [NSLayoutConstraint]? {
-		if let skipViewLayoutConstraints = skipViewLayoutConstraints {
-			return skipViewLayoutConstraints.map { $0.constraint(skipView: skipView, parentView: parentView) }
-		}
-		return nil
-	}
-
-	// MARK: - CoachMarksControllerDelegate
-
-	public final func coachMarksController(_: CoachMarksController, didEndShowingBySkipping skipped: Bool) {
-		if skipped {
-			injected(UserDefaultsUtil.self).setUserDefault(true, forKey: instructionsShownKey)
-		}
-		if let cleanup = cleanup {
-			cleanup()
-		}
-	}
-
-	// MARK: - Helper Functions
 
 	private final func coachMarksInfo(_ index: Int) -> CoachMarkInfo {
 		guard let coachMark = _coachMarksInfo[index].value else {

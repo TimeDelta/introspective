@@ -14,7 +14,8 @@ public protocol CoachMarkFactory {
 	func controller() -> CoachMarksControllerProtocol
 }
 
-public final class CoachMarkFactoryImpl: CoachMarkFactory {
+/// Sendable because it has no stored state.
+public final class CoachMarkFactoryImpl: CoachMarkFactory, Sendable {
 	public final func controller() -> CoachMarksControllerProtocol {
 		CoachMarksController()
 	}

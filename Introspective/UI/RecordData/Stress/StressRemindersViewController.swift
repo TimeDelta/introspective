@@ -8,7 +8,7 @@ final class StressRemindersViewController: UITableViewController {
 	// Construct notification delivery only when it is used. Callers can supply a
 	// scheduler before loading the screen without touching the system center.
 	lazy var scheduler: StressReminderScheduler = .shared
-	var requestAuthorization: (@escaping (Bool, Error?) -> Void) -> Void = { completion in
+	var requestAuthorization: (@escaping @Sendable (Bool, Error?) -> Void) -> Void = { completion in
 		UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound], completionHandler: completion)
 	}
 	private var settings = StressReminderSettings()
