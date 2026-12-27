@@ -10,6 +10,7 @@ import UIKit
 /// Draws graph series with Swift Charts. Numeric x-values share a numeric axis; when any point's x-value is
 /// a category or text, every point is drawn on a category axis in the order the categories come.
 /// Swift Charts gives VoiceOver a description of each chart and an Audio Graph of its series.
+/// Touching or dragging across the chart shows each series' value at that place.
 struct XYChartView: View {
 	let series: [GraphSeries]
 	let kind: ChartKind
@@ -19,6 +20,9 @@ struct XYChartView: View {
 
 	/// Value labels are drawn over the points only while they stay readable.
 	private static let maximumLabeledPoints = 30
+
+	@State private var selectedNumber: Double?
+	@State private var selectedCategory: String?
 
 	private var usesNumericXAxis: Bool {
 		series.allSatisfy { $0.points.allSatisfy { if case .number = $0.x { return true }; return false } }
@@ -76,7 +80,14 @@ struct XYChartView: View {
 					}
 				}
 			}
+			if let selectedNumber = selectedNumber {
+				let readouts = series.readout(nearestNumber: selectedNumber)
+				if let lineX = readouts.nearestNumber(to: selectedNumber) {
+					selectionLine(x: PlottableValue.value("X", lineX), readouts: readouts)
+				}
+			}
 		}
+		.chartXSelection(value: $selectedNumber)
 		.chartForegroundStyleScale(domain: seriesNames, range: seriesColors)
 		.chartXAxis(showsXAxisLabels ? .automatic : .hidden)
 		.chartLegend(series.count > 1 ? .visible : .hidden)
@@ -89,7 +100,14 @@ struct XYChartView: View {
 					marks(x: PlottableValue.value("X", point.x.categoryName), y: point.y, seriesName: series.name)
 				}
 			}
+			if let selectedCategory = selectedCategory {
+				let readouts = series.readout(atCategory: selectedCategory)
+				if !readouts.isEmpty {
+					selectionLine(x: PlottableValue.value("X", selectedCategory), readouts: readouts)
+				}
+			}
 		}
+		.chartXSelection(value: $selectedCategory)
 		.chartXScale(domain: orderedCategories)
 		.chartForegroundStyleScale(domain: seriesNames, range: seriesColors)
 		.chartXAxis(showsXAxisLabels ? .automatic : .hidden)
@@ -118,10 +136,58 @@ struct XYChartView: View {
 		}
 	}
 
+	/// A line at the touched place, with each series' value there in a box above the chart.
+	private func selectionLine<X: Plottable>(x: PlottableValue<X>, readouts: [GraphReadout]) -> some ChartContent {
+		RuleMark(x: x)
+			.foregroundStyle(Color.secondary.opacity(0.5))
+			.annotation(
+				position: .top,
+				spacing: 0,
+				overflowResolution: .init(x: .fit(to: .chart), y: .disabled)
+			) {
+				readoutBox(readouts)
+			}
+	}
+
+	private func readoutBox(_ readouts: [GraphReadout]) -> some View {
+		VStack(alignment: .leading, spacing: 2) {
+			if let first = readouts.first {
+				Text(first.point.x.categoryName)
+					.font(.caption.bold())
+			}
+			ForEach(Array(readouts.enumerated()), id: \.offset) { _, readout in
+				HStack(spacing: 4) {
+					if series.count > 1 {
+						Circle()
+							.fill(color(forSeriesNamed: readout.seriesName))
+							.frame(width: 6, height: 6)
+						Text(readout.seriesName)
+							.font(.caption)
+					}
+					Text(Self.formatted(readout.point.y))
+						.font(.caption.monospacedDigit())
+				}
+			}
+		}
+		.padding(6)
+		.background(.regularMaterial, in: RoundedRectangle(cornerRadius: 6))
+		.accessibilityElement(children: .combine)
+		.accessibilityIdentifier("chart value readout")
+	}
+
+	private func color(forSeriesNamed name: String) -> Color {
+		guard let index = seriesNames.firstIndex(of: name) else { return .secondary }
+		return seriesColors[index]
+	}
+
+	private static func formatted(_ value: Double) -> String {
+		value.formatted(.number.precision(.fractionLength(0 ... 2)))
+	}
+
 	@ViewBuilder
 	private func valueLabel(_ value: Double) -> some View {
 		if labelsPoints {
-			Text(value.formatted(.number.precision(.fractionLength(0 ... 2))))
+			Text(Self.formatted(value))
 				.font(.caption2)
 				.foregroundStyle(.secondary)
 		}
