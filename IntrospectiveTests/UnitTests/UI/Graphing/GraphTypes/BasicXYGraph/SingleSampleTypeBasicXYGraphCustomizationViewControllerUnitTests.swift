@@ -772,6 +772,42 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 		XCTAssertTrue(presentedController.selectedAttributesSetValues.contains { $0?.elementsEqual(yAxis, by: { $0.equalTo($1) }) ?? false })
 	}
 
+	// MARK: - showGraph()
+
+	func testGivenQueryFails_showGraph_showsTheErrorOnTheChartItOpened() {
+		// given
+		let chart = mockXYChartViewController()
+		let query = FakeHeartRateQuery()
+		setQuery(query)
+		setYAxis([TextAttribute(id: 0, name: "")])
+
+		// when
+		controller.showGraph(self)
+		query.runQueryCallbacks.last?(nil, GenericError("read failed"))
+
+		// then
+		XCTAssertEqual(chart.showErrorCalls.map { $0.title }, ["Failed to run the query"])
+	}
+
+	func testGivenAnEarlierRunFinishesLast_showGraph_itsResultReachesOnlyItsOwnChart() {
+		// given
+		let query = FakeHeartRateQuery()
+		setQuery(query)
+		setYAxis([TextAttribute(id: 0, name: "")])
+		let firstChart = mockXYChartViewController()
+		controller.showGraph(self)
+		let secondChart = mockXYChartViewController()
+		controller.showGraph(self)
+		XCTAssertEqual(query.runQueryCallbacks.count, 2)
+
+		// when
+		query.runQueryCallbacks[0](nil, GenericError("read failed"))
+
+		// then
+		XCTAssertEqual(firstChart.showErrorCalls.count, 1)
+		XCTAssertTrue(secondChart.showErrorCalls.isEmpty)
+	}
+
 	// MARK: - updateShowGraphButtonState()
 
 	func testGivenAllRequirementsSetWithUsePointGroupValue_updateShowGraphButtonState_enablesShowGraphButton() {

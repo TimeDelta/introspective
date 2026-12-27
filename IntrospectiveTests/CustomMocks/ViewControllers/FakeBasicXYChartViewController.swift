@@ -10,6 +10,7 @@ import Foundation
 import UIKit
 @testable import Introspective
 @testable import Queries
+@testable import UIExtensions
 
 /// Hand-written stand-in that keeps every value assigned to its properties so tests can check them.
 /// Reading a non-optional property before anything sets it stops the test.
@@ -43,4 +44,22 @@ final class FakeBasicXYChartViewController: UIViewController, BasicXYChartViewCo
 		didSet { categoriesSetValues.append(categories) }
 	}
 	private(set) var categoriesSetValues = [([String])?]()
+
+	struct ShowErrorCall {
+		let title: String
+		let error: Error?
+	}
+	/// Errors this chart was asked to show, kept instead of presenting an alert.
+	private(set) var showErrorCalls = [ShowErrorCall]()
+
+	override func showError(
+		title: String,
+		message _: String? = "Sorry for the inconvenience.",
+		error: Error? = nil,
+		tryAgain _: (() -> Void)? = nil,
+		onDismiss _: ((UIAlertAction) -> Void)? = nil,
+		onDonePresenting _: (() -> Void)? = nil
+	) {
+		showErrorCalls.append(ShowErrorCall(title: title, error: error))
+	}
 }
