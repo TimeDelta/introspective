@@ -777,7 +777,8 @@ class UITest: XCTestCase {
 		if goToRecordActivitiesScreen { openActivitiesScreen() }
 		skipInstructionsIfPresent(.activities)
 		app.navigationBars.buttons["+"].tap()
-		setTextFor(field: app.tables.textFields["activity name"], to: definition.name)
+		// Batched typing has dropped this field's last letter on CI, so confirm each key as the description does.
+		setTextFor(field: app.tables.textFields["activity name"], to: definition.name, perCharacter: true)
 		if let autoNote = definition.autoNote {
 			let control = activityDefinitionAutoNoteField()
 			guard waitForHittableElement(control) else {
