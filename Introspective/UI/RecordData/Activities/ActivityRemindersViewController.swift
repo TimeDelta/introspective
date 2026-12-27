@@ -9,7 +9,7 @@ final class ActivityRemindersViewController: UITableViewController {
 	var refreshReminders: (@escaping (Error?) -> Void) -> Void = { completion in
 		ActivityReminderService.refresh(completion: completion)
 	}
-	var requestAuthorization: (@escaping (Bool, Error?) -> Void) -> Void = { completion in
+	var requestAuthorization: (@escaping @Sendable (Bool, Error?) -> Void) -> Void = { completion in
 		UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound], completionHandler: completion)
 	}
 	private var settings = ActivityReminderSettings()

@@ -534,6 +534,9 @@ extension RecordMedicationTableViewController: UISearchResultsUpdating {
 // MARK: - Instructions
 
 /// This class is used to break retain cycles between `RecordMedicationTableViewController` and the closures used by `CoachMarkInfo`, preventing them from causing memory leaks
+/// Main-actor isolated because its coach mark closures read and change the screen. Preconcurrency so that the
+/// legacy tests, which aren't checked for concurrency, can still create one directly.
+@preconcurrency @MainActor
 final class RecordMedicationTableViewControllerCoachMarksDataSourceAndDelegate: CoachMarksDataSourceAndDelegate {
 	// MARK: Type Aliases
 
@@ -603,37 +606,42 @@ final class RecordMedicationTableViewControllerCoachMarksDataSourceAndDelegate: 
 
 	// MARK: Functions
 
-	public final func coachMarksController(
+	public nonisolated final func coachMarksController(
 		_ coachMarksController: CoachMarksController,
 		coachMarkViewsAt index: Int,
 		madeFrom coachMark: CoachMark
 	) -> (bodyView: UIView & CoachMarkBodyView, arrowView: (UIView & CoachMarkArrowView)?) {
-		delegate.coachMarksController(coachMarksController, coachMarkViewsAt: index, madeFrom: coachMark)
+		let delegate = MainActor.assumeIsolated { self.delegate }
+		return delegate.coachMarksController(coachMarksController, coachMarkViewsAt: index, madeFrom: coachMark)
 	}
 
-	public final func coachMarksController(
+	public nonisolated final func coachMarksController(
 		_ coachMarksController: CoachMarksController,
 		coachMarkAt index: Int
 	) -> CoachMark {
-		delegate.coachMarksController(coachMarksController, coachMarkAt: index)
+		let delegate = MainActor.assumeIsolated { self.delegate }
+		return delegate.coachMarksController(coachMarksController, coachMarkAt: index)
 	}
 
-	public final func numberOfCoachMarks(for controller: CoachMarksController) -> Int {
-		delegate.numberOfCoachMarks(for: controller)
+	public nonisolated final func numberOfCoachMarks(for controller: CoachMarksController) -> Int {
+		let delegate = MainActor.assumeIsolated { self.delegate }
+		return delegate.numberOfCoachMarks(for: controller)
 	}
 
-	public final func coachMarksController(
+	public nonisolated final func coachMarksController(
 		_ coachMarksController: CoachMarksController,
 		constraintsForSkipView skipView: UIView,
 		inParent parentView: UIView
 	) -> [NSLayoutConstraint]? {
-		delegate.coachMarksController(coachMarksController, constraintsForSkipView: skipView, inParent: parentView)
+		let delegate = MainActor.assumeIsolated { self.delegate }
+		return delegate.coachMarksController(coachMarksController, constraintsForSkipView: skipView, inParent: parentView)
 	}
 
-	public final func coachMarksController(
+	public nonisolated final func coachMarksController(
 		_ coachMarksController: CoachMarksController,
 		didEndShowingBySkipping skipped: Bool
 	) {
+		let delegate = MainActor.assumeIsolated { self.delegate }
 		delegate.coachMarksController(coachMarksController, didEndShowingBySkipping: skipped)
 	}
 

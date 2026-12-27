@@ -44,8 +44,10 @@ public class HealthKitDataTestUtil {
 		let request: AuthorizationRequest = authorizationRequest ?? { write, read, finish in
 			Me.healthStore.requestAuthorization(toShare: write, read: read, completion: finish)
 		}
+		// HealthKit calls the finish closure once, on its own queue, and nothing here calls the completion after that.
+		let completionHandoff = MainThreadHandoff(value: completion)
 		request(permissions.write, permissions.read) { success, error in
-			completion(error ?? (success ? nil : HealthReadAuthorizationError.requestCanceled))
+			completionHandoff.value(error ?? (success ? nil : HealthReadAuthorizationError.requestCanceled))
 		}
 	}
 
@@ -77,46 +79,64 @@ public class HealthKitDataTestUtil {
 		}
 		let allSamples = samples.map { $0.hkSample() }
 		let group = DispatchGroup()
-		var failure: Error?
+		let failure = LockedValue<Error?>(nil)
 		group.enter()
 		Me.healthStore.save(allSamples) { success, error in
-			failure = error ?? (success ? nil : GenericError("Health did not save the generated samples."))
+			failure.set(error ?? (success ? nil : GenericError("Health did not save the generated samples.")))
 			group.leave()
 		}
 		group.wait()
-		if let failure = failure { throw failure }
+		if let failure = failure.get() { throw failure }
 	}
 
 	public static func deleteAll(_ type: HealthKitSample.Type) {
-		var allSamples = [HKSample]()
-		var group = DispatchGroup()
-		group.enter()
-		let queryCallback = { (_: HKSampleQuery, results: [HKSample]?, error: Error?) in
-			if error != nil {
-				fatalError("Failed to fetch all " + type.name + ": " + error!.localizedDescription)
-			}
-			allSamples = results!
-			group.leave()
-		}
+		let typeName = type.name
+		let fetchedSamples = LockedValue<[HKSample]>([])
+		let fetchGroup = DispatchGroup()
+		fetchGroup.enter()
 		Me.healthStore.execute(
 			HKSampleQuery(
 				sampleType: type.sampleType,
 				predicate: nil,
 				limit: Int(HKObjectQueryNoLimit),
-				sortDescriptors: nil,
-				resultsHandler: queryCallback
-			)
+				sortDescriptors: nil
+			) { _, results, error in
+				if let error = error {
+					fatalError("Failed to fetch all " + typeName + ": " + error.localizedDescription)
+				}
+				fetchedSamples.set(results!)
+				fetchGroup.leave()
+			}
 		)
-		group.wait()
+		fetchGroup.wait()
+		let allSamples = fetchedSamples.get()
 		if !allSamples.isEmpty {
-			group = DispatchGroup()
-			group.enter()
+			let deleteGroup = DispatchGroup()
+			deleteGroup.enter()
 			Me.healthStore.delete(allSamples) { _, error in
 				// if this happens, check to make sure that there is only data from Introspective
-				if error != nil { fatalError("Failed to delete " + type.name + ": " + error!.localizedDescription) }
-				group.leave()
+				if let error = error { fatalError("Failed to delete " + typeName + ": " + error.localizedDescription) }
+				deleteGroup.leave()
 			}
-			group.wait()
+			deleteGroup.wait()
 		}
+	}
+}
+
+/// A value that HealthKit's callback queue sets and the waiting caller reads, guarded by a lock.
+private final class LockedValue<Value>: @unchecked Sendable {
+	private let lock = NSLock()
+	private var value: Value
+
+	init(_ value: Value) { self.value = value }
+
+	func set(_ newValue: Value) {
+		lock.lock(); defer { lock.unlock() }
+		value = newValue
+	}
+
+	func get() -> Value {
+		lock.lock(); defer { lock.unlock() }
+		return value
 	}
 }

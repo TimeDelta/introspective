@@ -2,7 +2,9 @@ import UIKit
 
 import DependencyInjection
 import Queries
-import Samples
+// Preconcurrency: this screen reads Health samples and records, never app-recorded data, and prepares each result on
+// one worker queue before handing it back to the main queue, but the sample types predate Sendable.
+@preconcurrency import Samples
 
 /// Readers are injectable so the library can be exercised without requesting
 /// Health authorization. A read always returns its cancellation operation.

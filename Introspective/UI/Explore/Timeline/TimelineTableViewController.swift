@@ -14,7 +14,9 @@ import UIKit
 import Attributes
 import Common
 import DependencyInjection
-import SampleFetchers
+// Preconcurrency: each fetcher reads its own samples on a worker queue and the controller never shares one between
+// workers, but the fetcher protocol predates Sendable.
+@preconcurrency import SampleFetchers
 import Samples
 import UIExtensions
 
@@ -1060,7 +1062,8 @@ public final class TimelineTableViewControllerImpl: UITableViewController, @prec
 }
 
 /// Owns only a request's data, so queued or blocked fetchers cannot retain a timeline controller.
-private final class TimelineFetchRequest {
+/// Unchecked because every mutable property is read and written only while holding `lock`.
+private final class TimelineFetchRequest: @unchecked Sendable {
 	let minDate: Date?
 	let maxDate: Date?
 	private let lock = NSLock()

@@ -120,9 +120,14 @@ public final class ActiveExportTableViewCell: UITableViewCell {
 	private final func setTimer() {
 		guard progressView.progress < 1 else { return }
 		timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] timer in
-			MainActor.assumeIsolated {
-				guard let self = self else { timer.invalidate(); return }
+			// The timer stays outside the main-actor closure; only whether to stop it comes back out.
+			let cellIsGone = MainActor.assumeIsolated { () -> Bool in
+				guard let self = self else { return true }
 				self.updateProgress()
+				return false
+			}
+			if cellIsGone {
+				timer.invalidate()
 			}
 		}
 	}

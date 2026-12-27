@@ -694,10 +694,13 @@ final class ResultsViewControllerImpl: UITableViewController, @preconcurrency Re
 				} catch { self.showError(title: String(localized: "Failed to delete stress check-ins"), error: error) }
 				return
 			}
+			// The delete reads only each object's entity and objectID, which Core Data allows from any thread, and this
+			// screen doesn't use these objects again once it starts deleting them.
+			let objectsToDelete = MainThreadHandoff(value: selection as! [NSManagedObject])
 			DispatchQueue.global(qos: .userInitiated).async {
 				do {
 					let transaction = injected(Database.self).transaction()
-					try transaction.deleteAll(selection as! [NSManagedObject])
+					try transaction.deleteAll(objectsToDelete.value)
 					try retryOnFail({ try transaction.commit() }, maxRetries: 2)
 					DispatchQueue.main.async {
 						self.navigationController?.popViewController(animated: false)
