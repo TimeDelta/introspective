@@ -1101,12 +1101,6 @@ final class SingleSampleTypeBasicXYGraphCustomizationViewControllerUnitTests: Un
 
 	// MARK: Mock Controllers
 
-	private final func mockXYChartViewController() -> FakeBasicXYChartViewController {
-		let controller = FakeBasicXYChartViewController()
-		fakeUiUtil.stubController(controller, named: "BasicXYChartViewController")
-		return controller
-	}
-
 	@discardableResult
 	private final func mockGroupingChooserTableViewController() -> FakeGroupingChooserTableViewController {
 		let controller = FakeGroupingChooserTableViewController()
