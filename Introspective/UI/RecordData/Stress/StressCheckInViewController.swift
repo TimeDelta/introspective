@@ -15,7 +15,7 @@ final class StressCheckInViewController: UITableViewController, UITextViewDelega
 	}
 	private(set) var draft: StressCheckInDraft
 	private(set) var showsIntroduction = false
-	private let checkIn: StressCheckIn?
+	private nonisolated(unsafe) let checkIn: StressCheckIn?
 	private var usesRecordedMoment = false
 	private var definitionsLoaded = false
 	private var loadError: String?

@@ -30,7 +30,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 	private typealias Me = AppDelegate
 
 	private static var wasInBackground = false
-	private static let log = Log()
+	private nonisolated static let log = Log()
 
 	final var window: UIWindow?
 
@@ -121,10 +121,10 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 		MedicationReminderService.observeDoseChanges()
 		activityNoteObserver = NotificationCenter.default.addObserver(
 			forName: ActivityNoteRouting.notification, object: nil, queue: .main
-		) { [weak self] _ in self?.openPendingActivityNote() }
+		) { [weak self] _ in MainActor.assumeIsolated { self?.openPendingActivityNote() } }
 		activityCatchUpObserver = NotificationCenter.default.addObserver(
 			forName: ActivityCatchUpRouting.notification, object: nil, queue: .main
-		) { [weak self] _ in self?.openPendingActivityCatchUp() }
+		) { [weak self] _ in MainActor.assumeIsolated { self?.openPendingActivityCatchUp() } }
 
 		let options: UNAuthorizationOptions = [.alert, .sound, .badge]
 		UNUserNotificationCenter.current().requestAuthorization(options: options) { granted, error in

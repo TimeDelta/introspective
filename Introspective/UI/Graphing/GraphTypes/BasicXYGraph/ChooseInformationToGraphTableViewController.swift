@@ -22,7 +22,7 @@ protocol ChooseInformationToGraphTableViewController: UITableViewController {
 }
 
 final class ChooseInformationToGraphTableViewControllerImpl: UITableViewController,
-	ChooseInformationToGraphTableViewController {
+	@preconcurrency ChooseInformationToGraphTableViewController {
 	// MARK: - Instance Variables
 
 	public final var limitToNumericInformation: Bool = false

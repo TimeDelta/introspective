@@ -16,7 +16,7 @@ public protocol MoodTableViewCell: UITableViewCell {
 	var mood: Mood! { get set }
 }
 
-final class MoodTableViewCellImpl: UITableViewCell, MoodTableViewCell {
+final class MoodTableViewCellImpl: UITableViewCell, @preconcurrency MoodTableViewCell {
 	public final var mood: Mood! {
 		didSet {
 			guard let mood = mood else { return }

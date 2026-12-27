@@ -13,6 +13,9 @@ import Common
 class VersionTableViewCell: UITableViewCell {
 	override func awakeFromNib() {
 		super.awakeFromNib()
-		textLabel?.text = "Version: " + versionString() + " (tap to copy)"
+		// Nibs and storyboards are always loaded on the main thread.
+		MainActor.assumeIsolated {
+			textLabel?.text = "Version: " + versionString() + " (tap to copy)"
+		}
 	}
 }

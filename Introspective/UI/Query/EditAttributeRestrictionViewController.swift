@@ -20,7 +20,7 @@ public protocol EditAttributeRestrictionViewController: UIViewController {
 }
 
 public final class EditAttributeRestrictionViewControllerImpl: UIViewController,
-	EditAttributeRestrictionViewController {
+	@preconcurrency EditAttributeRestrictionViewController {
 	// MARK: - Static Variables
 
 	private typealias Me = EditAttributeRestrictionViewControllerImpl

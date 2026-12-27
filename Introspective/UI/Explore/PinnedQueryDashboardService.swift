@@ -8,13 +8,13 @@ import Queries
 import Samples
 import Settings
 
-enum PinnedQueryCardState {
+enum PinnedQueryCardState: Sendable {
 	case loading
 	case ready(PinnedQuerySummary)
 	case unavailable(String)
 }
 
-struct PinnedQueryCard {
+struct PinnedQueryCard: Sendable {
 	let pin: PinnedQueryReference
 	var sampleTypeName: String?
 	var queryDescription: String?
@@ -30,7 +30,8 @@ struct PinnedQueryDashboardRecords {
 
 /// The UI retains this handle. Cancellation never touches a managed object on
 /// the caller's queue; the worker arranges cleanup on its own context.
-final class PinnedQueryDashboardTask {
+/// Its state is guarded by `lock`, so any queue may use it.
+final class PinnedQueryDashboardTask: @unchecked Sendable {
 	private let lock = NSLock()
 	private var cancelled = false
 	private var cancellation: (() -> Void)?
@@ -48,27 +49,35 @@ final class PinnedQueryDashboardTask {
 	deinit { cancel() }
 }
 
+/// The dashboard calls these back on the main thread.
+typealias PinnedQueryCardHandler = @MainActor (PinnedQueryCard) -> Void
+typealias PinnedQueryRecordsHandler = @MainActor (Result<PinnedQueryDashboardRecords, Error>) -> Void
+typealias PinnedQueryDashboardCompletion = @MainActor () -> Void
+
 protocol PinnedQueryDashboardLoading: AnyObject {
-	@discardableResult func refresh(_ pins: [PinnedQueryReference], onCard: @escaping (PinnedQueryCard) -> Void,
-		completion: @escaping () -> Void) -> PinnedQueryDashboardTask
+	@discardableResult func refresh(_ pins: [PinnedQueryReference], onCard: @escaping PinnedQueryCardHandler,
+		completion: @escaping PinnedQueryDashboardCompletion) -> PinnedQueryDashboardTask
 	@discardableResult func openResults(_ pin: PinnedQueryReference,
-		completion: @escaping (Result<PinnedQueryDashboardRecords, Error>) -> Void) -> PinnedQueryDashboardTask
-	@discardableResult func observeHealthChanges(_ pins: [PinnedQueryReference], changed: @escaping () -> Void) -> PinnedQueryDashboardTask
+		completion: @escaping PinnedQueryRecordsHandler) -> PinnedQueryDashboardTask
+	@discardableResult func observeHealthChanges(_ pins: [PinnedQueryReference],
+		changed: @escaping PinnedQueryDashboardCompletion) -> PinnedQueryDashboardTask
 }
 
 extension PinnedQueryDashboardLoading {
-	func observeHealthChanges(_ pins: [PinnedQueryReference], changed: @escaping () -> Void) -> PinnedQueryDashboardTask {
+	func observeHealthChanges(_ pins: [PinnedQueryReference],
+		changed: @escaping PinnedQueryDashboardCompletion) -> PinnedQueryDashboardTask {
 		PinnedQueryDashboardTask()
 	}
 }
 
 protocol DashboardHealthObserving: AnyObject {
-	func observe(_ types: Set<HKSampleType>, changed: @escaping () -> Void) -> (() -> Void)
+	/// HealthKit calls `changed` on a background queue.
+	func observe(_ types: Set<HKSampleType>, changed: @escaping @Sendable () -> Void) -> (() -> Void)
 }
 
 private final class SystemDashboardHealthObserver: DashboardHealthObserving {
 	private let store = SharedHealthStore.store
-	func observe(_ types: Set<HKSampleType>, changed: @escaping () -> Void) -> (() -> Void) {
+	func observe(_ types: Set<HKSampleType>, changed: @escaping @Sendable () -> Void) -> (() -> Void) {
 		let queries = types.map { type in
 			HKObserverQuery(sampleType: type, predicate: nil) { _, completion, error in
 				// HealthKit requires acknowledgment even after cancellation or errors.
@@ -83,7 +92,8 @@ private final class SystemDashboardHealthObserver: DashboardHealthObserving {
 
 /// Each refresh evaluates cards serially against a pinned store generation.
 /// Only value summaries and permanent identifiers leave the read context.
-final class PinnedQueryDashboardService: PinnedQueryDashboardLoading {
+/// Its stored values are set once in `init`. The health observer is made and used on the main thread only.
+final class PinnedQueryDashboardService: PinnedQueryDashboardLoading, @unchecked Sendable {
 	private let suppliedContext: NSManagedObjectContext?
 	private let suppliedConversion: Bool?
 	private let clock: () -> Date
@@ -96,7 +106,8 @@ final class PinnedQueryDashboardService: PinnedQueryDashboardLoading {
 		self.clock = clock; self.timeout = timeout; suppliedHealthObserver = healthObserver
 	}
 
-	func observeHealthChanges(_ pins: [PinnedQueryReference], changed: @escaping () -> Void) -> PinnedQueryDashboardTask {
+	func observeHealthChanges(_ pins: [PinnedQueryReference],
+		changed: @escaping PinnedQueryDashboardCompletion) -> PinnedQueryDashboardTask {
 		let task = PinnedQueryDashboardTask()
 		// This API is called by the visible controller on main. Never construct
 		// HealthKit services merely by opening a Core Data-only dashboard.
@@ -115,29 +126,30 @@ final class PinnedQueryDashboardService: PinnedQueryDashboardLoading {
 			}
 		}
 		if !types.isEmpty {
+			let changed = MainThreadHandoff(value: changed)
 			let stop = healthObserver.observe(types) { [weak task] in
-				DispatchQueue.main.async { guard task?.isCancelled == false else { return }; changed() }
+				DispatchQueue.main.async { [weak task] in MainActor.assumeIsolated { guard task?.isCancelled == false else { return }; changed.value() } }
 			}
 			task.onCancel(stop)
 		}
 		return task
 	}
 
-	func refresh(_ pins: [PinnedQueryReference], onCard: @escaping (PinnedQueryCard) -> Void,
-		completion: @escaping () -> Void) -> PinnedQueryDashboardTask {
+	func refresh(_ pins: [PinnedQueryReference], onCard: @escaping PinnedQueryCardHandler,
+		completion: @escaping PinnedQueryDashboardCompletion) -> PinnedQueryDashboardTask {
 		begin(pins, onCard: onCard, records: nil, completion: completion)
 	}
 
 	func openResults(_ pin: PinnedQueryReference,
-		completion: @escaping (Result<PinnedQueryDashboardRecords, Error>) -> Void) -> PinnedQueryDashboardTask {
+		completion: @escaping PinnedQueryRecordsHandler) -> PinnedQueryDashboardTask {
 		begin([pin], onCard: { _ in }, records: completion, completion: {})
 	}
 
-	private func begin(_ pins: [PinnedQueryReference], onCard: @escaping (PinnedQueryCard) -> Void,
-		records: ((Result<PinnedQueryDashboardRecords, Error>) -> Void)?,
-		completion: @escaping () -> Void) -> PinnedQueryDashboardTask {
+	private func begin(_ pins: [PinnedQueryReference], onCard: @escaping PinnedQueryCardHandler,
+		records: PinnedQueryRecordsHandler?,
+		completion: @escaping PinnedQueryDashboardCompletion) -> PinnedQueryDashboardTask {
 		let task = PinnedQueryDashboardTask()
-		let start = { [self, weak task] in
+		let start: @MainActor () -> Void = { [self, weak task] in
 			guard let task = task, !task.isCancelled else { return }
 			do {
 				guard pins.count <= PinnedQueryPreferences.maximumPins, Set(pins.map { $0.id }).count == pins.count else {
@@ -163,7 +175,7 @@ final class PinnedQueryDashboardService: PinnedQueryDashboardLoading {
 				records?(.failure(error)); completion(); task.finish()
 			}
 		}
-		if Thread.isMainThread { start() } else { DispatchQueue.main.async(execute: start) }
+		onMainThread(start)
 		return task
 	}
 }
@@ -172,16 +184,17 @@ private func dashboardError(_ message: String) -> Error {
 	NSError(domain: "PinnedQueryDashboard", code: 1, userInfo: [NSLocalizedDescriptionKey: message])
 }
 
-private final class DashboardEvaluation {
+/// Its mutable state is only read or changed inside `environment.perform`.
+private final class DashboardEvaluation: @unchecked Sendable {
 	private let root: NSManagedObjectContext
 	private let environment: QueryReadContext
 	private let date: Date
 	private let timeout: TimeInterval
 	private let pins: [PinnedQueryReference]
 	private weak var task: PinnedQueryDashboardTask?
-	private let onCard: (PinnedQueryCard) -> Void
-	private let records: ((Result<PinnedQueryDashboardRecords, Error>) -> Void)?
-	private let completion: () -> Void
+	private let onCard: PinnedQueryCardHandler
+	private let records: PinnedQueryRecordsHandler?
+	private let completion: PinnedQueryDashboardCompletion
 	private var index = 0
 	private var query: Query?
 	private var attempt = UUID()
@@ -190,8 +203,8 @@ private final class DashboardEvaluation {
 
 	init(root: NSManagedObjectContext, context: NSManagedObjectContext, date: Date, conversion: Bool,
 		timeout: TimeInterval, pins: [PinnedQueryReference], task: PinnedQueryDashboardTask,
-		onCard: @escaping (PinnedQueryCard) -> Void,
-		records: ((Result<PinnedQueryDashboardRecords, Error>) -> Void)?, completion: @escaping () -> Void) {
+		onCard: @escaping PinnedQueryCardHandler,
+		records: PinnedQueryRecordsHandler?, completion: @escaping PinnedQueryDashboardCompletion) {
 		self.root = root; self.date = date; self.timeout = max(0.01, timeout); self.pins = pins
 		self.task = task; self.onCard = onCard; self.records = records; self.completion = completion
 		environment = QueryReadContext(context: context, date: date, convertTimeZones: conversion,
@@ -217,7 +230,7 @@ private final class DashboardEvaluation {
 				next()
 			} catch {
 				for pin in pins { publish(PinnedQueryCard(pin: pin, state: .unavailable("Could not take a consistent database snapshot."))) }
-				finishRecords(.failure(error)); finish()
+				finishRecords(failure: error); finish()
 			}
 		}
 	}
@@ -299,23 +312,31 @@ private final class DashboardEvaluation {
 
 	private func failed(_ error: Error) {
 		if var card = currentCard { card.state = .unavailable(error.localizedDescription); publish(card) }
-		finishRecords(.failure(error)); query = nil; index += 1
+		finishRecords(failure: error); query = nil; index += 1
 		environment.perform { [weak self] in self?.next() }
 	}
 
 	private func publish(_ card: PinnedQueryCard) {
-		DispatchQueue.main.async { [weak task, onCard] in guard task?.isCancelled == false else { return }; onCard(card) }
+		DispatchQueue.main.async { [weak task, onCard = MainThreadHandoff(value: onCard)] in
+			MainActor.assumeIsolated { guard task?.isCancelled == false else { return }; onCard.value(card) }
+		}
 	}
-	private func finishRecords(_ result: Result<PinnedQueryDashboardRecords, Error>) {
-		guard let records = records else { return }
-		DispatchQueue.main.async { [weak task] in guard task?.isCancelled == false else { return }; records(result) }
+	private func finishRecords(failure error: Error) {
+		guard let records = records.map({ MainThreadHandoff(value: $0) }) else { return }
+		DispatchQueue.main.async { [weak task] in
+			MainActor.assumeIsolated { guard task?.isCancelled == false else { return }; records.value(.failure(error)) }
+		}
 	}
 	private func resolveForUI(_ samples: [Sample], pin: PinnedQueryReference, definition: [String]) {
 		// A query has exactly one sample type. Worker managed objects are reduced
 		// to IDs; HealthKit wrappers contain no Core Data objects.
 		let ids = samples.compactMap { ($0 as? NSManagedObject)?.objectID }
 		let health = ids.isEmpty ? samples : []
-		DispatchQueue.main.async { [root, weak task, records, date] in
+		// The root context belongs to the main queue, and this worker stops using the
+		// HealthKit wrappers once it hands them over.
+		let handoff = MainThreadHandoff(value: (root: root, health: health, records: records))
+		DispatchQueue.main.async { [weak task, date] in MainActor.assumeIsolated {
+			let root = handoff.value.root, health = handoff.value.health, records = handoff.value.records
 			guard task?.isCancelled == false, let records = records else { return }
 			do {
 				guard let url = URL(string: pin.id), let id = root.persistentStoreCoordinator?.managedObjectID(forURIRepresentation: url),
@@ -338,13 +359,13 @@ private final class DashboardEvaluation {
 				}
 				records(.success(PinnedQueryDashboardRecords(name: stored.name, query: try stored.convert(), samples: resolved, evaluatedAt: date)))
 			} catch { records(.failure(error)) }
-		}
+		} }
 	}
 	private func finish() {
 		query?.stop(); query = nil; environment.context.reset(); generation = nil
-		DispatchQueue.main.async { [weak task, completion] in
-			guard let task = task, !task.isCancelled else { return }; completion(); task.finish()
-		}
+		DispatchQueue.main.async { [weak task, completion = MainThreadHandoff(value: completion)] in MainActor.assumeIsolated {
+			guard let task = task, !task.isCancelled else { return }; completion.value(); task.finish()
+		} }
 	}
 }
 

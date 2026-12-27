@@ -22,7 +22,7 @@ final class QueryInspectionViewController: UITableViewController {
 	private(set) var statusText = "Interpretation only. No records have been read."
 	private(set) var selectedRecordID: QueryInspectionRecordID?
 	private var explanation: QueryExplanation?
-	private var task: QueryInspectionTask?
+	private nonisolated(unsafe) var task: QueryInspectionTask?
 	private var generation = UUID()
 	private var isInspecting = false
 	private var visible = false
@@ -129,7 +129,7 @@ final class QueryInspectionViewController: UITableViewController {
 					self.updateButton(); self.rebuildRows()
 					UIAccessibility.post(notification: .announcement, argument: self.statusText)
 				}
-				if Thread.isMainThread { publish() } else { DispatchQueue.main.async(execute: publish) }
+				onMainThread(publish)
 			}
 			if generation == token, isInspecting { task = requested }
 			else { requested.cancel() }

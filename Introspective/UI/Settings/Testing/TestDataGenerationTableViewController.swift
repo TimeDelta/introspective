@@ -31,45 +31,9 @@ final class TestDataGenerationTableViewController: UITableViewController {
 	public static let samplesPerHourChanged = Notification.Name("samplesPerHourChanged")
 	public static let shouldGenerateSampleTypeChanged = Notification.Name("shouldGenerateSampleTypeChanged")
 
-	// MARK: Value Ranges
-
-	private static let activityDurationHoursRange: (min: Int, max: Int) = (min: 1, max: 10)
-	private static let activityDurationMinutesRange: (min: Int, max: Int) = (min: 0, max: 60)
-	private static let bloodPressureRange: (
-		systolic: (min: Double, max: Double),
-		diastolic: (min: Double, max: Double)
-	) = (systolic: (min: 100, max: 140), diastolic: (min: 50, max: 100))
-	private static let bmiRange: (min: Double, max: Double) = (min: 15, max: 50)
-	private static let heartRateRange: (min: Double, max: Double) = (min: 45, max: 200)
-	private static let leanBodyMassRange: (min: Double, max: Double) = (min: 120, max: 150)
-	private static let medicationDoseAmountRange: (min: Double, max: Double) = (min: 10, max: 100)
-	private static let moodRatingRange: (min: Double, max: Double) = (
-		min: 0,
-		max: injected(Settings.self).maxMood
-	)
-	private static let sleepHoursRange: (min: Int, max: Int) = (min: 5, max: 10)
-	private static let weightRange: (min: Double, max: Double) = (min: 100, max: 200)
-
-	// MARK: Fake Data Strings
-
-	private static let names = [
-		"1a",
-		"2b",
-		"3c",
-		"4d",
-		"abcd",
-	]
-	private static let moodNotes = [
-		"Not feeling too great", nil,
-		"Today was a great day", nil,
-		"I'm a little teapot", nil,
-		"This\nhas\nmultiple\nlines", nil,
-		"This is a note", nil,
-	]
-
 	// MARK: - Structs / Enums / Classes
 
-	public struct Options {
+	public struct Options: Sendable {
 		public var shouldGenerate: Bool = false
 		public var numberOfDays: Int = 5
 		public var samplesPerHour: Int = 5
@@ -192,6 +156,8 @@ final class TestDataGenerationTableViewController: UITableViewController {
 		post(SettingsTableViewController.disableGenerateTestData)
 
 		let selectedHealthTypes = Me.generatedHealthTypes.filter { shouldGenerate($0) }
+		// Generation runs off the main thread, so it works from a copy of the choices on screen.
+		let generator = TestDataGenerator(options: sampleTypeOptions)
 		HealthKitDataTestUtil.requestGenerationAuthorization(for: selectedHealthTypes) { error in
 			if let error = error {
 				self.finishedGenerating(error: error)
@@ -199,61 +165,7 @@ final class TestDataGenerationTableViewController: UITableViewController {
 			}
 			DispatchQueue.global(qos: .userInitiated).async {
 				do {
-					var activityDefinitions = [ActivityDefinition]()
-					if self.shouldGenerate(Activity.self) {
-						let transaction = injected(Database.self).transaction()
-						activityDefinitions = self.createRandomActivityDefinitions(using: transaction)
-						try! transaction.commit()
-					}
-					var medications = [Medication]()
-					if self.shouldGenerate(MedicationDose.self) {
-						let transaction = injected(Database.self).transaction()
-						medications = self.createRandomMedications(using: transaction)
-						try! transaction.commit()
-					}
-
-					self.createSamples(Activity.self) { date, transaction in
-						let hoursAgo = try! abs(
-							injected(CalendarUtil.self)
-								.distance(from: date, to: Date(), in: .hour)
-						)
-						self.createRandomActivity(Date() - hoursAgo.hours, activityDefinitions, using: transaction)
-					}
-					try self.createSamples(BloodPressure.self) { bloodPressures, date in
-						bloodPressures.append(self.randomBloodPressure(date))
-					}
-					try self.createSamples(BodyMassIndex.self) { bmis, date in
-						bmis.append(BodyMassIndex(self.randomDouble(Me.bmiRange), date))
-					}
-					try self.createSamples(HeartRate.self) { heartRates, date in
-						heartRates.append(HeartRate(self.randomDouble(Me.heartRateRange), date))
-					}
-					try self.createSamples(LeanBodyMass.self) { leanBodyMasses, date in
-						leanBodyMasses.append(LeanBodyMass(self.randomDouble(Me.leanBodyMassRange), date))
-					}
-					self.createSamples(MedicationDose.self) { date, transaction in
-						self.createRandomMedicationDose(date, medications, using: transaction)
-					}
-					self.createSamples(MoodImpl.self) { date, transaction in
-						self.createRandomMood(date, using: transaction)
-					}
-					try self.createSamples(RestingHeartRate.self) { restingHeartRates, date in
-						restingHeartRates.append(RestingHeartRate(self.randomDouble(Me.heartRateRange), date))
-					}
-					try self.createSamples(SexualActivity.self) { sexualActivities, date in
-						sexualActivities.append(self.randomSexualActivity(date))
-					}
-					try self.createSamples(Sleep.self) { sleepRecords, date in
-						let daysAgo = try! abs(
-							injected(CalendarUtil.self)
-								.distance(from: date, to: Date(), in: .day)
-						)
-						sleepRecords.append(self.randomSleepSample(daysAgo))
-					}
-					try self.createSamples(Weight.self) { weights, date in
-						weights.append(Weight(self.randomDouble(Me.weightRange), date))
-					}
-
+					try generator.generate()
 					self.finishedGenerating(error: nil)
 				} catch { self.finishedGenerating(error: error) }
 			}
@@ -263,8 +175,8 @@ final class TestDataGenerationTableViewController: UITableViewController {
 		}
 	}
 
-	private func finishedGenerating(error: Error?) {
-		DispatchQueue.main.async {
+	private nonisolated func finishedGenerating(error: Error?) {
+		DispatchQueue.main.async { MainActor.assumeIsolated {
 			self.navigationItem.rightBarButtonItems?.forEach { $0.isEnabled = true }
 			self.tableView.isUserInteractionEnabled = true
 			self.post(SettingsTableViewController.enableGenerateTestData)
@@ -273,144 +185,7 @@ final class TestDataGenerationTableViewController: UITableViewController {
 			} else {
 				NotificationBanner(title: "Finished generating test data", style: .success).show()
 			}
-		}
-	}
-
-	// MARK: - Data Generation Helper Functions
-
-	private final func createSamples<SampleType: CoreDataSample>(
-		_ sampleType: SampleType.Type,
-		_ createSample: (Date, Transaction) -> Void
-	) {
-		let transaction = injected(Database.self).transaction()
-
-		for daysAgo in 0 ... numberOfDays(for: sampleType) {
-			for hoursAgo in 0 ... 23 {
-				for sampleNum in 0 ... samplesPerHour(for: sampleType) {
-					if shouldGenerate(sampleType) {
-						let minutesAgo: Int = 60 * sampleNum / samplesPerHour(for: sampleType)
-						let date = Date() - daysAgo.days - hoursAgo.hours - minutesAgo.minutes
-						createSample(date, transaction)
-					}
-				}
-			}
-		}
-
-		try! transaction.commit()
-	}
-
-	private final func createSamples<SampleType: HealthKitSample>(
-		_ sampleType: SampleType.Type,
-		_ createSample: (inout [SampleType], Date) -> Void
-	) throws {
-		guard shouldGenerate(sampleType) else { return }
-
-		var samples = [SampleType]()
-
-		for daysAgo in 0 ... numberOfDays(for: sampleType) {
-			for hoursAgo in 0 ... 23 {
-				for sampleNum in 0 ... samplesPerHour(for: sampleType) {
-					let minutesAgo: Int = 60 * sampleNum / samplesPerHour(for: sampleType)
-					let date = Date() - daysAgo.days - hoursAgo.hours - minutesAgo.minutes
-					createSample(&samples, date)
-				}
-			}
-		}
-
-		try HealthKitDataTestUtil.saveGeneratedSamples(samples)
-	}
-
-	private final func createRandomActivity(
-		_ date: Date,
-		_ activityDefinitions: [ActivityDefinition],
-		using transaction: Transaction
-	) {
-		let activity = try! transaction.new(Activity.self)
-		activity.definition = try! transaction.pull(savedObject: randomEntry(activityDefinitions))
-		activity.start = date
-		if randomInt((min: 0, max: 1)) == 0 {
-			activity.end = date + randomInt(Me.activityDurationHoursRange)
-				.hours + randomInt(Me.activityDurationMinutesRange).minutes
-		}
-	}
-
-	private final func createRandomActivityDefinitions(using transaction: Transaction) -> [ActivityDefinition] {
-		var activityDefinitions = try! injected(Database.self).query(ActivityDefinition.fetchRequest())
-		let numberOfDefinitionsToCreate = max(0, Me.names.count - activityDefinitions.count)
-		for i in 0 ..< numberOfDefinitionsToCreate {
-			let definition = try! transaction.new(ActivityDefinition.self)
-			definition.name = Me.names[i]
-			definition.recordScreenIndex = Int16(activityDefinitions.count)
-			activityDefinitions.append(definition)
-		}
-		return activityDefinitions
-	}
-
-	private final func randomBloodPressure(_ date: Date) -> BloodPressure {
-		BloodPressure(
-			systolic: randomDouble(Me.bloodPressureRange.systolic),
-			diastolic: randomDouble(Me.bloodPressureRange.diastolic),
-			date
-		)
-	}
-
-	private final func createRandomMedications(using transaction: Transaction) -> [Medication] {
-		var medications = try! transaction.query(Medication.fetchRequest())
-		let numberOfMedicationsToCreate = Me.names.count - medications.count
-		for i in 0 ..< numberOfMedicationsToCreate {
-			let medication = try! transaction.new(Medication.self)
-			medication.name = Me.names[i]
-			medication.recordScreenIndex = Int16(medications.count)
-			medications.append(medication)
-		}
-		return medications
-	}
-
-	private final func createRandomMedicationDose(
-		_ date: Date,
-		_ medications: [Medication],
-		using transaction: Transaction
-	) {
-		let medicationDose = try! transaction.new(MedicationDose.self)
-		medicationDose.date = date
-		medicationDose.dosage = Dosage(randomDouble(Me.medicationDoseAmountRange), "mg")
-		medicationDose.medication = try! transaction.pull(savedObject: randomEntry(medications))
-		medicationDose.medication.addToDoses(medicationDose)
-	}
-
-	private final func createRandomMood(_ date: Date, using transaction: Transaction) {
-		let mood = try! transaction.new(MoodImpl.self)
-		mood.date = date
-		mood.maxRating = injected(Settings.self).maxMood
-		mood.rating = randomDouble(Me.moodRatingRange)
-		mood.note = randomEntry(Me.moodNotes)
-	}
-
-	private final func randomSexualActivity(_ date: Date) -> SexualActivity {
-		let sexualActivity = SexualActivity(date)
-		sexualActivity.protectionUsed = randomEntry(SexualActivity.Protection.allValues)
-		return sexualActivity
-	}
-
-	private final func randomSleepSample(_ daysAgo: Int) -> Sleep {
-		let sleepStartDate = injected(CalendarUtil.self).start(of: .day, in: Date() - daysAgo.days) -
-			randomInt((min: 0, max: 2)).hours -
-			randomInt((min: 0, max: 59)).minutes
-		let sleep = Sleep(startDate: sleepStartDate, endDate: sleepStartDate + randomInt(Me.sleepHoursRange).hours)
-		sleep.state = randomEntry(Sleep.State.allValues)
-		return sleep
-	}
-
-	private final func randomEntry<EntryType>(_ array: [EntryType]) -> EntryType {
-		array[randomInt((min: 0, max: array.count - 1))]
-	}
-
-	private final func randomInt(_ range: (min: Int, max: Int)) -> Int {
-		Int.random(in: range.min ... range.max)
-	}
-
-	private final func randomDouble(_ range: (min: Double, max: Double)) -> Double {
-		Double.random(in: range.min ... range.max)
+		} }
 	}
 
 	// MARK: - Helper Functions
@@ -447,5 +222,261 @@ final class TestDataGenerationTableViewController: UITableViewController {
 		var options: Options = getOptions(for: sampleType)
 		setter(&options)
 		sampleTypeOptions[sampleType.name] = options
+	}
+}
+
+/// Builds the fixture data. It holds only a copy of the screen's choices, so it can run off the main thread.
+private struct TestDataGenerator: Sendable {
+	private typealias Me = TestDataGenerator
+	typealias Options = TestDataGenerationTableViewController.Options
+
+	// MARK: Value Ranges
+
+	private static let activityDurationHoursRange: (min: Int, max: Int) = (min: 1, max: 10)
+	private static let activityDurationMinutesRange: (min: Int, max: Int) = (min: 0, max: 60)
+	private static let bloodPressureRange: (
+		systolic: (min: Double, max: Double),
+		diastolic: (min: Double, max: Double)
+	) = (systolic: (min: 100, max: 140), diastolic: (min: 50, max: 100))
+	private static let bmiRange: (min: Double, max: Double) = (min: 15, max: 50)
+	private static let heartRateRange: (min: Double, max: Double) = (min: 45, max: 200)
+	private static let leanBodyMassRange: (min: Double, max: Double) = (min: 120, max: 150)
+	private static let medicationDoseAmountRange: (min: Double, max: Double) = (min: 10, max: 100)
+	private static let moodRatingRange: (min: Double, max: Double) = (
+		min: 0,
+		max: injected(Settings.self).maxMood
+	)
+	private static let sleepHoursRange: (min: Int, max: Int) = (min: 5, max: 10)
+	private static let weightRange: (min: Double, max: Double) = (min: 100, max: 200)
+
+	// MARK: Fake Data Strings
+
+	private static let names = [
+		"1a",
+		"2b",
+		"3c",
+		"4d",
+		"abcd",
+	]
+	private static let moodNotes = [
+		"Not feeling too great", nil,
+		"Today was a great day", nil,
+		"I'm a little teapot", nil,
+		"This\nhas\nmultiple\nlines", nil,
+		"This is a note", nil,
+	]
+
+	// MARK: - Instance Variables
+
+	let options: [String: Options]
+
+	// MARK: - Generation
+
+	func generate() throws {
+		var activityDefinitions = [ActivityDefinition]()
+		if shouldGenerate(Activity.self) {
+			let transaction = injected(Database.self).transaction()
+			activityDefinitions = createRandomActivityDefinitions(using: transaction)
+			try! transaction.commit()
+		}
+		var medications = [Medication]()
+		if shouldGenerate(MedicationDose.self) {
+			let transaction = injected(Database.self).transaction()
+			medications = createRandomMedications(using: transaction)
+			try! transaction.commit()
+		}
+
+		createSamples(Activity.self) { date, transaction in
+			let hoursAgo = try! abs(
+				injected(CalendarUtil.self)
+					.distance(from: date, to: Date(), in: .hour)
+			)
+			createRandomActivity(Date() - hoursAgo.hours, activityDefinitions, using: transaction)
+		}
+		try createSamples(BloodPressure.self) { bloodPressures, date in
+			bloodPressures.append(randomBloodPressure(date))
+		}
+		try createSamples(BodyMassIndex.self) { bmis, date in
+			bmis.append(BodyMassIndex(randomDouble(Me.bmiRange), date))
+		}
+		try createSamples(HeartRate.self) { heartRates, date in
+			heartRates.append(HeartRate(randomDouble(Me.heartRateRange), date))
+		}
+		try createSamples(LeanBodyMass.self) { leanBodyMasses, date in
+			leanBodyMasses.append(LeanBodyMass(randomDouble(Me.leanBodyMassRange), date))
+		}
+		createSamples(MedicationDose.self) { date, transaction in
+			createRandomMedicationDose(date, medications, using: transaction)
+		}
+		createSamples(MoodImpl.self) { date, transaction in
+			createRandomMood(date, using: transaction)
+		}
+		try createSamples(RestingHeartRate.self) { restingHeartRates, date in
+			restingHeartRates.append(RestingHeartRate(randomDouble(Me.heartRateRange), date))
+		}
+		try createSamples(SexualActivity.self) { sexualActivities, date in
+			sexualActivities.append(randomSexualActivity(date))
+		}
+		try createSamples(Sleep.self) { sleepRecords, date in
+			let daysAgo = try! abs(
+				injected(CalendarUtil.self)
+					.distance(from: date, to: Date(), in: .day)
+			)
+			sleepRecords.append(randomSleepSample(daysAgo))
+		}
+		try createSamples(Weight.self) { weights, date in
+			weights.append(Weight(randomDouble(Me.weightRange), date))
+		}
+	}
+
+	// MARK: - Data Generation Helper Functions
+
+	func createSamples<SampleType: CoreDataSample>(
+		_ sampleType: SampleType.Type,
+		_ createSample: (Date, Transaction) -> Void
+	) {
+		let transaction = injected(Database.self).transaction()
+
+		for daysAgo in 0 ... numberOfDays(for: sampleType) {
+			for hoursAgo in 0 ... 23 {
+				for sampleNum in 0 ... samplesPerHour(for: sampleType) {
+					if shouldGenerate(sampleType) {
+						let minutesAgo: Int = 60 * sampleNum / samplesPerHour(for: sampleType)
+						let date = Date() - daysAgo.days - hoursAgo.hours - minutesAgo.minutes
+						createSample(date, transaction)
+					}
+				}
+			}
+		}
+
+		try! transaction.commit()
+	}
+
+	func createSamples<SampleType: HealthKitSample>(
+		_ sampleType: SampleType.Type,
+		_ createSample: (inout [SampleType], Date) -> Void
+	) throws {
+		guard shouldGenerate(sampleType) else { return }
+
+		var samples = [SampleType]()
+
+		for daysAgo in 0 ... numberOfDays(for: sampleType) {
+			for hoursAgo in 0 ... 23 {
+				for sampleNum in 0 ... samplesPerHour(for: sampleType) {
+					let minutesAgo: Int = 60 * sampleNum / samplesPerHour(for: sampleType)
+					let date = Date() - daysAgo.days - hoursAgo.hours - minutesAgo.minutes
+					createSample(&samples, date)
+				}
+			}
+		}
+
+		try HealthKitDataTestUtil.saveGeneratedSamples(samples)
+	}
+
+	func createRandomActivity(
+		_ date: Date,
+		_ activityDefinitions: [ActivityDefinition],
+		using transaction: Transaction
+	) {
+		let activity = try! transaction.new(Activity.self)
+		activity.definition = try! transaction.pull(savedObject: randomEntry(activityDefinitions))
+		activity.start = date
+		if randomInt((min: 0, max: 1)) == 0 {
+			activity.end = date + randomInt(Me.activityDurationHoursRange)
+				.hours + randomInt(Me.activityDurationMinutesRange).minutes
+		}
+	}
+
+	func createRandomActivityDefinitions(using transaction: Transaction) -> [ActivityDefinition] {
+		var activityDefinitions = try! injected(Database.self).query(ActivityDefinition.fetchRequest())
+		let numberOfDefinitionsToCreate = max(0, Me.names.count - activityDefinitions.count)
+		for i in 0 ..< numberOfDefinitionsToCreate {
+			let definition = try! transaction.new(ActivityDefinition.self)
+			definition.name = Me.names[i]
+			definition.recordScreenIndex = Int16(activityDefinitions.count)
+			activityDefinitions.append(definition)
+		}
+		return activityDefinitions
+	}
+
+	func randomBloodPressure(_ date: Date) -> BloodPressure {
+		BloodPressure(
+			systolic: randomDouble(Me.bloodPressureRange.systolic),
+			diastolic: randomDouble(Me.bloodPressureRange.diastolic),
+			date
+		)
+	}
+
+	func createRandomMedications(using transaction: Transaction) -> [Medication] {
+		var medications = try! transaction.query(Medication.fetchRequest())
+		let numberOfMedicationsToCreate = Me.names.count - medications.count
+		for i in 0 ..< numberOfMedicationsToCreate {
+			let medication = try! transaction.new(Medication.self)
+			medication.name = Me.names[i]
+			medication.recordScreenIndex = Int16(medications.count)
+			medications.append(medication)
+		}
+		return medications
+	}
+
+	func createRandomMedicationDose(
+		_ date: Date,
+		_ medications: [Medication],
+		using transaction: Transaction
+	) {
+		let medicationDose = try! transaction.new(MedicationDose.self)
+		medicationDose.date = date
+		medicationDose.dosage = Dosage(randomDouble(Me.medicationDoseAmountRange), "mg")
+		medicationDose.medication = try! transaction.pull(savedObject: randomEntry(medications))
+		medicationDose.medication.addToDoses(medicationDose)
+	}
+
+	func createRandomMood(_ date: Date, using transaction: Transaction) {
+		let mood = try! transaction.new(MoodImpl.self)
+		mood.date = date
+		mood.maxRating = injected(Settings.self).maxMood
+		mood.rating = randomDouble(Me.moodRatingRange)
+		mood.note = randomEntry(Me.moodNotes)
+	}
+
+	func randomSexualActivity(_ date: Date) -> SexualActivity {
+		let sexualActivity = SexualActivity(date)
+		sexualActivity.protectionUsed = randomEntry(SexualActivity.Protection.allValues)
+		return sexualActivity
+	}
+
+	func randomSleepSample(_ daysAgo: Int) -> Sleep {
+		let sleepStartDate = injected(CalendarUtil.self).start(of: .day, in: Date() - daysAgo.days) -
+			randomInt((min: 0, max: 2)).hours -
+			randomInt((min: 0, max: 59)).minutes
+		let sleep = Sleep(startDate: sleepStartDate, endDate: sleepStartDate + randomInt(Me.sleepHoursRange).hours)
+		sleep.state = randomEntry(Sleep.State.allValues)
+		return sleep
+	}
+
+	func randomEntry<EntryType>(_ array: [EntryType]) -> EntryType {
+		array[randomInt((min: 0, max: array.count - 1))]
+	}
+
+	func randomInt(_ range: (min: Int, max: Int)) -> Int {
+		Int.random(in: range.min ... range.max)
+	}
+
+	func randomDouble(_ range: (min: Double, max: Double)) -> Double {
+		Double.random(in: range.min ... range.max)
+	}
+
+	// MARK: - Options
+
+	private func shouldGenerate(_ sampleType: Sample.Type) -> Bool {
+		(options[sampleType.name] ?? Options()).shouldGenerate
+	}
+
+	private func numberOfDays(for sampleType: Sample.Type) -> Int {
+		(options[sampleType.name] ?? Options()).numberOfDays
+	}
+
+	private func samplesPerHour(for sampleType: Sample.Type) -> Int {
+		(options[sampleType.name] ?? Options()).samplesPerHour
 	}
 }

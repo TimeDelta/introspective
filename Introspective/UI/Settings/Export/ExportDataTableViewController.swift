@@ -10,7 +10,9 @@ import UIKit
 import UserNotifications
 
 import Common
-import DataExport
+// Exporters are paused and resumed from the main queue while they run on a background
+// queue, so they cross queues by design. They are not marked Sendable yet.
+@preconcurrency import DataExport
 import DependencyInjection
 import Notifications
 import Samples
@@ -41,13 +43,14 @@ public final class ExportDataTableViewController: UITableViewController {
 	// MARK: Active Exports
 
 	// keep these as static so that they persist if the user goes back to settings screen
-	private static var backgroundExportOrder = [UIBackgroundTaskIdentifier]()
-	private static let backgroundExportsAccessQueue = DispatchQueue(
+	// Only read or change the variables below inside `backgroundExportsAccessQueue`.
+	private nonisolated(unsafe) static var backgroundExportOrder = [UIBackgroundTaskIdentifier]()
+	private nonisolated static let backgroundExportsAccessQueue = DispatchQueue(
 		label: "backgroundExports access",
 		attributes: .concurrent
 	)
-	private static var _backgroundExports = [UIBackgroundTaskIdentifier: Exporter]()
-	public static func backgroundExports<Type>(_ code: ([UIBackgroundTaskIdentifier: Exporter]) -> Type) -> Type {
+	private nonisolated(unsafe) static var _backgroundExports = [UIBackgroundTaskIdentifier: Exporter]()
+	public nonisolated static func backgroundExports<Type>(_ code: ([UIBackgroundTaskIdentifier: Exporter]) -> Type) -> Type {
 		var result: Type?
 		// for synchronization to provide thread safety
 		Me.backgroundExportsAccessQueue.sync(flags: .barrier) {
@@ -57,15 +60,15 @@ public final class ExportDataTableViewController: UITableViewController {
 	}
 
 	// Export IDs are stable UI/notification keys, independent of reusable UIKit IDs.
-	private static var nextExportID = 1
-	private static var executions = [UIBackgroundTaskIdentifier: ExportBackgroundExecution]()
-	internal static var runningExportCount: Int {
+	private nonisolated(unsafe) static var nextExportID = 1
+	private nonisolated(unsafe) static var executions = [UIBackgroundTaskIdentifier: ExportBackgroundExecution]()
+	internal nonisolated static var runningExportCount: Int {
 		backgroundExportsAccessQueue.sync { executions.count }
 	}
 
 	// MARK: Logging
 
-	private static let log = Log()
+	private nonisolated static let log = Log()
 
 	// MARK: - Instance Variables
 
@@ -217,7 +220,9 @@ public final class ExportDataTableViewController: UITableViewController {
 	// MARK: - Helper Functions
 
 	private final func runExportInBackground(_ exporter: Exporter, resuming existingID: UIBackgroundTaskIdentifier? = nil) {
-		let execution = ExportBackgroundExecution { UIApplication.shared.endBackgroundTask($0) }
+		// Starting and ending background tasks is safe on any thread, but reading `shared` is not.
+		let application = UIApplication.shared
+		let execution = ExportBackgroundExecution { application.endBackgroundTask($0) }
 		let exportID: UIBackgroundTaskIdentifier? = Me.backgroundExportsAccessQueue.sync(flags: .barrier) {
 			let id: UIBackgroundTaskIdentifier
 			if let existingID = existingID {
@@ -241,7 +246,7 @@ public final class ExportDataTableViewController: UITableViewController {
 			}
 			// Cancellation can remove a queued export before its worker begins.
 			guard Me.backgroundExports({ $0[id] != nil }) else { return }
-			let task = UIApplication.shared.beginBackgroundTask(withName: "Export " + exporter.dataTypePluralName) {
+			let task = application.beginBackgroundTask(withName: "Export " + exporter.dataTypePluralName) {
 				guard execution.finish() else { return }
 				exporter.pause()
 				self.sendExtendTimeNotification(for: id)
@@ -260,7 +265,7 @@ public final class ExportDataTableViewController: UITableViewController {
 					self.removeExporterFor(id)
 				} else if !exporter.isPaused && Me.backgroundExports({ $0[id] != nil }) {
 					self.sendSuccessfulExportNotification(for: exporter)
-					self.post(.backgroundExportFinished, object: exporter)
+					injected(UiUtil.self).post(name: NotificationName.backgroundExportFinished.toName(), object: exporter, userInfo: nil)
 				}
 			} catch {
 				Me.log.error("Failed to export %@: %@", exporter.dataTypePluralName, errorInfo(error))
@@ -270,13 +275,13 @@ public final class ExportDataTableViewController: UITableViewController {
 		}
 	}
 
-	private final func removeExporterFor(_ exportID: UIBackgroundTaskIdentifier) {
+	private nonisolated final func removeExporterFor(_ exportID: UIBackgroundTaskIdentifier) {
 		Me.backgroundExportsAccessQueue.sync(flags: .barrier) {
 			Me._backgroundExports[exportID] = nil
 			Me.backgroundExportOrder.removeAll { $0 == exportID }
 		}
 		// The worker owns its UIKit assertion until it exits (or expires).
-		DispatchQueue.main.async { [weak self] in self?.tableView.reloadData() }
+		DispatchQueue.main.async { [weak self] in MainActor.assumeIsolated { self?.tableView.reloadData() } }
 	}
 
 	internal final func getExporterFor(_ indexPath: IndexPath) throws -> Exporter {
@@ -301,7 +306,7 @@ public final class ExportDataTableViewController: UITableViewController {
 
 	// MARK: Send User Notification Functions
 
-	private final func sendSuccessfulExportNotification(for exporter: Exporter) {
+	private nonisolated final func sendSuccessfulExportNotification(for exporter: Exporter) {
 		let content = UNMutableNotificationContent()
 		content.title = NSString.localizedUserNotificationString(forKey: "Finished exporting", arguments: nil)
 		content.body = NSString.localizedUserNotificationString(
@@ -324,7 +329,7 @@ public final class ExportDataTableViewController: UITableViewController {
 		default:
 			Me.log.error("Forgot a type of exporter for notifications: %@", String(describing: exporter))
 		}
-		sendUserNotification(withContent: content, id: "FinishedExport")
+		injected(UiUtil.self).sendUserNotification(withContent: content, id: "FinishedExport", repeats: false, interval: 1)
 	}
 
 	private final func sendExtendTimeNotification(for backgroundTaskId: UIBackgroundTaskIdentifier) {
@@ -352,7 +357,7 @@ public final class ExportDataTableViewController: UITableViewController {
 		sendUserNotification(withContent: content, id: "ExtendExportTime")
 	}
 
-	private final func sendBackgroundErrorNotification(for exporter: Exporter, error: Error) {
+	private nonisolated final func sendBackgroundErrorNotification(for exporter: Exporter, error: Error) {
 		let dataType = exporter.dataTypePluralName.localizedLowercase
 		let content = UNMutableNotificationContent()
 		content.title = NSString.localizedUserNotificationString(
@@ -369,7 +374,12 @@ public final class ExportDataTableViewController: UITableViewController {
 		content.body = message
 		content.sound = UNNotificationSound.default
 		content.categoryIdentifier = UserNotificationDelegate.generalError.identifier
-		sendUserNotification(withContent: content, id: "ExportErrorOccurred")
+		injected(UiUtil.self).sendUserNotification(
+			withContent: content,
+			id: "ExportErrorOccurred",
+			repeats: false,
+			interval: 1
+		)
 	}
 
 	// MARK: - Testing
@@ -389,7 +399,8 @@ public final class ExportDataTableViewController: UITableViewController {
 
 /// One execution owns one UIKit assertion. Expiration may race registration or
 /// normal completion; all paths consume the assertion exactly once.
-internal final class ExportBackgroundExecution {
+/// Its state is guarded by `lock`. The end closure is called on whichever queue finishes first.
+internal final class ExportBackgroundExecution: @unchecked Sendable {
 	private let lock = NSLock()
 	private let end: (UIBackgroundTaskIdentifier) -> Void
 	private var task: UIBackgroundTaskIdentifier = .invalid

@@ -54,11 +54,14 @@ final class RecordContinuousMoodTableViewCell: UITableViewCell {
 
 	public final override func awakeFromNib() {
 		super.awakeFromNib()
-		reset()
-		observationCenter.addObserver(self, selector: #selector(noteSaved), name: Me.noteChangedNotification, object: nil)
-		observationCenter.addObserver(self, selector: #selector(ratingSaved), name: Me.ratingChanged, object: nil)
-		observationCenter.addObserver(self, selector: #selector(updateUI), name: MoodUiUtilImpl.minRatingChanged, object: nil)
-		observationCenter.addObserver(self, selector: #selector(updateUI), name: MoodUiUtilImpl.maxRatingChanged, object: nil)
+		// Nibs and storyboards are always loaded on the main thread.
+		MainActor.assumeIsolated {
+			reset()
+			observationCenter.addObserver(self, selector: #selector(noteSaved), name: Me.noteChangedNotification, object: nil)
+			observationCenter.addObserver(self, selector: #selector(ratingSaved), name: Me.ratingChanged, object: nil)
+			observationCenter.addObserver(self, selector: #selector(updateUI), name: MoodUiUtilImpl.minRatingChanged, object: nil)
+			observationCenter.addObserver(self, selector: #selector(updateUI), name: MoodUiUtilImpl.maxRatingChanged, object: nil)
+		}
 	}
 
 	deinit {

@@ -22,7 +22,7 @@ public protocol EditMoodTableViewController: UITableViewController, EditViewCont
 	var initialTimestamp: Date? { get set }
 }
 
-public final class EditMoodTableViewControllerImpl: UITableViewController, EditMoodTableViewController {
+public final class EditMoodTableViewControllerImpl: UITableViewController, @preconcurrency EditMoodTableViewController {
 	// MARK: - Static Variables
 
 	private typealias Me = EditMoodTableViewControllerImpl

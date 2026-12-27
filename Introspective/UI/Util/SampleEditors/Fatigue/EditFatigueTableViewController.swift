@@ -20,7 +20,7 @@ public protocol EditFatigueTableViewController: UITableViewController, EditViewC
 	var fatigue: Fatigue? { get set }
 }
 
-public final class EditFatigueTableViewControllerImpl: UITableViewController, EditFatigueTableViewController {
+public final class EditFatigueTableViewControllerImpl: UITableViewController, @preconcurrency EditFatigueTableViewController {
 	// MARK: - Static Variables
 
 	private typealias Me = EditFatigueTableViewControllerImpl

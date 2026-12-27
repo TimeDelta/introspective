@@ -18,7 +18,7 @@ public protocol ChooseRecentTimePeriodViewController: UIViewController {
 	var initialTimeUnit: Calendar.Component? { get set }
 }
 
-public final class ChooseRecentTimePeriodViewControllerImpl: UIViewController, ChooseRecentTimePeriodViewController {
+public final class ChooseRecentTimePeriodViewControllerImpl: UIViewController, @preconcurrency ChooseRecentTimePeriodViewController {
 	// MARK: - Static Variables
 
 	private typealias Me = ChooseRecentTimePeriodViewControllerImpl

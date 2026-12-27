@@ -18,7 +18,7 @@ import SampleGroupInformation
 import Samples
 
 final class QueryResultsBasicXYGraphCustomizationViewController: BasicXYGraphTypeSetupViewController,
-	QueryResultsGraphCustomizationViewController {
+	@preconcurrency QueryResultsGraphCustomizationViewController {
 	// MARK: - Static Variables
 
 	private typealias Me = QueryResultsBasicXYGraphCustomizationViewController
@@ -34,7 +34,7 @@ final class QueryResultsBasicXYGraphCustomizationViewController: BasicXYGraphTyp
 
 	// MARK: Logging / Performance
 
-	private static let log = Log()
+	private nonisolated static let log = Log()
 	private static let signpost =
 		Signpost(log: OSLog(
 			subsystem: Bundle.main.bundleIdentifier!,

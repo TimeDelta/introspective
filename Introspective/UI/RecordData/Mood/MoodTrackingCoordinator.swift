@@ -6,8 +6,8 @@ import Common
 import Samples
 
 /// App lifecycle integration; widgets also refresh the same reminder plan after saving.
-final class MoodTrackingCoordinator {
-	private var observers: [NSObjectProtocol] = []
+@MainActor final class MoodTrackingCoordinator {
+	private nonisolated(unsafe) var observers: [NSObjectProtocol] = []
 	private var refreshQueued = false
 	deinit { for observer in observers { NotificationCenter.default.removeObserver(observer) } }
 	func start() {
@@ -20,10 +20,12 @@ final class MoodTrackingCoordinator {
 					["Mood", "MoodWheelCheckIn", "StressCheckIn"].contains($0.entity.name ?? "")
 				} == true
 			}
-			if affectsCheckIns { DispatchQueue.main.async { self?.queueRefresh() } }
+			if affectsCheckIns { DispatchQueue.main.async { [weak self] in self?.queueRefresh() } }
 		})
 		for name in [UIApplication.didBecomeActiveNotification, .NSCalendarDayChanged, .NSSystemTimeZoneDidChange] {
-			observers.append(center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in self?.queueRefresh() })
+			observers.append(center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+				MainActor.assumeIsolated { self?.queueRefresh() }
+			})
 		}
 		queueRefresh()
 	}

@@ -117,7 +117,7 @@ final class HealthLibraryRecordsViewController: UITableViewController {
 	private let sampleType: Sample.Type?
 	private let sampleLoader: HealthLibrarySampleLoader
 	private let externalLoader: HealthLibraryExternalLoader
-	private var cancelRead: (() -> Void)?
+	private nonisolated(unsafe) var cancelRead: (() -> Void)?
 	private var generation = UUID()
 	private(set) var samples: [HealthKitSample] = []
 	private(set) var externalRecords: [HealthExternalRecord] = []
@@ -201,7 +201,7 @@ final class HealthLibraryRecordsViewController: UITableViewController {
 		let cancel: () -> Void
 		if let sampleType = sampleType {
 			cancel = sampleLoader(sampleType) { [weak self] result in
-				DispatchQueue.global(qos: .userInitiated).async {
+				DispatchQueue.global(qos: .userInitiated).async { [weak self] in
 					let prepared = result.flatMap { values in Self.prepareSamples(values, expectedType: sampleType) }
 					DispatchQueue.main.async { [weak self] in
 						guard let self = self, self.generation == token else { return }
@@ -211,7 +211,7 @@ final class HealthLibraryRecordsViewController: UITableViewController {
 			}
 		} else {
 			cancel = externalLoader(descriptor) { [weak self] result in
-				DispatchQueue.global(qos: .userInitiated).async {
+				DispatchQueue.global(qos: .userInitiated).async { [weak self] in
 					let prepared = result.map { values in
 						values.enumerated().sorted { lhs, rhs in
 							let left = lhs.element.dates[.start], right = rhs.element.dates[.start]

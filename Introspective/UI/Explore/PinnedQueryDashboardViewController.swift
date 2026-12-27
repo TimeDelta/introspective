@@ -12,13 +12,13 @@ final class PinnedQueryDashboardViewController: UITableViewController {
 	/// Explore supplies the app's results navigation; tests can inspect the exact records.
 	var showRecords: ((PinnedQueryDashboardRecords) -> Void)?
 	private(set) var cards: [PinnedQueryCard] = []
-	private var observers: [NSObjectProtocol] = []
-	private var refreshTask: PinnedQueryDashboardTask?
-	private var openingTask: PinnedQueryDashboardTask?
-	private var healthTask: PinnedQueryDashboardTask?
+	private nonisolated(unsafe) var observers: [NSObjectProtocol] = []
+	private nonisolated(unsafe) var refreshTask: PinnedQueryDashboardTask?
+	private nonisolated(unsafe) var openingTask: PinnedQueryDashboardTask?
+	private nonisolated(unsafe) var healthTask: PinnedQueryDashboardTask?
 	private var observedPinIDs: Set<String>?
 	private var healthGeneration = UUID()
-	private var pendingRefresh: DispatchWorkItem?
+	private nonisolated(unsafe) var pendingRefresh: DispatchWorkItem?
 	private var generation = UUID()
 	private var visible = false
 	private var inBackground = false
@@ -97,17 +97,23 @@ final class PinnedQueryDashboardViewController: UITableViewController {
 			}
 		})
 		observers.append(center.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in
-			self?.inBackground = true
-			self?.cancelWork(); self?.cancelHealthObservation()
+			MainActor.assumeIsolated {
+				self?.inBackground = true
+				self?.cancelWork(); self?.cancelHealthObservation()
+			}
 		})
 		observers.append(center.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
-			self?.inBackground = false
-			self?.scheduleRefresh()
+			MainActor.assumeIsolated {
+				self?.inBackground = false
+				self?.scheduleRefresh()
+			}
 		})
 		for name in [UIApplication.significantTimeChangeNotification,
 			Notification.Name.NSCalendarDayChanged, .NSSystemTimeZoneDidChange, NSLocale.currentLocaleDidChangeNotification] {
 			observers.append(center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
-				self?.scheduleRefresh()
+				MainActor.assumeIsolated {
+					self?.scheduleRefresh()
+				}
 			})
 		}
 	}

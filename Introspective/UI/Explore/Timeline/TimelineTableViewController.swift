@@ -25,7 +25,7 @@ public protocol TimelineTableViewController: UITableViewController {
 	var maxDate: Date? { get set }
 }
 
-public final class TimelineTableViewControllerImpl: UITableViewController, TimelineTableViewController {
+public final class TimelineTableViewControllerImpl: UITableViewController, @preconcurrency TimelineTableViewController {
 	// MARK: - Static Variables
 
 	private typealias Me = TimelineTableViewControllerImpl
@@ -114,7 +114,7 @@ public final class TimelineTableViewControllerImpl: UITableViewController, Timel
 	]
 
 	private var isClosed = false
-	private var activeFetch: TimelineFetchRequest?
+	private nonisolated(unsafe) var activeFetch: TimelineFetchRequest?
 	private lazy var recordingUndoToolbar = ActivityRecordingUndoToolbar(owner: self) { [weak self] _ in
 		self?.fetchSamples()
 	}
@@ -149,7 +149,7 @@ public final class TimelineTableViewControllerImpl: UITableViewController, Timel
 		}
 	}
 
-	private static let valueFormatter: NumberFormatter = {
+	private nonisolated static let valueFormatter: NumberFormatter = {
 		let formatter = NumberFormatter()
 		formatter.numberStyle = .decimal
 		return formatter
@@ -668,7 +668,7 @@ public final class TimelineTableViewControllerImpl: UITableViewController, Timel
 		events.append(WeightEvent(for: weight))
 	}
 
-	private static func formatValue(_ value: Double) -> String {
+	private nonisolated static func formatValue(_ value: Double) -> String {
 		Me.valueFormatter.string(from: NSNumber(value: value))!
 	}
 

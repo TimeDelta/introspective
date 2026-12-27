@@ -12,7 +12,9 @@ import UIKit
 import UserNotifications
 
 import Common
-import DataImport
+// Importers are paused and resumed from the main queue while they run on a background
+// queue, so they cross queues by design. They are not marked Sendable yet.
+@preconcurrency import DataImport
 import DependencyInjection
 import Notifications
 
@@ -50,7 +52,7 @@ public final class ImportDataTableViewController: UITableViewController {
 		),
 	]
 
-	private static let log = Log()
+	private nonisolated static let log = Log()
 
 	// MARK: activities
 
@@ -75,12 +77,13 @@ public final class ImportDataTableViewController: UITableViewController {
 
 	private final var importer: Importer!
 	private final var backgroundImportOrder = [UIBackgroundTaskIdentifier]()
-	private final let backgroundImportsAccessQueue = DispatchQueue(
+	private nonisolated final let backgroundImportsAccessQueue = DispatchQueue(
 		label: "backgroundImports access",
 		attributes: .concurrent
 	)
-	private final var _backgroundImports = [UIBackgroundTaskIdentifier: Importer]()
-	public final func backgroundImports<Type>(_ code: ([UIBackgroundTaskIdentifier: Importer]) -> Type) -> Type {
+	/// Only read or change this inside `backgroundImportsAccessQueue`.
+	private nonisolated(unsafe) final var _backgroundImports = [UIBackgroundTaskIdentifier: Importer]()
+	public nonisolated final func backgroundImports<Type>(_ code: ([UIBackgroundTaskIdentifier: Importer]) -> Type) -> Type {
 		var result: Type?
 		// for synchronization to provide thread safety
 		backgroundImportsAccessQueue.sync(flags: .barrier) {
@@ -267,9 +270,11 @@ public final class ImportDataTableViewController: UITableViewController {
 		let dataType = importer.dataTypePluralName
 		let source = importer.sourceName
 		let taskDescription = "Import " + dataType + " from " + source
+		// Starting a background task is safe on any thread, but reading `shared` is not.
+		let application = UIApplication.shared
 		injected(AsyncUtil.self).run(qos: .utility) {
 			let uuid = UUID()
-			let backgroundTask = UIApplication.shared.beginBackgroundTask(withName: taskDescription) { [weak self] in
+			let backgroundTask = application.beginBackgroundTask(withName: taskDescription) { [weak self] in
 				Me.log.info("Background task to import %@ from %@ expired", dataType, source)
 				importer.pause()
 				guard let taskId = self?.taskIds[uuid] else {
@@ -352,7 +357,7 @@ public final class ImportDataTableViewController: UITableViewController {
 
 	// MARK: Send User Notification Functions
 
-	private final func sendSuccessfulImportNotification(for importer: Importer) {
+	private nonisolated final func sendSuccessfulImportNotification(for importer: Importer) {
 		let content = UNMutableNotificationContent()
 		content.title = NSString.localizedUserNotificationString(forKey: "Finished importing", arguments: nil)
 		content.body = NSString.localizedUserNotificationString(
@@ -376,7 +381,7 @@ public final class ImportDataTableViewController: UITableViewController {
 		default:
 			Me.log.error("Forgot a type of importer for notifications: %@", String(describing: importer))
 		}
-		sendUserNotification(withContent: content, id: "FinishedImport")
+		injected(UiUtil.self).sendUserNotification(withContent: content, id: "FinishedImport", repeats: false, interval: 1)
 	}
 
 	private final func sendExtendTimeNotification(for backgroundTaskId: UIBackgroundTaskIdentifier) {
@@ -404,7 +409,7 @@ public final class ImportDataTableViewController: UITableViewController {
 		sendUserNotification(withContent: content, id: "ExtendImportTime")
 	}
 
-	private final func sendBackgroundErrorNotification(for importer: Importer, error: Error) {
+	private nonisolated final func sendBackgroundErrorNotification(for importer: Importer, error: Error) {
 		let dataType = importer.dataTypePluralName.localizedLowercase
 		let source = importer.sourceName
 		let content = UNMutableNotificationContent()
@@ -425,7 +430,12 @@ public final class ImportDataTableViewController: UITableViewController {
 		content.body = message
 		content.sound = UNNotificationSound.default
 		content.categoryIdentifier = UserNotificationDelegate.generalError.identifier
-		sendUserNotification(withContent: content, id: "ImportErrorOccurred")
+		injected(UiUtil.self).sendUserNotification(
+			withContent: content,
+			id: "ImportErrorOccurred",
+			repeats: false,
+			interval: 1
+		)
 	}
 }
 

@@ -22,7 +22,7 @@ public protocol ChooseActivityDefinitionViewController: UIViewController {
 }
 
 public final class ChooseActivityDefinitionViewControllerImpl: UIViewController,
-	ChooseActivityDefinitionViewController {
+	@preconcurrency ChooseActivityDefinitionViewController {
 	// MARK: - Static Variables
 
 	private typealias Me = ChooseActivityDefinitionViewControllerImpl

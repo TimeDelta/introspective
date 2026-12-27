@@ -68,10 +68,13 @@ public final class RecordDiscretePainTableViewCell: UITableViewCell {
 
 	public final override func awakeFromNib() {
 		super.awakeFromNib()
-		reset()
-		observationCenter.addObserver(self, selector: #selector(noteSaved), name: Me.noteChangedNotification, object: nil)
-		observationCenter.addObserver(self, selector: #selector(resetAndUpdateUI), name: PainUiUtilImpl.minRatingChanged, object: nil)
-		observationCenter.addObserver(self, selector: #selector(resetAndUpdateUI), name: PainUiUtilImpl.maxRatingChanged, object: nil)
+		// Nibs and storyboards are always loaded on the main thread.
+		MainActor.assumeIsolated {
+			reset()
+			observationCenter.addObserver(self, selector: #selector(noteSaved), name: Me.noteChangedNotification, object: nil)
+			observationCenter.addObserver(self, selector: #selector(resetAndUpdateUI), name: PainUiUtilImpl.minRatingChanged, object: nil)
+			observationCenter.addObserver(self, selector: #selector(resetAndUpdateUI), name: PainUiUtilImpl.maxRatingChanged, object: nil)
+		}
 	}
 
 	public final override func layoutSubviews() {

@@ -68,10 +68,13 @@ public final class RecordDiscreteMoodTableViewCell: UITableViewCell {
 
 	public final override func awakeFromNib() {
 		super.awakeFromNib()
-		reset()
-		observationCenter.addObserver(self, selector: #selector(noteSaved), name: Me.noteChangedNotification, object: nil)
-		observationCenter.addObserver(self, selector: #selector(resetAndUpdateUI), name: MoodUiUtilImpl.minRatingChanged, object: nil)
-		observationCenter.addObserver(self, selector: #selector(resetAndUpdateUI), name: MoodUiUtilImpl.maxRatingChanged, object: nil)
+		// Nibs and storyboards are always loaded on the main thread.
+		MainActor.assumeIsolated {
+			reset()
+			observationCenter.addObserver(self, selector: #selector(noteSaved), name: Me.noteChangedNotification, object: nil)
+			observationCenter.addObserver(self, selector: #selector(resetAndUpdateUI), name: MoodUiUtilImpl.minRatingChanged, object: nil)
+			observationCenter.addObserver(self, selector: #selector(resetAndUpdateUI), name: MoodUiUtilImpl.maxRatingChanged, object: nil)
+		}
 	}
 
 	public final override func layoutSubviews() {

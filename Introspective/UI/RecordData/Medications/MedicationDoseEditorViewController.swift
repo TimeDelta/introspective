@@ -21,7 +21,7 @@ public protocol MedicationDoseEditorViewController: UIViewController, EditViewCo
 	var userInfoKey: UserInfoKey { get set }
 }
 
-public final class MedicationDoseEditorViewControllerImpl: UIViewController, MedicationDoseEditorViewController {
+public final class MedicationDoseEditorViewControllerImpl: UIViewController, @preconcurrency MedicationDoseEditorViewController {
 	// MARK: - Static Variables
 
 	private typealias Me = MedicationDoseEditorViewControllerImpl

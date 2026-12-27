@@ -20,7 +20,7 @@ public protocol EditPainTableViewController: UITableViewController, EditViewCont
 	var pain: Pain? { get set }
 }
 
-public final class EditPainTableViewControllerImpl: UITableViewController, EditPainTableViewController {
+public final class EditPainTableViewControllerImpl: UITableViewController, @preconcurrency EditPainTableViewController {
 	// MARK: - Static Variables
 
 	private typealias Me = EditPainTableViewControllerImpl

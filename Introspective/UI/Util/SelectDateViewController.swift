@@ -7,6 +7,7 @@
 //
 
 import Instructions
+import Presentr
 import SwiftDate
 import UIKit
 
@@ -23,7 +24,7 @@ public protocol SelectDateViewController: UIViewController {
 	var notificationToSendOnAccept: Notification.Name! { get set }
 }
 
-public final class SelectDateViewControllerImpl: UIViewController, SelectDateViewController {
+public final class SelectDateViewControllerImpl: UIViewController, @preconcurrency SelectDateViewController {
 	// MARK: - Static Variables
 
 	private typealias Me = SelectDateViewControllerImpl

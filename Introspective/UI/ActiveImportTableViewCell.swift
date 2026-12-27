@@ -41,7 +41,7 @@ public final class ActiveImportTableViewCell: UITableViewCell {
 		}
 	}
 
-	private final var timer: Timer?
+	private final nonisolated(unsafe) var timer: Timer?
 	private final let percentFormatter: NumberFormatter = {
 		let formatter = NumberFormatter()
 		formatter.numberStyle = .percent
@@ -97,8 +97,10 @@ public final class ActiveImportTableViewCell: UITableViewCell {
 	private final func setTimer() {
 		guard progressView.progress < 1 else { return }
 		timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] timer in
-			guard let self = self else { timer.invalidate(); return }
-			self.updateProgress()
+			MainActor.assumeIsolated {
+				guard let self = self else { timer.invalidate(); return }
+				self.updateProgress()
+			}
 		}
 	}
 }

@@ -47,9 +47,9 @@ final class MoodWeeklyReviewViewController: UITableViewController {
 	private var pendingMoods: [Mood] = []
 	private var pendingContext: [MetricContextEntry] = []
 	private var generation = UUID()
-	private var calculation: DispatchWorkItem?
+	private nonisolated(unsafe) var calculation: DispatchWorkItem?
 	private let window = UISegmentedControl(items: ["7 Complete Days", "Include Today"])
-	private var observers: [NSObjectProtocol] = []
+	private nonisolated(unsafe) var observers: [NSObjectProtocol] = []
 	deinit { calculation?.cancel(); for observer in observers { NotificationCenter.default.removeObserver(observer) } }
 	private let numbers: NumberFormatter = {
 		let value = NumberFormatter(); value.numberStyle = .decimal; value.maximumFractionDigits = 1; return value
@@ -67,7 +67,9 @@ final class MoodWeeklyReviewViewController: UITableViewController {
 		tableView.tableHeaderView = header
 		for name in [UIApplication.didBecomeActiveNotification, .NSCalendarDayChanged, .NSSystemTimeZoneDidChange] {
 			observers.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
-				if self?.viewIfLoaded?.window != nil { self?.load() }
+				MainActor.assumeIsolated {
+					if self?.viewIfLoaded?.window != nil { self?.load() }
+				}
 			})
 		}
 		refreshControl = UIRefreshControl(); refreshControl?.addTarget(self, action: #selector(load), for: .valueChanged)

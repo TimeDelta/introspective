@@ -6,6 +6,7 @@
 //  Copyright © 2019 Bryan Nova. All rights reserved.
 //
 
+import Presentr
 import UIKit
 
 import Common
@@ -17,7 +18,7 @@ public protocol SelectDurationViewController: UIViewController {
 	var notificationToSendOnAccept: Notification.Name! { get set }
 }
 
-public class SelectDurationViewControllerImpl: UIViewController, SelectDurationViewController {
+public class SelectDurationViewControllerImpl: UIViewController, @preconcurrency SelectDurationViewController {
 	// MARK: - Static Variables
 
 	public static let presenter = injected(UiUtil.self).customPresenter(

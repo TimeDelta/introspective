@@ -99,7 +99,7 @@ final class MedicationRemindersViewController: UITableViewController {
 		guard settings.enabled else { persist(); return }
 		navigationItem.rightBarButtonItem?.isEnabled = false
 		UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { [weak self] granted, error in
-			DispatchQueue.main.async {
+			DispatchQueue.main.async { [weak self] in
 				guard let self = self else { return }
 				self.navigationItem.rightBarButtonItem?.isEnabled = true
 				guard granted, error == nil else {
@@ -117,7 +117,7 @@ final class MedicationRemindersViewController: UITableViewController {
 			try preferences.save(settings: settings)
 			navigationItem.rightBarButtonItem?.isEnabled = false
 			MedicationReminderService.refresh(preferences: preferences, scheduler: scheduler) { [weak self] error in
-				DispatchQueue.main.async {
+				DispatchQueue.main.async { [weak self] in
 					guard let self = self else { return }
 					self.navigationItem.rightBarButtonItem?.isEnabled = true
 					if let error = error { self.showError(title: String(localized: "Could not schedule reminders"), error: error) }

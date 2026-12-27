@@ -22,7 +22,7 @@ final class TimeCoverageViewController: UITableViewController {
 		return formatter
 	}()
 	private var generation = UUID()
-	private var stop: (() -> Void)?
+	private nonisolated(unsafe) var stop: (() -> Void)?
 
 	deinit { stop?() }
 
@@ -80,7 +80,7 @@ final class TimeCoverageViewController: UITableViewController {
 			show(window, intervals)
 			let type = HKObjectType.categoryType(forIdentifier: .sleepAnalysis)!
 			SharedHealthStore.store.requestAuthorization(toShare: [], read: [type]) { [weak self] _, error in
-				DispatchQueue.main.async {
+				DispatchQueue.main.async { [weak self] in
 					guard let self = self, self.generation == token else { return }
 					if let error = error {
 						self.sleepStatus = "Sleep is unavailable. Totals include recorded activities only."

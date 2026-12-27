@@ -28,7 +28,7 @@ public protocol QueryViewController: UITableViewController {
 	var initialQuery: Query? { get set }
 }
 
-public final class QueryViewControllerImpl: UITableViewController, QueryViewController {
+public final class QueryViewControllerImpl: UITableViewController, @preconcurrency QueryViewController {
 	// MARK: - Structs
 
 	struct SampleTypeInfo {
@@ -93,7 +93,7 @@ public final class QueryViewControllerImpl: UITableViewController, QueryViewCont
 	// leave non-private for testing purposes
 	final var queries = [(sampleTypeInfo: SampleTypeInfo, parts: [BooleanExpressionPart])]()
 	private var loadedSavedQuery: StoredQuery?
-	private var cancelQueryDraft: (() -> Void)?
+	private nonisolated(unsafe) var cancelQueryDraft: (() -> Void)?
 	private var queryDraftGeneration: UUID?
 	private var describeQueryButton: UIBarButtonItem?
 	private var explainQueryButton: UIBarButtonItem?

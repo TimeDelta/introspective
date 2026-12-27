@@ -56,7 +56,7 @@ public final class RecordActivityDefinitionTableViewCell: UITableViewCell {
 	}
 
 	// Internal so lifecycle tests can fire the real callback without sleeping.
-	internal private(set) var durationRefreshTimer: Timer?
+	internal private(set) nonisolated(unsafe) var durationRefreshTimer: Timer?
 
 	deinit { durationRefreshTimer?.invalidate() }
 
@@ -83,11 +83,13 @@ public final class RecordActivityDefinitionTableViewCell: UITableViewCell {
 	private func startDurationTimerIfVisible() {
 		guard window != nil, activityDefinition != nil else { return }
 		durationRefreshTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] timer in
-			guard let self = self, self.window != nil, self.activityDefinition != nil else {
-				timer.invalidate()
-				return
+			MainActor.assumeIsolated {
+				guard let self = self, self.window != nil, self.activityDefinition != nil else {
+					timer.invalidate()
+					return
+				}
+				self.updateDurationLabels()
 			}
-			self.updateDurationLabels()
 		}
 	}
 

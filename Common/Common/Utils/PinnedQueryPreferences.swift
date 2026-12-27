@@ -2,7 +2,7 @@ import Foundation
 
 /// The permanent Core Data URI is the identity. The name is only a fallback
 /// label when the saved query can no longer be found; no query or results are copied.
-public struct PinnedQueryReference: Codable, Equatable {
+public struct PinnedQueryReference: Codable, Equatable, Sendable {
 	public let id: String
 	public var lastKnownName: String
 

@@ -22,7 +22,7 @@ public protocol GroupingChooserTableViewController: UITableViewController {
 	var notificationToSendOnAccept: NotificationName { get set }
 }
 
-public final class GroupingChooserTableViewControllerImpl: UITableViewController, GroupingChooserTableViewController {
+public final class GroupingChooserTableViewControllerImpl: UITableViewController, @preconcurrency GroupingChooserTableViewController {
 	// MARK: - Static Variables
 
 	private typealias Me = GroupingChooserTableViewControllerImpl

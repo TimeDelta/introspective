@@ -56,11 +56,14 @@ final class RecordContinuousPainTableViewCell: UITableViewCell {
 
 	public final override func awakeFromNib() {
 		super.awakeFromNib()
-		reset()
-		observationCenter.addObserver(self, selector: #selector(noteSaved), name: Me.noteChangedNotification, object: nil)
-		observationCenter.addObserver(self, selector: #selector(ratingSaved), name: Me.ratingChangedNotification, object: nil)
-		observationCenter.addObserver(self, selector: #selector(updateUI), name: PainUiUtilImpl.minRatingChanged, object: nil)
-		observationCenter.addObserver(self, selector: #selector(updateUI), name: PainUiUtilImpl.maxRatingChanged, object: nil)
+		// Nibs and storyboards are always loaded on the main thread.
+		MainActor.assumeIsolated {
+			reset()
+			observationCenter.addObserver(self, selector: #selector(noteSaved), name: Me.noteChangedNotification, object: nil)
+			observationCenter.addObserver(self, selector: #selector(ratingSaved), name: Me.ratingChangedNotification, object: nil)
+			observationCenter.addObserver(self, selector: #selector(updateUI), name: PainUiUtilImpl.minRatingChanged, object: nil)
+			observationCenter.addObserver(self, selector: #selector(updateUI), name: PainUiUtilImpl.maxRatingChanged, object: nil)
+		}
 	}
 
 	deinit {

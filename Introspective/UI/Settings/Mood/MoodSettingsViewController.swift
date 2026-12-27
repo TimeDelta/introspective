@@ -26,7 +26,7 @@ final class MoodSettingsViewController: UIViewController {
 		center: .center
 	)
 
-	private static let log = Log()
+	private nonisolated static let log = Log()
 	private var healthExchangeInProgress = false
 
 	// MARK: - IBOutlets
@@ -186,7 +186,10 @@ final class MoodSettingsViewController: UIViewController {
 					try injected(MoodUtil.self).scaleMoods()
 				} catch {
 					Me.log.error("Failed to scale existing moods: %@", errorInfo(error))
-					StatusBarNotificationBanner(title: "Failed to scale existing moods", style: .danger).show()
+					// Banners are views, so show this one on the main thread.
+					DispatchQueue.main.async {
+						StatusBarNotificationBanner(title: "Failed to scale existing moods", style: .danger).show()
+					}
 				}
 			}
 			self.saveAndGoBackToSettings()
