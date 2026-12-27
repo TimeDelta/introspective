@@ -1,3 +1,5 @@
+import Charts
+import SwiftUI
 import UIKit
 
 import Common
@@ -171,6 +173,50 @@ final class MoodAssociationsViewController: UITableViewController {
 	private func configure(_ cell: UITableViewCell, with association: MoodAssociation) {
 		cell.textLabel?.text = Self.summary(for: association)
 		cell.detailTextLabel?.text = Self.details(for: association)
+		cell.selectionStyle = .default
+		cell.accessoryType = .disclosureIndicator
+		cell.accessibilityHint = String(localized: "Shows each day that went into this link")
+	}
+
+	override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+		tableView.deselectRow(at: indexPath, animated: true)
+		guard let analysis = analysis else { return }
+		let association: MoodAssociation
+		switch sections[indexPath.section] {
+		case .clearer: association = clearer[indexPath.row]
+		case .unclear: association = unclear[indexPath.row]
+		case .notEnoughMoods, .untested: return
+		}
+		let detail = MoodAssociationDetailView(association: association, days: analysis.pairedDays(for: association))
+		let controller = UIHostingController(rootView: detail)
+		controller.title = association.factor.name
+		navigationController?.pushViewController(controller, animated: true)
+	}
+
+	/// What the x-axis of a link's chart measures, for example "Minutes of Walk the day before".
+	static func valueAxisTitle(for association: MoodAssociation) -> String {
+		let name = association.factor.name
+		let sameDay = association.lag == .sameDay
+		switch association.factor.kind {
+		case .activityMinutes:
+			return sameDay ? String(localized: "Minutes of \(name)") : String(localized: "Minutes of \(name) the day before")
+		case .medicationDoses:
+			return sameDay ? String(localized: "Doses of \(name)") : String(localized: "Doses of \(name) the day before")
+		case .sleepHours:
+			return sameDay ? String(localized: "Hours asleep the night before") : String(localized: "Hours asleep two nights before")
+		case .steps:
+			return sameDay ? String(localized: "Steps") : String(localized: "Steps the day before")
+		case .exerciseMinutes:
+			return sameDay ? String(localized: "Exercise minutes") : String(localized: "Exercise minutes the day before")
+		case .restingHeartRate:
+			return sameDay
+				? String(localized: "Resting heart rate (beats per minute)")
+				: String(localized: "Resting heart rate the day before (beats per minute)")
+		case .heartRateVariability:
+			return sameDay
+				? String(localized: "Heart rate variability (ms)")
+				: String(localized: "Heart rate variability the day before (ms)")
+		}
 	}
 
 	/// For example, "More time on Walk went with a higher mood the same day".
@@ -221,5 +267,42 @@ final class MoodAssociationsViewController: UITableViewController {
 		return String(localized: """
 			r = \(correlation) (95% interval \(lower) to \(upper)) · \(association.pairedDayCount) days · adjusted p = \(pValue)
 			""")
+	}
+}
+
+/// Each day that went into one Mood Links result: the factor's value across, the day's mood up.
+struct MoodAssociationDetailView: View {
+	let association: MoodAssociation
+	let days: [MoodAssociationDay]
+
+	var body: some View {
+		ScrollView {
+			VStack(alignment: .leading, spacing: 12) {
+				Text(MoodAssociationsViewController.summary(for: association))
+					.font(.headline)
+				Text(MoodAssociationsViewController.details(for: association))
+					.font(.footnote)
+					.foregroundStyle(.secondary)
+				Chart(days, id: \.moodDay) { day in
+					PointMark(
+						x: .value(MoodAssociationsViewController.valueAxisTitle(for: association), day.factorValue),
+						y: .value(String(localized: "Mood"), day.moodPosition)
+					)
+					.accessibilityLabel(day.moodDay.formatted(date: .abbreviated, time: .omitted))
+				}
+				.chartYScale(domain: 0 ... 1)
+				.chartXAxisLabel(MoodAssociationsViewController.valueAxisTitle(for: association), alignment: .center)
+				.chartYAxisLabel(String(localized: "Mood"))
+				.frame(minHeight: 280)
+				.accessibilityIdentifier("mood link days")
+				Text(String(localized: """
+					Each dot is one day with both values. Mood runs from 0, the bottom of your rating scale, to 1, the top; \
+					a day with several moods shows their average.
+					"""))
+					.font(.footnote)
+					.foregroundStyle(.secondary)
+			}
+			.padding()
+		}
 	}
 }

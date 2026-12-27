@@ -90,6 +90,19 @@ public struct MoodAssociation: Equatable {
 	}
 }
 
+/// One day that went into an association: the factor's value and the mood it was compared with.
+public struct MoodAssociationDay: Equatable, Sendable {
+	/// The start of the day the mood belongs to. For a next-day link, the factor's value is from the day before.
+	public let moodDay: Date
+	public let factorValue: Double
+	/// The day's average mood position, from 0 (the bottom of the scale) to 1 (the top).
+	public let moodPosition: Double
+
+	public init(moodDay: Date, factorValue: Double, moodPosition: Double) {
+		self.moodDay = moodDay; self.factorValue = factorValue; self.moodPosition = moodPosition
+	}
+}
+
 /// Within-person associations between daily mood and each recorded activity, medication and Apple
 /// Health measurement.
 ///
@@ -108,6 +121,13 @@ public struct MoodAssociationAnalysis {
 	public let associations: [MoodAssociation]
 	/// Factors that had too few paired days, or no variation, at both lags.
 	public let untestedFactors: [MoodAssociationFactor]
+
+	/// The start of each local calendar day in the interval, in order.
+	private let dayStarts: [Date]
+	/// Each day's average mood position, or nil for a day without a valid mood.
+	private let moodSeries: [Double?]
+	/// Each factor's value per day, by factor id, or nil for a day that doesn't count for that factor.
+	private let factorSeriesByID: [String: [Double?]]
 
 	public init(
 		moods: [MoodReviewObservation],
@@ -181,6 +201,8 @@ public struct MoodAssociationAnalysis {
 		}
 
 		let moodSeries: [Double?] = (0 ..< days.count).map { moodCounts[$0] > 0 ? moodSums[$0] / Double(moodCounts[$0]) : nil }
+		dayStarts = days.map(\.start)
+		self.moodSeries = moodSeries
 		trackedDayCount = tracked.filter { $0 }.count
 		moodDayCount = moodSeries.compactMap { $0 }.count
 		let moodCarryover = MoodAssociationStatistics.lagOneAutocorrelation(moodSeries) ?? 0
@@ -188,6 +210,7 @@ public struct MoodAssociationAnalysis {
 		var tested = [(factor: MoodAssociationFactor, lag: MoodAssociationLag, paired: Int, effective: Double,
 			correlation: Double, pValue: Double)]()
 		var untested = [MoodAssociationFactor]()
+		var factorSeriesByID = [String: [Double?]]()
 		for factor in factors {
 			let factorSeries: [Double?]
 			if let measured = measuredValues[factor.id] {
@@ -196,6 +219,7 @@ public struct MoodAssociationAnalysis {
 				let totals = factorTotals[factor.id]!
 				factorSeries = (0 ..< days.count).map { tracked[$0] ? totals[$0] : nil }
 			}
+			factorSeriesByID[factor.id] = factorSeries
 			let factorCarryover = MoodAssociationStatistics.lagOneAutocorrelation(factorSeries) ?? 0
 			var testedAnyLag = false
 			for lag in MoodAssociationLag.allCases where days.count > lag.rawValue {
@@ -229,6 +253,19 @@ public struct MoodAssociationAnalysis {
 			return left.lag.rawValue < right.lag.rawValue
 		}
 		untestedFactors = untested.sorted { $0.name < $1.name }
+		self.factorSeriesByID = factorSeriesByID
+	}
+
+	/// The days that went into `association`, in date order, with the same pairing the correlation used.
+	/// Empty for a factor this analysis doesn't have.
+	public func pairedDays(for association: MoodAssociation) -> [MoodAssociationDay] {
+		guard let factorSeries = factorSeriesByID[association.factor.id] else { return [] }
+		let lag = association.lag.rawValue
+		guard dayStarts.count > lag else { return [] }
+		return (lag ..< dayStarts.count).compactMap { day in
+			guard let factorValue = factorSeries[day - lag], let moodPosition = moodSeries[day] else { return nil }
+			return MoodAssociationDay(moodDay: dayStarts[day], factorValue: factorValue, moodPosition: moodPosition)
+		}
 	}
 
 	/// Local calendar days that start inside the interval, each as long as the calendar says.
