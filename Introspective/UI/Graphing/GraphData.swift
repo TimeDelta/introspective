@@ -74,3 +74,44 @@ func graphPoints(fromPairs pairs: [[Any]]) -> [GraphPoint] {
 		return GraphPoint(x: .text(String(describing: pair[0])), y: y)
 	}
 }
+
+/// One series' value at the place a person touched on a chart.
+public struct GraphReadout: Equatable, Sendable {
+	public let seriesName: String
+	public let point: GraphPoint
+}
+
+extension Array where Element == GraphSeries {
+	/// Each series' point nearest to `selectedX` on a numeric axis, in series order. A tie goes to the earlier point,
+	/// and a series with no numeric points is left out.
+	func readout(nearestNumber selectedX: Double) -> [GraphReadout] {
+		compactMap { series in
+			var nearest: (point: GraphPoint, gap: Double)?
+			for point in series.points {
+				guard case let .number(x) = point.x, x.isFinite else { continue }
+				let gap = abs(x - selectedX)
+				if nearest == nil || gap < nearest!.gap { nearest = (point, gap) }
+			}
+			return nearest.map { GraphReadout(seriesName: series.name, point: $0.point) }
+		}
+	}
+
+	/// Each series' first point in the category named `categoryName`, in series order. A series with no point in
+	/// that category is left out.
+	func readout(atCategory categoryName: String) -> [GraphReadout] {
+		compactMap { series in
+			series.points.first { $0.x.categoryName == categoryName }
+				.map { GraphReadout(seriesName: series.name, point: $0) }
+		}
+	}
+}
+
+extension Array where Element == GraphReadout {
+	/// Where to draw the selection line on a numeric axis: the readout x-value nearest to `selectedX`.
+	func nearestNumber(to selectedX: Double) -> Double? {
+		compactMap { readout -> Double? in
+			if case let .number(x) = readout.point.x { return x }
+			return nil
+		}.min { abs($0 - selectedX) < abs($1 - selectedX) }
+	}
+}
