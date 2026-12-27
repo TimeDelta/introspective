@@ -127,9 +127,9 @@ final class MoodAssociationsViewController: UITableViewController {
 		return String(localized: """
 			These links come from your own records and show what tended to happen together, not what causes what. \
 			Mood is each day's average position on its rating scale. On a day with any record, an activity or \
-			medication with nothing recorded counts as zero; days with no records at all are left out. Sleep and \
-			steps come from Apple Health when Introspective can read them, and only days Health measured count; \
-			a night's sleep belongs to the day it ended. The \
+			medication with nothing recorded counts as zero; days with no records at all are left out. Sleep, steps, \
+			exercise, resting heart rate and heart rate variability come from Apple Health when Introspective can \
+			read them, and only days Health measured count; a night's sleep belongs to the day it ended. The \
 			interval and p-values allow for how much each value carries over from one day to the next, and the \
 			p-values are adjusted for testing many links at once. "Clearer" means an adjusted p-value of 0.10 or less.
 			""")
