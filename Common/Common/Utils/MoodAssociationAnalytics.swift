@@ -17,7 +17,7 @@ public enum MoodAssociationLag: Int, CaseIterable, Equatable {
 	case nextDay = 1
 }
 
-public enum MoodAssociationFactorKind: Equatable {
+public enum MoodAssociationFactorKind: Equatable, Sendable {
 	/// Minutes recorded for one activity on each day.
 	case activityMinutes
 	/// Doses recorded for one medication on each day.
@@ -44,7 +44,7 @@ public enum MoodAssociationFactorKind: Equatable {
 }
 
 /// One day's value of a measured factor, such as the steps Apple Health counted that day.
-public struct MoodAssociationMeasurement: Equatable {
+public struct MoodAssociationMeasurement: Equatable, Sendable {
 	public let factor: MoodAssociationFactor
 	/// Any instant in the local calendar day the value belongs to.
 	public let day: Date
@@ -55,7 +55,7 @@ public struct MoodAssociationMeasurement: Equatable {
 	}
 }
 
-public struct MoodAssociationFactor: Equatable {
+public struct MoodAssociationFactor: Equatable, Sendable {
 	public let id: String
 	public let name: String
 	public let kind: MoodAssociationFactorKind

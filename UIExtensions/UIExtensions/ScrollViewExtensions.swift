@@ -15,6 +15,7 @@ public extension UIScrollView {
 		case bottom
 		case left
 
+		@MainActor
 		func contentOffsetWith(_ scrollView: UIScrollView, startOfVisibleAreaY: CGFloat? = nil) -> CGPoint {
 			var contentOffset = CGPoint.zero
 			switch self {
