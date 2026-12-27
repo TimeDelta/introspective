@@ -194,6 +194,18 @@ final class MoodAssociationsViewController: UITableViewController {
 		case (.steps, .sameDay, false): return String(localized: "More steps went with a lower mood the same day")
 		case (.steps, .nextDay, true): return String(localized: "More steps went with a higher mood the next day")
 		case (.steps, .nextDay, false): return String(localized: "More steps went with a lower mood the next day")
+		case (.exerciseMinutes, .sameDay, true): return String(localized: "More exercise went with a higher mood the same day")
+		case (.exerciseMinutes, .sameDay, false): return String(localized: "More exercise went with a lower mood the same day")
+		case (.exerciseMinutes, .nextDay, true): return String(localized: "More exercise went with a higher mood the next day")
+		case (.exerciseMinutes, .nextDay, false): return String(localized: "More exercise went with a lower mood the next day")
+		case (.restingHeartRate, .sameDay, true): return String(localized: "A higher resting heart rate went with a higher mood the same day")
+		case (.restingHeartRate, .sameDay, false): return String(localized: "A higher resting heart rate went with a lower mood the same day")
+		case (.restingHeartRate, .nextDay, true): return String(localized: "A higher resting heart rate went with a higher mood the next day")
+		case (.restingHeartRate, .nextDay, false): return String(localized: "A higher resting heart rate went with a lower mood the next day")
+		case (.heartRateVariability, .sameDay, true): return String(localized: "Higher heart rate variability went with a higher mood the same day")
+		case (.heartRateVariability, .sameDay, false): return String(localized: "Higher heart rate variability went with a lower mood the same day")
+		case (.heartRateVariability, .nextDay, true): return String(localized: "Higher heart rate variability went with a higher mood the next day")
+		case (.heartRateVariability, .nextDay, false): return String(localized: "Higher heart rate variability went with a lower mood the next day")
 		}
 	}
 

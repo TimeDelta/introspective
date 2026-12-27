@@ -45,14 +45,38 @@ public enum MoodAssociationService {
 			measurements: measurements, interval: interval, asOf: asOf, calendar: calendar)
 	}
 
-	/// The Apple Health types Mood Links reads.
-	public static var healthReadPermissions: Set<HKObjectType> { Sleep.readPermissions.union(Steps.readPermissions) }
+	/// A Health quantity that Mood Links reads as one value per day.
+	struct DailyHealthQuantity {
+		let factor: MoodAssociationFactor
+		let quantityType: HKQuantityType
+		let unit: HKUnit
+		let options: HKStatisticsOptions
+	}
 
-	/// Reads daily sleep and steps from Apple Health for the same days as `analyze(lastDays:)`.
+	/// Exercise minutes are summed per day; resting heart rate and heart rate variability are averaged per day.
+	static var dailyHealthQuantities: [DailyHealthQuantity] {
+		[
+			DailyHealthQuantity(factor: MoodAssociationHealth.exercise,
+				quantityType: HKQuantityType(.appleExerciseTime), unit: .minute(), options: .cumulativeSum),
+			DailyHealthQuantity(factor: MoodAssociationHealth.restingHeartRate,
+				quantityType: HKQuantityType(.restingHeartRate), unit: HKUnit(from: "count/min"), options: .discreteAverage),
+			DailyHealthQuantity(factor: MoodAssociationHealth.heartRateVariability,
+				quantityType: HKQuantityType(.heartRateVariabilitySDNN), unit: .secondUnit(with: .milli),
+				options: .discreteAverage),
+		]
+	}
+
+	/// The Apple Health types Mood Links reads.
+	public static var healthReadPermissions: Set<HKObjectType> {
+		Sleep.readPermissions.union(Steps.readPermissions).union(dailyHealthQuantities.map { $0.quantityType as HKObjectType })
+	}
+
+	/// Reads daily sleep, steps, exercise minutes, resting heart rate and heart rate variability from Apple Health
+	/// for the same days as `analyze(lastDays:)`.
 	///
 	/// Sleep merges overlapping asleep samples from every source before adding them up, so a night that a
-	/// watch and a phone both recorded counts once. Steps use Health's own daily sums, which also remove
-	/// overlaps between sources. Health doesn't say whether read access was denied, so a type with no
+	/// watch and a phone both recorded counts once. The other types use Health's own daily statistics, which
+	/// also remove overlaps between sources. Health doesn't say whether read access was denied, so a type with no
 	/// access simply has no days. The completion runs on the main queue, with whatever could be read.
 	public static func loadHealthMeasurements(lastDays days: Int, asOf: Date = Date(),
 		calendar: Calendar = .autoupdatingCurrent,
@@ -90,6 +114,21 @@ public enum MoodAssociationService {
 					group.leave()
 				}
 				dayStart = dayEnd
+			}
+
+			if let dailyReader = healthKitUtil as? HealthDailyStatisticsReading {
+				for quantity in dailyHealthQuantities {
+					group.enter()
+					dailyReader.dailyStatistics(for: quantity.quantityType, unit: quantity.unit, options: quantity.options,
+						from: interval.start, to: end, calendar: calendar) { valuesByDay in
+						lock.lock()
+						for (day, value) in valuesByDay {
+							measurements.append(MoodAssociationMeasurement(factor: quantity.factor, day: day, value: value))
+						}
+						lock.unlock()
+						group.leave()
+					}
+				}
 			}
 
 			group.notify(queue: .main) {
