@@ -56,7 +56,7 @@ public final class RecordActivityDefinitionTableViewCell: UITableViewCell {
 	}
 
 	// Internal so lifecycle tests can fire the real callback without sleeping.
-	internal private(set) var durationRefreshTimer: Timer?
+	internal private(set) nonisolated(unsafe) var durationRefreshTimer: Timer?
 
 	deinit { durationRefreshTimer?.invalidate() }
 

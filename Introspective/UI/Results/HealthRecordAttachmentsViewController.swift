@@ -10,7 +10,7 @@ final class HealthRecordAttachmentsViewController: UITableViewController {
 	var loadAttachments: Loader?
 	private lazy var reader = HealthRecordAttachmentReader()
 	private var attachments: [HKAttachment] = []
-	private var cancelRead: (() -> Void)?
+	private nonisolated(unsafe) var cancelRead: (() -> Void)?
 	private var generation = UUID()
 	private var errorText: String?
 	private var reading = false
@@ -148,7 +148,7 @@ final class HealthWorkoutRoutesViewController: UITableViewController {
 	let workout: HKWorkout
 	private lazy var store = SharedHealthStore.store
 	private var routes: [HKWorkoutRoute] = []
-	private var cancelRead: (() -> Void)?
+	private nonisolated(unsafe) var cancelRead: (() -> Void)?
 	private var generation = UUID()
 	private var errorText: String?
 	private var reading = false

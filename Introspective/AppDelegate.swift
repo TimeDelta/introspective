@@ -30,7 +30,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 	private typealias Me = AppDelegate
 
 	private static var wasInBackground = false
-	private static let log = Log()
+	private nonisolated static let log = Log()
 
 	final var window: UIWindow?
 

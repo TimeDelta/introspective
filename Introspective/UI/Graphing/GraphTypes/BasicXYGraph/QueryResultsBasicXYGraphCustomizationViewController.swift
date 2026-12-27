@@ -34,7 +34,7 @@ final class QueryResultsBasicXYGraphCustomizationViewController: BasicXYGraphTyp
 
 	// MARK: Logging / Performance
 
-	private static let log = Log()
+	private nonisolated static let log = Log()
 	private static let signpost =
 		Signpost(log: OSLog(
 			subsystem: Bundle.main.bundleIdentifier!,

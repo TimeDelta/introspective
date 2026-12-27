@@ -114,7 +114,7 @@ public final class TimelineTableViewControllerImpl: UITableViewController, Timel
 	]
 
 	private var isClosed = false
-	private var activeFetch: TimelineFetchRequest?
+	private nonisolated(unsafe) var activeFetch: TimelineFetchRequest?
 	private lazy var recordingUndoToolbar = ActivityRecordingUndoToolbar(owner: self) { [weak self] _ in
 		self?.fetchSamples()
 	}

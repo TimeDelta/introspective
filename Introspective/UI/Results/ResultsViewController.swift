@@ -49,7 +49,7 @@ final class ResultsViewControllerImpl: UITableViewController, ResultsViewControl
 
 	// MARK: Logging
 
-	private static let log = Log()
+	private nonisolated static let log = Log()
 
 	// MARK: - IBOutlets
 
@@ -79,8 +79,8 @@ final class ResultsViewControllerImpl: UITableViewController, ResultsViewControl
 
 	private final var sortAttribute: Attribute?
 	private final var sortOrder: ComparisonResult?
-	private var sortWork: ResultsWork?
-	private var queryWork: ResultsWork?
+	private nonisolated(unsafe) var sortWork: ResultsWork?
+	private nonisolated(unsafe) var queryWork: ResultsWork?
 	private var activeRefreshQuery: Query?
 	private var isClosed = false
 	private lazy var recordingUndoToolbar = ActivityRecordingUndoToolbar(owner: self, action: .split) { [weak self] result in

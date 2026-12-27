@@ -22,7 +22,7 @@ final class TimeCoverageViewController: UITableViewController {
 		return formatter
 	}()
 	private var generation = UUID()
-	private var stop: (() -> Void)?
+	private nonisolated(unsafe) var stop: (() -> Void)?
 
 	deinit { stop?() }
 

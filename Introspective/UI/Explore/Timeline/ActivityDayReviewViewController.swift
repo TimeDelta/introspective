@@ -14,7 +14,7 @@ final class ActivityDayReviewViewController: UITableViewController {
 	private var selectedDay: Date
 	private var snapshot: ActivityCatchUpSnapshot?
 	private var focusedActivity: ActivityRecordingDefinition?
-	private var observers: [NSObjectProtocol] = []
+	private nonisolated(unsafe) var observers: [NSObjectProtocol] = []
 	private var pendingActivityID: String?
 	private let dayControl = UISegmentedControl(items: ["Today", "Yesterday"])
 	private let dateButton = UIButton(type: .system)

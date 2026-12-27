@@ -46,7 +46,7 @@ public final class ActiveExportTableViewCell: UITableViewCell {
 		}
 	}
 
-	private final var timer: Timer?
+	private final nonisolated(unsafe) var timer: Timer?
 	private final let percentFormatter: NumberFormatter = {
 		let formatter = NumberFormatter()
 		formatter.numberStyle = .percent

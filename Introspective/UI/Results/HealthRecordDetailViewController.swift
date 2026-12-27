@@ -41,7 +41,7 @@ final class HealthRecordDetailViewController: UITableViewController {
 	private var sections: [HealthRecordSection]
 	private let seriesReader = HealthSpecializedSeriesReader()
 	private lazy var documentReader = HealthDocumentContentReader()
-	private var cancelSeries: (() -> Void)?
+	private nonisolated(unsafe) var cancelSeries: (() -> Void)?
 	private var generation = UUID()
 
 	init(sample: HealthKitSample) {

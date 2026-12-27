@@ -36,7 +36,10 @@ public final class ContinuousMoodRatingTableViewCell: UITableViewCell {
 
 	public override func awakeFromNib() {
 		super.awakeFromNib()
-		ratingTextField.clearButtonMode = .whileEditing
+		// Nibs and storyboards are always loaded on the main thread.
+		MainActor.assumeIsolated {
+			ratingTextField.clearButtonMode = .whileEditing
+		}
 	}
 
 	// MARK: - Actions

@@ -43,9 +43,9 @@ final class StressReviewViewController: UITableViewController {
 	private var entries: [StressReviewEntry] = []
 	private var pendingEntries: [StressReviewEntry] = []
 	private var loadError: String?
-	private var calculation: DispatchWorkItem?
+	private nonisolated(unsafe) var calculation: DispatchWorkItem?
 	private var generation = UUID()
-	private var observers: [NSObjectProtocol] = []
+	private nonisolated(unsafe) var observers: [NSObjectProtocol] = []
 	private var formatter = StressReviewFormatter(calendar: .current)
 
 	deinit {

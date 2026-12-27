@@ -117,7 +117,7 @@ final class HealthLibraryRecordsViewController: UITableViewController {
 	private let sampleType: Sample.Type?
 	private let sampleLoader: HealthLibrarySampleLoader
 	private let externalLoader: HealthLibraryExternalLoader
-	private var cancelRead: (() -> Void)?
+	private nonisolated(unsafe) var cancelRead: (() -> Void)?
 	private var generation = UUID()
 	private(set) var samples: [HealthKitSample] = []
 	private(set) var externalRecords: [HealthExternalRecord] = []

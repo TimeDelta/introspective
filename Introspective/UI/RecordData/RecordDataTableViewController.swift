@@ -367,8 +367,8 @@ final class MoodHistoryViewController: UITableViewController, UISearchResultsUpd
 	private var summary: MoodReviewSummary?
 	private var loadError: String?
 	private var wheelLoadError: String?
-	private var observers: [NSObjectProtocol] = []
-	private var pickerObserver: NSObjectProtocol?
+	private nonisolated(unsafe) var observers: [NSObjectProtocol] = []
+	private nonisolated(unsafe) var pickerObserver: NSObjectProtocol?
 	private weak var dayPicker: UIViewController?
 	private let numbers: NumberFormatter = {
 		let formatter = NumberFormatter()

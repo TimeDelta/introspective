@@ -36,10 +36,14 @@ public final class ActivityTableViewCell: UITableViewCell {
 			durationLabel.text = activity.duration.description
 
 			noteLabel.text = activity.note
+			activityToCleanUp = activity
 		}
 	}
 
+	/// A copy of `activity` that `deinit` can read, since `deinit` doesn't run on the main actor.
+	private nonisolated(unsafe) var activityToCleanUp: Activity?
+
 	deinit {
-		activity?.cleanUp()
+		activityToCleanUp?.cleanUp()
 	}
 }

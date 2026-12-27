@@ -26,7 +26,7 @@ final class MoodSettingsViewController: UIViewController {
 		center: .center
 	)
 
-	private static let log = Log()
+	private nonisolated static let log = Log()
 	private var healthExchangeInProgress = false
 
 	// MARK: - IBOutlets
