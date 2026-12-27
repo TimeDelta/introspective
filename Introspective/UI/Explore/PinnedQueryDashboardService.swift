@@ -128,7 +128,7 @@ final class PinnedQueryDashboardService: PinnedQueryDashboardLoading, @unchecked
 		if !types.isEmpty {
 			let changed = MainThreadHandoff(value: changed)
 			let stop = healthObserver.observe(types) { [weak task] in
-				DispatchQueue.main.async { MainActor.assumeIsolated { guard task?.isCancelled == false else { return }; changed.value() } }
+				DispatchQueue.main.async { [weak task] in MainActor.assumeIsolated { guard task?.isCancelled == false else { return }; changed.value() } }
 			}
 			task.onCancel(stop)
 		}

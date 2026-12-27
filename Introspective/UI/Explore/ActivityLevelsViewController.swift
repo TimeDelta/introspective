@@ -60,7 +60,7 @@ final class ActivityLevelsViewController: UITableViewController {
 		guard HKHealthStore.isHealthDataAvailable() else { values = ["Unavailable", "Unavailable", "Unavailable"]; tableView.reloadData(); return }
 		let types: Set<HKObjectType> = [ActiveEnergy.sampleType, Steps.sampleType, Workout.sampleType]
 		store.requestAuthorization(toShare: [], read: types) { [weak self] _, error in
-			DispatchQueue.main.async {
+			DispatchQueue.main.async { [weak self] in
 				guard let self = self, self.generation == token else { return }
 				if let error = error { self.values = ["Unavailable", "Unavailable", "Unavailable"]; self.status = error.localizedDescription; self.tableView.reloadData(); return }
 				let predicate = HKQuery.predicateForSamples(withStart: contextInterval.start, end: contextInterval.end, options: [.strictStartDate])
@@ -69,7 +69,7 @@ final class ActivityLevelsViewController: UITableViewController {
 				let query = HKSampleQuery(sampleType: Workout.sampleType, predicate: predicate, limit: HKObjectQueryNoLimit, sortDescriptors: nil) { [weak self] _, samples, error in
 					// Release Health's sample array before waiting for the main queue.
 					let count = samples?.count ?? 0
-					DispatchQueue.main.async {
+					DispatchQueue.main.async { [weak self] in
 						guard let self = self, self.generation == token else { return }
 						self.values[2] = error == nil ? "\(count) recorded workouts" : "Unavailable"
 						self.tableView.reloadData()
@@ -81,7 +81,7 @@ final class ActivityLevelsViewController: UITableViewController {
 	}
 	private func sum(_ type: HKQuantityType, unit: HKUnit, suffix: String, row: Int, predicate: NSPredicate, token: UUID) {
 		let query = HKStatisticsQuery(quantityType: type, quantitySamplePredicate: predicate, options: .cumulativeSum) { [weak self] _, result, error in
-			DispatchQueue.main.async {
+			DispatchQueue.main.async { [weak self] in
 				guard let self = self, self.generation == token else { return }
 				if let quantity = result?.sumQuantity(), error == nil {
 					self.values[row] = (self.formatter.string(from: NSNumber(value: quantity.doubleValue(for: unit))) ?? "—") + suffix

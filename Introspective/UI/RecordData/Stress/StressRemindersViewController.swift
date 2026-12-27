@@ -95,7 +95,7 @@ final class StressRemindersViewController: UITableViewController {
 			try preferences.save(reminders: settings)
 			navigationItem.rightBarButtonItem?.isEnabled = false
 			StressReminderService.refresh(preferences: preferences, scheduler: scheduler) { [weak self] error in
-				DispatchQueue.main.async {
+				DispatchQueue.main.async { [weak self] in
 					guard let self = self else { return }
 					self.navigationItem.rightBarButtonItem?.isEnabled = true
 					if let error = error { self.showError(title: String(localized: "Could not schedule reminders"), error: error) }

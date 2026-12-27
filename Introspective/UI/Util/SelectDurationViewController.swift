@@ -6,6 +6,7 @@
 //  Copyright © 2019 Bryan Nova. All rights reserved.
 //
 
+import Presentr
 import UIKit
 
 import Common

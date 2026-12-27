@@ -149,8 +149,7 @@ public final class TimelineTableViewControllerImpl: UITableViewController, @prec
 		}
 	}
 
-	// NumberFormatter is safe to use from any thread since iOS 7, and this one is never changed after setup.
-	private nonisolated(unsafe) static let valueFormatter: NumberFormatter = {
+	private nonisolated static let valueFormatter: NumberFormatter = {
 		let formatter = NumberFormatter()
 		formatter.numberStyle = .decimal
 		return formatter

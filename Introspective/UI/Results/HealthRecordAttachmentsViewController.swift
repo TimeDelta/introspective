@@ -190,7 +190,7 @@ final class HealthWorkoutRoutesViewController: UITableViewController {
 				let query = HKSampleQuery(sampleType: HKSeriesType.workoutRoute(),
 					predicate: HKQuery.predicateForObjects(from: self.workout), limit: Int(HKObjectQueryNoLimit),
 					sortDescriptors: [NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)]) { [weak self] _, samples, error in
-					DispatchQueue.main.async {
+					DispatchQueue.main.async { [weak self] in
 						guard let self = self, self.generation == token else { return }
 						self.generation = UUID(); self.cancelRead = nil; self.reading = false
 						if let error = error { self.errorText = error.localizedDescription }

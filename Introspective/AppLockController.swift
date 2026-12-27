@@ -89,7 +89,7 @@ final class AppLockController {
 			return
 		}
 		context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Unlock Introspective") { [weak self] succeeded, _ in
-			DispatchQueue.main.async {
+			DispatchQueue.main.async { [weak self] in
 				MainActor.assumeIsolated {
 					self?.session.authenticationFinished(succeeded: succeeded)
 					self?.render()
