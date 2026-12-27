@@ -33,6 +33,7 @@ end
   Introspective/UI/RecordData/Activities/ActivityRemindersViewController.swift
   Introspective/UI/ActiveImportTableViewCell.swift
   Introspective/UI/Settings/Export/ActiveExportTableViewCell.swift
+  Introspective/UI/Util/MainThreadHandoff.swift
   Introspective/UI/Results/ResultsProcessing.swift
   Introspective/UI/Query/QueryInspectionDefinition.swift
   Introspective/UI/Query/QueryInspectionService.swift
