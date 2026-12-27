@@ -6,6 +6,7 @@
 //  Copyright © 2018 Bryan Nova. All rights reserved.
 //
 
+import BackgroundTasks
 import CoreData
 import UIKit
 import UserNotifications
@@ -119,6 +120,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 		appLock.applicationDidFinishLaunching()
 		moodTracking.start()
 		MedicationReminderService.observeDoseChanges()
+		ReminderBackgroundRefresh.register()
 		activityNoteObserver = NotificationCenter.default.addObserver(
 			forName: ActivityNoteRouting.notification, object: nil, queue: .main
 		) { [weak self] _ in MainActor.assumeIsolated { self?.openPendingActivityNote() } }
@@ -169,6 +171,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 		// If your application supports background execution, this method is called instead of applicationWillTerminate: when the user quits.
 		Me.wasInBackground = true
 		if appLockIsActive { appLock.applicationDidEnterBackground() }
+		if !Globals.testing && !Globals.uiTesting { ReminderBackgroundRefresh.schedule() }
 	}
 
 	final func applicationWillEnterForeground(_: UIApplication) {
@@ -295,5 +298,77 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 			SampleGroupInformationInjectionProvider(),
 			SettingsInjectionProvider(),
 		])
+	}
+}
+
+/// Re-plans activity and medication reminders now and then while the app stays closed.
+///
+/// Both plans cover only the next few days, and they're otherwise re-planned when the app becomes active, so without
+/// this a person who doesn't open the app for a while stops getting those reminders. iOS decides when, and whether,
+/// a background refresh runs, so this makes the gap rarer rather than impossible.
+enum ReminderBackgroundRefresh {
+	/// Also listed under BGTaskSchedulerPermittedIdentifiers in Info.plist.
+	static let taskIdentifier = "com.bnova.Introspective.reminder-refresh"
+	/// The soonest a refresh may run after the app leaves the screen.
+	static let minimumInterval: TimeInterval = 6 * 60 * 60
+
+	private static let log = Log()
+
+	/// Must run before the app finishes launching.
+	static func register() {
+		let registered = BGTaskScheduler.shared.register(forTaskWithIdentifier: taskIdentifier, using: nil) { task in
+			guard let refreshTask = task as? BGAppRefreshTask else {
+				task.setTaskCompleted(success: false)
+				return
+			}
+			run(refreshTask)
+		}
+		if !registered { log.error("Couldn't register the background reminder refresh") }
+	}
+
+	static func schedule() {
+		let request = BGAppRefreshTaskRequest(identifier: taskIdentifier)
+		request.earliestBeginDate = Date(timeIntervalSinceNow: minimumInterval)
+		do {
+			try BGTaskScheduler.shared.submit(request)
+		} catch {
+			log.error("Couldn't schedule the background reminder refresh: %@", errorInfo(error))
+		}
+	}
+
+	private static func run(_ task: BGAppRefreshTask) {
+		// Ask for the next refresh first, so one that runs out of time still leaves another queued.
+		schedule()
+		let completion = TaskCompletion(task)
+		task.expirationHandler = { completion.finish(success: false) }
+		let group = DispatchGroup()
+		group.enter()
+		ActivityReminderService.refresh { error in
+			if let error = error { log.error("Background activity reminder refresh failed: %@", errorInfo(error)) }
+			group.leave()
+		}
+		group.enter()
+		MedicationReminderService.refresh { error in
+			if let error = error { log.error("Background medication reminder refresh failed: %@", errorInfo(error)) }
+			group.leave()
+		}
+		group.notify(queue: .main) { completion.finish(success: true) }
+	}
+
+	/// Tells iOS a task is done exactly once, whether the work finishes or time runs out first.
+	private final class TaskCompletion: @unchecked Sendable {
+		// Unchecked because `task` is used only through `finish`, which `lock` guards.
+		private let lock = NSLock()
+		private let task: BGTask
+		private var finished = false
+
+		init(_ task: BGTask) { self.task = task }
+
+		func finish(success: Bool) {
+			lock.lock(); defer { lock.unlock() }
+			guard !finished else { return }
+			finished = true
+			task.setTaskCompleted(success: success)
+		}
 	}
 }
