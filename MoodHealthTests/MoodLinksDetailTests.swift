@@ -68,3 +68,29 @@ final class MoodLinksDetailTests: XCTestCase {
 		XCTAssertEqual(title(.restingHeartRate, .sameDay), "Resting heart rate (beats per minute)")
 	}
 }
+
+final class MoodLinksDaysCSVTests: XCTestCase {
+	func testCSVHasAHeaderAndOneRowPerDayInTheCalendarsTimeZone() {
+		var calendar = Calendar(identifier: .gregorian)
+		calendar.timeZone = TimeZone(identifier: "America/New_York")!
+		let firstDay = calendar.date(from: DateComponents(year: 2026, month: 3, day: 7))!
+		let secondDay = calendar.date(from: DateComponents(year: 2026, month: 3, day: 8))!
+		let days = [
+			MoodAssociationDay(moodDay: firstDay, factorValue: 1234.5, moodPosition: 0.25),
+			MoodAssociationDay(moodDay: secondDay, factorValue: 0, moodPosition: 2.0 / 3.0),
+		]
+
+		XCTAssertEqual(days.csv(factorColumn: "Steps", calendar: calendar), """
+			Mood date,Steps,Mood (0 to 1)
+			2026-03-07,1234.5,0.25
+			2026-03-08,0,0.666667
+
+			""")
+	}
+
+	func testCSVQuotesAColumnNameWithACommaOrQuote() {
+		let csv = [MoodAssociationDay]().csv(factorColumn: "Minutes of \"Run, fast\"", calendar: .current)
+
+		XCTAssertEqual(csv, "Mood date,\"Minutes of \"\"Run, fast\"\"\",Mood (0 to 1)\n")
+	}
+}

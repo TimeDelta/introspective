@@ -304,5 +304,20 @@ struct MoodAssociationDetailView: View {
 			}
 			.padding()
 		}
+		.toolbar {
+			ToolbarItem(placement: .primaryAction) {
+				ShareLink(
+					item: days.csv(
+						factorColumn: MoodAssociationsViewController.valueAxisTitle(for: association),
+						calendar: .autoupdatingCurrent
+					),
+					subject: Text(association.factor.name),
+					preview: SharePreview(String(localized: "Days behind this Mood Link"))
+				) {
+					Label(String(localized: "Share days as CSV"), systemImage: "square.and.arrow.up")
+				}
+				.accessibilityIdentifier("share mood link days")
+			}
+		}
 	}
 }

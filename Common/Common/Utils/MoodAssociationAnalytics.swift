@@ -103,6 +103,31 @@ public struct MoodAssociationDay: Equatable, Sendable {
 	}
 }
 
+public extension Array where Element == MoodAssociationDay {
+	/// The days as comma-separated values with a header row, one day per line, dates as ISO 8601 calendar dates in
+	/// `calendar`'s time zone and numbers with a dot for the decimal point. A next-day link's factor value is from
+	/// the day before the date shown.
+	func csv(factorColumn: String, calendar: Calendar) -> String {
+		let dateFormatter = DateFormatter()
+		dateFormatter.calendar = Calendar(identifier: .gregorian)
+		dateFormatter.locale = Locale(identifier: "en_US_POSIX")
+		dateFormatter.timeZone = calendar.timeZone
+		dateFormatter.dateFormat = "yyyy-MM-dd"
+		func quoted(_ field: String) -> String {
+			guard field.contains(where: { $0 == "," || $0 == "\"" || $0 == "\n" || $0 == "\r" }) else { return field }
+			return "\"" + field.replacingOccurrences(of: "\"", with: "\"\"") + "\""
+		}
+		func number(_ value: Double) -> String {
+			value.formatted(.number.locale(Locale(identifier: "en_US_POSIX")).grouping(.never).precision(.fractionLength(0 ... 6)))
+		}
+		let header = ["Mood date", quoted(factorColumn), "Mood (0 to 1)"].joined(separator: ",")
+		let rows = map { day in
+			[dateFormatter.string(from: day.moodDay), number(day.factorValue), number(day.moodPosition)].joined(separator: ",")
+		}
+		return ([header] + rows).joined(separator: "\n") + "\n"
+	}
+}
+
 /// Within-person associations between daily mood and each recorded activity, medication and Apple
 /// Health measurement.
 ///
