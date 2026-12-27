@@ -29,6 +29,22 @@ public protocol HealthReadAuthorizationProviding {
 	func requestReadAuthorization(for types: Set<HKObjectType>, predicate: NSPredicate?, callback: @escaping (Error?) -> Void)
 }
 
+/// Reads one value per calendar day for a Health quantity type. Separate from HealthKitUtil so the existing
+/// fakes don't need to change; a reader that doesn't provide it simply has no days.
+public protocol HealthDailyStatisticsReading {
+	/// Calls back once, on HealthKit's queue, with each day's value keyed by the start of that day. Only
+	/// `.cumulativeSum` and `.discreteAverage` are supported. A day with no samples has no entry.
+	func dailyStatistics(
+		for quantityType: HKQuantityType,
+		unit: HKUnit,
+		options: HKStatisticsOptions,
+		from startDate: Date,
+		to endDate: Date,
+		calendar: Calendar,
+		callback: @escaping ([Date: Double]) -> Void
+	)
+}
+
 /// Separate from HealthKitUtil's legacy mockable interface so existing query
 /// clients can opt into selected-type authorization without changing old mocks.
 public protocol HealthReadAuthorizationStore {
@@ -187,7 +203,8 @@ public extension HealthKitUtil {
 
 /// Unchecked because the preferred-unit caches are mutable; they are read and written only while holding
 /// `preferredUnitsLock`. The other stored properties are constants.
-public final class HealthKitUtilImpl: HealthKitUtil, HealthReadAuthorizationProviding, @unchecked Sendable {
+public final class HealthKitUtilImpl: HealthKitUtil, HealthReadAuthorizationProviding, HealthDailyStatisticsReading,
+	@unchecked Sendable {
 	private typealias Me = HealthKitUtilImpl
 	private final class PreferredUnitResult {
 		let group = DispatchGroup()
@@ -281,6 +298,45 @@ public final class HealthKitUtilImpl: HealthKitUtil, HealthReadAuthorizationProv
 				}
 
 				callback(value, error)
+			}
+			self.healthStore.execute(query)
+		}
+	}
+
+	public func dailyStatistics(
+		for quantityType: HKQuantityType,
+		unit: HKUnit,
+		options: HKStatisticsOptions,
+		from startDate: Date,
+		to endDate: Date,
+		calendar: Calendar,
+		callback: @escaping ([Date: Double]) -> Void
+	) {
+		// HealthKit calls this back on its own queue, which callers of this API already expect.
+		nonisolated(unsafe) let callback = callback
+		guard options == .cumulativeSum || options == .discreteAverage, startDate < endDate else {
+			callback([:])
+			return
+		}
+		let predicate = HKQuery.predicateForSamples(withStart: startDate, end: endDate, options: [])
+		requestReadAuthorization(for: [quantityType], predicate: predicate) { error in
+			guard error == nil else { callback([:]); return }
+			let query = HKStatisticsCollectionQuery(
+				quantityType: quantityType,
+				quantitySamplePredicate: predicate,
+				options: options,
+				anchorDate: calendar.startOfDay(for: startDate),
+				intervalComponents: DateComponents(day: 1)
+			)
+			query.initialResultsHandler = { _, collection, _ in
+				var valuesByDay = [Date: Double]()
+				collection?.enumerateStatistics(from: startDate, to: endDate) { statistics, _ in
+					let quantity = options == .cumulativeSum ? statistics.sumQuantity() : statistics.averageQuantity()
+					if let value = quantity?.doubleValue(for: unit), value.isFinite {
+						valuesByDay[calendar.startOfDay(for: statistics.startDate)] = value
+					}
+				}
+				callback(valuesByDay)
 			}
 			self.healthStore.execute(query)
 		}

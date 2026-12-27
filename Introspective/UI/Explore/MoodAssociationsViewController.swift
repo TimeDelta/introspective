@@ -127,9 +127,9 @@ final class MoodAssociationsViewController: UITableViewController {
 		return String(localized: """
 			These links come from your own records and show what tended to happen together, not what causes what. \
 			Mood is each day's average position on its rating scale. On a day with any record, an activity or \
-			medication with nothing recorded counts as zero; days with no records at all are left out. Sleep and \
-			steps come from Apple Health when Introspective can read them, and only days Health measured count; \
-			a night's sleep belongs to the day it ended. The \
+			medication with nothing recorded counts as zero; days with no records at all are left out. Sleep, steps, \
+			exercise, resting heart rate and heart rate variability come from Apple Health when Introspective can \
+			read them, and only days Health measured count; a night's sleep belongs to the day it ended. The \
 			interval and p-values allow for how much each value carries over from one day to the next, and the \
 			p-values are adjusted for testing many links at once. "Clearer" means an adjusted p-value of 0.10 or less.
 			""")
@@ -194,6 +194,18 @@ final class MoodAssociationsViewController: UITableViewController {
 		case (.steps, .sameDay, false): return String(localized: "More steps went with a lower mood the same day")
 		case (.steps, .nextDay, true): return String(localized: "More steps went with a higher mood the next day")
 		case (.steps, .nextDay, false): return String(localized: "More steps went with a lower mood the next day")
+		case (.exerciseMinutes, .sameDay, true): return String(localized: "More exercise went with a higher mood the same day")
+		case (.exerciseMinutes, .sameDay, false): return String(localized: "More exercise went with a lower mood the same day")
+		case (.exerciseMinutes, .nextDay, true): return String(localized: "More exercise went with a higher mood the next day")
+		case (.exerciseMinutes, .nextDay, false): return String(localized: "More exercise went with a lower mood the next day")
+		case (.restingHeartRate, .sameDay, true): return String(localized: "A higher resting heart rate went with a higher mood the same day")
+		case (.restingHeartRate, .sameDay, false): return String(localized: "A higher resting heart rate went with a lower mood the same day")
+		case (.restingHeartRate, .nextDay, true): return String(localized: "A higher resting heart rate went with a higher mood the next day")
+		case (.restingHeartRate, .nextDay, false): return String(localized: "A higher resting heart rate went with a lower mood the next day")
+		case (.heartRateVariability, .sameDay, true): return String(localized: "Higher heart rate variability went with a higher mood the same day")
+		case (.heartRateVariability, .sameDay, false): return String(localized: "Higher heart rate variability went with a lower mood the same day")
+		case (.heartRateVariability, .nextDay, true): return String(localized: "Higher heart rate variability went with a higher mood the next day")
+		case (.heartRateVariability, .nextDay, false): return String(localized: "Higher heart rate variability went with a lower mood the next day")
 		}
 	}
 

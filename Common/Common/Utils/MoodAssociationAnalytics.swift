@@ -26,10 +26,21 @@ public enum MoodAssociationFactorKind: Equatable, Sendable {
 	case sleepHours
 	/// Steps in Apple Health for each day.
 	case steps
+	/// Exercise minutes in Apple Health for each day.
+	case exerciseMinutes
+	/// The day's average resting heart rate in Apple Health, in beats per minute.
+	case restingHeartRate
+	/// The day's average heart rate variability (SDNN) in Apple Health, in milliseconds.
+	case heartRateVariability
 
 	/// Recorded factors count as zero on a tracked day with nothing recorded. Measured ones, read from
 	/// Apple Health, are missing on a day with no measurement, because a phone left on a desk isn't zero steps.
-	public var isMeasured: Bool { self == .sleepHours || self == .steps }
+	public var isMeasured: Bool {
+		switch self {
+		case .activityMinutes, .medicationDoses: return false
+		case .sleepHours, .steps, .exerciseMinutes, .restingHeartRate, .heartRateVariability: return true
+		}
+	}
 }
 
 /// One day's value of a measured factor, such as the steps Apple Health counted that day.
@@ -237,6 +248,11 @@ public struct MoodAssociationAnalysis {
 public enum MoodAssociationHealth {
 	public static let sleep = MoodAssociationFactor(id: "health:sleep", name: "Sleep", kind: .sleepHours)
 	public static let steps = MoodAssociationFactor(id: "health:steps", name: "Steps", kind: .steps)
+	public static let exercise = MoodAssociationFactor(id: "health:exercise", name: "Exercise", kind: .exerciseMinutes)
+	public static let restingHeartRate = MoodAssociationFactor(
+		id: "health:restingHeartRate", name: "Resting heart rate", kind: .restingHeartRate)
+	public static let heartRateVariability = MoodAssociationFactor(
+		id: "health:heartRateVariability", name: "Heart rate variability", kind: .heartRateVariability)
 
 	/// Hours asleep for each local calendar day, from asleep intervals that may overlap, such as the same
 	/// night recorded by a watch and a phone. Overlaps are merged first, and each merged stretch counts on
