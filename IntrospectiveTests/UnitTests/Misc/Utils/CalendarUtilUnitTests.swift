@@ -106,15 +106,9 @@ final class CalendarUtilUnitTests: UnitTest {
 		let calendar = Calendar.autoupdatingCurrent
 		let date = Date()
 
-		var expectedYear = calendar.component(.year, from: date)
+		// A week can span two calendar years, so compare the year the week belongs to.
+		let expectedYearForWeekOfYear = calendar.component(.yearForWeekOfYear, from: date)
 		let expectedWeekOfYear = calendar.component(.weekOfYear, from: date)
-		let currentWeekday = calendar.component(.weekday, from: date)
-		let currentDayOfMonth = calendar.component(.day, from: date)
-		// if it's the first week of the year and the first week did not start on the first day of the week
-		if expectedWeekOfYear == 1 && currentWeekday > currentDayOfMonth {
-			// weekOfYear SHOULD still be 1. See https://github.com/malcommac/SwiftDate/issues/391 for more info.
-			expectedYear -= 1
-		}
 		let expectedWeekday = 1
 		let expectedHour = 0
 		let expectedMinute = 0
@@ -125,7 +119,7 @@ final class CalendarUtilUnitTests: UnitTest {
 		let zeroedDate = util.start(of: .weekOfYear, in: date)
 
 		// then
-		XCTAssertEqual(calendar.component(.year, from: zeroedDate), expectedYear)
+		XCTAssertEqual(calendar.component(.yearForWeekOfYear, from: zeroedDate), expectedYearForWeekOfYear)
 		XCTAssertEqual(calendar.component(.weekOfYear, from: zeroedDate), expectedWeekOfYear)
 		XCTAssertEqual(calendar.component(.weekday, from: zeroedDate), expectedWeekday)
 		XCTAssertEqual(calendar.component(.hour, from: zeroedDate), expectedHour)
@@ -317,7 +311,8 @@ final class CalendarUtilUnitTests: UnitTest {
 		// given
 		let calendar = Calendar.autoupdatingCurrent
 		let date = Date()
-		let expectedYear = calendar.component(.year, from: date)
+		// A week can span two calendar years, so compare the year the week belongs to.
+		let expectedYearForWeekOfYear = calendar.component(.yearForWeekOfYear, from: date)
 		let expectedWeekOfYear = calendar.component(.weekOfYear, from: date)
 		let expectedWeekday = 7
 		let expectedHour = 23
@@ -329,7 +324,7 @@ final class CalendarUtilUnitTests: UnitTest {
 		let zeroedDate = util.end(of: .weekOfYear, in: date)
 
 		// then
-		XCTAssertEqual(calendar.component(.year, from: zeroedDate), expectedYear)
+		XCTAssertEqual(calendar.component(.yearForWeekOfYear, from: zeroedDate), expectedYearForWeekOfYear)
 		XCTAssertEqual(calendar.component(.weekOfYear, from: zeroedDate), expectedWeekOfYear)
 		XCTAssertEqual(calendar.component(.weekday, from: zeroedDate), expectedWeekday)
 		XCTAssertEqual(calendar.component(.hour, from: zeroedDate), expectedHour)
