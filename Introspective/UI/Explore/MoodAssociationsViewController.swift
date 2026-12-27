@@ -31,6 +31,7 @@ final class MoodAssociationsViewController: UITableViewController {
 	private var healthMeasurementsDays: Int?
 	/// Counts each load so that a slow Health read for an old window can't replace a newer one.
 	private var loadGeneration = 0
+	private let mindfulExport = MindfulSessionHealthExport()
 
 	init() {
 		super.init(style: .insetGrouped)
@@ -56,8 +57,14 @@ final class MoodAssociationsViewController: UITableViewController {
 			windowControl.centerYAnchor.constraint(equalTo: header.centerYAnchor),
 		])
 		tableView.tableHeaderView = header
-		let tagsButton = UIBarButtonItem(title: String(localized: "Tags"), style: .plain, target: self,
-			action: #selector(editRestfulMindfulTags))
+		let tagsButton = UIBarButtonItem(title: String(localized: "Tags"), menu: UIMenu(children: [
+			UIAction(title: String(localized: "Choose Restful and Mindful Tags"), image: UIImage(systemName: "tag")) { [weak self] _ in
+				self?.editRestfulMindfulTags()
+			},
+			UIAction(title: String(localized: "Save Mindful Time to Health"), image: UIImage(systemName: "heart.text.square")) {
+				[weak self] _ in self?.saveMindfulTimeToHealth()
+			},
+		]))
 		tagsButton.accessibilityIdentifier = "restful and mindful tags"
 		tagsButton.accessibilityHint = String(localized: "Sets which activity tags count as restful or mindful time")
 		navigationItem.rightBarButtonItem = tagsButton
@@ -71,7 +78,7 @@ final class MoodAssociationsViewController: UITableViewController {
 	}
 
 	/// Asks which tags count as restful and as mindful, as comma-separated lists, and saves them.
-	@objc private func editRestfulMindfulTags() {
+	private func editRestfulMindfulTags() {
 		let current = RestfulMindfulTagPreferences.shared.tags
 		let alert = UIAlertController(title: String(localized: "Restful and mindful tags"),
 			message: String(localized: """
@@ -99,6 +106,39 @@ final class MoodAssociationsViewController: UITableViewController {
 			self?.reload()
 		})
 		present(alert, animated: true)
+	}
+
+	/// Replaces the mindful sessions this app saved to Apple Health with the current mindful-tagged activities.
+	private func saveMindfulTimeToHealth() {
+		mindfulExport.save { [weak self] result in
+			MainActor.assumeIsolated {
+				guard let self = self else { return }
+				let alert: UIAlertController
+				switch result {
+				case let .success(count):
+					alert = UIAlertController(title: String(localized: "Saved to Health"),
+						message: Self.mindfulSaveMessage(count: count), preferredStyle: .alert)
+				case let .failure(error):
+					alert = UIAlertController(title: String(localized: "Couldn't save to Health"),
+						message: error.localizedDescription, preferredStyle: .alert)
+				}
+				alert.addAction(UIAlertAction(title: String(localized: "OK"), style: .default))
+				self.present(alert, animated: true)
+			}
+		}
+	}
+
+	/// For example, "Saved 12 mindful sessions as Mindful Minutes in Apple Health."
+	static func mindfulSaveMessage(count: Int) -> String {
+		switch count {
+		case 0:
+			return String(localized: """
+				No finished activities have a mindful tag, so there was nothing to save. Any mindful sessions saved before \
+				were removed.
+				""")
+		case 1: return String(localized: "Saved 1 mindful session as Mindful Minutes in Apple Health.")
+		default: return String(localized: "Saved \(count) mindful sessions as Mindful Minutes in Apple Health.")
+		}
 	}
 
 	@objc private func reload() {

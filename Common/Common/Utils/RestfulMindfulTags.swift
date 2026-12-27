@@ -79,3 +79,33 @@ public final class RestfulMindfulTagPreferences: @unchecked Sendable {
 		}
 	}
 }
+
+/// One mindful session to save to Apple Health, from one activity.
+public struct MindfulSession: Equatable, Sendable {
+	/// Stays the same for the activity across saves, so a later save replaces the earlier one.
+	public let activityID: String
+	public let start: Date
+	public let end: Date
+
+	public init(activityID: String, start: Date, end: Date) {
+		self.activityID = activityID; self.start = start; self.end = end
+	}
+
+	/// Sessions for finished activities, in start order, with each one starting where the one before it ended if
+	/// they overlap, so that no minute is saved twice. An activity covered entirely by an earlier one is left out,
+	/// as is one with no length or with dates that aren't finite.
+	public static func sessions(from activities: [MindfulSession]) -> [MindfulSession] {
+		var sessions = [MindfulSession]()
+		var coveredUntil = Date.distantPast
+		let finite = activities.filter {
+			$0.start.timeIntervalSinceReferenceDate.isFinite && $0.end.timeIntervalSinceReferenceDate.isFinite
+		}
+		for activity in finite.sorted(by: { ($0.start, $0.activityID) < ($1.start, $1.activityID) }) {
+			let start = max(activity.start, coveredUntil)
+			guard activity.end > start else { continue }
+			sessions.append(MindfulSession(activityID: activity.activityID, start: start, end: activity.end))
+			coveredUntil = activity.end
+		}
+		return sessions
+	}
+}
