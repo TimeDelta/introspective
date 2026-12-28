@@ -117,18 +117,64 @@ public extension Array where Element == MoodAssociationDay {
 		dateFormatter.locale = Locale(identifier: "en_US_POSIX")
 		dateFormatter.timeZone = calendar.timeZone
 		dateFormatter.dateFormat = "yyyy-MM-dd"
-		func quoted(_ field: String) -> String {
-			guard field.contains(where: { $0 == "," || $0 == "\"" || $0 == "\n" || $0 == "\r" }) else { return field }
-			return "\"" + field.replacingOccurrences(of: "\"", with: "\"\"") + "\""
-		}
-		func number(_ value: Double) -> String {
-			value.formatted(.number.locale(Locale(identifier: "en_US_POSIX")).grouping(.never).precision(.fractionLength(0 ... 6)))
-		}
-		let header = ["Mood date", quoted(factorColumn), "Mood (0 to 1)"].joined(separator: ",")
+		let header = ["Mood date", MoodAssociationCSV.quoted(factorColumn), "Mood (0 to 1)"].joined(separator: ",")
 		let rows = map { day in
-			[dateFormatter.string(from: day.moodDay), number(day.factorValue), number(day.moodPosition)].joined(separator: ",")
+			[dateFormatter.string(from: day.moodDay), MoodAssociationCSV.number(day.factorValue),
+			 MoodAssociationCSV.number(day.moodPosition)].joined(separator: ",")
 		}
-		return ([header] + rows).joined(separator: "\n") + "\n"
+		return MoodAssociationCSV.document(header: header, rows: rows)
+	}
+}
+
+/// CSV fields written the same way in every Mood Links export: quoted where needed, and numbers with up to six
+/// decimals, a point and no grouping, whatever the phone's region.
+enum MoodAssociationCSV {
+	static func quoted(_ field: String) -> String {
+		guard field.contains(where: { $0 == "," || $0 == "\"" || $0 == "\n" || $0 == "\r" }) else { return field }
+		return "\"" + field.replacingOccurrences(of: "\"", with: "\"\"") + "\""
+	}
+
+	static func number(_ value: Double) -> String {
+		value.formatted(.number.locale(Locale(identifier: "en_US_POSIX")).grouping(.never).precision(.fractionLength(0 ... 6)))
+	}
+
+	static func document(header: String, rows: [String]) -> String {
+		([header] + rows).joined(separator: "\n") + "\n"
+	}
+}
+
+public extension Array where Element == MoodAssociation {
+	/// Every link with its statistics, one row each, in the order given.
+	func csv() -> String {
+		let header = ["Factor", "Kind", "Lag", "Paired days", "Effective days", "Correlation", "Interval low",
+			"Interval high", "p", "Adjusted p"].joined(separator: ",")
+		let rows = map { association in
+			[MoodAssociationCSV.quoted(association.factor.name), association.factor.kind.csvName,
+			 association.lag == .sameDay ? "Same day" : "Next day", String(association.pairedDayCount),
+			 MoodAssociationCSV.number(association.effectiveDayCount), MoodAssociationCSV.number(association.correlation),
+			 MoodAssociationCSV.number(association.confidenceInterval.lowerBound),
+			 MoodAssociationCSV.number(association.confidenceInterval.upperBound),
+			 MoodAssociationCSV.number(association.pValue), MoodAssociationCSV.number(association.adjustedPValue)]
+				.joined(separator: ",")
+		}
+		return MoodAssociationCSV.document(header: header, rows: rows)
+	}
+}
+
+extension MoodAssociationFactorKind {
+	/// What the factor measures, in the CSV's Kind column.
+	var csvName: String {
+		switch self {
+		case .activityMinutes: return "Activity minutes"
+		case .medicationDoses: return "Medication doses"
+		case .sleepHours: return "Sleep hours"
+		case .steps: return "Steps"
+		case .exerciseMinutes: return "Exercise minutes"
+		case .restingHeartRate: return "Resting heart rate (beats per minute)"
+		case .heartRateVariability: return "Heart rate variability (ms)"
+		case .restfulMinutes: return "Restful minutes"
+		case .mindfulMinutes: return "Mindful minutes"
+		}
 	}
 }
 
