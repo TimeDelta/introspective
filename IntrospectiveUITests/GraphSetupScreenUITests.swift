@@ -429,8 +429,16 @@ final class GraphSetupScreenUITests: UITest {
 			}
 		}
 		save.tap()
-		guard waitForElement(app.buttons["Done"]) else { XCTFail("Grouper editor did not close after Save"); return }
-		app.buttons["Done"].tap()
+		let done = app.buttons["Done"]
+		if !waitForElement(done) {
+			// A simulator can miss the tap. Repeat it only if the grouper editor is
+			// still showing its Save button and the screen behind it hasn't appeared.
+			if !done.exists, save.exists, save.isHittable {
+				XCTContext.runActivity(named: "Tap the grouper Save button again") { _ in save.tap() }
+			}
+			guard waitForElement(done) else { XCTFail("Grouper editor did not close after Save"); return }
+		}
+		done.tap()
 	}
 
 	private final func setSingleDataTypeXAxis(attribute: String, groupResolutionMethod: String? = nil) {
@@ -487,7 +495,13 @@ final class GraphSetupScreenUITests: UITest {
 		chooseYAxis.tap()
 		let chooser = app.tables.containing(.button, identifier: "Done").firstMatch
 		let clear = chooser.buttons["Clear"]
-		guard waitForYAxisState("Y-axis Clear did not become reachable", condition: {
+		guard waitForYAxisState("Y-axis Clear did not become reachable", retry: {
+				// A simulator can miss the navigation tap. Repeat it only if the chooser
+				// never opened and the button that opens it is still on screen.
+				guard !clear.exists, chooseYAxis.exists, chooseYAxis.isHittable else { return false }
+				XCTContext.runActivity(named: "Tap the y-axis chooser button again") { _ in chooseYAxis.tap() }
+				return true
+			}, condition: {
 			clear.exists && clear.isEnabled && clear.isHittable
 		}) else { return false }
 		clear.tap()
