@@ -172,6 +172,22 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 		Me.wasInBackground = true
 		if appLockIsActive { appLock.applicationDidEnterBackground() }
 		if !Globals.testing && !Globals.uiTesting { ReminderBackgroundRefresh.schedule() }
+		if !Globals.testing && !Globals.uiTesting && MoodHealthExportPreferences.shared.isAutomatic { exportNewMoodsToHealth() }
+	}
+
+	/// Exports moods recorded since the last export, with a little background time so the save can finish after the
+	/// app leaves the screen. Never asks for permission here.
+	private func exportNewMoodsToHealth() {
+		let task = BackgroundTask()
+		task.begin(named: "Export new moods to Health")
+		MoodHealthExchange().exportNewMoodsWithoutAsking { result in
+			MainActor.assumeIsolated {
+				if case let .failure(error) = result {
+					Me.log.error("Failed to export new moods to Health: %@", errorInfo(error))
+				}
+				task.end()
+			}
+		}
 	}
 
 	final func applicationWillEnterForeground(_: UIApplication) {
@@ -370,5 +386,23 @@ enum ReminderBackgroundRefresh {
 			finished = true
 			task.setTaskCompleted(success: success)
 		}
+	}
+}
+
+/// Background time asked of the system for one piece of work, ended once, whether the work finishes or time runs out.
+@MainActor
+private final class BackgroundTask {
+	private var identifier = UIBackgroundTaskIdentifier.invalid
+
+	func begin(named name: String) {
+		identifier = UIApplication.shared.beginBackgroundTask(withName: name) { [weak self] in
+			MainActor.assumeIsolated { self?.end() }
+		}
+	}
+
+	func end() {
+		guard identifier != .invalid else { return }
+		UIApplication.shared.endBackgroundTask(identifier)
+		identifier = .invalid
 	}
 }

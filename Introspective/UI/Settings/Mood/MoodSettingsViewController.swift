@@ -62,16 +62,25 @@ final class MoodSettingsViewController: UIViewController {
 	@objc private func showHealthExchange() {
 		guard #available(iOS 18.0, *), !healthExchangeInProgress else { return }
 		let alert = UIAlertController(title: String(localized: "Moods in Apple Health"),
-			message: String(localized: "Import State of Mind ratings, or export your moods as momentary emotions. Repeating a transfer skips records already transferred. Notes, emotion labels, and associations are not transferred. Existing records are not updated or deleted."),
+			message: String(localized: "Import State of Mind ratings, or export your moods as momentary emotions. Repeating a transfer skips records already transferred. Notes, emotion labels, and associations are not transferred. Existing records are not updated or deleted. Export Automatically also exports new moods each time you leave Introspective."),
 			preferredStyle: .alert)
 		alert.addAction(UIAlertAction(title: String(localized: "Import from Health"), style: .default) { _ in self.exchangeHealthMoods(export: false) })
 		alert.addAction(UIAlertAction(title: String(localized: "Export to Health"), style: .default) { _ in self.exchangeHealthMoods(export: true) })
+		if MoodHealthExportPreferences.shared.isAutomatic {
+			alert.addAction(UIAlertAction(title: String(localized: "Stop Exporting Automatically"), style: .default) { _ in
+				MoodHealthExportPreferences.shared.isAutomatic = false
+			})
+		} else {
+			alert.addAction(UIAlertAction(title: String(localized: "Export Automatically"), style: .default) { _ in
+				self.exchangeHealthMoods(export: true, turningOnAutomaticExport: true)
+			})
+		}
 		alert.addAction(UIAlertAction(title: String(localized: "Cancel"), style: .cancel))
 		present(alert, animated: true)
 	}
 
 	@available(iOS 18.0, *)
-	private func exchangeHealthMoods(export: Bool) {
+	private func exchangeHealthMoods(export: Bool, turningOnAutomaticExport: Bool = false) {
 		guard !healthExchangeInProgress else { return }
 		healthExchangeInProgress = true
 		navigationItem.rightBarButtonItems?.forEach { $0.isEnabled = false }
@@ -83,7 +92,11 @@ final class MoodSettingsViewController: UIViewController {
 			switch result {
 			case .failure(let error): self.showError(title: String(localized: "Mood transfer failed"), error: error)
 			case .success(let count):
-				let message = export ? "Exported \(count) new moods to Health." :
+				if turningOnAutomaticExport { MoodHealthExportPreferences.shared.isAutomatic = true }
+				let exported = turningOnAutomaticExport
+					? Self.exportedMessage(count: count) + " " + Self.automaticExportOnMessage
+					: Self.exportedMessage(count: count)
+				let message = export ? exported :
 					"Imported \(count) new moods. Health only returns records you allow Introspective to read. If none were imported, check State of Mind access in Health Settings."
 				let alert = UIAlertController(title: String(localized: "Mood transfer complete"), message: message, preferredStyle: .alert)
 				alert.addAction(UIAlertAction(title: String(localized: "OK"), style: .default))
@@ -93,6 +106,12 @@ final class MoodSettingsViewController: UIViewController {
 		if export { exchange.exportMoods(completion: completion) }
 		else { exchange.importMoods(completion: completion) }
 	}
+
+	static func exportedMessage(count: Int) -> String {
+		count == 1 ? String(localized: "Exported 1 new mood to Health.") : String(localized: "Exported \(count) new moods to Health.")
+	}
+
+	static let automaticExportOnMessage = String(localized: "From now on, new moods go to Apple Health each time you leave Introspective.")
 
 	@IBAction final func showAutoScaleMoodsOnImportDescription(_: Any) {
 		let controller: DescriptionViewController = viewController(named: "description", fromStoryboard: "Util")
