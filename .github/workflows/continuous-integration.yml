@@ -230,6 +230,7 @@ jobs:
         run: |
           if [ -d ci-output/MoodTests.xcresult ]; then
             xcrun xcresulttool get test-results summary --path ci-output/MoodTests.xcresult > ci-output/test-summary.json 2> ci-output/summary-errors.log || true
+            python3 scripts/annotate-test-summary.py ci-output/test-summary.json --label "$CI_BUILD_KIND tests" || true
           fi
 
       - name: Report measured coverage and test-writing priorities
@@ -666,11 +667,13 @@ jobs:
         run: |
           if [ -d ci-output/UIPreflight.xcresult ]; then
             xcrun xcresulttool get test-results summary --path ci-output/UIPreflight.xcresult > ci-output/ui-preflight-summary.json 2> ci-output/preflight-summary-errors.log || true
+            python3 scripts/annotate-test-summary.py ci-output/ui-preflight-summary.json --label "UI preflight $CI_UI_SHARD of $CI_UI_SHARD_COUNT" || true
             xcrun xcresulttool export attachments --path ci-output/UIPreflight.xcresult --output-path ci-output/ui-preflight-attachments --only-failures > ci-output/preflight-attachment-export.log 2>&1 || true
           fi
           if [ -d ci-output/MoodTests.xcresult ]; then
             xcrun xcresulttool get test-results summary --path ci-output/MoodTests.xcresult > ci-output/test-summary.json 2> ci-output/summary-errors.log || true
             xcrun xcresulttool export attachments --path ci-output/MoodTests.xcresult --output-path ci-output/ui-attachments --only-failures > ci-output/attachment-export.log 2>&1 || true
+            python3 scripts/annotate-test-summary.py ci-output/test-summary.json --label "UI tests $CI_UI_SHARD of $CI_UI_SHARD_COUNT" || true
           fi
 
       - name: Report measured coverage and test-writing priorities
