@@ -201,7 +201,9 @@ jobs:
             -destination "platform=iOS Simulator,id=$CI_SIMULATOR_ID"
             -derivedDataPath "$CI_DERIVED_DATA"
             -resultBundlePath "$GITHUB_WORKSPACE/ci-output/MoodTests.xcresult")
-          if [ "$CI_BUILD_KIND" = legacy ]; then
+          # A stuck test fails on its own with its name in the results, instead of running into the job's
+          # time limit, which cancels the job and loses the test output.
+          if [ "$CI_BUILD_KIND" = legacy ] || [ "$CI_BUILD_KIND" = tests ]; then
             test_command+=(-test-timeouts-enabled YES
               -default-test-execution-time-allowance 120
               -maximum-test-execution-time-allowance 180)
