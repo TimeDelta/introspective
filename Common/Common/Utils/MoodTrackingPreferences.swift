@@ -127,3 +127,20 @@ public enum MoodReminderPlan {
 		return dates.sorted()
 	}
 }
+
+/// Whether new moods go to Apple Health by themselves. Off until the person turns it on.
+///
+/// Unchecked because UserDefaults, documented as thread-safe, isn't marked Sendable in this SDK; its only
+/// stored property is a constant.
+public final class MoodHealthExportPreferences: @unchecked Sendable {
+	public static let shared = MoodHealthExportPreferences(defaults: .standard)
+	private static let automaticKey = "moodHealthExport.automatic.v1"
+	private let defaults: UserDefaults
+
+	public init(defaults: UserDefaults) { self.defaults = defaults }
+
+	public var isAutomatic: Bool {
+		get { defaults.bool(forKey: Self.automaticKey) }
+		set { defaults.set(newValue, forKey: Self.automaticKey) }
+	}
+}

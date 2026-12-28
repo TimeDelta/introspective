@@ -180,28 +180,44 @@ public final class MoodHealthExchange: @unchecked Sendable {
 		nonisolated(unsafe) let completion = completion
 		authorize(write: true) { error in
 			if let error = error { completion(.failure(error)); return }
-			do {
-				let context = self.exchangeContext()
-				let moods = try context.fetch(MoodImpl.fetchRequest()).filter {
-					$0.healthKitUUID == nil && $0.getSource() != .health
-				}
-				// Validate the entire batch before making any Health writes.
-				let samples = try moods.map(Self.exportSample)
-				// The moods belong to a main-queue context and are touched again only after the hop to main.
-				nonisolated(unsafe) let exportedMoods = moods
-				guard !samples.isEmpty else { completion(.success(0)); return }
-				self.store.save(samples) { success, error in
-					DispatchQueue.main.async {
-						if let error = error { completion(.failure(error)); return }
-						guard success else { completion(.failure(ExchangeError.saveFailed)); return }
-						do {
-							for (mood, sample) in zip(exportedMoods, samples) { mood.healthKitUUID = sample.uuid.uuidString }
-							try self.save(context)
-							completion(.success(samples.count))
-						} catch { completion(.failure(error)) }
-					}
-				}
-			} catch { completion(.failure(error)) }
+			self.exportPendingMoods(completion: completion)
 		}
+	}
+
+	/// Exports the moods not yet in Apple Health, only if writing State of Mind was already allowed, so it never asks
+	/// for permission. Call on the main queue; passes on 0 when writing isn't allowed or nothing is new.
+	public func exportNewMoodsWithoutAsking(completion: @escaping (Result<Int, Error>) -> Void) {
+		guard HKHealthStore.isHealthDataAvailable(), store.authorizationStatus(for: type) == .sharingAuthorized else {
+			completion(.success(0))
+			return
+		}
+		exportPendingMoods(completion: completion)
+	}
+
+	/// Saves each mood without a Health record to Apple Health and marks it. Call on the main queue.
+	private func exportPendingMoods(completion: @escaping (Result<Int, Error>) -> Void) {
+		nonisolated(unsafe) let completion = completion
+		do {
+			let context = self.exchangeContext()
+			let moods = try context.fetch(MoodImpl.fetchRequest()).filter {
+				$0.healthKitUUID == nil && $0.getSource() != .health
+			}
+			// Validate the entire batch before making any Health writes.
+			let samples = try moods.map(Self.exportSample)
+			// The moods belong to a main-queue context and are touched again only after the hop to main.
+			nonisolated(unsafe) let exportedMoods = moods
+			guard !samples.isEmpty else { completion(.success(0)); return }
+			self.store.save(samples) { success, error in
+				DispatchQueue.main.async {
+					if let error = error { completion(.failure(error)); return }
+					guard success else { completion(.failure(ExchangeError.saveFailed)); return }
+					do {
+						for (mood, sample) in zip(exportedMoods, samples) { mood.healthKitUUID = sample.uuid.uuidString }
+						try self.save(context)
+						completion(.success(samples.count))
+					} catch { completion(.failure(error)) }
+				}
+			}
+		} catch { completion(.failure(error)) }
 	}
 }

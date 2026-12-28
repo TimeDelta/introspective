@@ -26,11 +26,11 @@ import Samples
 }
 
 struct OpenActivityNoteIntent: AppIntent {
-	static var title: LocalizedStringResource = "Add activity note"
-	static var description = IntentDescription("Open the stopped activity's note editor.")
-	static var openAppWhenRun = true
-	static var authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
-	static var isDiscoverable = false
+	static let title: LocalizedStringResource = "Add activity note"
+	static let description = IntentDescription("Open the stopped activity's note editor.")
+	static let openAppWhenRun = true
+	static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
+	static let isDiscoverable = false
 	@Parameter(title: "Activity identifier") var activityID: String
 	init() {}
 	init(activityID: String) { self.activityID = activityID }

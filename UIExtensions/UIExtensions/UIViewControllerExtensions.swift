@@ -177,6 +177,7 @@ internal final class KeyboardDismissalGestureRecognizer: UITapGestureRecognizer,
 	func acceptsTouch(on view: UIView?) -> Bool { !isKeyboardInteractionView(view) }
 }
 
+@MainActor
 private func isKeyboardInteractionView(_ view: UIView?) -> Bool {
 	var current = view
 	while let candidate = current {
