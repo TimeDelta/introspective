@@ -174,6 +174,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 		if appLockIsActive { appLock.applicationDidEnterBackground() }
 		if !Globals.testing && !Globals.uiTesting { ReminderBackgroundRefresh.schedule() }
 		if !Globals.testing && !Globals.uiTesting { saveMindfulTimeToHealthIfChanged() }
+		if !Globals.testing && !Globals.uiTesting && MoodHealthExportPreferences.shared.isAutomatic { exportNewMoodsToHealth() }
 	}
 
 	/// Saves mindful time to Apple Health when automatic saving is on and something changed, with a little background
@@ -185,6 +186,21 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 			MainActor.assumeIsolated {
 				if case let .failure(error) = result {
 					Me.log.error("Failed to save mindful time to Health: %@", errorInfo(error))
+				}
+				task.end()
+			}
+		}
+	}
+
+	/// Exports moods recorded since the last export, with a little background time so the save can finish after the
+	/// app leaves the screen. Never asks for permission here.
+	private func exportNewMoodsToHealth() {
+		let task = BackgroundTask()
+		task.begin(named: "Export new moods to Health")
+		MoodHealthExchange().exportNewMoodsWithoutAsking { result in
+			MainActor.assumeIsolated {
+				if case let .failure(error) = result {
+					Me.log.error("Failed to export new moods to Health: %@", errorInfo(error))
 				}
 				task.end()
 			}
