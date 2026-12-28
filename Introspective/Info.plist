@@ -36,7 +36,7 @@
 	<key>NSHealthClinicalHealthRecordsShareUsageDescription</key>
 	<string>Read the health records you choose so you can review and explore them alongside your other Health data on this device.</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>Export your mood ratings to State of Mind in Apple Health when you choose Export to Health.</string>
+	<string>Export your mood ratings to State of Mind in Apple Health when you choose Export to Health, and save time on mindful activities as Mindful Minutes when you turn on adding mindful time to Health.</string>
 	<key>NSUserActivityTypes</key>
 	<array>
 		<string>IsWeekdayIntent</string>

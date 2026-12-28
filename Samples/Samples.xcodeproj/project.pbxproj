@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		458988E55E3AB1ECDE0E232709873570 /* MindfulSessionHealthExport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B7F43D80E3042556652CDAEFD39AA02 /* MindfulSessionHealthExport.swift */; };
 		0A999A467F079951700435E2AEAA3988 /* MedicationReminderService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 790D860181B11123F01A29F32BAE0E6A /* MedicationReminderService.swift */; };
 		794AC24C0B91E6996BF6301FF6CE630E /* DoseScheduleService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E26AF9FF9ABA281A10DF245688DC0E6 /* DoseScheduleService.swift */; };
 		ABEC23424CE8F8E3A3DA26FC3A4A2B32 /* MoodAssociationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4053D2E270AE9627A3CDA86EA68D5A23 /* MoodAssociationService.swift */; };
@@ -106,6 +107,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		9B7F43D80E3042556652CDAEFD39AA02 /* MindfulSessionHealthExport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MindfulSessionHealthExport.swift; sourceTree = "<group>"; };
 		790D860181B11123F01A29F32BAE0E6A /* MedicationReminderService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MedicationReminderService.swift; sourceTree = "<group>"; };
 		7E26AF9FF9ABA281A10DF245688DC0E6 /* DoseScheduleService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoseScheduleService.swift; sourceTree = "<group>"; };
 		4053D2E270AE9627A3CDA86EA68D5A23 /* MoodAssociationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoodAssociationService.swift; sourceTree = "<group>"; };
@@ -361,6 +363,7 @@
 		A2A8AFF02343E59100E883CE /* Utils */ = {
 			isa = PBXGroup;
 			children = (
+				9B7F43D80E3042556652CDAEFD39AA02 /* MindfulSessionHealthExport.swift */,
 				790D860181B11123F01A29F32BAE0E6A /* MedicationReminderService.swift */,
 				7E26AF9FF9ABA281A10DF245688DC0E6 /* DoseScheduleService.swift */,
 				4053D2E270AE9627A3CDA86EA68D5A23 /* MoodAssociationService.swift */,
@@ -502,6 +505,7 @@
 				EE5FB29047A7A83B2EE0F5DD /* Workout.swift in Sources */,
 				6CBA46752862A487D1924575 /* ActiveEnergy.swift in Sources */,
 				A2A8AFF62343E59100E883CE /* MoodUtil.swift in Sources */,
+				458988E55E3AB1ECDE0E232709873570 /* MindfulSessionHealthExport.swift in Sources */,
 				A2AF1FF22343C63900E04517 /* Tag.swift in Sources */,
 				A2034F1724A700F200557F69 /* MoodDAO.swift in Sources */,
 				A22D625C234398AF0023470F /* ActivityDefinition.swift in Sources */,
