@@ -1891,6 +1891,17 @@ final class SavedQueryTests: XCTestCase {
 		XCTAssertEqual(first.deletingLastPathComponent().standardizedFileURL, directory.standardizedFileURL)
 	}
 
+	func testExportFileNameUsesGregorianAsciiTimeWithoutColons() throws {
+		let utc = try XCTUnwrap(TimeZone(identifier: "UTC"))
+		// 2026-03-05 14:07 UTC
+		let date = Date(timeIntervalSince1970: 1_772_719_620)
+		XCTAssertEqual(ExporterUtilImpl.fileNameDate(date, timeZone: utc), "2026-03-05_14-07")
+		let url = ExporterUtilImpl().urlOfExportFile(for: MoodImpl.self, in: FileManager.default.temporaryDirectory,
+			at: date, timeZone: utc)
+		XCTAssertFalse(url.lastPathComponent.contains(":"))
+		XCTAssertTrue(url.lastPathComponent.contains(" 2026-03-05_14-07 "))
+	}
+
 	func testOpenEndedDateRangeUsesLowerBoundRatherThanUpperBound() throws {
 		let earlier = try mood(2)
 		let later = try mood(6)

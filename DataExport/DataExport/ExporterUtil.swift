@@ -15,9 +15,27 @@ public protocol ExporterUtil {
 }
 
 public final class ExporterUtilImpl: ExporterUtil, Sendable {
+	public init() {}
+
 	public final func urlOfExportFile(for type: Exportable.Type, in directory: URL) -> URL {
-		let now = injected(CalendarUtil.self).string(for: Date(), inFormat: "yyyy-MM-dd_HH:mm")
+		urlOfExportFile(for: type, in: directory, at: Date())
+	}
+
+	/// The time in the name is written with ASCII digits in the Gregorian calendar and with no colon, whatever the
+	/// device's calendar and locale, because Finder shows a colon as a slash and Windows doesn't allow one in a name.
+	public final func urlOfExportFile(for type: Exportable.Type, in directory: URL, at date: Date,
+		timeZone: TimeZone = .autoupdatingCurrent) -> URL {
+		let now = Self.fileNameDate(date, timeZone: timeZone)
 		let fileName = "\(type.exportFileDescription.localizedCapitalized) " + now + " " + UUID().uuidString + ".csv"
 		return URL(fileURLWithPath: fileName, relativeTo: directory)
+	}
+
+	static func fileNameDate(_ date: Date, timeZone: TimeZone) -> String {
+		let formatter = DateFormatter()
+		formatter.calendar = Calendar(identifier: .gregorian)
+		formatter.locale = Locale(identifier: "en_US_POSIX")
+		formatter.timeZone = timeZone
+		formatter.dateFormat = "yyyy-MM-dd_HH-mm"
+		return formatter.string(from: date)
 	}
 }
