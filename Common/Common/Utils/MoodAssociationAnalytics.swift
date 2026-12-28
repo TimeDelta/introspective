@@ -32,12 +32,16 @@ public enum MoodAssociationFactorKind: Equatable, Sendable {
 	case restingHeartRate
 	/// The day's average heart rate variability (SDNN) in Apple Health, in milliseconds.
 	case heartRateVariability
+	/// Minutes of activities with a restful tag on each day.
+	case restfulMinutes
+	/// Minutes of activities with a mindful tag on each day.
+	case mindfulMinutes
 
 	/// Recorded factors count as zero on a tracked day with nothing recorded. Measured ones, read from
 	/// Apple Health, are missing on a day with no measurement, because a phone left on a desk isn't zero steps.
 	public var isMeasured: Bool {
 		switch self {
-		case .activityMinutes, .medicationDoses: return false
+		case .activityMinutes, .medicationDoses, .restfulMinutes, .mindfulMinutes: return false
 		case .sleepHours, .steps, .exerciseMinutes, .restingHeartRate, .heartRateVariability: return true
 		}
 	}
@@ -159,6 +163,7 @@ public struct MoodAssociationAnalysis {
 		activities: [ActivityReviewRecord],
 		doses: [MoodAssociationDose],
 		measurements: [MoodAssociationMeasurement] = [],
+		restfulMindfulTags: RestfulMindfulTags = RestfulMindfulTags(restfulTags: [], mindfulTags: []),
 		interval: DateInterval,
 		asOf: Date = Date(),
 		calendar: Calendar = .autoupdatingCurrent
@@ -195,17 +200,32 @@ public struct MoodAssociationAnalysis {
 		}
 
 		let countedEnd = min(interval.end, asOf)
+		// Restful and mindful time each merge overlapping activities first, so time counts once however many
+		// tagged activities share it.
+		var restfulIntervals = [DateInterval](), mindfulIntervals = [DateInterval]()
 		for record in activities {
 			let end = record.end ?? asOf
 			guard record.start.timeIntervalSinceReferenceDate.isFinite, end.timeIntervalSinceReferenceDate.isFinite,
 				end > record.start else { continue }
 			let factor = MoodAssociationFactor(id: "activity:" + record.definitionID, name: record.name, kind: .activityMinutes)
+			if restfulMindfulTags.isRestful(tagNames: record.tagNames) { restfulIntervals.append(DateInterval(start: record.start, end: end)) }
+			if restfulMindfulTags.isMindful(tagNames: record.tagNames) { mindfulIntervals.append(DateInterval(start: record.start, end: end)) }
 			for (index, day) in days.enumerated() {
 				let overlapStart = max(day.start, record.start)
 				let overlapEnd = min(day.end, end, countedEnd)
 				guard overlapEnd > overlapStart else { continue }
 				tracked[index] = true
 				addToFactor(factor, day: index, amount: overlapEnd.timeIntervalSince(overlapStart) / 60)
+			}
+		}
+		for (factor, intervals) in [(MoodAssociationTime.restful, restfulIntervals), (MoodAssociationTime.mindful, mindfulIntervals)] {
+			for merged in MoodAssociationTime.merged(intervals) {
+				for (index, day) in days.enumerated() {
+					let overlapStart = max(day.start, merged.start)
+					let overlapEnd = min(day.end, merged.end, countedEnd)
+					guard overlapEnd > overlapStart else { continue }
+					addToFactor(factor, day: index, amount: overlapEnd.timeIntervalSince(overlapStart) / 60)
+				}
 			}
 		}
 		for dose in doses {
@@ -303,6 +323,25 @@ public struct MoodAssociationAnalysis {
 			start = end
 		}
 		return days
+	}
+}
+
+/// Time across all activities with a restful or a mindful tag.
+public enum MoodAssociationTime {
+	public static let restful = MoodAssociationFactor(id: "time:restful", name: "Restful time", kind: .restfulMinutes)
+	public static let mindful = MoodAssociationFactor(id: "time:mindful", name: "Mindful time", kind: .mindfulMinutes)
+
+	/// The intervals with every overlap or touching pair joined, in start order.
+	public static func merged(_ intervals: [DateInterval]) -> [DateInterval] {
+		var merged = [DateInterval]()
+		for interval in intervals.sorted(by: { $0.start < $1.start }) {
+			if let last = merged.last, interval.start <= last.end {
+				merged[merged.count - 1] = DateInterval(start: last.start, end: max(last.end, interval.end))
+			} else {
+				merged.append(interval)
+			}
+		}
+		return merged
 	}
 }
 

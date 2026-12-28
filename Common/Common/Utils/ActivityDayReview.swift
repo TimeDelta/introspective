@@ -7,10 +7,12 @@ public struct ActivityReviewRecord: Equatable {
 	public let name: String
 	public let start: Date
 	public let end: Date?
+	/// The activity's own tags and its activity type's tags.
+	public let tagNames: Set<String>
 
-	public init(id: String, definitionID: String, name: String, start: Date, end: Date? = nil) {
+	public init(id: String, definitionID: String, name: String, start: Date, end: Date? = nil, tagNames: Set<String> = []) {
 		self.id = id; self.definitionID = definitionID; self.name = name
-		self.start = start; self.end = end
+		self.start = start; self.end = end; self.tagNames = tagNames
 	}
 }
 

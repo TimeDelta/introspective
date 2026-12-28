@@ -12,6 +12,7 @@ public enum MoodAssociationService {
 	public static let windowChoices = [90, 180, 365]
 
 	public static func analyze(lastDays days: Int, measurements: [MoodAssociationMeasurement] = [], asOf: Date = Date(),
+		restfulMindfulTags: RestfulMindfulTags = RestfulMindfulTagPreferences.shared.tags,
 		calendar: Calendar = .autoupdatingCurrent) throws -> MoodAssociationAnalysis {
 		let interval = MoodReviewSummary.dateInterval(forLastDays: days, endingOn: asOf, calendar: calendar)
 		let start = interval.start as NSDate, end = min(interval.end, asOf) as NSDate
@@ -25,10 +26,11 @@ public enum MoodAssociationService {
 			let activityRequest = Activity.fetchRequest()
 			activityRequest.predicate = NSPredicate(format: "definition != nil AND startDate < %@ AND (endDate == nil OR endDate > %@)",
 				end, start)
-			activityRequest.relationshipKeyPathsForPrefetching = ["definition"]
+			activityRequest.relationshipKeyPathsForPrefetching = ["definition", "tags", "definition.tags"]
 			let activities = try context.fetch(activityRequest).map { activity in
 				ActivityReviewRecord(id: identifier(activity), definitionID: identifier(activity.definition),
-					name: activity.definition.name, start: activity.storedStartDate, end: activity.storedEndDate)
+					name: activity.definition.name, start: activity.storedStartDate, end: activity.storedEndDate,
+					tagNames: tagNames(of: activity))
 			}
 
 			let doseRequest = MedicationDose.fetchRequest()
@@ -42,7 +44,14 @@ public enum MoodAssociationService {
 			return (moods, activities, doses)
 		}
 		return MoodAssociationAnalysis(moods: records.0, activities: records.1, doses: records.2,
-			measurements: measurements, interval: interval, asOf: asOf, calendar: calendar)
+			measurements: measurements, restfulMindfulTags: restfulMindfulTags, interval: interval, asOf: asOf,
+			calendar: calendar)
+	}
+
+	/// The names of an activity's own tags and of its activity type's tags.
+	static func tagNames(of activity: Activity) -> Set<String> {
+		let tags = (activity.tags.allObjects + activity.definition.tags.allObjects).compactMap { $0 as? Tag }
+		return Set(tags.map(\.name))
 	}
 
 	/// A Health quantity that Mood Links reads as one value per day.
