@@ -32,6 +32,7 @@ final class MoodAssociationsViewController: UITableViewController {
 	/// Counts each load so that a slow Health read for an old window can't replace a newer one.
 	private var loadGeneration = 0
 	private let mindfulExport = MindfulSessionHealthExport()
+	private lazy var shareButton = UIBarButtonItem(barButtonSystemItem: .action, target: self, action: #selector(shareLinks))
 
 	init() {
 		super.init(style: .insetGrouped)
@@ -65,7 +66,10 @@ final class MoodAssociationsViewController: UITableViewController {
 		]))
 		tagsButton.accessibilityIdentifier = "restful and mindful tags"
 		tagsButton.accessibilityHint = String(localized: "Sets which activity tags count as restful or mindful time")
-		navigationItem.rightBarButtonItem = tagsButton
+		shareButton.accessibilityIdentifier = "share mood links"
+		shareButton.accessibilityLabel = String(localized: "Share links as CSV")
+		shareButton.isEnabled = false
+		navigationItem.rightBarButtonItems = [tagsButton, shareButton]
 		refreshControl = UIRefreshControl()
 		refreshControl?.addTarget(self, action: #selector(reload), for: .valueChanged)
 	}
@@ -173,6 +177,31 @@ final class MoodAssociationsViewController: UITableViewController {
 		}
 	}
 
+	/// Shares every link on screen, clearer ones first, as a CSV file.
+	@objc private func shareLinks() {
+		let links = clearer + unclear
+		guard !links.isEmpty else { return }
+		let days = MoodAssociationService.windowChoices[max(0, windowControl.selectedSegmentIndex)]
+		let file = FileManager.default.temporaryDirectory.appendingPathComponent(Self.csvFileName(days: days))
+		do {
+			try links.csv().write(to: file, atomically: true, encoding: .utf8)
+		} catch {
+			let alert = UIAlertController(title: String(localized: "Couldn't prepare the CSV file"),
+				message: error.localizedDescription, preferredStyle: .alert)
+			alert.addAction(UIAlertAction(title: String(localized: "OK"), style: .default))
+			present(alert, animated: true)
+			return
+		}
+		let controller = UIActivityViewController(activityItems: [file], applicationActivities: nil)
+		controller.popoverPresentationController?.barButtonItem = shareButton
+		present(controller, animated: true)
+	}
+
+	/// For example, "Mood Links, last 180 days.csv".
+	static func csvFileName(days: Int) -> String {
+		"Mood Links, last \(days) days.csv"
+	}
+
 	@objc private func reload() {
 		defer { refreshControl?.endRefreshing() }
 		let days = MoodAssociationService.windowChoices[max(0, windowControl.selectedSegmentIndex)]
@@ -207,6 +236,7 @@ final class MoodAssociationsViewController: UITableViewController {
 		if !unclear.isEmpty { sections.append(.unclear) }
 		if !(analysis?.untestedFactors.isEmpty ?? true) { sections.append(.untested) }
 		if sections.isEmpty { sections.append(.notEnoughMoods) }
+		shareButton.isEnabled = !associations.isEmpty
 		tableView.reloadData()
 	}
 
