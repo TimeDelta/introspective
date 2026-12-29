@@ -12,8 +12,15 @@ final class MoodSettingsUITests: UITest {
 
 	final override func setUp() {
 		super.setUp()
-		app.tabBars.buttons["Settings"].tap()
-		app.tables.staticTexts["Mood"].tap()
+		// Right after launch the tab can be exposed before UIKit can hit it, so a plain tap can be lost and leave
+		// the Record screen open. Wait for the tab and for the Settings row before tapping either.
+		guard goToTabIfNotSelected("Settings") else { return }
+		let row = app.tables.staticTexts["Mood"]
+		guard waitForElement(row) else {
+			XCTFail("Settings did not show its Mood row")
+			return
+		}
+		row.tap()
 	}
 
 	// MARK: - min / max moods
