@@ -185,8 +185,24 @@ class UITest: XCTestCase {
 		return element.exists || element.waitForExistence(timeout: timeout)
 	}
 
+	/// `isHittable` records a test failure ("Failed to determine hittability ... Activation point invalid"), rather than
+	/// returning false, when an element exists but its frame is empty or off the window, as a tab is during launch
+	/// or a table's reorder control is while edit mode animates in. Read the frame first, so that such an element
+	/// counts as not yet hittable.
+	final func isReachable(_ element: XCUIElement) -> Bool {
+		guard element.exists else { return false }
+		let frame = element.frame
+		guard !frame.isNull, !frame.isInfinite, frame.width >= 1, frame.height >= 1 else { return false }
+		let window = app.windows.firstMatch
+		if window.exists {
+			let windowFrame = window.frame
+			guard frame.intersection(windowFrame).width >= 1, frame.intersection(windowFrame).height >= 1 else { return false }
+		}
+		return element.isHittable
+	}
+
 	final func waitForHittableElement(_ element: XCUIElement, timeout: TimeInterval = 5) -> Bool {
-		let hittable = NSPredicate { _, _ in element.exists && element.isHittable }
+		let hittable = NSPredicate { _, _ in self.isReachable(element) }
 		if hittable.evaluate(with: element) { return true }
 		let expectation = XCTNSPredicateExpectation(predicate: hittable, object: element)
 		_ = XCTWaiter.wait(for: [expectation], timeout: timeout)
@@ -260,10 +276,10 @@ class UITest: XCTestCase {
 		// The Activities row can sit below the mood/pain/fatigue controls.
 		// Tapping its off-screen label produced a (-1, -1) hit point in CI.
 		for _ in 0..<3 {
-			if row.isHittable { break }
+			if isReachable(row) { break }
 			app.tables.firstMatch.swipeUp()
 		}
-		guard row.isHittable else {
+		guard isReachable(row) else {
 			XCTFail("Record row could not be scrolled into view: \(title)")
 			return false
 		}
