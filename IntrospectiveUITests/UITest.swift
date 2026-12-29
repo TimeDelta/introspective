@@ -326,9 +326,17 @@ class UITest: XCTestCase {
 		}
 		if !tab.isSelected { tab.tap() }
 		let selected = NSPredicate { _, _ in tab.exists && tab.isSelected }
-		if !selected.evaluate(with: tab) {
+		func waitForSelection() {
+			guard !selected.evaluate(with: tab) else { return }
 			let expectation = XCTNSPredicateExpectation(predicate: selected, object: tab)
 			_ = XCTWaiter.wait(for: [expectation], timeout: 5)
+		}
+		waitForSelection()
+		// The same launch race can drop a tap that XCTest reported as sent, leaving the tab reachable but not
+		// selected. Tap that tab once more; a tab that ignores two taps still fails below.
+		if !selected.evaluate(with: tab), waitForHittableElement(tab, timeout: 1) {
+			tab.tap()
+			waitForSelection()
 		}
 		guard selected.evaluate(with: tab) else {
 			XCTFail("Tab was not selected after its tap: \(tabName)", file: file, line: line)
