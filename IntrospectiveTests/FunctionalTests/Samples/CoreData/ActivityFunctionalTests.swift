@@ -86,13 +86,12 @@ final class ActivityFunctionalTests: FunctionalTest {
 
 	func testGivenNilStartDateTimeZone_exportTo_doesNotThrowError() throws {
 		// given
-		let transaction = database.transaction()
-		let definition = ActivityDataTestUtil.createActivityDefinition()
-		let activity = try transaction.new(Activity.self)
+		// Saved, then read back on the main context. Reading an unsaved activity in a transaction's private-queue
+		// context from the main thread, while that context merges other saves, breaks Core Data's threading
+		// rule; it is the likely cause of this test's occasional test host crash.
+		let activity = ActivityDataTestUtil.createActivity(startTimeZone: nil, source: .aTracker)
+		XCTAssertNil(activity.startDateTimeZone)
 		let csv = try CSVWriter(stream: OutputStream.toMemory())
-		activity.definition = try transaction.pull(savedObject: definition)
-		activity.setSource(.aTracker)
-		activity.start = Date()
 
 		// when
 		try activity.export(to: csv)
@@ -113,11 +112,9 @@ final class ActivityFunctionalTests: FunctionalTest {
 
 	func testGivenNilEndDateTimeZone_exportTo_doesNotThrowError() throws {
 		// given
-		let transaction = database.transaction()
-		let definition = ActivityDataTestUtil.createActivityDefinition()
-		let activity = try transaction.new(Activity.self)
-		activity.definition = try transaction.pull(savedObject: definition)
-		activity.start = Date()
+		// Saved and read back on the main context, for the reason given in the start time zone test above.
+		let activity = ActivityDataTestUtil.createActivity(endTimeZone: nil)
+		XCTAssertNil(activity.endDateTimeZone)
 		let csv = try CSVWriter(stream: OutputStream.toMemory())
 
 		// when
