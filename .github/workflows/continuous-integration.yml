@@ -569,6 +569,9 @@ jobs:
           fi
 
       - name: Check UI regressions before running the complete shard
+        # At most six cases, which took about 26 minutes in all on a slow runner. Without a limit, a preflight
+        # that never starts its first case holds a scarce macOS runner until the job's two-hour limit.
+        timeout-minutes: 45
         shell: bash
         run: |
           set -euo pipefail
